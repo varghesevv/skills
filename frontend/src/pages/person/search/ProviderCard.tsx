@@ -108,8 +108,8 @@ export default function ProviderCard({
       {!own && (
         <div className="pcard-foot">
           <RevealMobile
-            freelancerId={item.id}
-            freelancerName={name}
+            providerId={item.id}
+            providerName={name}
             source="search"
             searchedSkills={searchedSkills}
           />

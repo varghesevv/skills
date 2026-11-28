@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 
-import type { Me, PersonMe } from './api/types'
+import type { PersonMe } from './api/types'
 import App from './App'
 import { setTokens } from './auth/tokenStore'
 
@@ -35,23 +35,8 @@ export function tokens(label = '1') {
   }
 }
 
-export function makeMe(overrides: Partial<Me> = {}): Me {
-  return {
-    id: '11111111-1111-1111-1111-111111111111',
-    user_type: 'freelancer',
-    email: 'f@example.com',
-    mobile_number: '+971500000001',
-    full_name: 'Fatima Khan',
-    org_name: null,
-    approval_status: null,
-    created_at: '2026-10-01T10:00:00Z',
-    ...overrides,
-  }
-}
-
 export function makePerson(overrides: Partial<PersonMe> = {}): PersonMe {
   return {
-    user_type: 'person',
     id: '22222222-2222-2222-2222-222222222222',
     full_name: 'Nadia Applicant',
     email: 'n@example.com',
@@ -102,12 +87,15 @@ export function renderApp(route = '/') {
 
 export const OLD_REFRESH = 'refresh-old'
 
-/** A returning visitor: a refresh token is stored, so the app restores the session. */
-export function signedInAs(me: Me = makeMe(), routes: Record<string, Handler> = {}) {
+/**
+ * A returning visitor: a refresh token is stored, so the app restores the session. `person`
+ * overrides the details of makePerson(); a 'GET /me' in `routes` replaces the answer altogether.
+ */
+export function signedInAs(person: Partial<PersonMe> = {}, routes: Record<string, Handler> = {}) {
   setTokens('gone', OLD_REFRESH)
   return mockApi({
     'POST /auth/refresh': () => json(200, tokens('2')),
-    'GET /me': () => json(200, me),
+    'GET /me': () => json(200, makePerson(person)),
     'POST /auth/logout': () => json(204),
     ...routes,
   })

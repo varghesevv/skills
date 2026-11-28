@@ -2,15 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import {
-  apiError,
-  json,
-  makeMe,
-  makePerson,
-  mockApi,
-  renderApp,
-  signedInAs,
-} from '../../../testUtils'
+import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../../../testUtils'
 
 const GROUPS = 'GET /churches/church-1/home-groups'
 const quiet = {
@@ -38,7 +30,7 @@ const TWO_GROUPS = () =>
 
 describe('who sees the groups', () => {
   it.each(['admin', 'owner'])('shows the link and the page to an %s', async (status) => {
-    signedInAs(makeMe(), { ...as(status), [GROUPS]: TWO_GROUPS })
+    signedInAs(undefined, { ...as(status), [GROUPS]: TWO_GROUPS })
     renderApp('/member/groups')
     expect(await screen.findByText('Leader: Lena Leader')).toBeVisible()
     expect(screen.getByText('Leader: Hal Harbour')).toBeVisible()
@@ -49,7 +41,7 @@ describe('who sees the groups', () => {
   })
 
   it.each(['verifier', 'provider'])('sends a %s home, and shows no link', async (status) => {
-    const api = signedInAs(makeMe(), { ...as(status), [GROUPS]: TWO_GROUPS })
+    const api = signedInAs(undefined, { ...as(status), [GROUPS]: TWO_GROUPS })
     renderApp('/member/groups')
     // The home page appears: the redirect happened, so nothing of the groups was asked for.
     expect(await screen.findByText(/^Welcome/)).toBeVisible()
@@ -73,7 +65,7 @@ describe('change the leader of a group', () => {
 
   it('chooses a member (not the leader) and says what the old leader becomes', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () =>
@@ -109,7 +101,7 @@ describe('change the leader of a group', () => {
 
   it('offers a member who has the leader’s name, but not the leader', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () =>
@@ -127,7 +119,7 @@ describe('change the leader of a group', () => {
 
   it('tells the ADMIN when only the first page of members is shown', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () => json(200, { items: [row('p2', 'Sam Searcher', 'searcher')], total: 120 }),
@@ -140,7 +132,7 @@ describe('change the leader of a group', () => {
   it('offers a retry when the members cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () =>
@@ -159,7 +151,7 @@ describe('change the leader of a group', () => {
     ['admin', ['No change: they keep their status']],
   ])('offers a %s leader only what fits them', async (status, labels) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('owner'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () =>
@@ -180,7 +172,7 @@ describe('change the leader of a group', () => {
 
   it('says so when nobody else is in the group', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () => json(200, { items: [row('p1', 'Lena Leader', 'verifier')], total: 1 }),
@@ -197,7 +189,7 @@ describe('change the leader of a group', () => {
     ['status_not_allowed', 403, /A leader above you decided this/],
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       [MEMBERS]: () => json(200, { items: [row('p2', 'Sam Searcher', 'searcher')], total: 1 }),
@@ -238,7 +230,7 @@ describe('move a member', () => {
   it('moves to another group of the church and shows the new group', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes('admin', DETAIL, {
         'POST /verifier/people/p2/move': () =>
           json(200, {
@@ -267,7 +259,7 @@ describe('move a member', () => {
       ['admin', 'pending'],
       ['admin', 'revoked'],
     ]) {
-      signedInAs(makeMe(), routes(actor, { ...DETAIL, status }))
+      signedInAs(undefined, routes(actor, { ...DETAIL, status }))
       const { unmount } = renderApp('/member/people/p2')
       await screen.findByRole('heading', { name: 'Sam Searcher' })
       expect(screen.queryByRole('button', { name: /^Move Sam/ })).toBeNull()
@@ -278,7 +270,7 @@ describe('move a member', () => {
   it('shows an error with a retry when the groups cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: () => (++attempts === 1 ? apiError(503, 'service_unavailable') : TWO_GROUPS()),
       'GET /verifier/people/p2': () => json(200, DETAIL),
@@ -291,7 +283,7 @@ describe('move a member', () => {
   it('says why a leader cannot be moved', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       routes('admin', DETAIL, {
         'POST /verifier/people/p2/move': () => apiError(409, 'leads_a_group'),
       }),

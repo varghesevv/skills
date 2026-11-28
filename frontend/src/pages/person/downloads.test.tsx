@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Handler } from '../../testUtils'
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../testUtils'
 
 const build = {
   platform: 'android',
@@ -19,7 +19,7 @@ const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
 }
 const as = (status: string, routes: Record<string, Handler> = {}) =>
-  signedInAs(makeMe(), {
+  signedInAs(undefined, {
     ...quiet,
     'GET /me': () => json(200, makePerson({ status: status as 'provider' })),
     ...routes,

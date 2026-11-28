@@ -11,7 +11,7 @@ import { forgotPasswordSchema, validate, type FieldErrors } from '../shared/vali
 
 export default function ForgotPassword() {
   usePageTitle(t('forgot.title'))
-  const [values, setValues] = useState({ email: '', user_type: 'person' })
+  const [values, setValues] = useState({ email: '' })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)

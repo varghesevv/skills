@@ -1,17 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { RATINGS_PAGE_SIZE, listRatings } from '../api/freelancer'
+import { RATINGS_PAGE_SIZE, listRatings } from '../api/provider'
 import { t } from '../i18n'
 import { formatDate } from './dates'
 import { Pager, QueryBoundary } from './ui'
 
-/** The ratings a freelancer received, newest first, without who gave them. */
-export default function RatingsList({ freelancerId }: { freelancerId: string }) {
+/** The ratings a provider received, newest first, without who gave them. */
+export default function RatingsList({ providerId }: { providerId: string }) {
   const [page, setPage] = useState(1)
   const query = useQuery({
-    queryKey: ['ratings', freelancerId, page],
-    queryFn: () => listRatings(freelancerId, page),
+    queryKey: ['ratings', providerId, page],
+    queryFn: () => listRatings(providerId, page),
     placeholderData: (previous) => previous,
   })
 

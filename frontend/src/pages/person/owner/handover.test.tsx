@@ -2,15 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import {
-  apiError,
-  json,
-  makeMe,
-  makePerson,
-  mockApi,
-  renderApp,
-  signedInAs,
-} from '../../../testUtils'
+import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../../../testUtils'
 
 const CURRENT = 'GET /owner/handover'
 const CHURCHES = 'GET /owner/churches?limit=50&offset=0'
@@ -99,7 +91,7 @@ const admin = (extra = {}) => ({
 
 describe('who sees the handover', () => {
   it.each(['owner', 'admin'])('shows the link and the page to an %s', async (status) => {
-    signedInAs(makeMe(), status === 'owner' ? owner() : admin())
+    signedInAs(undefined, status === 'owner' ? owner() : admin())
     renderApp('/member/handover')
     expect(await screen.findByRole('heading', { name: /Hand over the/ })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Handover' })).toHaveAttribute(
@@ -109,7 +101,7 @@ describe('who sees the handover', () => {
   })
 
   it.each(['verifier', 'provider'])('sends a %s home', async (status) => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: status as 'verifier' })),
       [CURRENT]: () => json(200, { request: null }),
@@ -128,7 +120,7 @@ describe('who sees the handover', () => {
   })
 
   it('tells an ADMIN with nothing waiting that nothing is', async () => {
-    signedInAs(makeMe(), admin())
+    signedInAs(undefined, admin())
     renderApp('/member/handover')
     expect(await screen.findByText('No handover is waiting.')).toBeVisible()
   })
@@ -141,7 +133,7 @@ describe('the OWNER proposes', () => {
   }
 
   it('offers only the ADMINs of other open churches, and members who are not the OWNER', async () => {
-    signedInAs(makeMe(), owner())
+    signedInAs(undefined, owner())
     renderApp('/member/handover')
     await screen.findByRole('option', { name: /Ada Admin · Hope Church/ })
     expect(screen.queryByRole('option', { name: /Olive Owner/ })).toBeNull()
@@ -152,7 +144,7 @@ describe('the OWNER proposes', () => {
 
   it('needs the new OWNER and both successors before it sends, then sends all four choices', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), owner({ 'POST /owner/handover': () => json(201, WAITING) }))
+    const api = signedInAs(undefined, owner({ 'POST /owner/handover': () => json(201, WAITING) }))
     renderApp('/member/handover')
     await pick(user)
     const submit = screen.getByRole('button', { name: 'Propose the handover' })
@@ -175,7 +167,7 @@ describe('the OWNER proposes', () => {
   it('lets the OWNER who is alone keep the roles, sending no successors', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCH_MEMBERS]: () =>
           json(200, { items: [row('olive', 'Olive Owner', 'owner')], total: 1 }),
@@ -197,7 +189,7 @@ describe('the OWNER proposes', () => {
 
   it('tells the OWNER when only the first page of churches is shown', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () =>
           json(200, {
@@ -212,7 +204,7 @@ describe('the OWNER proposes', () => {
 
   it('does not say there is no church when only the first page was looked at', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () =>
           json(200, {
@@ -230,7 +222,7 @@ describe('the OWNER proposes', () => {
 
   it('says when there is no other church to hand over to', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () =>
           json(200, {
@@ -253,7 +245,7 @@ describe('the OWNER proposes', () => {
     ['state_changed', 409, /changed meanwhile/],
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), owner({ 'POST /owner/handover': () => apiError(status, code) }))
+    signedInAs(undefined, owner({ 'POST /owner/handover': () => apiError(status, code) }))
     renderApp('/member/handover')
     await pick(user)
     await user.selectOptions(await screen.findByLabelText(/^New admin of your/i), 'sam')
@@ -266,7 +258,7 @@ describe('the OWNER proposes', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCH_MEMBERS]: () =>
           ++attempts === 1
@@ -284,7 +276,7 @@ describe('a handover that is waiting', () => {
   it('shows the OWNER what they proposed and cancels it', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CURRENT]: () => json(200, { request: WAITING }),
         'POST /owner/handover/h1/cancel': () => json(204),
@@ -304,7 +296,7 @@ describe('a handover that is waiting', () => {
     const user = userEvent.setup({ delay: null })
     let cancelled = false
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CURRENT]: () => json(200, { request: cancelled ? null : WAITING }),
         'POST /owner/handover/h1/cancel': () => {
@@ -323,12 +315,16 @@ describe('a handover that is waiting', () => {
   it('lets the chosen ADMIN accept after a question, and shows the outcome on their home as OWNER', async () => {
     const user = userEvent.setup({ delay: null })
     let accepted = false
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...admin({
         'GET /me': () =>
           json(
             200,
-            makePerson({ id: 'ada', status: accepted ? 'owner' : 'admin', full_name: 'Ada Admin' }),
+            makePerson({
+              id: 'ada',
+              status: accepted ? 'owner' : 'admin',
+              full_name: 'Ada Admin',
+            }),
           ),
         [CURRENT]: () => json(200, { request: accepted ? null : WAITING }),
         'POST /owner/handover/h1/accept': () => {
@@ -350,7 +346,7 @@ describe('a handover that is waiting', () => {
   it('lets the chosen ADMIN decline, which cancels it', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       admin({
         [CURRENT]: () => json(200, { request: WAITING }),
         'POST /owner/handover/h1/cancel': () => json(204),
@@ -368,7 +364,7 @@ describe('a handover that is waiting', () => {
   ])('puts %s of an acceptance in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       admin({
         [CURRENT]: () => json(200, { request: WAITING }),
         'POST /owner/handover/h1/accept': () => apiError(status, code),
@@ -382,7 +378,7 @@ describe('a handover that is waiting', () => {
 
   it('moves focus into the question, and back to the button when it is dropped', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), admin({ [CURRENT]: () => json(200, { request: WAITING }) }))
+    signedInAs(undefined, admin({ [CURRENT]: () => json(200, { request: WAITING }) }))
     renderApp('/member/handover')
     await user.click(await screen.findByRole('button', { name: /^Accept the/ }))
     expect(screen.getByText(/This cannot be undone by you/)).toHaveFocus()
@@ -392,7 +388,7 @@ describe('a handover that is waiting', () => {
 
   it('can be backed out of at the question', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), admin({ [CURRENT]: () => json(200, { request: WAITING }) }))
+    const api = signedInAs(undefined, admin({ [CURRENT]: () => json(200, { request: WAITING }) }))
     renderApp('/member/handover')
     await user.click(await screen.findByRole('button', { name: /^Accept the/ }))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -404,7 +400,7 @@ describe('a handover that is waiting', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       admin({
         [CURRENT]: () =>
           ++attempts === 1 ? apiError(503, 'service_unavailable') : json(200, { request: null }),
@@ -418,7 +414,7 @@ describe('a handover that is waiting', () => {
 
 describe('notifications about a handover', () => {
   it('reads each kind in words', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'admin' })),
       [NOTES]: () =>
         json(200, {

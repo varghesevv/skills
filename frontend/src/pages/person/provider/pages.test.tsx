@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 import { sortLevels } from './LabelsPage'
 import {
   ALL_LABELS,
@@ -22,7 +22,7 @@ const quiet = {
 }
 /** A PROVIDER on their own pages. */
 function asProvider(routes: Record<string, () => Response> = {}) {
-  return signedInAs(makeMe(), {
+  return signedInAs(undefined, {
     ...quiet,
     'GET /me': () => json(200, makePerson({ status: 'provider', id: ME_ID })),
     ...routes,

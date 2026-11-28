@@ -1,7 +1,9 @@
+// The signed-in provider's own pages (profile, skills, time away, ratings); searching for
+// providers is in providers.ts. The API paths keep their older name (/freelancers/...).
 import { request } from './http'
 import type {
-  FreelancerLabel,
-  FreelancerProfile,
+  ProviderLabel,
+  ProviderProfile,
   LabelOut,
   LabelSelection,
   Page,
@@ -12,15 +14,15 @@ import type {
 
 export const RATINGS_PAGE_SIZE = 10
 
-export const getProfile = () => request<FreelancerProfile>('/freelancers/me')
+export const getProfile = () => request<ProviderProfile>('/freelancers/me')
 
 export const updateProfile = (body: ProfileUpdate) =>
-  request<FreelancerProfile>('/freelancers/me', { method: 'PUT', body })
+  request<ProviderProfile>('/freelancers/me', { method: 'PUT', body })
 
 export const listLabels = () => request<LabelOut[]>('/labels')
 
 export const replaceLabels = (labels: LabelSelection[]) =>
-  request<FreelancerLabel[]>('/freelancers/me/labels', { method: 'PUT', body: { labels } })
+  request<ProviderLabel[]>('/freelancers/me/labels', { method: 'PUT', body: { labels } })
 
 export type Period = { unavailable_from: string; unavailable_to: string }
 
@@ -35,7 +37,7 @@ export const updateUnavailability = (id: string, body: Period) =>
 export const deleteUnavailability = (id: string) =>
   request<void>(`/freelancers/me/unavailability/${id}`, { method: 'DELETE' })
 
-export const listRatings = (freelancerId: string, page: number) =>
+export const listRatings = (providerId: string, page: number) =>
   request<Page<PublicRating>>(
-    `/freelancers/${freelancerId}/ratings?page=${page}&page_size=${RATINGS_PAGE_SIZE}`,
+    `/freelancers/${providerId}/ratings?page=${page}&page_size=${RATINGS_PAGE_SIZE}`,
   )

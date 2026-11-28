@@ -29,7 +29,7 @@ const newPassword = z
 
 const optionalText = z.string().trim().max(100, 'validation.tooLong')
 
-export const freelancerProfileSchema = z
+export const providerProfileSchema = z
   .object({
     full_name: fullName,
     mobile_number: mobile,
@@ -71,10 +71,7 @@ export const ratingSchema = z.object({
   comment: z.string().trim().max(2000, 'validation.commentLong'),
 })
 
-export const forgotPasswordSchema = z.object({
-  email,
-  user_type: z.literal('person'),
-})
+export const forgotPasswordSchema = z.object({ email })
 
 /** The login of the church trust model: no account type. */
 export const personLoginSchema = z.object({

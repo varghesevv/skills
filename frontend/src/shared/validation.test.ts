@@ -58,7 +58,7 @@ describe('validate', () => {
   })
 
   it('checks the forgot and reset forms', () => {
-    expect(validate(forgotPasswordSchema, { email: 'nope', user_type: 'workhost' }).ok).toBe(false)
+    expect(validate(forgotPasswordSchema, { email: 'nope' }).ok).toBe(false)
     expect(validate(resetPasswordSchema, { new_password: 'short' }).ok).toBe(false)
     expect(validate(resetPasswordSchema, { new_password: 'x'.repeat(129) }).ok).toBe(false)
   })

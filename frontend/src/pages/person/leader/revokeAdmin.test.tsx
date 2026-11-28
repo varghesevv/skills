@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 
 const CHURCH = 'GET /verifier/members?limit=50&offset=0&church_id=church-1'
 const GROUP = 'GET /verifier/members?limit=50&offset=0&home_group_id=group-1'
@@ -59,11 +59,11 @@ const open = async (user: ReturnType<typeof userEvent.setup>) =>
 
 describe('the OWNER revokes an ADMIN', () => {
   it('is offered to the OWNER and not to an ADMIN', async () => {
-    signedInAs(makeMe(), owner())
+    signedInAs(undefined, owner())
     const { unmount } = renderApp('/member/people/p1')
     expect(await screen.findByRole('button', { name: 'Revoke Ada Admin' })).toBeVisible()
     unmount()
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...owner(),
       'GET /me': () => json(200, makePerson({ status: 'admin' })),
     })
@@ -75,7 +75,7 @@ describe('the OWNER revokes an ADMIN', () => {
   it('needs a new ADMIN and the leader of the group, then sends both', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'PUT /verifier/people/p1/status': () =>
           json(200, {
@@ -109,7 +109,7 @@ describe('the OWNER revokes an ADMIN', () => {
   it('sends no group successor when the ADMIN is alone in the group, which closes', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [GROUP]: () => json(200, { items: [member('p1', 'Ada Admin', 'admin')], total: 1 }),
         'PUT /verifier/people/p1/status': () =>
@@ -136,7 +136,7 @@ describe('the OWNER revokes an ADMIN', () => {
   it('asks no group successor of an ADMIN without a group, even when the members list is cached', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'GET /verifier/people/p1': () => json(200, detail({ home_group: null })),
         'PUT /verifier/people/p1/status': () =>
@@ -170,7 +170,7 @@ describe('the OWNER revokes an ADMIN', () => {
   it('says to close the church when nobody else is in it, and keeps the button off', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCH]: () => json(200, { items: [member('p1', 'Ada Admin', 'admin')], total: 1 }),
         [GROUP]: () => json(200, { items: [member('p1', 'Ada Admin', 'admin')], total: 1 }),
@@ -188,7 +188,7 @@ describe('the OWNER revokes an ADMIN', () => {
     ['status_not_allowed', 403, /A leader above you decided this/],
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), owner({ 'PUT /verifier/people/p1/status': () => apiError(status, code) }))
+    signedInAs(undefined, owner({ 'PUT /verifier/people/p1/status': () => apiError(status, code) }))
     renderApp('/member/people/p1')
     await open(user)
     await user.selectOptions(await screen.findByLabelText(/^New admin of Hope Church/i), 'm1')
@@ -201,7 +201,7 @@ describe('the OWNER revokes an ADMIN', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCH]: () =>
           ++attempts === 1
@@ -226,7 +226,7 @@ describe('the OWNER revokes an ADMIN', () => {
   it('marks the cached groups of the church stale, because a group changed leader or closed', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'PUT /verifier/people/p1/status': () =>
           json(200, {

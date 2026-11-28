@@ -18,8 +18,8 @@ export function prefersDialler(): boolean {
 }
 
 type Props = {
-  freelancerId: string
-  freelancerName: string
+  providerId: string
+  providerName: string
   source: 'search' | 'detail'
   /** The skills of the search that led here, so reports can show what people looked for. */
   searchedSkills?: string[]
@@ -30,8 +30,8 @@ type Props = {
  * button is pressed, is kept in this component's state alone, and is never cached.
  */
 export default function RevealMobile({
-  freelancerId,
-  freelancerName,
+  providerId,
+  providerName,
   source,
   searchedSkills = [],
 }: Props) {
@@ -41,7 +41,7 @@ export default function RevealMobile({
 
   const reveal = useMutation({
     mutationFn: (dial: boolean) =>
-      revealMobile(freelancerId, {
+      revealMobile(providerId, {
         channel: dial ? 'dial' : 'show',
         source,
         searched_skills: searchedSkills.slice(0, 10),
@@ -79,7 +79,7 @@ export default function RevealMobile({
       <button
         type="button"
         className="btn btn-quiet reveal-button"
-        aria-label={t('reveal.buttonFor', { name: freelancerName })}
+        aria-label={t('reveal.buttonFor', { name: providerName })}
         disabled={reveal.isPending}
         onClick={() => {
           setError(null)
