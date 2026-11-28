@@ -8,7 +8,6 @@ import {
   acceptHandover,
   cancelHandover,
   fetchHandover,
-  fetchMembers,
   fetchOwnerChurches,
   proposeHandover,
 } from '../../../api/person'
@@ -19,6 +18,14 @@ import { PERSON_HOME } from '../../../portals/config'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
 import { errorMessage } from '../../../shared/errors'
 import { setFlash } from '../../../shared/flash'
+import {
+  CutNote,
+  SuccessorPicker,
+  SuccessorsFailed,
+  SuccessorsLoading,
+  successorRefused,
+  useSuccessors,
+} from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { leadsOwnGroup } from '../leads'
@@ -28,11 +35,12 @@ const statusWord = (status: string): string => t(`status.${status as 'provider'}
 
 /** What a refused handover action means. The server's code decides the words. */
 function problem(error: unknown): string {
+  const notMember = successorRefused(error, 'handover.error.member')
+  if (notMember) return notMember
   if (error instanceof ApiError) {
     if (error.code === 'handover_open') return t('handover.error.open')
     if (error.code === 'invalid_choice') return t('handover.error.choice')
     if (error.code === 'successor_required') return t('handover.error.successor')
-    if (error.code === 'successor_not_member') return t('handover.error.member')
     if (error.code === 'state_changed') return t('handover.error.changed')
     if (error.code === 'not_open') return t('handover.error.decided')
   }
@@ -202,15 +210,14 @@ function Propose({ onNotice }: { onNotice: (message: string) => void }) {
     queryKey: ['owner-churches', 1],
     queryFn: () => fetchOwnerChurches(1),
   })
-  const churchMembers = useQuery({
-    queryKey: ['members', 1, '', '', person.church.id],
-    queryFn: () => fetchMembers(1, undefined, undefined, person.church.id),
-  })
-  const groupMembers = useQuery({
-    queryKey: ['members', 1, '', person.home_group?.id ?? ''],
-    queryFn: () => fetchMembers(1, undefined, person.home_group?.id),
+  const admins = useSuccessors({ scope: { church: person.church.id }, leaveOut: person.id })
+  const leaders = useSuccessors({
+    scope: { group: person.home_group?.id },
+    leaveOut: person.id,
     enabled: leads,
   })
+  const churchMembers = admins.query
+  const groupMembers = leaders.query
   const propose = useMutation({
     mutationFn: () =>
       proposeHandover({
@@ -228,55 +235,31 @@ function Propose({ onNotice }: { onNotice: (message: string) => void }) {
   const candidates = (churches.data?.items ?? []).filter(
     (c) => c.open && c.admin_id && c.id !== person.church.id,
   )
-  const adminChoices = (churchMembers.data?.items ?? []).filter((m) => m.id !== person.id)
-  const leaderChoices = (groupMembers.data?.items ?? []).filter((m) => m.id !== person.id)
   const loading = churches.isPending || churchMembers.isPending || (leads && groupMembers.isPending)
   const failed = [churches, churchMembers, ...(leads ? [groupMembers] : [])].find((q) => q.isError)
-  const needsAdmin = adminChoices.length > 0
-  const needsLeader = leads && leaderChoices.length > 0
+  const needsAdmin = admins.choices.length > 0
+  const needsLeader = leads && leaders.choices.length > 0
   const ready =
     !!newOwner && (!needsAdmin || !!admin) && (!needsLeader || !!leader) && !propose.isPending
-  const options = (rows: typeof adminChoices) => [
-    { value: '', label: t('handover.choose') },
-    ...rows.map((m) => ({ value: m.id, label: `${m.full_name} · ${t(`status.${m.status}`)}` })),
-  ]
 
-  if (loading) {
-    return (
-      <p role="status" className="muted">
-        {t('loading')}
-      </p>
-    )
-  }
+  if (loading) return <SuccessorsLoading />
   if (failed) {
     return (
-      <Alert kind="error">
-        <p>{errorMessage(failed.error)}</p>
-        <button
-          type="button"
-          className="btn btn-quiet"
-          onClick={() => {
-            void churches.refetch()
-            void churchMembers.refetch()
-            if (leads) void groupMembers.refetch()
-          }}
-        >
-          {t('common.retry')}
-        </button>
-      </Alert>
+      <SuccessorsFailed
+        error={failed.error}
+        onRetry={() => {
+          void churches.refetch()
+          void churchMembers.refetch()
+          if (leads) void groupMembers.refetch()
+        }}
+      />
     )
   }
-  const cut = (data: { total: number; items: unknown[] } | undefined) =>
-    data && data.total > data.items.length ? (
-      <p className="hint span-2">
-        {t('handover.more', { count: data.items.length, total: data.total })}
-      </p>
-    ) : null
   if (candidates.length === 0) {
     return (
       <>
         <p className="muted">{t('handover.new.none')}</p>
-        {cut(churches.data)}
+        <CutNote data={churches.data} more="handover.more" wide />
       </>
     )
   }
@@ -307,29 +290,35 @@ function Propose({ onNotice }: { onNotice: (message: string) => void }) {
           })),
         ]}
       />
-      {cut(churches.data)}
-      {needsAdmin ? (
-        <SelectField
-          label={t('handover.newAdmin')}
-          name="successor-admin"
-          value={admin}
-          onChange={setAdmin}
-          options={options(adminChoices)}
-        />
-      ) : (
-        <p className="hint span-2">{t('handover.alone')}</p>
-      )}
-      {cut(churchMembers.data)}
-      {leads && needsLeader && (
-        <SelectField
+      <CutNote data={churches.data} more="handover.more" wide />
+      {/* Loading and failing were said above; here each list is followed by its note. */}
+      <SuccessorPicker
+        successors={admins}
+        label={t('handover.newAdmin')}
+        name="successor-admin"
+        value={admin}
+        onChange={setAdmin}
+        choose={t('handover.choose')}
+        more="handover.more"
+        nobody={<p className="hint span-2">{t('handover.alone')}</p>}
+        wide
+        status={false}
+        noteAfter
+      />
+      {leads && (
+        <SuccessorPicker
+          successors={leaders}
           label={t('handover.newLeader')}
           name="successor-leader"
           value={leader}
           onChange={setLeader}
-          options={options(leaderChoices)}
+          choose={t('handover.choose')}
+          more="handover.more"
+          wide
+          status={false}
+          noteAfter
         />
       )}
-      {leads && cut(groupMembers.data)}
       {admin && (
         <SelectField
           label={t('handover.former')}

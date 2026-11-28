@@ -2,23 +2,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { ApiError } from '../../../api/http'
-import {
-  fetchHomeGroups,
-  fetchMembers,
-  replaceLeader,
-  type FormerLeaderStatus,
-} from '../../../api/person'
+import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
 import type { HomeGroupSummary } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
+import { SuccessorPicker, successorRefused, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
 /** The words for a refused change of leader. The server's code decides. */
 function problem(error: unknown): string {
+  const notMember = successorRefused(error, 'admin.error.notMember')
+  if (notMember) return notMember
   if (error instanceof ApiError) {
-    if (error.code === 'successor_not_member') return t('admin.error.notMember')
     if (error.code === 'invalid_choice') return t('admin.error.choice')
     if (error.code === 'status_not_allowed') return t('leader.error.notAllowed')
     if (error.code === 'state_changed') return t('leader.error.changed')
@@ -78,9 +75,12 @@ function GroupRow({
   const [open, setOpen] = useState(false)
   const [successor, setSuccessor] = useState('')
   const [former, setFormer] = useState<FormerLeaderStatus>('provider')
-  const members = useQuery({
-    queryKey: ['members', 1, '', group.id],
-    queryFn: () => fetchMembers(1, undefined, group.id),
+  // The leader is not a choice. The public list gives only their name, so a leader is told apart
+  // from a namesake by their status; the server refuses anything else.
+  const members = useSuccessors({
+    scope: { group: group.id },
+    leaveOut: (m) =>
+      m.full_name === group.leader_name && ['verifier', 'admin', 'owner'].includes(m.status),
     enabled: open,
   })
   const change = useMutation({
@@ -93,13 +93,8 @@ function GroupRow({
       onDone(t('admin.groups.done', { leader: result.leader.name, group: result.group.name }))
     },
   })
-  // The leader is not a choice. The public list gives only their name, so a leader is told apart
-  // from a namesake by their status; the server refuses anything else.
-  const leaderRow = (m: { full_name: string; status: string }) =>
-    m.full_name === group.leader_name && ['verifier', 'admin', 'owner'].includes(m.status)
-  const candidates = (members.data?.items ?? []).filter((m) => !leaderRow(m))
   // What the leader can become depends on who they are: an ADMIN or the OWNER keep their status.
-  const leader = members.data?.items.find(leaderRow)
+  const leader = members.replaced
   const keeps = leader?.status === 'admin' || leader?.status === 'owner'
   const formerOptions: FormerLeaderStatus[] = !leader
     ? ['provider', 'searcher', 'keep']
@@ -129,48 +124,19 @@ function GroupRow({
               {problem(change.error)}
             </Alert>
           )}
-          {members.isPending && (
-            <p role="status" className="muted span-2">
-              {t('loading')}
-            </p>
-          )}
-          {members.isError && (
-            <Alert kind="error">
-              <p>{errorMessage(members.error)}</p>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => void members.refetch()}
-              >
-                {t('common.retry')}
-              </button>
-            </Alert>
-          )}
-          {members.data && members.data.total > members.data.items.length && (
-            <p className="hint span-2">
-              {t('admin.groups.more', {
-                count: members.data.items.length,
-                total: members.data.total,
-              })}
-            </p>
-          )}
-          {members.isPending || members.isError ? null : candidates.length === 0 ? (
-            <p className="muted span-2">{t('admin.groups.nobody')}</p>
-          ) : (
+          <SuccessorPicker
+            successors={members}
+            label={t('admin.groups.successor')}
+            name={`successor-${group.id}`}
+            value={successor}
+            onChange={setSuccessor}
+            choose={t('admin.groups.choose')}
+            more="admin.groups.more"
+            nobody={<p className="muted span-2">{t('admin.groups.nobody')}</p>}
+            wide
+          />
+          {members.query.isSuccess && members.choices.length > 0 && (
             <>
-              <SelectField
-                label={t('admin.groups.successor')}
-                name={`successor-${group.id}`}
-                value={successor}
-                onChange={setSuccessor}
-                options={[
-                  { value: '', label: t('admin.groups.choose') },
-                  ...candidates.map((m) => ({
-                    value: m.id,
-                    label: `${m.full_name} · ${t(`status.${m.status}`)}`,
-                  })),
-                ]}
-              />
               <SelectField
                 label={t('admin.groups.former')}
                 name={`former-${group.id}`}
