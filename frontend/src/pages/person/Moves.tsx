@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
-import { ApiError } from '../../api/http'
 import {
   agreeToMove,
   askToMove,
@@ -16,22 +15,19 @@ import { usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
-import { errorMessage } from '../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, Pager, QueryBoundary, SelectField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
 
-/** What a refused move means. The server's code decides the words. */
-function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'request_open') return t('moves.error.open')
-    if (error.code === 'not_open') return t('moves.error.notOpen')
-    if (error.code === 'already_agreed') return t('moves.error.agreed')
-    if (error.code === 'request_stale') return t('moves.error.stale')
-    if (error.code === 'invalid_choice') return t('moves.error.same')
-    if (error.code === 'leads_a_group') return t('moves.ask.leads')
-  }
-  return errorMessage(error)
+/** Where a move needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  request_open: 'moves.error.open',
+  not_open: 'moves.error.notOpen',
+  already_agreed: 'moves.error.agreed',
+  request_stale: 'moves.error.stale',
+  invalid_choice: 'moves.error.same',
+  leads_a_group: 'moves.ask.leads',
 }
 
 /** Move to another group of the church by agreement: the member asks (which is their own
@@ -110,7 +106,7 @@ function AskForm() {
       )}
       {ask.error && (
         <Alert kind="error" focus>
-          {problem(ask.error)}
+          {errorMessage(ask.error, WORDS)}
         </Alert>
       )}
       <SelectField
@@ -234,7 +230,7 @@ function Row({ move, onDone }: { move: MoveRequest; onDone: (message: string) =>
       )}
       {failure && (
         <Alert kind="error" focus>
-          {problem(failure)}
+          {errorMessage(failure, WORDS)}
         </Alert>
       )}
       {(canAgree || canCancel) && (

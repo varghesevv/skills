@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 
-import { ApiError } from '../../../api/http'
 import {
   cancelChurchInvitation,
   closeChurch,
@@ -17,13 +16,8 @@ import { Confirm, useReturnFocus } from '../../../shared/Confirm'
 import { t } from '../../../i18n'
 import { INVITE_LINK_PREFIX } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
-import { errorMessage } from '../../../shared/errors'
-import {
-  SuccessorPicker,
-  successorOptions,
-  successorRefused,
-  useSuccessors,
-} from '../../../shared/SuccessorPicker'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
+import { SuccessorPicker, successorOptions, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
@@ -32,20 +26,16 @@ export function inviteUrl(token: string): string {
   return `${window.location.origin}${INVITE_LINK_PREFIX}${token}`
 }
 
-/** What a refused action means for the OWNER. The server's code decides the words. */
-function problem(error: unknown): string {
-  const notMember = successorRefused(error, 'owner.error.notMember')
-  if (notMember) return notMember
-  if (error instanceof ApiError) {
-    if (error.code === 'church_name_taken') return t('owner.error.nameTaken')
-    if (error.code === 'invitation_exists') return t('owner.error.invited')
-    if (error.code === 'account_exists') return t('owner.error.account')
-    if (error.code === 'owner_church') return t('owner.error.own')
-    if (error.code === 'state_changed') return t('owner.error.changed')
-    if (error.code === 'invalid_choice') return t('owner.error.adminChoice')
-    if (error.code === 'status_not_allowed') return t('owner.error.notAllowed')
-  }
-  return errorMessage(error)
+/** Where the OWNER's actions need other words than the shared ones. */
+const WORDS: ErrorWords = {
+  church_name_taken: 'owner.error.nameTaken',
+  invitation_exists: 'owner.error.invited',
+  owner_church: 'owner.error.own',
+  account_exists: 'owner.error.account',
+  state_changed: 'owner.error.changed',
+  successor_not_member: 'owner.error.notMember',
+  invalid_choice: 'owner.error.adminChoice',
+  status_not_allowed: 'owner.error.notAllowed',
 }
 
 /** The OWNER's view of every church, with the invitation of a new church's ADMIN and the closing
@@ -111,7 +101,7 @@ function InviteForm() {
       <h2 className="span-2">{t('owner.invite.title')}</h2>
       {invite.error && (
         <Alert kind="error" focus>
-          {problem(invite.error)}
+          {errorMessage(invite.error, WORDS)}
         </Alert>
       )}
       {created && (
@@ -187,7 +177,7 @@ function Invitations() {
           )}
           {cancel.error && (
             <Alert kind="error" focus>
-              {problem(cancel.error)}
+              {errorMessage(cancel.error, WORDS)}
             </Alert>
           )}
           {data.items.length === 0 ? (
@@ -296,7 +286,7 @@ function ChurchRow({ church, onDone }: { church: OwnerChurch; onDone: (message: 
       </p>
       {close.error && (
         <Alert kind="error" focus>
-          {problem(close.error)}
+          {errorMessage(close.error, WORDS)}
         </Alert>
       )}
       {church.open && !own && !confirming && (
@@ -402,7 +392,7 @@ function ReplaceAdmin({
     >
       {replace.error && (
         <Alert kind="error" focus>
-          {problem(replace.error)}
+          {errorMessage(replace.error, WORDS)}
         </Alert>
       )}
       <SuccessorPicker

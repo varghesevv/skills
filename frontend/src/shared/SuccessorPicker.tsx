@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
-import { ApiError } from '../api/http'
 import { fetchMembers } from '../api/person'
 import type { MemberRow } from '../api/types'
 import { t, type StringKey } from '../i18n'
@@ -20,7 +19,8 @@ const isLeftOut = (member: MemberRow, leftOut: LeftOut | undefined) =>
 
 /** Who may be chosen as a successor. This is the one place that decides it, for every screen that
  *  hands a group or a church on: today anyone on the list but the person being replaced. The server
- *  decides in the end, and refuses anyone else in words (see `successorRefused`). */
+ *  decides in the end, and refuses anyone else with the code `successor_not_member`,
+ *  which each screen words through its `ErrorWords`. */
 function mayBeChosen(member: MemberRow, leftOut: LeftOut | undefined): boolean {
   return !isLeftOut(member, leftOut)
 }
@@ -68,12 +68,6 @@ export function useSuccessors({
 }
 
 export type Successors = ReturnType<typeof useSuccessors>
-
-/** The words for a successor the server refuses because they are not a member of the scope.
- *  `null` for any other refusal, which the screen puts in its own words. */
-export function successorRefused(error: unknown, words: StringKey): string | null {
-  return error instanceof ApiError && error.code === 'successor_not_member' ? t(words) : null
-}
 
 /** The choices of a successor list: "choose" first (or what choosing nobody means), then each
  *  member with their status, so two people of the same name can be told apart. */
