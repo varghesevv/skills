@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["frontend/**", ".github/workflows/ci-frontend.yml"]
+    paths: ["frontend/**", "docs/openapi.json", ".github/workflows/ci-frontend.yml"]
 
 permissions:
   contents: read
@@ -29,6 +29,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: API types are current (src/api/schema.gen.ts matches docs/openapi.json)
+        run: npm run api:types -- --check
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck

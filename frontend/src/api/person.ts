@@ -1,47 +1,56 @@
 import { request } from './http'
+import type { components } from './schema.gen'
 import type {
-  AdmitResult,
+  AdminAccepted,
+  AdminChanged,
+  AdminInvitationAccept,
   AdminInvitationInfo,
-  AppliedStatus,
+  AdmitResult,
   ApplicantRow,
-  FlaggedRow,
-  GroupRequest,
-  GroupRequestCreated,
-  Handover,
-  HandoverAccepted,
+  ApplicationUpdate,
+  AppliedStatus,
+  ChurchClosed,
   ChurchInvitation,
   ChurchInvitationCreated,
-  ChurchSummary,
   ContactView,
-  HomeGroupSummary,
-  IdName,
+  FlaggedRow,
+  GroupClosed,
+  GroupRequest,
+  GroupRequestCreated,
+  GroupStarted,
+  Handover,
+  HandoverAccepted,
   InvitationInfo,
-  MoveRequest,
-  OwnerChurch,
+  LeaderChanged,
+  LoginRequest,
   MemberRow,
-  RevokedRow,
-  StatusResult,
+  Moved,
+  MoveRequest,
   NotificationList,
+  OwnerChurch,
   Paged,
   PersonDetail,
   PersonMe,
   PersonStatus,
+  PersonUpdate,
+  RevokedRow,
   SignupBody,
+  SignupResponse,
+  StatusResult,
   TokenResponse,
-  VouchGiven,
+  VouchCreated,
   VouchLinkCreated,
   VouchLinkInfo,
   VouchLinkState,
-  VouchReceived,
 } from './types'
 
 /** One login for every person: no account type is sent (the server's default is the person). */
-export function personLoginRequest(body: { email: string; password: string }) {
+export function personLoginRequest(body: LoginRequest) {
   return request<TokenResponse>('/auth/login', { method: 'POST', body, auth: false })
 }
 
 export function signupRequest(body: SignupBody) {
-  return request<{ id: string; status: 'pending' }>('/auth/signup', {
+  return request<SignupResponse>('/auth/signup', {
     method: 'POST',
     body,
     auth: false,
@@ -49,11 +58,11 @@ export function signupRequest(body: SignupBody) {
 }
 
 export function fetchChurches() {
-  return request<{ items: ChurchSummary[] }>('/churches', { auth: false })
+  return request<components['schemas']['ChurchList']>('/churches', { auth: false })
 }
 
 export function fetchHomeGroups(churchId: string) {
-  return request<{ items: HomeGroupSummary[] }>(`/churches/${churchId}/home-groups`, {
+  return request<components['schemas']['HomeGroupList']>(`/churches/${churchId}/home-groups`, {
     auth: false,
   })
 }
@@ -76,29 +85,20 @@ export function lookupAdminInvitation(token: string) {
   })
 }
 
-export function acceptAdminInvitation(body: {
-  token: string
-  full_name: string
-  mobile_number: string
-  password: string
-  home_group_name: string
-}) {
-  return request<{ id: string; church_id: string; status: string }>('/admin-invitations/accept', {
+export function acceptAdminInvitation(body: AdminInvitationAccept) {
+  return request<AdminAccepted>('/admin-invitations/accept', {
     method: 'POST',
     body,
     auth: false,
   })
 }
 
-export function updateApplication(body: {
-  home_group_id?: string
-  requested_status?: AppliedStatus
-}) {
+export function updateApplication(body: ApplicationUpdate) {
   return request<PersonMe>('/me/application', { method: 'PUT', body })
 }
 
 /** Change one's own name or number; a field left out keeps its value. */
-export function updateMe(body: { full_name?: string; mobile_number?: string }) {
+export function updateMe(body: PersonUpdate) {
   return request<PersonMe>('/me', { method: 'PUT', body })
 }
 
@@ -116,11 +116,11 @@ export function makeVouchLink() {
 }
 
 export function fetchVouchesReceived() {
-  return request<{ items: VouchReceived[] }>('/me/vouches')
+  return request<components['schemas']['VouchReceivedList']>('/me/vouches')
 }
 
 export function fetchVouchesGiven() {
-  return request<{ items: VouchGiven[] }>('/me/vouches-given')
+  return request<components['schemas']['VouchGivenList']>('/me/vouches-given')
 }
 
 /** The token travels in the body, never in the address. */
@@ -129,7 +129,7 @@ export function lookupVouchLink(token: string) {
 }
 
 export function vouchThroughLink(token: string) {
-  return request<{ id: string }>('/vouch-links/vouch', { method: 'POST', body: { token } })
+  return request<VouchCreated>('/vouch-links/vouch', { method: 'POST', body: { token } })
 }
 
 export function withdrawVouch(id: string) {
@@ -230,7 +230,7 @@ export function askForGroup(groupName: string, successorId?: string) {
 }
 
 export function approveGroupRequest(id: string, successorId?: string) {
-  return request<{ group: IdName }>(`/group-requests/${id}/approve`, {
+  return request<GroupStarted>(`/group-requests/${id}/approve`, {
     method: 'POST',
     body: successorId ? { successor_id: successorId } : {},
   })
@@ -284,24 +284,16 @@ export function cancelChurchInvitation(id: string) {
 
 /** Closes the church, its groups and its members' accounts together; kept for the history. */
 export function closeChurch(id: string) {
-  return request<{ id: string; name: string; closed_groups: number; closed_accounts: number }>(
-    `/owner/churches/${id}/close`,
-    { method: 'POST' },
-  )
+  return request<ChurchClosed>(`/owner/churches/${id}/close`, { method: 'POST' })
 }
 
 // ---- the handover of the OWNER role ----
 
 export function fetchHandover() {
-  return request<{ request: Handover | null }>('/owner/handover')
+  return request<components['schemas']['HandoverCurrent']>('/owner/handover')
 }
 
-export type HandoverBody = {
-  new_owner_id: string
-  successor_admin_id?: string
-  successor_leader_id?: string
-  former_owner_status: 'provider' | 'searcher'
-}
+export type HandoverBody = components['schemas']['HandoverPropose']
 
 export function proposeHandover(body: HandoverBody) {
   return request<Handover>('/owner/handover', { method: 'POST', body })
@@ -322,11 +314,7 @@ export function replaceAdmin(
   formerAdminStatus: 'provider' | 'searcher',
   groupSuccessorId?: string,
 ) {
-  return request<{
-    church: { id: string; name: string }
-    admin: { id: string; name: string }
-    former_admin_keeps_leading: boolean
-  }>(`/churches/${churchId}/admin`, {
+  return request<AdminChanged>(`/churches/${churchId}/admin`, {
     method: 'PUT',
     body: {
       successor_id: successorId,
@@ -344,7 +332,7 @@ export function fetchContactViews(page: number, filter: { viewerId?: string; per
   return request<Paged<ContactView>>(`/owner/contact-views?${paging(page)}${extra}`)
 }
 
-export type FormerLeaderStatus = 'provider' | 'searcher' | 'keep'
+export type FormerLeaderStatus = components['schemas']['LeaderChange']['former_leader_status']
 
 /** Replace the leader of a group, or hand on one's own, with a member of it. */
 export function replaceLeader(
@@ -352,13 +340,10 @@ export function replaceLeader(
   successorId: string,
   formerLeaderStatus: FormerLeaderStatus,
 ) {
-  return request<{ group: { id: string; name: string }; leader: { id: string; name: string } }>(
-    `/home-groups/${groupId}/leader`,
-    {
-      method: 'PUT',
-      body: { successor_id: successorId, former_leader_status: formerLeaderStatus },
-    },
-  )
+  return request<LeaderChanged>(`/home-groups/${groupId}/leader`, {
+    method: 'PUT',
+    body: { successor_id: successorId, former_leader_status: formerLeaderStatus },
+  })
 }
 
 /** The leader closes their own group, being its last member, by joining another one. */
@@ -367,11 +352,7 @@ export function closeGroup(
   moveToGroupId: string,
   formerLeaderStatus: FormerLeaderStatus,
 ) {
-  return request<{
-    closed_group: { id: string; name: string }
-    joined_group: { id: string; name: string }
-    status: PersonStatus
-  }>(`/home-groups/${groupId}/close`, {
+  return request<GroupClosed>(`/home-groups/${groupId}/close`, {
     method: 'POST',
     body: { move_to_group_id: moveToGroupId, former_leader_status: formerLeaderStatus },
   })
@@ -379,10 +360,10 @@ export function closeGroup(
 
 /** An ADMIN or the OWNER move an admitted member to another open group of the church. */
 export function movePerson(id: string, homeGroupId: string) {
-  return request<{
-    person: { id: string; name: string }
-    home_group: { id: string; name: string }
-  }>(`/verifier/people/${id}/move`, { method: 'POST', body: { home_group_id: homeGroupId } })
+  return request<Moved>(`/verifier/people/${id}/move`, {
+    method: 'POST',
+    body: { home_group_id: homeGroupId },
+  })
 }
 
 /** A searcher asks to become a provider; they stay a searcher while they collect vouches. */
@@ -390,12 +371,12 @@ export function applyForProvider() {
   return request<PersonMe>('/me/apply-provider', { method: 'POST' })
 }
 
-export type GroupInvitationCreated = { id: string; token: string; expires_at: string }
-export type GroupInvitationRow = { id: string; created_at: string; expires_at: string }
+export type GroupInvitationCreated = components['schemas']['GroupInvitationCreated']
+export type GroupInvitationRow = components['schemas']['GroupInvitationSummary']
 
 /** The links of the leader's group that still work (never their tokens). */
 export function fetchGroupInvitations() {
-  return request<{ items: GroupInvitationRow[] }>('/verifier/group-invitations')
+  return request<components['schemas']['GroupInvitationList']>('/verifier/group-invitations')
 }
 
 /** Makes a link; its token comes back once and is not kept anywhere. */

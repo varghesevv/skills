@@ -1,6 +1,7 @@
 // The signed-in provider's own pages (profile, skills, time away, ratings); searching for
 // providers is in providers.ts. The API paths keep their older name (/freelancers/...).
 import { request } from './http'
+import type { components } from './schema.gen'
 import type {
   ProviderLabel,
   ProviderProfile,
@@ -24,7 +25,7 @@ export const listLabels = () => request<LabelOut[]>('/labels')
 export const replaceLabels = (labels: LabelSelection[]) =>
   request<ProviderLabel[]>('/freelancers/me/labels', { method: 'PUT', body: { labels } })
 
-export type Period = { unavailable_from: string; unavailable_to: string }
+export type Period = components['schemas']['UnavailabilityIn']
 
 export const listUnavailability = () => request<Unavailability[]>('/freelancers/me/unavailability')
 

@@ -369,6 +369,7 @@ make be-install             # uv sync: installs Python libraries
 make be-test                # starts the database, then runs pytest
 make be-check               # lint, format check and type check
 make openapi                # rewrite docs/openapi.json after you change an endpoint or a schema
+make api-types              # then regenerate the web app's API types from it (frontend/src/api/schema.gen.ts)
 ```
 
 On a host without `docker compose` (for example a development container that shares the host's Docker daemon), use the helper. It starts a throw-away PostgreSQL 16 with a random password for this run only, runs `pytest` (extra arguments are passed on) and removes the container on exit:

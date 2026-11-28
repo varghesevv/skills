@@ -1,5 +1,12 @@
 import { request, requestFile } from './http'
-import type { Page, ReportData, ReportInfo, ReportRun, ReportSchedule } from './types'
+import type {
+  Page,
+  ReportData,
+  ReportInfo,
+  ReportRun,
+  ReportSchedule,
+  ScheduleUpdate,
+} from './types'
 
 export const RUNS_PAGE_SIZE = 10
 
@@ -50,5 +57,5 @@ export const downloadRunFile = (id: string, format: 'csv' | 'html') =>
 
 export const listSchedules = () => request<ReportSchedule[]>('/reports/schedules')
 
-export const updateSchedule = (name: string, body: Omit<ReportSchedule, 'report_name'>) =>
+export const updateSchedule = (name: string, body: ScheduleUpdate) =>
   request<ReportSchedule>(`/reports/schedules/${name}`, { method: 'PUT', body })

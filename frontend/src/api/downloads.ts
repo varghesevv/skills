@@ -1,18 +1,10 @@
 import { request, requestFile } from './http'
+import type { components } from './schema.gen'
 
-export type DownloadItem = {
-  platform: string
-  version: string
-  build: number
-  released_at: string
-  size_bytes: number
-  sha256: string
-  notes: string
-  filename: string
-}
+export type DownloadItem = components['schemas']['DownloadOut']
 
 /** The published test builds of the Android app, newest first (any signed-in person). */
-export const listDownloads = () => request<{ items: DownloadItem[] }>('/app/downloads')
+export const listDownloads = () => request<components['schemas']['DownloadList']>('/app/downloads')
 
 /** One build, fetched with the bearer token: there is no public address for a file. */
 export const fetchBuild = (item: DownloadItem) =>

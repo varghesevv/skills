@@ -1,4 +1,5 @@
 import { request } from './http'
+import type { components } from './schema.gen'
 import type {
   ProviderPublic,
   GivenRating,
@@ -21,7 +22,7 @@ export const getProvider = (id: string) => request<ProviderPublic>(`/freelancers
 export const revealMobile = (providerId: string, body: RevealRequest) =>
   request<RevealedMobile>(`/freelancers/${providerId}/reveal-mobile`, { method: 'POST', body })
 
-export type RatingBody = { rating: number; comment: string | null }
+export type RatingBody = components['schemas']['RatingUpdate']
 
 export const createRating = (providerId: string, body: RatingBody) =>
   request<GivenRating>('/ratings', {
