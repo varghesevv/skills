@@ -39,8 +39,15 @@ export function useSuccessors({
   // The same keys as the members list, so a change anywhere (`['members']`) reloads these too.
   const church = 'church' in scope ? scope.church : undefined
   const group = 'group' in scope ? scope.group : undefined
+  // A scope that is not known yet gets a key of its own outside `['members']`. Coalescing it
+  // to `''` would share the key of the whole members list, whose cached rows a disabled query
+  // still returns.
   const query = useQuery({
-    queryKey: church ? ['members', 1, '', '', church] : ['members', 1, '', group ?? ''],
+    queryKey: church
+      ? ['members', 1, '', '', church]
+      : group
+        ? ['members', 1, '', group]
+        : ['successors', 'no-scope'],
     queryFn: () =>
       church ? fetchMembers(1, undefined, undefined, church) : fetchMembers(1, undefined, group),
     enabled: enabled && (church !== undefined || group !== undefined),

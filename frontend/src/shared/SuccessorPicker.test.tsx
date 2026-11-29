@@ -61,8 +61,10 @@ function Harness({
   )
 }
 
-function show(children: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+function show(
+  children: ReactNode,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return render(<QueryClientProvider client={client}>{children}</QueryClientProvider>)
 }
 
@@ -116,6 +118,19 @@ describe('the choice of a successor', () => {
     const api = mockApi({})
     show(<Harness scope={{ group: undefined }} />)
     expect(api.calls).toHaveLength(0)
+  })
+
+  it('offers nobody from the whole members list while the group is not known', () => {
+    mockApi({})
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    // The cache of the members of the caller's whole scope, as the group requests screen leaves it.
+    client.setQueryData(['members', 1, '', ''], {
+      items: [row('p1', 'Lena Leader'), row('p2', 'Pia Provider')],
+      total: 2,
+    })
+    show(<Harness scope={{ group: undefined }} />, client)
+    expect(screen.queryByText('Pia Provider (searcher)', { exact: false })).toBeNull()
+    expect(screen.queryByLabelText('New leader')).toBeNull()
   })
 
   it('says so when there is nobody but the person being replaced', async () => {
