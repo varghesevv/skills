@@ -133,6 +133,40 @@ describe('the OWNER revokes an ADMIN', () => {
     })
   })
 
+  it('asks no group successor of an ADMIN without a group, even when the members list is cached', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(
+      makeMe(),
+      owner({
+        'GET /verifier/people/p1': () => json(200, detail({ home_group: null })),
+        'PUT /verifier/people/p1/status': () =>
+          json(200, {
+            id: 'p1',
+            status: 'revoked',
+            home_group_id: null,
+            flagged_for_recheck: false,
+          }),
+      }),
+    )
+    const { queryClient } = renderApp('/member/people/p1')
+    // The whole members list, as the group requests screen leaves it in the cache.
+    queryClient.setQueryData(['members', 1, '', ''], {
+      items: [member('m1', 'Mia Member'), member('m2', 'Max Member', 'searcher')],
+      total: 2,
+    })
+    await open(user)
+    await user.selectOptions(await screen.findByLabelText(/^New admin of Hope Church/i), 'm1')
+    expect(screen.queryByLabelText(/^Leads the .* of Ada Admin/)).toBeNull()
+    const confirm = screen.getByRole('button', { name: 'Yes, revoke' })
+    expect(confirm).toBeEnabled()
+    await user.click(confirm)
+    await screen.findByText('Ada Admin was revoked.')
+    expect(api.calls.find((c) => c.key === 'PUT /verifier/people/p1/status')?.body).toEqual({
+      to: 'revoked',
+      successor_id: 'm1',
+    })
+  })
+
   it('says to close the church when nobody else is in it, and keeps the button off', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
