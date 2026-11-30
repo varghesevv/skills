@@ -1,12 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { ApiError } from '../../../api/http'
-import { fetchMembers, revokePerson } from '../../../api/person'
+import { revokePerson } from '../../../api/person'
 import type { PersonDetail } from '../../../api/types'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
-import { errorMessage } from '../../../shared/errors'
-import { Alert, SelectField } from '../../../shared/ui'
+import {
+  SuccessorPicker,
+  SuccessorsFailed,
+  SuccessorsLoading,
+  successorRefused,
+  useSuccessors,
+} from '../../../shared/SuccessorPicker'
+import { Alert } from '../../../shared/ui'
 import { t } from '../../../i18n'
 import { leaderProblem } from './problems'
 import { REVOCATION_KEYS } from './refreshKeys'
@@ -14,11 +20,10 @@ import type { Change } from './StatusControls'
 
 /** What a refused revocation of an ADMIN means. The server's code decides the words. */
 function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'successor_required') return t('revokeAdmin.error.needChoice')
-    if (error.code === 'successor_not_member') return t('revokeAdmin.error.member')
+  if (error instanceof ApiError && error.code === 'successor_required') {
+    return t('revokeAdmin.error.needChoice')
   }
-  return leaderProblem(error)
+  return successorRefused(error, 'revokeAdmin.error.member') ?? leaderProblem(error)
 }
 
 /** The OWNER revokes the ADMIN of a church. The church needs a new ADMIN from its members in the
@@ -37,16 +42,18 @@ export default function RevokeAdmin({
   const opener = useReturnFocus<HTMLButtonElement>(confirming)
   const [successor, setSuccessor] = useState('')
   const [groupSuccessor, setGroupSuccessor] = useState('')
-  const churchMembers = useQuery({
-    queryKey: ['members', 1, '', '', person.church.id],
-    queryFn: () => fetchMembers(1, undefined, undefined, person.church.id),
+  const inChurch = useSuccessors({
+    scope: { church: person.church.id },
+    leaveOut: person.id,
     enabled: confirming,
   })
-  const groupMembers = useQuery({
-    queryKey: ['members', 1, '', person.home_group?.id ?? ''],
-    queryFn: () => fetchMembers(1, undefined, person.home_group?.id),
-    enabled: confirming && !!person.home_group,
+  const inGroup = useSuccessors({
+    scope: { group: person.home_group?.id },
+    leaveOut: person.id,
+    enabled: confirming,
   })
+  const churchMembers = inChurch.query
+  const groupMembers = inGroup.query
   const revoke = useMutation({
     mutationFn: () => revokePerson(person.id, successor, groupSuccessor || undefined),
     onSuccess: async () => {
@@ -66,24 +73,12 @@ export default function RevokeAdmin({
     setGroupSuccessor('')
     setConfirming(false)
   }
-  const inChurch = (churchMembers.data?.items ?? []).filter((m) => m.id !== person.id)
-  const inGroup = (groupMembers.data?.items ?? []).filter((m) => m.id !== person.id)
   const loading = churchMembers.isPending || (!!person.home_group && groupMembers.isPending)
   const failed = churchMembers.isError ? churchMembers : groupMembers.isError ? groupMembers : null
-  const nobodyInChurch = churchMembers.isSuccess && inChurch.length === 0
-  const needsGroup = inGroup.length > 0
+  const nobodyInChurch = churchMembers.isSuccess && inChurch.choices.length === 0
+  const needsGroup = inGroup.choices.length > 0
   const ready =
     !loading && !failed && !nobodyInChurch && !!successor && (!needsGroup || !!groupSuccessor)
-  const options = (rows: typeof inChurch) => [
-    { value: '', label: t('revokeAdmin.choose') },
-    ...rows.map((m) => ({ value: m.id, label: `${m.full_name} · ${t(`status.${m.status}`)}` })),
-  ]
-  const cut = (data: { total: number; items: unknown[] } | undefined) =>
-    data && data.total > data.items.length ? (
-      <p className="hint">
-        {t('revokeAdmin.more', { count: data.items.length, total: data.total })}
-      </p>
-    ) : null
 
   return (
     <div className="span-2">
@@ -118,54 +113,39 @@ export default function RevokeAdmin({
               {problem(revoke.error)}
             </Alert>
           )}
-          {loading && (
-            <p role="status" className="muted">
-              {t('loading')}
-            </p>
-          )}
+          {loading && <SuccessorsLoading />}
           {failed && (
-            <Alert kind="error">
-              <p>{errorMessage(failed.error)}</p>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => {
-                  void churchMembers.refetch()
-                  if (person.home_group) void groupMembers.refetch()
-                }}
-              >
-                {t('common.retry')}
-              </button>
-            </Alert>
+            <SuccessorsFailed
+              error={failed.error}
+              onRetry={() => {
+                void churchMembers.refetch()
+                if (person.home_group) void groupMembers.refetch()
+              }}
+            />
           )}
-          {nobodyInChurch && <p className="hint">{t('revokeAdmin.noMembers')}</p>}
-          {churchMembers.isSuccess && inChurch.length > 0 && (
-            <>
-              {cut(churchMembers.data)}
-              <SelectField
-                label={t('revokeAdmin.successor', { church: person.church.name })}
-                name="revoke-admin-successor"
-                value={successor}
-                onChange={setSuccessor}
-                options={options(inChurch)}
-              />
-            </>
-          )}
-          {groupMembers.isSuccess && !needsGroup && (
-            <p className="hint">{t('revokeAdmin.groupAlone')}</p>
-          )}
-          {groupMembers.isSuccess && needsGroup && (
-            <>
-              {cut(groupMembers.data)}
-              <SelectField
-                label={t('revokeAdmin.group', { name })}
-                name="revoke-admin-group"
-                value={groupSuccessor}
-                onChange={setGroupSuccessor}
-                options={options(inGroup)}
-              />
-            </>
-          )}
+          {/* Loading and failing are said once above, for both lists. */}
+          <SuccessorPicker
+            successors={inChurch}
+            label={t('revokeAdmin.successor', { church: person.church.name })}
+            name="revoke-admin-successor"
+            value={successor}
+            onChange={setSuccessor}
+            choose={t('revokeAdmin.choose')}
+            more="revokeAdmin.more"
+            nobody={<p className="hint">{t('revokeAdmin.noMembers')}</p>}
+            status={false}
+          />
+          <SuccessorPicker
+            successors={inGroup}
+            label={t('revokeAdmin.group', { name })}
+            name="revoke-admin-group"
+            value={groupSuccessor}
+            onChange={setGroupSuccessor}
+            choose={t('revokeAdmin.choose')}
+            more="revokeAdmin.more"
+            nobody={<p className="hint">{t('revokeAdmin.groupAlone')}</p>}
+            status={false}
+          />
         </Confirm>
       )}
     </div>
