@@ -4,12 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { useState, type ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 
-import { ApiError } from '../api/http'
 import { t } from '../i18n'
 import { apiError, json, mockApi } from '../testUtils'
 import {
   SuccessorPicker,
-  successorRefused,
   useSuccessors,
   type LeftOut,
   type SuccessorScope,
@@ -209,23 +207,5 @@ describe('loading and failing', () => {
     expect(await screen.findByText('List: error')).toBeVisible()
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.queryByLabelText('New leader')).toBeNull()
-  })
-})
-
-describe('the words for a refused successor', () => {
-  const refusal = (code: string) => new ApiError(422, code, 'server message')
-
-  it('puts "not a member" in the words the screen gives', () => {
-    expect(successorRefused(refusal('successor_not_member'), 'admin.error.notMember')).toBe(
-      t('admin.error.notMember'),
-    )
-    expect(successorRefused(refusal('successor_not_member'), 'handover.error.member')).toBe(
-      t('handover.error.member'),
-    )
-  })
-
-  it('leaves any other refusal to the screen', () => {
-    expect(successorRefused(refusal('state_changed'), 'admin.error.notMember')).toBeNull()
-    expect(successorRefused(new Error('offline'), 'admin.error.notMember')).toBeNull()
   })
 })

@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { fetchMe } from '../../../api/auth'
-import { ApiError } from '../../../api/http'
 import {
   acceptHandover,
   cancelHandover,
@@ -16,14 +15,13 @@ import { useAuth, usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { PERSON_HOME } from '../../../portals/config'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
-import { errorMessage } from '../../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { setFlash } from '../../../shared/flash'
 import {
   CutNote,
   SuccessorPicker,
   SuccessorsFailed,
   SuccessorsLoading,
-  successorRefused,
   useSuccessors,
 } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
@@ -33,18 +31,14 @@ import { leadsOwnGroup } from '../leads'
 /** The role word of the status the outgoing OWNER becomes (provider or searcher). */
 const statusWord = (status: string): string => t(`status.${status as 'provider'}`)
 
-/** What a refused handover action means. The server's code decides the words. */
-function problem(error: unknown): string {
-  const notMember = successorRefused(error, 'handover.error.member')
-  if (notMember) return notMember
-  if (error instanceof ApiError) {
-    if (error.code === 'handover_open') return t('handover.error.open')
-    if (error.code === 'invalid_choice') return t('handover.error.choice')
-    if (error.code === 'successor_required') return t('handover.error.successor')
-    if (error.code === 'state_changed') return t('handover.error.changed')
-    if (error.code === 'not_open') return t('handover.error.decided')
-  }
-  return errorMessage(error)
+/** Where a handover needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  handover_open: 'handover.error.open',
+  invalid_choice: 'handover.error.choice',
+  successor_required: 'handover.error.successor',
+  successor_not_member: 'handover.error.member',
+  state_changed: 'handover.error.changed',
+  not_open: 'handover.error.decided',
 }
 
 /** The handover of the OWNER role: the OWNER proposes it to the ADMIN of another church, who
@@ -159,7 +153,7 @@ function Waiting({
       </ul>
       {failure && (
         <Alert kind="error" focus>
-          {problem(failure)}
+          {errorMessage(failure, WORDS)}
         </Alert>
       )}
       {!confirming ? (
@@ -274,7 +268,7 @@ function Propose({ onNotice }: { onNotice: (message: string) => void }) {
     >
       {propose.error && (
         <Alert kind="error" focus>
-          {problem(propose.error)}
+          {errorMessage(propose.error, WORDS)}
         </Alert>
       )}
       <SelectField

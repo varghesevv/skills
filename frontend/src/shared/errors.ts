@@ -1,82 +1,125 @@
 import { ApiError } from '../api/http'
-import { t } from '../i18n'
+import { t, type StringKey } from '../i18n'
 import type { FieldErrors } from './validation'
 
-/** A message safe to show a person. Never includes anything they typed. */
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    switch (error.code) {
-      case 'invalid_credentials':
-        return t('error.invalidCredentials')
-      case 'organisation_pending':
-        return t('error.organisationPending')
-      case 'organisation_rejected':
-        return t('error.organisationRejected')
-      case 'too_many_attempts':
-        return t('error.tooManyAttempts', {
-          minutes: Math.max(1, Math.ceil((error.retryAfter ?? 60) / 60)),
-        })
-      case 'account_exists':
-        return t('error.accountExists')
-      case 'invalid_choice':
-        return t('error.invalidChoice')
-      case 'account_revoked':
-        return t('error.accountRevoked')
-      case 'not_pending':
-        return t('error.notPending')
-      case 'invalid_password':
-        return t('error.invalidPassword')
-      case 'rate_limited':
-        return t('error.rateLimited', {
-          minutes: Math.max(1, Math.ceil((error.retryAfter ?? 60) / 60)),
-        })
-      case 'email_taken':
-        return t('error.emailTaken')
-      case 'invalid_reset_token':
-        return t('error.invalidResetToken')
-      case 'reveal_limit_reached':
-        return t('error.revealLimit', {
-          minutes: Math.max(1, Math.ceil((error.retryAfter ?? 60) / 60)),
-        })
-      case 'network_error':
-        return t('error.network')
-      case 'service_unavailable':
-        return t('error.unavailable')
-      case 'validation_error':
-        return t('error.fixFields')
-      case 'unavailability_overlaps':
-        return t('error.overlap')
-      case 'unknown_label':
-      case 'invalid_level':
-      case 'duplicate_label':
-      case 'level_not_selectable':
-        return t('error.labelProblem')
-      case 'not_found':
-        return t('error.notFound')
-      case 'vouch_not_pending':
-        return t('error.vouchDecided')
-      case 'organisation_not_approved':
-        return t('error.orgNotApproved')
-      case 'already_vouched':
-        return t('error.alreadyVouched')
-      case 'invalid_schedule':
-        return t('error.invalidSchedule')
-      case 'report_error':
-      case 'report_window':
-        return t('error.reportWindow')
-      case 'label_exists':
-        return t('error.labelExists')
-      case 'forbidden':
-        return t('error.forbidden')
-      case 'already_rated':
-        return t('error.alreadyRated')
-      case 'currency_required':
-        return t('error.currencyRequired')
-      case 'availability_range':
-        return t('error.availabilityRange')
-    }
-  }
-  return t('error.generic')
+/**
+ * The words for each code the server answers with: the one place to change an error message.
+ * Every code of docs/specification/04-api.md has an entry (errors.test.ts reads that list), so a
+ * new code cannot ship without words. A screen whose context needs other words for a code passes
+ * an override to errorMessage instead of keeping a function of its own.
+ *
+ * The codes of the church trust model have only screen words: each screen that can meet one
+ * passes its words, and anywhere else the code shows the generic message (`error.generic`).
+ */
+const MESSAGES = {
+  // Sign in, accounts and passwords.
+  invalid_credentials: 'error.invalidCredentials',
+  too_many_attempts: 'error.tooManyAttempts',
+  rate_limited: 'error.rateLimited',
+  account_exists: 'error.accountExists',
+  email_taken: 'error.emailTaken',
+  invalid_password: 'error.invalidPassword', // secret-scan:allow (a message key)
+  invalid_reset_token: 'error.invalidResetToken', // secret-scan:allow (a message key)
+  account_revoked: 'error.accountRevoked',
+  not_admitted: 'error.generic',
+
+  // The older organisation model; the server may still answer with these.
+  organisation_pending: 'error.organisationPending',
+  organisation_rejected: 'error.organisationRejected',
+  organisation_not_approved: 'error.orgNotApproved',
+  vouch_not_pending: 'error.vouchDecided',
+
+  // Joining, vouching and admitting.
+  invalid_choice: 'error.invalidChoice',
+  not_pending: 'error.notPending',
+  not_applying: 'error.generic',
+  not_searcher: 'error.generic',
+  already_vouched: 'error.alreadyVouched',
+  cannot_vouch_self: 'error.generic',
+  not_enough_vouches: 'error.generic',
+
+  // Statuses a leader sets.
+  status_not_allowed: 'error.generic',
+  already_revoked: 'error.generic',
+  not_revoked: 'error.generic',
+  not_flagged: 'error.generic',
+  successor_required: 'error.generic',
+  successor_not_member: 'error.generic',
+  state_changed: 'error.generic',
+  leads_a_group: 'error.generic',
+  leads_a_church: 'error.generic',
+
+  // Churches, home groups, requests, moves and handovers.
+  church_closed: 'error.generic',
+  church_name_taken: 'error.generic',
+  invitation_exists: 'error.generic',
+  owner_church: 'error.generic',
+  group_name_taken: 'error.generic',
+  group_not_empty: 'error.generic',
+  no_home_group: 'error.generic',
+  request_open: 'error.generic',
+  not_open: 'error.generic',
+  requester_unavailable: 'error.generic',
+  already_agreed: 'error.generic',
+  request_stale: 'error.generic',
+  move_not_agreed: 'error.generic',
+  handover_open: 'error.generic',
+
+  // Providers, labels, ratings and reveals.
+  reveal_limit_reached: 'error.revealLimit',
+  unavailability_overlaps: 'error.overlap',
+  availability_range: 'error.availabilityRange',
+  currency_required: 'error.currencyRequired',
+  unknown_label: 'error.labelProblem',
+  invalid_level: 'error.labelProblem',
+  duplicate_label: 'error.labelProblem',
+  level_not_selectable: 'error.labelProblem',
+  label_exists: 'error.labelExists',
+  already_rated: 'error.alreadyRated',
+
+  // Reports.
+  invalid_schedule: 'error.invalidSchedule',
+  report_error: 'error.reportWindow',
+  report_window: 'error.reportWindow',
+
+  // Any screen.
+  validation_error: 'error.fixFields',
+  not_found: 'error.notFound',
+  // Answered as not_found by the server, so existence is not revealed.
+  not_in_scope: 'error.generic',
+  forbidden: 'error.forbidden',
+  // Set by the client itself when the request never got an answer.
+  network_error: 'error.network',
+  service_unavailable: 'error.unavailable',
+} as const satisfies Record<string, StringKey>
+
+/** A code the server answers with that the table has words for. */
+export type ErrorCode = keyof typeof MESSAGES
+
+/** Words a screen uses instead of the table's, for the codes it names. */
+export type ErrorWords = Partial<Record<ErrorCode, StringKey>>
+
+/** Whether the table has words for a code; tests use it to check the API's list. */
+export function hasWords(code: string): boolean {
+  return Object.hasOwn(MESSAGES, code)
+}
+
+/**
+ * A message safe to show a person. Never includes anything they typed. A screen passes `words`
+ * where its context needs other words for a code, and `params` for any placeholder those words
+ * have beyond {minutes}. A code the table does not know gets the generic message.
+ */
+export function errorMessage(
+  error: unknown,
+  words: ErrorWords = {},
+  params: Record<string, string | number> = {},
+): string {
+  if (!(error instanceof ApiError) || !hasWords(error.code)) return t('error.generic')
+  const code = error.code as ErrorCode
+  const key = words[code] ?? MESSAGES[code]
+  // Rate limits say when to try again; the other words have no {minutes} and ignore it.
+  const minutes = Math.max(1, Math.ceil((error.retryAfter ?? 60) / 60))
+  return t(key, { minutes, ...params })
 }
 
 /** Field-level messages from a 422 response, keyed by API field name. */

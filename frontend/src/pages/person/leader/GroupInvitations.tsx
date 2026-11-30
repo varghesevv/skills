@@ -11,7 +11,7 @@ import { ApiError } from '../../../api/http'
 import { t } from '../../../i18n'
 import { JOIN_LINK_PREFIX } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
-import { errorMessage } from '../../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { Alert, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
@@ -23,11 +23,12 @@ export function joinUrl(token: string): string {
   return `${window.location.origin}${JOIN_LINK_PREFIX}${token}`
 }
 
-function problem(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'no_home_group') {
-    return t('invitations.error.noGroup')
-  }
-  return errorMessage(error)
+/** Where the invitations need other words than the shared ones. */
+const WORDS: ErrorWords = { no_home_group: 'invitations.error.noGroup' }
+
+/** Whether the list failed because the person leads no group: that answer replaces the list. */
+function leadsNoGroup(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'no_home_group'
 }
 
 /** The leader makes links to their group, sees the ones that work, and ends one. */
@@ -85,7 +86,7 @@ export default function GroupInvitations() {
         <p className="lead">{t('invitations.lead')}</p>
         {failure && (
           <Alert kind="error" focus>
-            {problem(failure)}
+            {errorMessage(failure, WORDS)}
           </Alert>
         )}
         {ended && !failure && (
@@ -123,8 +124,8 @@ export default function GroupInvitations() {
           </button>
         </div>
         <h2>{t('invitations.list')}</h2>
-        {list.isError && problem(list.error) === t('invitations.error.noGroup') ? (
-          <Alert kind="error">{problem(list.error)}</Alert>
+        {list.isError && leadsNoGroup(list.error) ? (
+          <Alert kind="error">{errorMessage(list.error, WORDS)}</Alert>
         ) : (
           <QueryBoundary query={list}>
             {(data) =>

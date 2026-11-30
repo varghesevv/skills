@@ -1,26 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { ApiError } from '../../../api/http'
 import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
 import type { HomeGroupSummary } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
-import { errorMessage } from '../../../shared/errors'
-import { SuccessorPicker, successorRefused, useSuccessors } from '../../../shared/SuccessorPicker'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
+import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
-/** The words for a refused change of leader. The server's code decides. */
-function problem(error: unknown): string {
-  const notMember = successorRefused(error, 'admin.error.notMember')
-  if (notMember) return notMember
-  if (error instanceof ApiError) {
-    if (error.code === 'invalid_choice') return t('admin.error.choice')
-    if (error.code === 'status_not_allowed') return t('leader.error.notAllowed')
-    if (error.code === 'state_changed') return t('leader.error.changed')
-  }
-  return errorMessage(error)
+/** Where a change of leader needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  successor_not_member: 'admin.error.notMember',
+  invalid_choice: 'admin.error.choice',
+  status_not_allowed: 'leader.error.notAllowed',
+  state_changed: 'leader.error.changed',
 }
 
 /** The open groups of the ADMIN's church (the OWNER's own church), each with a way to choose who
@@ -121,7 +116,7 @@ function GroupRow({
         >
           {change.error && (
             <Alert kind="error" focus>
-              {problem(change.error)}
+              {errorMessage(change.error, WORDS)}
             </Alert>
           )}
           <SuccessorPicker

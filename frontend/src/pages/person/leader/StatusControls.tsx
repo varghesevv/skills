@@ -10,13 +10,13 @@ import {
 import type { PersonDetail } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
-import { ApiError } from '../../../api/http'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
-import { SuccessorPicker, successorRefused, useSuccessors } from '../../../shared/SuccessorPicker'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
+import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, SelectField } from '../../../shared/ui'
+import { LEADER_WORDS } from './leaderWords'
 import { REVOCATION_KEYS } from './refreshKeys'
 import RevokeAdmin from './RevokeAdmin'
-import { leaderProblem } from './problems'
 
 /** What the page shows of a person after a change: the answer of the server, applied in place. */
 export type Change = Partial<
@@ -25,12 +25,11 @@ export type Change = Partial<
 
 const LEADS = ['verifier', 'admin', 'owner']
 
-/** The words for a refused status change; a VERIFIER's revocation has two of its own. */
-function revokeProblem(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'successor_required') {
-    return t('leader.revoke.needSuccessor')
-  }
-  return successorRefused(error, 'admin.error.notMember') ?? leaderProblem(error)
+/** The words for a refused status change; a VERIFIER's revocation needs its own for two codes. */
+const WORDS: ErrorWords = {
+  ...LEADER_WORDS,
+  successor_required: 'leader.revoke.needSuccessor',
+  successor_not_member: 'admin.error.notMember',
 }
 
 /** Revoke (after asking), reinstate a revoked person into a group of their church, or confirm a
@@ -117,7 +116,7 @@ export default function StatusControls({
     <div className="form-grid">
       {failure && (
         <Alert kind="error" focus>
-          {revokeProblem(failure)}
+          {errorMessage(failure, WORDS)}
         </Alert>
       )}
 

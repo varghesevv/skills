@@ -1,29 +1,27 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { ApiError } from '../../../api/http'
 import { revokePerson } from '../../../api/person'
 import type { PersonDetail } from '../../../api/types'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
+import { Alert } from '../../../shared/ui'
 import {
   SuccessorPicker,
   SuccessorsFailed,
   SuccessorsLoading,
-  successorRefused,
   useSuccessors,
 } from '../../../shared/SuccessorPicker'
-import { Alert } from '../../../shared/ui'
 import { t } from '../../../i18n'
-import { leaderProblem } from './problems'
+import { LEADER_WORDS } from './leaderWords'
 import { REVOCATION_KEYS } from './refreshKeys'
 import type { Change } from './StatusControls'
 
-/** What a refused revocation of an ADMIN means. The server's code decides the words. */
-function problem(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'successor_required') {
-    return t('revokeAdmin.error.needChoice')
-  }
-  return successorRefused(error, 'revokeAdmin.error.member') ?? leaderProblem(error)
+/** Where revoking an ADMIN needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  ...LEADER_WORDS,
+  successor_required: 'revokeAdmin.error.needChoice',
+  successor_not_member: 'revokeAdmin.error.member',
 }
 
 /** The OWNER revokes the ADMIN of a church. The church needs a new ADMIN from its members in the
@@ -84,7 +82,7 @@ export default function RevokeAdmin({
     <div className="span-2">
       {revoke.error && !confirming && (
         <Alert kind="error" focus>
-          {problem(revoke.error)}
+          {errorMessage(revoke.error, WORDS)}
         </Alert>
       )}
       {!confirming ? (
@@ -110,7 +108,7 @@ export default function RevokeAdmin({
         >
           {revoke.error && (
             <Alert kind="error" focus>
-              {problem(revoke.error)}
+              {errorMessage(revoke.error, WORDS)}
             </Alert>
           )}
           {loading && <SuccessorsLoading />}
