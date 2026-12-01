@@ -32,7 +32,7 @@ function asMember(routes: Parameters<typeof signedInAs>[1] = {}, status: string 
 }
 
 describe('search', () => {
-  it('lists freelancers with rate, rating and skills', async () => {
+  it('lists providers with rate, rating and skills', async () => {
     asMember({ [DEFAULT_SEARCH]: () => json(200, page([makeResult()])) })
     renderApp('/member/search')
     const link = await screen.findByRole('link', { name: 'Anita Sharma' })
@@ -222,7 +222,7 @@ describe('search', () => {
   })
 })
 
-describe('freelancer detail', () => {
+describe('provider detail', () => {
   const ratings = `GET /freelancers/${PERSON_ID}/ratings?page=1&page_size=10`
   const emptyRatings = () => json(200, { items: [], total: 0, page: 1, page_size: 10 })
   const detail = `GET /freelancers/${PERSON_ID}`
@@ -309,7 +309,7 @@ describe('freelancer detail', () => {
     expect(api.count('POST /ratings')).toBe(0)
   })
 
-  it('explains when the freelancer was already rated', async () => {
+  it('explains when the provider was already rated', async () => {
     const user = ui()
     asMember({
       [detail]: () => json(200, makePerson()),
@@ -322,7 +322,7 @@ describe('freelancer detail', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('already rated')
   })
 
-  it('shows an error with a retry when the freelancer cannot be found', async () => {
+  it('shows an error with a retry when the provider cannot be found', async () => {
     asMember({ [detail]: () => apiError(404, 'not_found') })
     renderApp(`/member/providers/${PERSON_ID}`)
     expect(await screen.findByRole('alert')).toHaveTextContent('no longer exists')
@@ -341,7 +341,7 @@ describe('ratings I gave', () => {
     updated_at: '2026-10-21T10:00:00Z',
   })
 
-  it('lists ratings with the freelancer name and a link to change them', async () => {
+  it('lists ratings with the provider name and a link to change them', async () => {
     asMember({
       'GET /workhosts/me/ratings?page=1&page_size=10': () =>
         json(200, page([item('r1', 'Anita Sharma'), item('r2', null)], 2)),

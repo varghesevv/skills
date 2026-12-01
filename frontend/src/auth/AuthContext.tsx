@@ -52,9 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       let user: PersonMe | null = null
       if (getRefreshToken() && (await refreshSession())) {
         try {
-          const me = await fetchMe()
-          // A token of an account of the older kind opens nothing here.
-          user = me.user_type === 'person' ? me : null
+          user = await fetchMe()
         } catch {
           user = null
         }
@@ -74,7 +72,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTokens(tokens.access_token, tokens.refresh_token)
     try {
       const user = await fetchMe()
-      if (user.user_type !== 'person') throw new Error('Expected a person')
       setState({ status: 'authenticated', user })
       return user
     } catch (error) {

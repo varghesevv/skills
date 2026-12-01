@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { PersonStatus } from '../api/types'
-import { json, makeMe, makePerson, renderApp, signedInAs } from '../testUtils'
+import { json, makePerson, renderApp, signedInAs } from '../testUtils'
 import { atLeast, navFor } from './nav'
 
 // docs/design-system.md, section 2.2: what each status sees in the top bar.
@@ -74,7 +74,7 @@ const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 2 }),
 }
 const as = (status: PersonStatus) =>
-  signedInAs(makeMe(), { ...quiet, 'GET /me': () => json(200, makePerson({ status })) })
+  signedInAs(undefined, { ...quiet, 'GET /me': () => json(200, makePerson({ status })) })
 
 describe('the top bar', () => {
   afterEach(() => vi.unstubAllGlobals())

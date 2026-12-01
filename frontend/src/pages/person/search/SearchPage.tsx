@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { listLabels } from '../../../api/freelancer'
+import { listLabels } from '../../../api/provider'
 import { fetchChurches, fetchHomeGroups } from '../../../api/person'
 import { SEARCH_PAGE_SIZE, searchProviders } from '../../../api/providers'
 import { usePerson } from '../../../auth/AuthContext'

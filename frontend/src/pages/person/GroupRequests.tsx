@@ -95,8 +95,7 @@ function AskForm({ decides }: { decides: boolean }) {
         setDone(t('groupRequests.started', { name: result.group.name }))
         // The group exists now: a failure to refresh who I am must not look like a failed start.
         try {
-          const me = await fetchMe()
-          if (me.user_type === 'person') setPerson(me)
+          setPerson(await fetchMe())
         } catch {
           /* the next page load shows the new group */
         }

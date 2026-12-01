@@ -7,7 +7,6 @@ import {
   PASSWORD,
   apiError,
   json,
-  makeMe,
   makePerson,
   mockApi,
   renderApp,
@@ -107,7 +106,6 @@ describe('sign in', () => {
     await waitFor(() => expect(api.count('POST /auth/forgot-password')).toBe(1))
     expect(api.last('POST /auth/forgot-password')?.body).toEqual({
       email: 'n@example.com',
-      user_type: 'person',
     })
   })
 })
@@ -277,7 +275,7 @@ describe('sign up with an invitation link', () => {
 
 describe('the home of a person by status', () => {
   it('shows an applicant where they applied and the vouches so far', async () => {
-    signedInAs(makeMe(), { 'GET /me': () => json(200, makePerson({ vouch_count: 1 })) })
+    signedInAs(undefined, { 'GET /me': () => json(200, makePerson({ vouch_count: 1 })) })
     renderApp('/member')
     expect(await screen.findByRole('heading', { name: 'Your application' })).toBeVisible()
     expect(screen.getByText('Grace Church')).toBeVisible()
@@ -287,7 +285,7 @@ describe('the home of a person by status', () => {
   })
 
   it('shows a revoked person that they have no access, and nothing else', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'revoked', home_group: null, leader: null })),
     })
     renderApp('/member')
@@ -296,7 +294,7 @@ describe('the home of a person by status', () => {
   })
 
   it('welcomes an admitted person with their status', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'provider', full_name: 'Pia Provider' })),
     })
     renderApp('/member')
@@ -327,7 +325,7 @@ describe('change of choice and leaving', () => {
 
   it('moves an applicant to another group and shows the new leader', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, makePerson()),
       'PUT /me/application': () =>
@@ -356,7 +354,7 @@ describe('change of choice and leaving', () => {
 
   it('changes only what they apply for', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, makePerson()),
       'PUT /me/application': () => json(200, makePerson({ requested_status: 'provider' })),
@@ -372,7 +370,7 @@ describe('change of choice and leaving', () => {
 
   it('does not let them save a new church without choosing one of its groups', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), { ...routes, 'GET /me': () => json(200, makePerson()) })
+    signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
     renderApp('/member')
     await screen.findByRole('heading', { name: 'Your application' })
     await user.selectOptions(await screen.findByLabelText('Another organisation'), 'church-2')
@@ -386,7 +384,7 @@ describe('change of choice and leaving', () => {
 
   it('says when the application was decided in the meantime', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, makePerson()),
       'PUT /me/application': () => apiError(409, 'not_pending'),
@@ -400,7 +398,7 @@ describe('change of choice and leaving', () => {
 
   it('closes the account after the password is asked again, then signs out', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, makePerson()),
       'DELETE /me': () => json(204),
@@ -420,7 +418,7 @@ describe('change of choice and leaving', () => {
 
   it('stays signed in and says so when the password is wrong', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, makePerson()),
       'DELETE /me': () => apiError(403, 'invalid_password'),
@@ -436,7 +434,7 @@ describe('change of choice and leaving', () => {
 
   it('does not call the server without a password', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), { ...routes, 'GET /me': () => json(200, makePerson()) })
+    const api = signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
     renderApp('/member')
     await screen.findByRole('heading', { name: 'Your application' })
     await user.click(screen.getByRole('button', { name: 'I want to leave' }))
@@ -455,7 +453,7 @@ describe('change of choice: loading, empty and error states', () => {
   it('says so when the churches cannot be loaded, and offers to try again', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...vouching,
       ...VOUCHING_QUIET,
       'GET /me': () => json(200, makePerson()),
@@ -473,7 +471,7 @@ describe('change of choice: loading, empty and error states', () => {
 
   it('says when another church has no home group to join', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...vouching,
       'GET /me': () => json(200, makePerson()),
       'GET /churches': () => json(200, CHURCHES),
@@ -503,7 +501,7 @@ describe('leaving: focus and cancelling', () => {
 
   it('moves focus to the confirmation and gives it back when cancelled', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), { ...routes, 'GET /me': () => json(200, makePerson()) })
+    const api = signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
     renderApp('/member')
     await screen.findByRole('heading', { name: 'Your application' })
     await user.click(screen.getByRole('button', { name: 'I want to leave' }))

@@ -1,22 +1,10 @@
 // Shapes of the API responses used by the shell. Keep in step with docs/specification/04-api.md.
 
-export type UserType = 'freelancer' | 'workhost' | 'organisation' | 'admin'
 export type TokenResponse = {
   access_token: string
   refresh_token: string
   token_type: string
   expires_in: number
-}
-
-export type Me = {
-  id: string
-  user_type: UserType
-  email: string
-  mobile_number: string
-  full_name: string | null
-  org_name: string | null
-  approval_status: string | null
-  created_at: string
 }
 
 export type PersonStatus =
@@ -26,7 +14,6 @@ export type IdName = { id: string; name: string }
 
 /** GET /me for a person of the church trust model (docs/specification/04-api.md). */
 export type PersonMe = {
-  user_type: 'person'
   id: string
   full_name: string
   email: string
@@ -40,8 +27,6 @@ export type PersonMe = {
   flagged_for_recheck: boolean
   vouch_count: number
 }
-
-export type AnyMe = Me | PersonMe
 
 // ---- vouching and notifications (docs/specification/04-api.md) ----
 
@@ -93,7 +78,7 @@ export type SignupBody = {
   invitation_token?: string
 }
 
-// ---- freelancer portal (docs/specification/04-api.md) ----
+// ---- the provider pages (docs/specification/04-api.md) ----
 
 export type Page<T> = { items: T[]; total: number; page: number; page_size: number }
 
@@ -106,9 +91,9 @@ export type LabelOut = {
   is_active: boolean
 }
 
-export type FreelancerLabel = { label: LabelOut; level: LabelOut | null }
+export type ProviderLabel = { label: LabelOut; level: LabelOut | null }
 
-export type FreelancerProfile = {
+export type ProviderProfile = {
   id: string
   full_name: string | null
   email: string
@@ -119,7 +104,7 @@ export type FreelancerProfile = {
   rate_per_hour: number | null
   rate_currency: string | null
   is_rate_negotiable: boolean
-  labels: FreelancerLabel[]
+  labels: ProviderLabel[]
   created_at: string
 }
 
@@ -140,7 +125,7 @@ export type Unavailability = { id: string; unavailable_from: string; unavailable
 
 export type PublicRating = { rating: number; comment: string | null; rated_on: string }
 
-// ---- work host portal ----
+// ---- the search pages ----
 
 export type SearchResult = {
   id: string
@@ -171,7 +156,7 @@ export type GivenRating = {
   updated_at: string | null
 }
 
-export type FreelancerPublic = {
+export type ProviderPublic = {
   id: string
   full_name: string | null
   whatsapp_availability: boolean
@@ -180,7 +165,7 @@ export type FreelancerPublic = {
   rate_per_hour: number | null
   rate_currency: string | null
   is_rate_negotiable: boolean
-  labels: FreelancerLabel[]
+  labels: ProviderLabel[]
   average_rating: number | null
   rating_count: number
   church: IdName

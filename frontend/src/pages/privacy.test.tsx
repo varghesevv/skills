@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { json, makeMe, makePerson, renderApp, signedInAs } from '../testUtils'
+import { json, makePerson, renderApp, signedInAs } from '../testUtils'
 
 describe('the privacy statement', () => {
   it('is open to a visitor who is not signed in', async () => {
@@ -50,7 +50,7 @@ describe('the privacy statement', () => {
     const visitor = renderApp('/')
     expect(await screen.findByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
     visitor.unmount()
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'searcher' })),
       'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
     })

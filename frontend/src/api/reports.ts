@@ -4,7 +4,7 @@ import type { Page, ReportData, ReportInfo, ReportRun, ReportSchedule } from './
 export const RUNS_PAGE_SIZE = 10
 
 export type ReportWindow = { from: string; to: string }
-/** Extra report filters by API name (user_type, skill, currency, min_ratings, org_id). */
+/** Extra report filters by API name (status, skill, currency, min_ratings, church_id). */
 export type ReportFilters = Record<string, string>
 
 export const listReports = () => request<ReportInfo[]>('/reports')

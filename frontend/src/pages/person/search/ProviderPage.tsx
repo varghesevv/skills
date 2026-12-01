@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 
-import type { FreelancerPublic, LabelType } from '../../../api/types'
+import type { ProviderPublic, LabelType } from '../../../api/types'
 import { createRating, getProvider, updateRating } from '../../../api/providers'
 import { usePerson } from '../../../auth/AuthContext'
 import { t, type StringKey } from '../../../i18n'
@@ -17,7 +17,7 @@ import { GIVEN_KEY } from './RatingsGiven'
 import { formatRate } from './format'
 import RevealMobile from './RevealMobile'
 
-const detailKey = (id: string) => ['freelancer-public', id] as const
+const detailKey = (id: string) => ['provider-public', id] as const
 
 const OTHER_GROUPS: readonly { type: LabelType; title: StringKey }[] = [
   { type: 'language', title: 'labels.language' },
@@ -30,7 +30,7 @@ const SCORES = Array.from({ length: 10 }, (_, index) => {
   return { value, label: value }
 })
 
-function RatingForm({ person }: { person: FreelancerPublic }) {
+function RatingForm({ person }: { person: ProviderPublic }) {
   const queryClient = useQueryClient()
   const existing = person.my_rating
   const [score, setScore] = useState(existing ? String(existing.rating) : '')
@@ -108,7 +108,7 @@ function RatingForm({ person }: { person: FreelancerPublic }) {
   )
 }
 
-function Profile({ person, own }: { person: FreelancerPublic; own: boolean }) {
+function Profile({ person, own }: { person: ProviderPublic; own: boolean }) {
   const skills = person.labels.filter((item) => item.label.label_type === 'skill')
   return (
     <div className="stack">
@@ -158,8 +158,8 @@ function Profile({ person, own }: { person: FreelancerPublic; own: boolean }) {
               <dt>{t('detail.mobile')}</dt>
               <dd>
                 <RevealMobile
-                  freelancerId={person.id}
-                  freelancerName={person.full_name ?? t('search.noName')}
+                  providerId={person.id}
+                  providerName={person.full_name ?? t('search.noName')}
                   source="detail"
                 />
               </dd>
@@ -249,7 +249,7 @@ export default function ProviderPage() {
               <div className="stack">
                 {person.id !== me.id && <RatingForm key={person.id} person={person} />}
                 <h2>{t('detail.ratings')}</h2>
-                <RatingsList freelancerId={person.id} />
+                <RatingsList providerId={person.id} />
               </div>
             </div>
           </>

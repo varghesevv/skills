@@ -1,4 +1,4 @@
-import type { FreelancerProfile, LabelOut } from '../../../api/types'
+import type { ProviderProfile, LabelOut } from '../../../api/types'
 
 export const ME_ID = '11111111-1111-1111-1111-111111111111'
 
@@ -20,7 +20,7 @@ export const WEEKENDS = label('tm1', 'weekends', 'timing')
 
 export const ALL_LABELS: LabelOut[] = [PLUMBING, CARPENTRY, BASIC, HALF, EIGHTY, ENGLISH, WEEKENDS]
 
-export function makeProfile(overrides: Partial<FreelancerProfile> = {}): FreelancerProfile {
+export function makeProfile(overrides: Partial<ProviderProfile> = {}): ProviderProfile {
   return {
     id: ME_ID,
     full_name: 'Fatima Khan',

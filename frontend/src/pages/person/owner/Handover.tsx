@@ -111,8 +111,7 @@ function Waiting({
       )
       let me = null
       try {
-        const fresh = await fetchMe()
-        if (fresh.user_type === 'person') me = fresh
+        me = await fetchMe()
       } catch {
         /* the next page load shows it */
       }

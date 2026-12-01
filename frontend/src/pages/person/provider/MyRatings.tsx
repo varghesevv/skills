@@ -12,7 +12,7 @@ export default function MyRatings() {
       <div className="card">
         <h1>{t('ratings.title')}</h1>
         <p className="lead">{t('ratings.lead')}</p>
-        <RatingsList freelancerId={person.id} />
+        <RatingsList providerId={person.id} />
       </div>
     </div>
   )

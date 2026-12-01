@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, mockApi, renderApp, signedInAs } from '../../testUtils'
+import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../../testUtils'
 
 const LIST = 'GET /move-requests?limit=50&offset=0'
 const GROUPS = 'GET /churches/church-1/home-groups'
@@ -37,7 +37,7 @@ const MOVE = {
 describe('asking to move', () => {
   it('sends the chosen group and says the leaders were asked', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as('provider'),
       [LIST]: () => json(200, { items: [], total: 0 }),
       'POST /move-requests': () => json(201, MOVE),
@@ -54,7 +54,7 @@ describe('asking to move', () => {
   })
 
   it('keeps the button off until a group is chosen', async () => {
-    signedInAs(makeMe(), { ...as('provider'), [LIST]: () => json(200, { items: [], total: 0 }) })
+    signedInAs(undefined, { ...as('provider'), [LIST]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/moves')
     expect(await screen.findByRole('button', { name: 'Ask to move' })).toBeDisabled()
   })
@@ -65,7 +65,7 @@ describe('asking to move', () => {
     ['leads_a_group', 409, /hands the .* on before moving/],
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [LIST]: () => json(200, { items: [], total: 0 }),
       'POST /move-requests': () => apiError(status, code),
@@ -78,14 +78,14 @@ describe('asking to move', () => {
   })
 
   it('offers no form to a leader, and says to ask the ADMIN', async () => {
-    signedInAs(makeMe(), { ...lead(), [LIST]: () => json(200, { items: [], total: 0 }) })
+    signedInAs(undefined, { ...lead(), [LIST]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/moves')
     expect(await screen.findByText(/hands the .* on before moving/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Ask to move' })).toBeNull()
   })
 
   it('says when there is no other group', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [GROUPS]: () =>
         json(200, { items: [{ id: 'group-1', name: 'Riverside', leader_name: 'L' }] }),
@@ -96,7 +96,7 @@ describe('asking to move', () => {
   })
 
   it('sends a pending applicant home and a signed-out visitor to sign in', async () => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as('pending'),
       [LIST]: () => json(200, { items: [], total: 0 }),
     })
@@ -111,14 +111,14 @@ describe('asking to move', () => {
   })
 
   it('is linked from the home of a member and the leader menu', async () => {
-    signedInAs(makeMe(), as('provider'))
+    signedInAs(undefined, as('provider'))
     const { unmount } = renderApp('/member')
     expect(await screen.findByRole('link', { name: /^Move to another/ })).toHaveAttribute(
       'href',
       '/member/moves',
     )
     unmount()
-    signedInAs(makeMe(), lead())
+    signedInAs(undefined, lead())
     renderApp('/member')
     expect(await screen.findByRole('link', { name: 'Moves' })).toHaveAttribute(
       'href',
@@ -131,7 +131,7 @@ describe('the groups of the church', () => {
   it('shows a loading line, then an error with a retry when they cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [GROUPS]: () => (++attempts === 1 ? apiError(503, 'service_unavailable') : TWO()),
       [LIST]: () => json(200, { items: [], total: 0 }),
@@ -142,7 +142,7 @@ describe('the groups of the church', () => {
   })
 
   it('says it is loading while the groups are on their way', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [GROUPS]: () => new Promise(() => {}) as never,
       [LIST]: () => json(200, { items: [], total: 0 }),
@@ -161,7 +161,7 @@ describe('the moves that concern me', () => {
 
   it('shows who agreed, and gives the member only a cancel', async () => {
     const api = signedInAs(
-      makeMe(),
+      undefined,
       withMoves(as('provider', { id: 'p7', full_name: 'Sam Searcher' }), [MOVE]) as never,
     )
     renderApp('/member/moves')
@@ -179,7 +179,7 @@ describe('the moves that concern me', () => {
   it('lets the leader of the group they leave agree, and says they moved on the last one', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       withMoves(
         {
           ...lead(),
@@ -203,7 +203,7 @@ describe('the moves that concern me', () => {
 
   it('offers no agree to a leader who agreed already, or to one of neither group', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       withMoves(lead(), [
         { ...MOVE, agreed: { person: true, from_leader: true, to_leader: false } },
       ]) as never,
@@ -214,7 +214,7 @@ describe('the moves that concern me', () => {
     expect(screen.getByRole('button', { name: /^Cancel the move/ })).toBeVisible()
     unmount()
     signedInAs(
-      makeMe(),
+      undefined,
       withMoves(lead(), [
         { ...MOVE, from_group: { id: 'g8', name: 'North' }, to_group: { id: 'g9', name: 'South' } },
       ]) as never,
@@ -230,7 +230,7 @@ describe('the moves that concern me', () => {
   ])('puts %s of an agreement in words', async (code, words) => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withMoves({ ...lead(), 'POST /move-requests/m1/agree': () => apiError(409, code) }) as never,
     )
     renderApp('/member/moves')
@@ -243,7 +243,7 @@ describe('the moves that concern me', () => {
   it('shows only the latest error: a failed agree is cleared by a cancel', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withMoves({
         ...lead(),
         'POST /move-requests/m1/agree': () => apiError(409, 'request_stale'),
@@ -263,7 +263,7 @@ describe('the moves that concern me', () => {
   it('cancels a move', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       withMoves({
         ...as('provider', { id: 'p7', full_name: 'Sam Searcher' }),
         'POST /move-requests/m1/cancel': () => json(200, { ...MOVE, state: 'cancelled' }),
@@ -278,7 +278,7 @@ describe('the moves that concern me', () => {
   it('shows decided moves without buttons, and the refusal of a late agree', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withMoves({ ...lead(), 'POST /move-requests/m1/agree': () => apiError(409, 'not_open') }, [
         MOVE,
         { ...MOVE, id: 'm2', state: 'completed' },
@@ -297,7 +297,7 @@ describe('the moves that concern me', () => {
   it('shows an error with a retry when the list cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [LIST]: () =>
         ++attempts === 1
@@ -312,7 +312,7 @@ describe('the moves that concern me', () => {
 
 describe('notifications about moves', () => {
   it('reads each kind in words', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'provider' })),
       [NOTES]: () =>
         json(200, {

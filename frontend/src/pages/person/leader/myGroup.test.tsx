@@ -2,15 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import {
-  apiError,
-  json,
-  makeMe,
-  makePerson,
-  mockApi,
-  renderApp,
-  signedInAs,
-} from '../../../testUtils'
+import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../../../testUtils'
 
 const GROUPS = 'GET /churches/church-1/home-groups'
 const quiet = {
@@ -46,7 +38,7 @@ describe('close my group', () => {
   it('asks first, closes it, and shows the outcome on the home of the person they became', async () => {
     const user = userEvent.setup({ delay: null })
     let closed = false
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...lead('verifier', () =>
         closed
           ? makePerson({ status: 'searcher', home_group: { id: 'g2', name: 'Harbour' } })
@@ -83,7 +75,7 @@ describe('close my group', () => {
 
   it('moves focus into the question, and back to the button when it is dropped', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), lead())
+    signedInAs(undefined, lead())
     renderApp('/member/group')
     await screen.findByRole('option', { name: 'Harbour' })
     await user.selectOptions(screen.getByLabelText('Join'), 'g2')
@@ -95,7 +87,7 @@ describe('close my group', () => {
 
   it('can be cancelled at the question', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), lead())
+    const api = signedInAs(undefined, lead())
     renderApp('/member/group')
     await screen.findByRole('option', { name: 'Harbour' })
     await user.selectOptions(screen.getByLabelText('Join'), 'g2')
@@ -107,7 +99,7 @@ describe('close my group', () => {
 
   it('keeps their status when they are an ADMIN, with no choice of what they become', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...lead('admin'),
       'POST /home-groups/group-1/close': () => json(200, { ...CLOSED, status: 'admin' }),
     })
@@ -130,7 +122,7 @@ describe('close my group', () => {
     ['state_changed', 409, /changed meanwhile/],
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...lead(),
       'POST /home-groups/group-1/close': () => apiError(status, code),
     })
@@ -143,7 +135,7 @@ describe('close my group', () => {
   })
 
   it('says when there is no other group to join', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...lead(),
       [GROUPS]: () =>
         json(200, { items: [{ id: 'group-1', name: 'Riverside', leader_name: 'L' }] }),
@@ -155,7 +147,7 @@ describe('close my group', () => {
   it('shows an error with a retry when the groups cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...lead(),
       [GROUPS]: () => (++attempts === 1 ? apiError(503, 'service_unavailable') : TWO()),
     })
@@ -165,7 +157,7 @@ describe('close my group', () => {
   })
 
   it('sends a provider home and a visitor to sign in, and the leader menu links to it', async () => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: 'provider' })),
       [GROUPS]: TWO,
@@ -179,7 +171,7 @@ describe('close my group', () => {
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()
     expect(out.count(GROUPS)).toBe(0)
     second.unmount()
-    signedInAs(makeMe(), lead())
+    signedInAs(undefined, lead())
     renderApp('/member')
     expect(await screen.findByRole('link', { name: /^My (?!ratings|account)/ })).toHaveAttribute(
       'href',
@@ -188,12 +180,16 @@ describe('close my group', () => {
   })
 
   it('tells an ADMIN who does not lead their group that they cannot close it', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...quiet,
       'GET /me': () =>
         json(
           200,
-          makePerson({ status: 'admin', full_name: 'Ada Admin', leader: { name: 'Lena Leader' } }),
+          makePerson({
+            status: 'admin',
+            full_name: 'Ada Admin',
+            leader: { name: 'Lena Leader' },
+          }),
         ),
       [GROUPS]: TWO,
     })

@@ -1,5 +1,5 @@
 import { request } from './http'
-import type { AnyMe } from './types'
+import type { PersonMe } from './types'
 
 export function logoutRequest(refreshToken: string) {
   return request<void>('/auth/logout', {
@@ -9,7 +9,7 @@ export function logoutRequest(refreshToken: string) {
   })
 }
 
-export function forgotPasswordRequest(body: { email: string; user_type: 'person' }) {
+export function forgotPasswordRequest(body: { email: string }) {
   return request<{ status: string }>('/auth/forgot-password', {
     method: 'POST',
     body,
@@ -22,5 +22,5 @@ export function resetPasswordRequest(body: { token: string; new_password: string
 }
 
 export function fetchMe() {
-  return request<AnyMe>('/me')
+  return request<PersonMe>('/me')
 }

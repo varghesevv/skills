@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../testUtils'
 
 const LIST = 'GET /group-requests?limit=50&offset=0'
 const OWN_MEMBERS = 'GET /verifier/members?limit=50&offset=0&home_group_id=group-1'
@@ -30,7 +30,7 @@ describe('a member asks for a home group', () => {
   it('sends the name, tells them it waits, and lists their own request', async () => {
     const user = userEvent.setup({ delay: null })
     let asked = false
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as('provider'),
       [LIST]: () => json(200, { items: asked ? [REQUEST] : [], total: asked ? 1 : 0 }),
       'POST /group-requests': () => {
@@ -52,7 +52,7 @@ describe('a member asks for a home group', () => {
 
   it('keeps the button off for a name that is too short', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), { ...as('provider'), [LIST]: () => json(200, { items: [], total: 0 }) })
+    signedInAs(undefined, { ...as('provider'), [LIST]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'H')
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
@@ -63,7 +63,7 @@ describe('a member asks for a home group', () => {
     ['request_open', /already have a request waiting/],
   ])('puts %s in words', async (code, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [LIST]: () => json(200, { items: [], total: 0 }),
       'POST /group-requests': () => apiError(409, code),
@@ -75,14 +75,14 @@ describe('a member asks for a home group', () => {
   })
 
   it.each(['pending', 'revoked'])('sends a %s person home', async (status) => {
-    const api = signedInAs(makeMe(), as(status))
+    const api = signedInAs(undefined, as(status))
     renderApp('/member/group-requests')
     await waitFor(() => expect(screen.queryByLabelText(/^Name of the/)).toBeNull())
     expect(api.count(LIST)).toBe(0)
   })
 
   it('is linked from the home of an admitted member', async () => {
-    signedInAs(makeMe(), as('provider'))
+    signedInAs(undefined, as('provider'))
     renderApp('/member')
     expect(await screen.findByRole('link', { name: /^Start a/ })).toHaveAttribute(
       'href',
@@ -100,7 +100,7 @@ describe('an ADMIN decides', () => {
   it('approves a request and reloads the list', async () => {
     const user = userEvent.setup({ delay: null })
     let decided = false
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...admin(),
       [LIST]: () => json(200, decided ? { items: [], total: 0 } : { items: [REQUEST], total: 1 }),
       'POST /group-requests/r1/approve': () => {
@@ -118,7 +118,7 @@ describe('an ADMIN decides', () => {
 
   it('declines a request', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...admin(),
       'POST /group-requests/r1/decline': () => json(204),
     })
@@ -140,7 +140,7 @@ describe('an ADMIN decides', () => {
 
   it('asks who leads the requester’s group from that group’s members, and needs a choice', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as('admin'),
       [LIST]: () => json(200, { items: [LEADING], total: 1 }),
       [GROUP_MEMBERS]: () =>
@@ -170,7 +170,7 @@ describe('an ADMIN decides', () => {
 
   it('lets the requester’s group close when they are alone in it', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as('admin'),
       [LIST]: () => json(200, { items: [LEADING], total: 1 }),
       [GROUP_MEMBERS]: () =>
@@ -186,7 +186,7 @@ describe('an ADMIN decides', () => {
   })
 
   it('names the church of each request to the OWNER', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('owner'),
       [LIST]: () =>
         json(200, {
@@ -204,7 +204,7 @@ describe('an ADMIN decides', () => {
 
   it('says so when the request was decided meanwhile, or the name is taken', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...admin(),
       'POST /group-requests/r1/approve': () => apiError(409, 'not_open'),
     })
@@ -216,7 +216,7 @@ describe('an ADMIN decides', () => {
   it('starts a group at once, and refreshes who they are', async () => {
     const user = userEvent.setup({ delay: null })
     let me = makePerson({ status: 'admin' })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, me),
       [LIST]: () => json(200, { items: [], total: 0 }),
@@ -244,7 +244,7 @@ describe('more refusals and failures', () => {
       ['successor_required', /Choose who leads the .* you lead now/],
       ['requester_unavailable', /no longer in the/],
     ] as const) {
-      signedInAs(makeMe(), {
+      signedInAs(undefined, {
         ...as('admin'),
         [LIST]: () => json(200, { items: [REQUEST], total: 1 }),
         'POST /group-requests/r1/approve': () => apiError(409, code),
@@ -258,7 +258,7 @@ describe('more refusals and failures', () => {
 
   it('offers the ADMIN’s own group members as successors, needs one, and sends the choice', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () =>
         json(200, makePerson({ status: 'admin', leader: { name: 'Nadia Applicant' } })),
@@ -309,7 +309,7 @@ describe('more refusals and failures', () => {
 
   it('asks no successor of an ADMIN who does not lead the group they belong to', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: 'admin', leader: { name: 'Lena Leader' } })),
       [LIST]: () => json(200, { items: [], total: 0 }),
@@ -333,7 +333,7 @@ describe('more refusals and failures', () => {
   it('keeps Approve off and offers a retry when the group’s members cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('admin'),
       [LIST]: () => json(200, { items: [{ ...REQUEST, requester_leads_a_group: true }], total: 1 }),
       [GROUP_MEMBERS]: () =>
@@ -364,7 +364,7 @@ describe('more refusals and failures', () => {
   it('still says the group was started when refreshing who they are fails', async () => {
     const user = userEvent.setup({ delay: null })
     let started = false
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...quiet,
       'GET /me': () =>
         started
@@ -388,7 +388,7 @@ describe('more refusals and failures', () => {
   })
 
   it('shows an error when the list cannot be loaded', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...as('provider'),
       [LIST]: () => apiError(503, 'service_unavailable'),
     })
@@ -399,7 +399,7 @@ describe('more refusals and failures', () => {
 
 describe('notifications about group requests', () => {
   it('reads each kind in words', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'provider' })),
       [NOTES]: () =>
         json(200, {
