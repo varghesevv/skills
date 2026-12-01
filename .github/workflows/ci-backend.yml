@@ -1,10 +1,10 @@
 name: ci-backend
 
+# Pull requests only. The branch must be up to date with main before it merges, and these
+# checks run on the pull request merged into main, so a second run after the merge would
+# test the same code again. Nothing after the merge waits for this workflow.
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
 
 permissions:
   contents: read
