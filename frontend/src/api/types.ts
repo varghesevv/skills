@@ -4,7 +4,7 @@
 // own types (unions the server sends as plain strings, generic pages, and shapes the contract
 // does not describe) are written here by hand.
 
-import type { components } from './schema.gen'
+import type { components, operations } from './schema.gen'
 
 type Schemas = components['schemas']
 
@@ -170,5 +170,9 @@ export type Moved = Schemas['Moved']
 export type ScheduleUpdate = Schemas['ScheduleUpdate']
 export type LabelCreate = Schemas['LabelCreate']
 export type LabelUpdate = Schemas['LabelUpdate']
+export type ForgotPasswordRequest = Schemas['ForgotPasswordRequest']
+/** The 202 body of POST /auth/forgot-password: an inline schema, so it has no name of its own. */
+export type ForgotPasswordAccepted =
+  operations['forgot_password_api_v1_auth_forgot_password_post']['responses'][202]['content']['application/json']
 export type ResetPasswordRequest = Schemas['ResetPasswordRequest']
 export type LoginRequest = Schemas['LoginRequest']

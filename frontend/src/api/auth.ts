@@ -1,5 +1,10 @@
 import { request } from './http'
-import type { PersonMe, ResetPasswordRequest } from './types'
+import type {
+  ForgotPasswordAccepted,
+  ForgotPasswordRequest,
+  PersonMe,
+  ResetPasswordRequest,
+} from './types'
 
 export function logoutRequest(refreshToken: string) {
   return request<void>('/auth/logout', {
@@ -9,8 +14,8 @@ export function logoutRequest(refreshToken: string) {
   })
 }
 
-export function forgotPasswordRequest(body: { email: string }) {
-  return request<{ status: string }>('/auth/forgot-password', {
+export function forgotPasswordRequest(body: ForgotPasswordRequest) {
+  return request<ForgotPasswordAccepted>('/auth/forgot-password', {
     method: 'POST',
     body,
     auth: false,
