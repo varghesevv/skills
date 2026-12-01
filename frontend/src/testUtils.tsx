@@ -37,6 +37,7 @@ export function tokens(label = '1') {
 
 export function makePerson(overrides: Partial<PersonMe> = {}): PersonMe {
   return {
+    user_type: 'person',
     id: '22222222-2222-2222-2222-222222222222',
     full_name: 'Nadia Applicant',
     email: 'n@example.com',

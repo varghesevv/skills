@@ -1,197 +1,97 @@
-// Shapes of the API responses used by the shell. Keep in step with docs/specification/04-api.md.
+// Names for the shapes of the API's requests and responses. The shapes themselves come from
+// schema.gen.ts, generated from docs/openapi.json (`npm run api:types`, ADR-0005), so a field the
+// server renames, removes or retypes fails the type check where a screen uses it. Only the web app's
+// own types (unions the server sends as plain strings, generic pages, and shapes the contract
+// does not describe) are written here by hand.
 
-export type TokenResponse = {
-  access_token: string
-  refresh_token: string
-  token_type: string
-  expires_in: number
-}
+import type { components, operations } from './schema.gen'
+
+type Schemas = components['schemas']
+
+/**
+ * A schema type with some of its fields narrowed to the web app's own unions. The server
+ * declares these fields as plain strings; the screens rely on the values it actually sends.
+ * Each narrowed field must exist in the schema with a wider type, so a field the server renames
+ * or removes still fails the type check.
+ */
+type Narrow<T, N extends { [K in keyof N]: K extends keyof T ? T[K] : never }> = Omit<T, keyof N> &
+  N
+
+// ---- statuses: the contract sends a person's status as a plain string ----
 
 export type PersonStatus =
   'revoked' | 'pending' | 'searcher' | 'provider' | 'verifier' | 'admin' | 'owner'
-export type AppliedStatus = 'searcher' | 'provider'
-export type IdName = { id: string; name: string }
+// The statuses one may ask for, and the label types, are unions in the request bodies.
+export type AppliedStatus = Schemas['SignupRequest']['requested_status']
+export type LabelType = Schemas['LabelCreate']['label_type']
+
+// ---- signing in and GET /me ----
+
+export type TokenResponse = Schemas['TokenResponse']
+export type IdName = Schemas['IdName']
 
 /** GET /me for a person of the church trust model (docs/specification/04-api.md). */
-export type PersonMe = {
-  id: string
-  full_name: string
-  email: string
-  mobile_number: string
-  status: PersonStatus
-  requested_status: AppliedStatus | null
-  church: IdName
-  home_group: IdName | null
-  leader: { name: string } | null
-  status_set_by: { name: string } | null
-  flagged_for_recheck: boolean
-  vouch_count: number
-}
+export type PersonMe = Narrow<
+  Schemas['PersonMeResponse'],
+  { status: PersonStatus; requested_status: AppliedStatus | null }
+>
 
 // ---- vouching and notifications (docs/specification/04-api.md) ----
 
-export type VouchLinkState = { active: boolean; expires_at: string | null }
-export type VouchLinkCreated = { token: string; expires_at: string }
-export type VouchLinkInfo = {
-  applicant_name: string
-  church_name: string
-  home_group_name: string
-  requested_status: AppliedStatus
-  already_vouched: boolean
-}
-export type VouchReceived = {
-  id: string
-  voucher_name: string
-  church_name: string
-  live: boolean
-  created_at: string
-}
-export type VouchGiven = {
-  id: string
-  applicant_name: string
-  applicant_status: string
-  requested_status: string | null
-  withdrawn: boolean
-  can_withdraw: boolean
-  created_at: string
-}
-export type NotificationItem = {
-  id: string
-  kind: string
-  subject: IdName | null
-  created_at: string
-  read: boolean
-}
-export type NotificationList = { items: NotificationItem[]; total: number; unread_count: number }
+export type VouchLinkState = Schemas['VouchLinkState']
+export type VouchLinkCreated = Schemas['VouchLinkCreated']
+export type VouchLinkInfo = Schemas['VouchLinkInfo']
+export type VouchReceived = Schemas['VouchReceived']
+export type VouchGiven = Schemas['VouchGiven']
+export type NotificationItem = Schemas['NotificationItem']
+export type NotificationList = Schemas['NotificationList']
 
-export type ChurchSummary = { id: string; name: string }
-export type HomeGroupSummary = { id: string; name: string; leader_name: string }
-export type InvitationInfo = { church_name: string; home_group_name: string; leader_name: string }
+export type ChurchSummary = Schemas['ChurchSummary']
+export type HomeGroupSummary = Schemas['HomeGroupSummary']
+export type InvitationInfo = Schemas['GroupInvitationInfo']
 
-export type SignupBody = {
-  full_name: string
-  email: string
-  mobile_number: string
-  password: string
-  requested_status: AppliedStatus
-  home_group_id?: string
-  invitation_token?: string
-}
+export type SignupBody = Schemas['SignupRequest']
 
 // ---- the provider pages (docs/specification/04-api.md) ----
 
+/** The page envelope of the paged lists (the contract names one per item type, Page_X_). */
 export type Page<T> = { items: T[]; total: number; page: number; page_size: number }
 
-export type LabelType = 'skill' | 'language' | 'timing' | 'nativity' | 'skill_level'
+export type LabelOut = Narrow<Schemas['LabelOut'], { label_type: LabelType }>
 
-export type LabelOut = {
-  id: string
-  label_name: string
-  label_type: LabelType
-  is_active: boolean
-}
+export type ProviderLabel = Narrow<
+  Schemas['FreelancerLabelOut'],
+  { label: LabelOut; level?: LabelOut | null }
+>
 
-export type ProviderLabel = { label: LabelOut; level: LabelOut | null }
+export type ProviderProfile = Narrow<Schemas['FreelancerMe'], { labels: ProviderLabel[] }>
 
-export type ProviderProfile = {
-  id: string
-  full_name: string | null
-  email: string
-  mobile_number: string
-  whatsapp_availability: boolean
-  nationality: string | null
-  primary_language: string | null
-  rate_per_hour: number | null
-  rate_currency: string | null
-  is_rate_negotiable: boolean
-  labels: ProviderLabel[]
-  created_at: string
-}
+export type ProfileUpdate = Schemas['FreelancerUpdate']
 
-export type ProfileUpdate = {
-  full_name: string
-  mobile_number: string
-  whatsapp_availability: boolean
-  nationality: string | null
-  primary_language: string | null
-  rate_per_hour: number | null
-  rate_currency: string | null
-  is_rate_negotiable: boolean
-}
+export type LabelSelection = Schemas['LabelSelection']
 
-export type LabelSelection = { label_id: string; level_label_id: string | null }
+export type Unavailability = Schemas['UnavailabilityOut']
 
-export type Unavailability = { id: string; unavailable_from: string; unavailable_to: string }
-
-export type PublicRating = { rating: number; comment: string | null; rated_on: string }
+export type PublicRating = Schemas['PublicRating']
 
 // ---- the search pages ----
 
-export type SearchResult = {
-  id: string
-  full_name: string | null
-  nationality: string | null
-  primary_language: string | null
-  whatsapp_availability: boolean
-  rate_per_hour: number | null
-  rate_currency: string | null
-  is_rate_negotiable: boolean
-  average_rating: number | null
-  rating_count: number
-  church: IdName
-  home_group: IdName
-  skills: { name: string; level: string | null }[]
-  languages: string[]
-  timings: string[]
-  nativity: string[]
-}
+export type SearchResult = Schemas['SearchResult']
 
-export type GivenRating = {
-  id: string
-  provider_id: string
-  provider_name: string | null
-  rating: number
-  comment: string | null
-  rated_on: string
-  updated_at: string | null
-}
+export type GivenRating = Schemas['GivenRating']
 
-export type ProviderPublic = {
-  id: string
-  full_name: string | null
-  whatsapp_availability: boolean
-  nationality: string | null
-  primary_language: string | null
-  rate_per_hour: number | null
-  rate_currency: string | null
-  is_rate_negotiable: boolean
-  labels: ProviderLabel[]
-  average_rating: number | null
-  rating_count: number
-  church: IdName
-  home_group: IdName
-  unavailable: Unavailability[]
-  my_rating: GivenRating | null
-}
+export type ProviderPublic = Narrow<Schemas['FreelancerPublic'], { labels: ProviderLabel[] }>
 
-export type RevealRequest = {
-  channel: 'dial' | 'show'
-  source: 'search' | 'detail'
-  searched_skills: string[]
-}
+export type RevealRequest = Schemas['RevealRequest']
 
-export type RevealedMobile = { mobile_number: string }
+export type RevealedMobile = Schemas['RevealedMobile']
 
 // ---- organisation portal ----
 
-export type ReportInfo = {
-  name: string
-  code: string
-  title: string
-  description: string
-  filters: string[]
-}
+export type ReportInfo = Schemas['ReportInfo']
 
+// GET /reports/{name} is not described by the contract (its body depends on the report), so
+// the shape of a report's data is the web app's own.
 export type ReportCell = string | number | boolean | null
 
 export type ReportData = {
@@ -204,157 +104,75 @@ export type ReportData = {
 
 // ---- admin portal ----
 
-export type ReportRun = {
-  id: string
-  report_name: string
-  window_from: string
-  window_to: string
-  started_at: string
-  finished_at: string | null
-  status: 'running' | 'succeeded' | 'failed'
-  row_count: number | null
-  error_message: string | null
-  has_files: boolean
-}
+export type ReportRun = Narrow<
+  Schemas['ReportRunOut'],
+  { status: 'running' | 'succeeded' | 'failed' }
+>
 
-export type ReportSchedule = {
-  report_name: string
-  cron_expression: string
-  timezone: string
-  is_enabled: boolean
-}
+export type ReportSchedule = Schemas['ScheduleOut']
 
 // ---- the screens of a leader (docs/specification/04-api.md, "Verifier") ----
 
-export type Voucher = { name: string; church_name: string; live: boolean }
-export type ApplicantRow = {
-  id: string
-  full_name: string
-  /** pending, or searcher for a member who asks to become a provider */
-  status: PersonStatus
-  requested_status: AppliedStatus | null
-  home_group: IdName
-  applied_at: string
-  vouch_count: number
-  vouchers: Voucher[]
-  /** The server's answer: may the caller admit this person as a provider now? */
-  can_admit_as_provider: boolean
-}
-export type MemberRow = {
-  id: string
-  full_name: string
-  status: PersonStatus
-  home_group: IdName | null
-  status_set_by: { name: string } | null
-  flagged_for_recheck: boolean
-}
-export type RevokedRow = {
-  id: string
-  full_name: string
-  removed_from: IdName | null
-  revoked_by: { name: string } | null
-  revoked_at: string | null
-}
-export type FlaggedRow = {
-  id: string
-  full_name: string
-  status: PersonStatus
-  home_group: IdName | null
-  status_set_by: { name: string } | null
-}
-export type StatusResult = {
-  id: string
-  status: PersonStatus
-  home_group_id: string | null
-  flagged_for_recheck: boolean
-}
-export type GroupRequest = {
-  id: string
-  group_name: string
-  church: IdName
-  requester: IdName
-  state: 'open' | 'approved' | 'declined'
-  created_at: string
-  /** Approving needs someone to lead the group the requester leads now. */
-  requester_leads_a_group: boolean
-  /** The open group the requester belongs to now: whose members may lead it instead. */
-  requester_group: IdName | null
-}
-export type GroupRequestCreated = { request: GroupRequest; group: IdName | null }
-export type MoveRequest = {
-  id: string
-  person: IdName
-  from_group: IdName
-  to_group: IdName
-  agreed: { person: boolean; from_leader: boolean; to_leader: boolean }
-  state: 'open' | 'completed' | 'cancelled'
-  created_at: string
-}
-export type OwnerChurch = {
-  id: string
-  name: string
-  admin_name: string
-  admin_id: string | null
-  open: boolean
-  groups: number
-  members: number
-  revoked: number
-  closed_at: string | null
-}
-export type ChurchInvitation = {
-  id: string
-  church_name: string
-  email: string
-  created_at: string
-  expires_at: string
-  expired: boolean
-}
-export type ChurchInvitationCreated = { id: string; token: string; expires_at: string }
-export type AdminInvitationInfo = { church_name: string; email_domain: string }
-export type Handover = {
-  id: string
-  owner: IdName
-  new_owner: IdName
-  successor_admin: IdName | null
-  successor_leader: IdName | null
-  former_owner_status: string
-  created_at: string
-}
-export type HandoverAccepted = { owner: IdName; former_owner: IdName; former_owner_status: string }
-export type ContactView = {
-  id: string
-  viewer: IdName
-  person: IdName
-  screen: string
-  viewed_at: string
-}
+export type Voucher = Schemas['Voucher']
+export type ApplicantRow = Narrow<
+  Schemas['ApplicantRow'],
+  {
+    /** pending, or searcher for a member who asks to become a provider */
+    status: PersonStatus
+    requested_status: AppliedStatus | null
+  }
+>
+export type MemberRow = Narrow<Schemas['MemberRow'], { status: PersonStatus }>
+export type RevokedRow = Schemas['RevokedRow']
+export type FlaggedRow = Narrow<Schemas['FlaggedRow'], { status: PersonStatus }>
+export type StatusResult = Narrow<Schemas['StatusResult'], { status: PersonStatus }>
+export type GroupRequest = Schemas['GroupRequestOut']
+export type GroupRequestCreated = Schemas['GroupRequestCreated']
+export type MoveRequest = Schemas['MoveRequestOut']
+export type OwnerChurch = Schemas['ChurchSummaryOwner']
+export type ChurchInvitation = Schemas['ChurchInvitationSummary']
+export type ChurchInvitationCreated = Schemas['ChurchInvitationCreated']
+export type AdminInvitationInfo = Schemas['AdminInvitationInfo']
+export type Handover = Schemas['HandoverOut']
+export type HandoverAccepted = Schemas['HandoverAccepted']
+export type ContactView = Schemas['ContactViewOut']
+/** The envelope of the leader's lists (the contract names one per item type, e.g. MemberList). */
 export type Paged<T> = { items: T[]; total: number }
-export type HistoryEntry = {
-  kind: string
-  from_status: string | null
-  to_status: string
-  changed_by: { name: string } | null
-  at: string
-}
-export type ChainLink = { id: string; full_name: string; status: PersonStatus }
-export type PersonDetail = {
-  id: string
-  full_name: string
-  mobile_number: string
-  status: PersonStatus
-  requested_status: AppliedStatus | null
-  church: IdName
-  home_group: IdName | null
-  status_set_by: { name: string } | null
-  flagged_for_recheck: boolean
-  applied_at: string
-  history: HistoryEntry[]
-  chain_of_trust: ChainLink[]
-  vouches: Voucher[]
-  can_admit_as_provider: boolean
-}
-export type AdmitResult = {
-  id: string
-  status: PersonStatus
-  requested_status: AppliedStatus | null
-}
+export type HistoryEntry = Schemas['HistoryEntry']
+export type ChainLink = Narrow<Schemas['ChainLink'], { status: PersonStatus }>
+export type PersonDetail = Narrow<
+  Schemas['PersonDetail'],
+  {
+    status: PersonStatus
+    requested_status: AppliedStatus | null
+    chain_of_trust: ChainLink[]
+  }
+>
+export type AdmitResult = Narrow<
+  Schemas['AdmitResult'],
+  { status: PersonStatus; requested_status: AppliedStatus | null }
+>
+
+// ---- the remaining bodies of the calls in api/*.ts ----
+
+export type SignupResponse = Schemas['SignupResponse']
+export type AdminInvitationAccept = Schemas['AdminInvitationAccept']
+export type AdminAccepted = Schemas['AdminAccepted']
+export type ApplicationUpdate = Schemas['ApplicationUpdate']
+export type PersonUpdate = Schemas['PersonUpdate']
+export type VouchCreated = Schemas['VouchCreated']
+export type GroupStarted = Schemas['GroupStarted']
+export type ChurchClosed = Schemas['ChurchClosed']
+export type AdminChanged = Schemas['AdminChanged']
+export type LeaderChanged = Schemas['LeaderChanged']
+export type GroupClosed = Narrow<Schemas['GroupClosed'], { status: PersonStatus }>
+export type Moved = Schemas['Moved']
+export type ScheduleUpdate = Schemas['ScheduleUpdate']
+export type LabelCreate = Schemas['LabelCreate']
+export type LabelUpdate = Schemas['LabelUpdate']
+export type ForgotPasswordRequest = Schemas['ForgotPasswordRequest']
+/** The 202 body of POST /auth/forgot-password: an inline schema, so it has no name of its own. */
+export type ForgotPasswordAccepted =
+  operations['forgot_password_api_v1_auth_forgot_password_post']['responses'][202]['content']['application/json']
+export type ResetPasswordRequest = Schemas['ResetPasswordRequest']
+export type LoginRequest = Schemas['LoginRequest']
