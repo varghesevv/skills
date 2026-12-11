@@ -482,7 +482,7 @@ describe('who may search', () => {
         within(nav)
           .getAllByRole('link')
           .map((link) => link.textContent),
-      ).toEqual(['Find freelancers', 'Ratings I gave'])
+      ).toEqual(['Find freelancers', 'Ratings'])
     },
   )
 

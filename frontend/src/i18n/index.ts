@@ -763,7 +763,7 @@ const en = {
   'ratings.count': '{count} rating(s)',
 
   'nav.search': 'Find {freelancers}',
-  'nav.given': 'Ratings I gave',
+  'nav.given': 'Ratings',
 
   'search.trustLine': '{church} · {group}',
   'search.skillMatch.of': '{have} of {of} searched skills',

@@ -140,7 +140,7 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 
 | Group | Who | Links (existing routes) |
 |---|---|---|
-| Find | SEARCHER and above | Find {freelancers}, Ratings I gave |
+| Find | SEARCHER and above | Find {freelancers}, Ratings (the ratings the person gave) |
 | My services | PROVIDER and above | Profile, Skills and labels, Availability, My ratings |
 | Church | VERIFIER and above | Applicants, Members, To re-check, Revoked, My group, Invite to my group (only if they lead one), Moves |
 | Administration | ADMIN and OWNER | Groups, Reports, Handover |
@@ -154,7 +154,7 @@ From tablet width there are two bars (2026-12-11). The top bar holds only Skills
 ```
 Tablet and desktop
 [Skills]
-USE   Find providers · Ratings I gave · [My services ▾]                  (bell) 3  (profile icon) ▾
+USE   Find providers · Ratings · [My services ▾]                  (bell) 3  (profile icon) ▾
 LEAD  [ Leader ▾ | Administration ▾ | Owner ▾ ]   (one visible group of joined buttons)
 
 Mobile
