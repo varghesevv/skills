@@ -309,6 +309,9 @@ main:focus {
   align-items: center;
   gap: 0.25rem;
 }
+.icon-btn.navgroup-icon {
+  border-radius: 999px;
+}
 .toolbar-label {
   margin-inline: 0.25rem;
   color: var(--muted);

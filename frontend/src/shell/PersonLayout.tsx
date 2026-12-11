@@ -17,6 +17,27 @@ import GroupMenu from './GroupMenu'
 import { navFor, sectionsOf, type NavGroup } from './nav'
 import { useWide } from './useWide'
 
+/** A head and shoulders in a circle: the button of the account menu. */
+function ProfileIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="10" r="3.25" />
+      <path d="M6.2 18.4a6.5 6.5 0 0 1 11.6 0" />
+    </svg>
+  )
+}
+
 /** The signed-in frame of a person of the church trust model (docs/design-system.md, section 2.2).
  *  From tablet width: a top bar (Skills, Notifications, Account) over a toolbar with the groups
  *  of links the person's status allows, in a "Use" and a "Lead" section. On a phone: one Menu
@@ -84,7 +105,7 @@ export default function PersonLayout() {
     )
   const accountMenu = (
     <nav className="topbar-group topbar-account" aria-label={t('nav.account')}>
-      <GroupMenu group={account} panel={!wide} onNavigate={close}>
+      <GroupMenu group={account} panel={!wide} onNavigate={close} icon={<ProfileIcon />}>
         {signOutItem}
       </GroupMenu>
     </nav>

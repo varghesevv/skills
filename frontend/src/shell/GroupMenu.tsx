@@ -11,11 +11,15 @@ export default function GroupMenu({
   group,
   panel = false,
   onNavigate,
+  icon,
   children,
 }: {
   group: { id: string; label: string; links: NavLinkItem[] }
   panel?: boolean
   onNavigate?: () => void
+  /** Shown on the button instead of the label, which stays its accessible name (the profile
+   *  icon of the account menu). The phone's panel still shows the label as its heading. */
+  icon?: ReactNode
   /** Extra content under the links (the address and Log out of the account menu). */
   children?: ReactNode
 }) {
@@ -43,12 +47,14 @@ export default function GroupMenu({
       ) : (
         <button
           type="button"
-          className="btn btn-quiet"
+          className={icon ? 'icon-btn navgroup-icon' : 'btn btn-quiet'}
           aria-expanded={open}
           aria-controls={id}
+          aria-label={icon ? group.label : undefined}
+          title={icon ? group.label : undefined}
           onClick={() => setOpen(!open)}
         >
-          {group.label}
+          {icon ?? group.label}
         </button>
       )}
       <ul id={id} className="navgroup-list plain-list">
