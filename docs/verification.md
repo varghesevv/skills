@@ -137,14 +137,19 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
    - or **declines** the request, and the VERIFIER keeps leading.
 
    A leader who is the only person in their group (no members, no applicants) can close it themselves instead (see [Closing home groups and churches](#closing-home-groups-and-churches)). Revocation is different: it cannot wait, so whoever revokes a leader appoints the successor in the same step.
-5. **No successor available.** If a leader steps down while staying where they are, and nobody can succeed them, they keep that leadership role, with the matching status (VERIFIER for a group, ADMIN for a church), instead of becoming a PROVIDER. This mainly arises when the OWNER hands over while alone in their church or group.
+6. **An ADMIN asks to hand over.** An ADMIN can never leave their church without an ADMIN on their own either. While they are ADMIN they cannot close their account. Instead they send a **handover request** to the OWNER, with an optional reason, naming who should take over:
+   - **the new ADMIN**: any member of the church (SEARCHER or above) other than themselves, for example a member of their own home group or the leader of another group, who keeps leading it;
+   - **a new leader for their own group**, if they lead it and anyone else is in it: a member of that group, or a member of another group of the church who moves in (not someone who leads their own group), as in point 1. The new ADMIN can be both, if they are in that group.
+
+   The OWNER is notified and sees it in a list until it is decided. The OWNER either **accepts** it, and every appointment happens in one step, with the ADMIN stepping down as in point 3 and recorded as set by the OWNER; or **declines** it, and nothing changes. The OWNER does not choose other people: to appoint someone else, they decline and replace the ADMIN directly. If someone named is no longer eligible when the OWNER decides, the request cannot be accepted. One request per ADMIN can be open at a time, and the ADMIN can withdraw it while it is open. This does not apply to the OWNER, who is their own church's ADMIN and hands over as in [Owner succession](#owner-succession).
+7. **No successor available.** If a leader steps down while staying where they are, and nobody can succeed them, they keep that leadership role, with the matching status (VERIFIER for a group, ADMIN for a church), instead of becoming a PROVIDER. This mainly arises when the OWNER hands over while alone in their church or group.
 
 | Situation | Who acts | Successor appointed in the same step |
 |---|---|---|
 | A VERIFIER steps down, or wants to move or leave | ADMIN, deciding their step-down request | New leader for the group |
 | A VERIFIER is moved to another group | ADMIN | New leader for the group they leave |
 | A VERIFIER is replaced | ADMIN | The replacement |
-| An ADMIN steps down, or wants to leave | OWNER | New ADMIN, and a new leader for any group they led |
+| An ADMIN steps down, or wants to leave | OWNER, accepting their handover request | New ADMIN, and a new leader for any group they led, both named in the request |
 | An ADMIN is replaced | OWNER | The replacement, and a new leader for any group they led |
 | A leader is revoked | Whoever revokes them | As above for their role |
 | The OWNER hands over | OWNER, then the new OWNER | See [Owner succession](#owner-succession) |
@@ -201,7 +206,7 @@ A searcher has a lighter check than a provider, because a provider is the role o
 
 1. A PENDING applicant, a SEARCHER or a PROVIDER can close their own account. This is not a breach of trust: they are removed from their home group but not put on the revoked list, and nobody they admitted is flagged.
 2. **Closed accounts are kept, not deleted.** A closed account is marked with the date it was closed and can no longer be used, but its history stays, so every chain of trust that runs through that person remains intact. The same applies to declined applications and to accounts closed when a church is closed.
-3. **Leaders step down first.** A VERIFIER or ADMIN cannot close their account while they lead. A VERIFIER sends a [step-down request](#succession), and the ADMIN decides and appoints their successor; an ADMIN is replaced by the OWNER, with a successor for any group they lead. As a SEARCHER or PROVIDER they can then close their account. A VERIFIER who is their group's only member [closes the group](#closing-home-groups-and-churches) instead. The OWNER hands over (see [Owner succession](#owner-succession)).
+3. **Leaders step down first.** A VERIFIER or ADMIN cannot close their account while they lead. A VERIFIER sends a [step-down request](#succession), and the ADMIN decides and appoints their successor; an ADMIN sends a [handover request](#succession) naming their successors, and the OWNER accepts or declines it (the OWNER can also replace an ADMIN directly). As a SEARCHER or PROVIDER they can then close their account. A VERIFIER who is their group's only member [closes the group](#closing-home-groups-and-churches) instead. The OWNER hands over (see [Owner succession](#owner-succession)).
 4. Someone who has left can sign up again later with the same email and phone number. This creates a new account, as PENDING, like any new applicant.
 
 ## Revocation
@@ -331,6 +336,20 @@ interface StepDownRequest {      // a VERIFIER asking the ADMIN to appoint their
   outcome: "appointed" | "declined" | "withdrawn" | null;  // null while open
 }
 
+interface AdminHandoverRequest { // an ADMIN asking the OWNER to let them hand over; the only way an ADMIN stops being ADMIN by choice
+  id: Id;
+  adminId: Id;                   // the ADMIN asking (never the OWNER); at most one open request per ADMIN
+  churchId: Id;                  // their church
+  newAdminId: Id;                // a member (SEARCHER or above) of that church, not the ADMIN; becomes ADMIN, keeps leading any group they lead
+  successorLeaderId: Id | null;  // if the ADMIN leads a group with anyone else in it: a member of it, or of another group of the church
+                                 // who moves in (not someone who leads their own group); may equal newAdminId; null otherwise
+  formerAdminStatus: Status.PROVIDER | Status.SEARCHER;  // what the ADMIN becomes; chosen when asking
+  reason: string | null;
+  createdAt: Date;
+  decidedAt: Date | null;        // decided by the OWNER
+  outcome: "accepted" | "declined" | "withdrawn" | null;  // null while open; accepting fails if anyone named is no longer eligible
+}
+
 interface MoveRequest {          // moving between groups by agreement, no ADMIN needed
   id: Id;
   personId: Id;                  // an admitted member who does not lead a group
@@ -431,13 +450,16 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Apply to provide | SEARCHER | Sets `requestedStatus` to PROVIDER; status unchanged; notifies the group's leader; vouch link as for an applicant |
 | Decline a provider request | Group leader, ADMIN, OWNER | Clears `requestedStatus` on a SEARCHER; status unchanged, no history row, nothing closed; the vouch link ends; notifies the person |
 | Move member | Member + leader of the group they leave + leader of the group they join (`MoveRequest`), or the ADMIN / OWNER directly | Moves an admitted member to another group in the same church. Leaders step down as group leader first †; an ADMIN or the OWNER hands their group on and keeps their status. |
-| Leave | PENDING, SEARCHER or PROVIDER | Sets `closedAt` (account kept for history); not revoked; nobody flagged; can sign up again as a new account. Leaders step down first (a VERIFIER through a step-down request) †; the OWNER hands over |
+| Leave | PENDING, SEARCHER or PROVIDER | Sets `closedAt` (account kept for history); not revoked; nobody flagged; can sign up again as a new account. Leaders step down first (a VERIFIER through a step-down request, an ADMIN through a handover request) †; the OWNER hands over |
 | Step down / replace VERIFIER † | ADMIN, OWNER | Old VERIFIER → PROVIDER (or SEARCHER); successor, a member of the same group, or one who moves in from another group of the church (SEARCHER or above) → VERIFIER; if nobody else is in the group (applicants included) and the old leader is leaving it, the group closes (otherwise they close it themselves) |
 | Step down / replace ADMIN † | OWNER | Old ADMIN → PROVIDER (or SEARCHER); successor, a member of the same church (SEARCHER or above) → ADMIN; successor for any group they led; if nobody else is in the church (applicants included), it closes |
 | Hand group on | ADMIN or OWNER leading their own group | Appoints another member of it (SEARCHER or above) as leader; keeps own status |
 | Ask to step down | VERIFIER | Opens a `StepDownRequest` (one at a time) and notifies the church's ADMIN; until it is decided they keep leading and cannot move or leave |
 | Decide step-down † | ADMIN of the church, OWNER | Appoint a successor (a member of the group, or one who moves in from another group of the church) → VERIFIER unless higher; the old VERIFIER → PROVIDER (or SEARCHER), recorded as set by the ADMIN; or decline, and they keep leading. The VERIFIER is told |
 | Withdraw step-down | The VERIFIER who asked | Closes their open request (`outcome = "withdrawn"`) |
+| Ask to hand over ADMIN | ADMIN (not the OWNER) | Opens an `AdminHandoverRequest` (one at a time) naming the new ADMIN and, if they lead a group with others in it, its new leader; notifies the OWNER; until it is decided they stay ADMIN and cannot leave |
+| Decide ADMIN handover † | OWNER | Accept: the named member → ADMIN, keeping any group they lead; the named leader → VERIFIER unless higher, moving in if from another group; the old ADMIN → PROVIDER (or SEARCHER, as chosen), recorded as set by the OWNER; fails if anyone named is no longer eligible. Or decline: nothing changes. The ADMIN is told |
+| Withdraw ADMIN handover | The ADMIN who asked | Closes their open request (`outcome = "withdrawn"`) |
 | Revoke † | Verifier (OWNER: operators only) | → REVOKED; `homeGroupId = null`, `lastHomeGroupId` set; successor for any group or church they led; anyone whose current status they set is flagged; their vouches stop counting for PENDING applicants |
 | Reinstate | Verifier at the revoker's level or higher | REVOKED → a status and a home group |
 | Clear flag | Verifier at the revoked leader's level or higher | Re-confirms (a `"reconfirm"` history entry) or changes status; becomes the new `statusSetById` |
