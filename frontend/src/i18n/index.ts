@@ -94,7 +94,7 @@ const en = {
   'privacy.choices.text':
     'You can change your name and mobile number under My account, and close your account at any time. For anything else, ask the {owner}.',
   'privacy.credits.title': 'Credits',
-  'privacy.credits.text': 'The shovel icon is by muh zakaria from Flaticon (flaticon.com).',
+  'privacy.credits.text': 'The shovel icon is by Magnific from Flaticon (flaticon.com).',
   'privacy.link': 'Privacy',
   'downloads.link': 'Android app',
   'downloads.title': 'Android app',

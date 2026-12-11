@@ -67,7 +67,7 @@ function StarsIcon() {
   )
 }
 
-/** A shovel: the menu of a freelancer's own services. The icon is by muh zakaria from
+/** A shovel: the menu of a freelancer's own services. The icon is by Magnific from
  *  Flaticon, credited on the privacy page; it is drawn in the text colour through a mask. */
 function ShovelIcon() {
   return <span className="mask-icon mask-icon--shovel" aria-hidden="true" />
