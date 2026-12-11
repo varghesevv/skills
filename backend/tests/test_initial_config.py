@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.security import NO_PASSWORD
+from app.core.security import UNUSABLE_HASH
 from app.models import (
     Church,
     HomeGroup,
@@ -262,7 +262,7 @@ def test_an_empty_database_gets_the_structure_and_a_setup_code(empty: Session) -
     assert harbour is not None and (harbour.name, harbour.leader_id) == ("Harbour", hal.id)
 
     for person in (owner, hal):
-        assert person.password_hash == NO_PASSWORD  # nobody can sign in before setup
+        assert person.password_hash == UNUSABLE_HASH  # nobody can sign in before setup
         assert person.status_set_by_id is None  # set by the operators, not by a person
         history = empty.scalars(
             select(StatusChange).where(StatusChange.person_id == person.id)
@@ -478,7 +478,7 @@ def test_setup_saves_everything_and_ends_the_code(
         "real0@example.org",
         "+447700900100",
     )
-    assert hal.password_hash == NO_PASSWORD
+    assert hal.password_hash == UNUSABLE_HASH
     stored = empty.scalars(
         select(VerificationCondition.wording).order_by(VerificationCondition.position)
     ).all()

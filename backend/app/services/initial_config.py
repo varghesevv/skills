@@ -41,7 +41,7 @@ from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.security import NO_PASSWORD, hash_token
+from app.core.security import UNUSABLE_HASH, hash_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
@@ -342,7 +342,7 @@ def apply(db: Session, planned: Plan) -> str:
                     full_name=person.name,
                     email=person.email,
                     mobile_number=person.mobile,
-                    password_hash=NO_PASSWORD,  # nobody signs in before setup
+                    password_hash=UNUSABLE_HASH,  # nobody signs in before setup
                 )
             )
         db.flush()
