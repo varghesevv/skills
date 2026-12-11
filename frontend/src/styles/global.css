@@ -348,7 +348,7 @@ main:focus {
   border-color: transparent;
   padding-inline: 0.75rem;
 }
-/* The Lead line: Leader, Administration and Owner as one visible group of joined buttons. */
+/* Each line of the toolbar (Use, Lead) is one visible group of joined buttons. */
 .button-group {
   display: inline-flex;
   border: 1px solid var(--line-strong);
@@ -357,14 +357,21 @@ main:focus {
 .toolbar .button-group .btn-quiet {
   border-radius: 0;
 }
-.button-group > .topbar-group + .topbar-group {
+.button-group > * + *,
+.button-group > .topbar-nav > a + a {
   border-inline-start: 1px solid var(--line-strong);
 }
-.button-group > .topbar-group:first-child .btn-quiet {
+.button-group > .topbar-nav {
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.toolbar .button-group > :first-child > a:first-child,
+.toolbar .button-group > :first-child > .navgroup > button {
   border-start-start-radius: calc(0.5rem - 1px);
   border-end-start-radius: calc(0.5rem - 1px);
 }
-.button-group > .topbar-group:last-child .btn-quiet {
+.toolbar .button-group > :last-child > a:last-child,
+.toolbar .button-group > :last-child > .navgroup > button {
   border-start-end-radius: calc(0.5rem - 1px);
   border-end-end-radius: calc(0.5rem - 1px);
 }

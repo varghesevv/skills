@@ -199,11 +199,7 @@ export default function PersonLayout() {
             {sectionsOf(groups).map((section, index) => (
               <div key={section.id} className={`toolbar-section toolbar-section--${section.id}`}>
                 <span className="toolbar-label">{section.label}</span>
-                {section.id === 'lead' ? (
-                  <div className="button-group">{section.groups.map(renderGroup)}</div>
-                ) : (
-                  section.groups.map(renderGroup)
-                )}
+                <div className="button-group">{section.groups.map(renderGroup)}</div>
                 {index === 0 && personal}
               </div>
             ))}
