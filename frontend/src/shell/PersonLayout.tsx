@@ -59,9 +59,9 @@ function StarsIcon() {
       aria-hidden="true"
       focusable="false"
     >
-      {star(7.5, 15, 6.5)}
-      {star(21, 8.5, 6.5)}
-      {star(34.5, 15, 6.5)}
+      {star(7, 12, 6.5)}
+      {star(21, 12, 6.5)}
+      {star(35, 12, 6.5)}
     </svg>
   )
 }
