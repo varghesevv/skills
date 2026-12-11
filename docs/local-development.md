@@ -371,6 +371,14 @@ npm run e2e
 
 Screenshots of every page are kept in `frontend/playwright-report` and `frontend/test-results`.
 
+**Setting Skills up from an initial config, end to end** (story S100; real API and database, nothing mocked):
+
+```bash
+sh scripts/e2e-stack.sh
+```
+
+It starts a second stack next to yours (Compose project `skills-e2e`, ports 55432, 58000 and 55173; your stack and its data are not touched) from an empty database and a generated initial config, then checks in a browser: the setup code from the API log, the setup page, a leader's set-your-password link from the log, and the leader admitting an applicant only once every condition is ticked. It removes the stack afterwards (`E2E_KEEP=1` keeps it). Set `E2E_OWNER_EMAIL` to try your own address: Skills sends no email yet, so nothing is sent to it. About a minute, most of it starting the stack.
+
 ### Backend
 
 The backend tests use a real PostgreSQL database, which the project starts for you:
