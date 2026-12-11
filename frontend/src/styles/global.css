@@ -253,7 +253,26 @@ main:focus {
   gap: 0.5rem;
 }
 .topbar-notifications {
+  position: relative;
   margin-inline-start: auto;
+}
+.icon-btn.topbar-notifications {
+  border-radius: 999px;
+}
+/* The number of unread notifications, on the bell. */
+.topbar-badge {
+  position: absolute;
+  inset-block-start: 0.1rem;
+  inset-inline-end: 0.1rem;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
 }
 .menu-button {
   flex: none;

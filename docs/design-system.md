@@ -153,7 +153,7 @@ From tablet width there are two bars (2026-12-11). The top bar holds only Skills
 
 ```
 Tablet and desktop
-[Skills]                                                                  [Notifications 3] [(profile icon) ▾]
+[Skills]                                                                  [(bell) 3] [(profile icon) ▾]
 USE  Find providers · Ratings I gave · [My services ▾]  |  LEAD  [Leader ▾] · [Administration ▾] · [Owner ▾]
 
 Mobile

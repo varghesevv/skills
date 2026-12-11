@@ -17,6 +17,27 @@ import GroupMenu from './GroupMenu'
 import { navFor, sectionsOf, type NavGroup } from './nav'
 import { useWide } from './useWide'
 
+/** A bell: the link to the notifications. */
+function BellIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" />
+      <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" />
+    </svg>
+  )
+}
+
 /** A head and shoulders in a circle: the button of the account menu. */
 function ProfileIcon() {
   return (
@@ -83,9 +104,21 @@ export default function PersonLayout() {
   )
   const close = () => setMenuOpen(false)
 
+  const notificationsLabel =
+    unread > 0 ? t('notifications.link.unread', { count: unread }) : t('notifications.link')
   const notificationsLink = open && (
-    <Link className="btn btn-quiet topbar-notifications" to={PERSON_NOTIFICATIONS}>
-      {unread > 0 ? t('notifications.link.unread', { count: unread }) : t('notifications.link')}
+    <Link
+      className="icon-btn topbar-notifications"
+      to={PERSON_NOTIFICATIONS}
+      aria-label={notificationsLabel}
+      title={notificationsLabel}
+    >
+      <BellIcon />
+      {unread > 0 && (
+        <span className="topbar-badge" aria-hidden="true">
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
     </Link>
   )
 
