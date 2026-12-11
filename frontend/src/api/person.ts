@@ -312,6 +312,11 @@ export function cancelHandover(id: string) {
   return request<void>(`/owner/handover/${id}/cancel`, { method: 'POST' })
 }
 
+/** How many things wait for the person in each leader's menu (Leader, Admin, Owner). */
+export function fetchToDo() {
+  return request<components['schemas']['ToDo']>('/me/to-do')
+}
+
 // ---- an ADMIN asks the OWNER to let them hand over ----
 
 export function fetchMyAdminHandover() {

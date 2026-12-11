@@ -28,6 +28,8 @@ from app.services import (
     signup,
     vouching,
 )
+from app.services import to_do as to_do_service
+from app.services.to_do import ToDo
 
 router = APIRouter(tags=["me"])
 
@@ -177,3 +179,13 @@ def close_me(
         user_agent=request.headers.get("user-agent"),
     )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/me/to-do")
+def to_do(person: Member, db: Annotated[Session, Depends(get_session)]) -> ToDo:
+    """How many things wait for you in each leader's menu, for the small numbers on Leader, Admin
+    and Owner: `leader` (applicants and provider requests in scope, people to re-check, moves
+    waiting for your agreement), `admin` (open home group requests in scope, and a handover of the
+    OWNER role offered to you), `owner` (the ADMINs' open requests to hand over). Zero for whatever
+    is not yours."""
+    return to_do_service.counts(db, person)

@@ -193,6 +193,8 @@ const en = {
   'provider.nav.label': 'My services',
   'nav.admin': 'Admin',
   'nav.owner': 'Owner',
+  'nav.toDo': '({count} waiting)',
+  'admin.nav.groupRequests': '{Homegroup} requests',
   'nav.account': 'Account',
   'nav.menu.open': 'Menu',
   'nav.section.use': 'Use',

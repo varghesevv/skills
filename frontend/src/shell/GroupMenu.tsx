@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 
+import { t } from '../i18n'
 import type { NavLinkItem } from './nav'
 
 /** The menu of one group of links (docs/design-system.md, section 3.3). With `panel` it is a
@@ -13,6 +14,7 @@ export default function GroupMenu({
   onNavigate,
   icon,
   buttonClassName,
+  count = 0,
   children,
 }: {
   group: { id: string; label: string; links: NavLinkItem[] }
@@ -23,6 +25,8 @@ export default function GroupMenu({
   icon?: ReactNode
   /** The class of the icon's button (default: a round icon button). */
   buttonClassName?: string
+  /** How many things wait for the person in this menu: a small number at the button's corner. */
+  count?: number
   /** Extra content under the links (the address and Log out of the account menu). */
   children?: ReactNode
 }) {
@@ -46,7 +50,11 @@ export default function GroupMenu({
       }}
     >
       {panel ? (
-        <h2 className="navgroup-title">{group.label}</h2>
+        <h2 className="navgroup-title">
+          {group.label}
+          {count > 0 && <Count count={count} />}
+          {count > 0 && <CountWords count={count} />}
+        </h2>
       ) : (
         <button
           type="button"
@@ -57,6 +65,7 @@ export default function GroupMenu({
           title={icon ? group.label : undefined}
           onClick={() => setOpen(!open)}
         >
+          {count > 0 && <Count count={count} />}
           {icon ?? (
             <>
               {group.label}
@@ -77,6 +86,7 @@ export default function GroupMenu({
               </svg>
             </>
           )}
+          {count > 0 && <CountWords count={count} />}
         </button>
       )}
       <ul id={id} className="navgroup-list plain-list">
@@ -97,4 +107,17 @@ export default function GroupMenu({
       </ul>
     </div>
   )
+}
+
+/** The small number of things waiting in a menu; the words for a screen reader follow the name. */
+function Count({ count }: { count: number }) {
+  return (
+    <span className="navgroup-count" aria-hidden="true">
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
+function CountWords({ count }: { count: number }) {
+  return <span className="sr-only"> {t('nav.toDo', { count })}</span>
 }

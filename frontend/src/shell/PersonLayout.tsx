@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
-import { fetchNotifications } from '../api/person'
+import { fetchNotifications, fetchToDo } from '../api/person'
 import { useAuth, usePerson } from '../auth/AuthContext'
 import { t } from '../i18n'
 import { NOTIFICATIONS_KEY, NOTIFICATIONS_POLL_MS } from '../pages/person/Notifications'
@@ -120,6 +120,10 @@ function ProfileIcon() {
  *  From tablet width: a top bar (Skills, Notifications, Account) over a toolbar with the groups
  *  of links the person's status allows, in a "Use" and a "Lead" section. On a phone: one Menu
  *  button with every group under a heading. */
+/** The counts behind the small numbers on Leader, Admin and Owner; a page that changes one of
+ *  them may reload it at once (it reloads every minute anyway). */
+export const TO_DO_KEY = ['to-do'] as const
+
 export default function PersonLayout() {
   const person = usePerson()
   const { signOut } = useAuth()
@@ -136,6 +140,19 @@ export default function PersonLayout() {
     enabled: person.status !== 'revoked',
   })
   const unread = notifications.data?.unread_count ?? 0
+  // What waits for a leader in each of their menus: the small numbers on Leader, Admin, Owner.
+  const leads = ['verifier', 'admin', 'owner'].includes(person.status)
+  const toDo = useQuery({
+    queryKey: TO_DO_KEY,
+    queryFn: fetchToDo,
+    refetchInterval: NOTIFICATIONS_POLL_MS,
+    enabled: leads,
+  })
+  const waiting: Record<string, number> = {
+    church: toDo.data?.leader ?? 0,
+    admin: toDo.data?.admin ?? 0,
+    owner: toDo.data?.owner ?? 0,
+  }
   const open = person.status !== 'revoked'
   const groups: NavGroup[] = navFor(person)
 
@@ -208,6 +225,7 @@ export default function PersonLayout() {
           group={group}
           panel={!wide}
           onNavigate={close}
+          count={leads ? (waiting[group.id] ?? 0) : 0}
           {...(group.id === 'services' && {
             icon: <ShovelIcon />,
             buttonClassName: 'btn btn-quiet toolbar-icon',

@@ -1001,6 +1001,30 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/me/to-do': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * To Do
+     * @description How many things wait for you in each leader's menu, for the small numbers on Leader, Admin
+     *     and Owner: `leader` (applicants and provider requests in scope, people to re-check, moves
+     *     waiting for your agreement), `admin` (open home group requests in scope, and a handover of the
+     *     OWNER role offered to you), `owner` (the ADMINs' open requests to hand over). Zero for whatever
+     *     is not yours.
+     */
+    get: operations['to_do_api_v1_me_to_do_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/me/vouch-link': {
     parameters: {
       query?: never
@@ -3735,6 +3759,15 @@ export interface components {
         [key: string]: string
       }
     }
+    /** ToDo */
+    ToDo: {
+      /** Admin */
+      admin: number
+      /** Leader */
+      leader: number
+      /** Owner */
+      owner: number
+    }
     /** TokenResponse */
     TokenResponse: {
       /** Access Token */
@@ -5744,6 +5777,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  to_do_api_v1_me_to_do_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ToDo']
         }
       }
     }

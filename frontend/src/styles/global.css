@@ -291,6 +291,31 @@ main:focus {
   border-radius: 999px;
 }
 /* The number of unread notifications, on the bell. */
+/* The number of things waiting in a leader's menu, at the top left corner of its button. */
+.navgroup > button {
+  position: relative;
+}
+.navgroup-count {
+  position: absolute;
+  inset-block-start: -0.55rem;
+  inset-inline-start: -0.45rem;
+  z-index: 1;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+.navgroup-title .navgroup-count {
+  position: static;
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  vertical-align: middle;
+}
 .topbar-badge {
   position: absolute;
   inset-block-start: 0.1rem;

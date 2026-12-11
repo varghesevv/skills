@@ -151,6 +151,19 @@ describe('the top bar', () => {
     expect(screen.queryByRole('search')).toBeNull()
   })
 
+  it('shows how many things wait in Leader, Admin and Owner', async () => {
+    signedInAs(undefined, {
+      ...quiet,
+      'GET /me': () => json(200, makePerson({ status: 'owner' })),
+      'GET /me/to-do': () => json(200, { leader: 3, admin: 0, owner: 120 }),
+    })
+    renderApp('/member')
+    expect(await screen.findByRole('button', { name: 'Leader (3 waiting)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument()
+    const owner = screen.getByRole('button', { name: 'Owner (120 waiting)' })
+    expect(owner.querySelector('.navgroup-count')).toHaveTextContent('99+')
+  })
+
   it('shows a searcher no Lead section', async () => {
     as('searcher')
     renderApp('/member')

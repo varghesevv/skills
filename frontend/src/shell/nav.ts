@@ -12,6 +12,7 @@ import {
   LEADER_REVOKED,
   OWNER_CHURCHES,
   ADMIN_HANDOVER,
+  PERSON_GROUP_REQUESTS,
   OWNER_ADMIN_HANDOVERS,
   OWNER_HANDOVER,
   OWNER_LABELS,
@@ -103,6 +104,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       inline: false,
       links: [
         link(ADMIN_GROUPS, 'admin.nav.groups'),
+        link(PERSON_GROUP_REQUESTS, 'admin.nav.groupRequests'),
         link(ADMIN_REPORTS, 'nav.reports'),
         // An ADMIN asks the OWNER to let them hand over, and accepts or declines a handover of
         // the OWNER role offered to them; the OWNER has both in their own menu.

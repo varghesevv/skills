@@ -4438,6 +4438,29 @@
         "title": "Terminology",
         "type": "object"
       },
+      "ToDo": {
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "integer"
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "integer"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leader",
+          "admin",
+          "owner"
+        ],
+        "title": "ToDo",
+        "type": "object"
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -7582,6 +7605,33 @@
           }
         ],
         "summary": "Read Notification",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/to-do": {
+      "get": {
+        "description": "How many things wait for you in each leader's menu, for the small numbers on Leader, Admin\nand Owner: `leader` (applicants and provider requests in scope, people to re-check, moves\nwaiting for your agreement), `admin` (open home group requests in scope, and a handover of the\nOWNER role offered to you), `owner` (the ADMINs' open requests to hand over). Zero for whatever\nis not yours.",
+        "operationId": "to_do_api_v1_me_to_do_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToDo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "To Do",
         "tags": [
           "me"
         ]
