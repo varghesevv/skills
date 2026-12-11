@@ -122,7 +122,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 
    An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. This means groups grow from the bottom up, and the ADMIN only has to approve them.
 3. **Growing a group.** A leader can share an invitation link to their group. People who sign up through it join that group as PENDING, and are admitted in the usual way.
-4. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status. An ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
+4. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
 
 ## Succession
 
