@@ -145,7 +145,7 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 | Church | VERIFIER and above | Applicants, Members, To re-check, Revoked, My group, Invite to my group (only if they lead one), Moves |
 | Administration | ADMIN and OWNER | Groups, Reports, Handover |
 | Owner | OWNER | Views, Labels, Churches |
-| Account | everyone with an account | Notifications (with the unread count), My account, Android app, Privacy, Theme, Log out |
+| Account | everyone with an account | Notifications (with the unread count), My account, Android app, Privacy, Log out. The theme is a light/dark switch beside the bell (a circle half light, half dark), not in the menu |
 
 A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out.
 
@@ -153,10 +153,10 @@ On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined bu
 
 ```
 Desktop (one bar)
-[Skills]  USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
+[Skills]  USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (◐) (bell) 3  (profile icon) ▾
 
 Tablet (two bars: the groups need the whole width)
-[Skills]                                                                  (bell) 3  (profile icon) ▾
+[Skills]                                                                  (◐) (◐) (bell) 3  (profile icon) ▾
 USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
 
 Mobile

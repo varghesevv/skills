@@ -13,6 +13,7 @@ import {
   PERSON_NOTIFICATIONS,
   PRIVACY,
 } from '../portals/config'
+import ThemeToggle from '../shared/ThemeToggle'
 import GroupMenu from './GroupMenu'
 import { navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
@@ -243,6 +244,7 @@ export default function PersonLayout() {
   const iconsInToolbar = toolbar && desktop
   const personal = (
     <div className="topbar-end">
+      <ThemeToggle />
       {notificationsLink}
       {accountMenu}
     </div>
@@ -290,6 +292,7 @@ export default function PersonLayout() {
               personal
             ) : (
               <>
+                <ThemeToggle />
                 {notificationsLink}
                 <button
                   type="button"

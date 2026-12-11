@@ -256,6 +256,10 @@ main:focus {
   position: relative;
   margin-inline-start: auto;
 }
+.icon-btn.theme-toggle {
+  border-color: transparent; /* the circle alone; a background shows on hover */
+  border-radius: 999px;
+}
 .icon-btn.topbar-notifications {
   border-color: transparent; /* the bell alone; a background shows on hover */
   border-radius: 999px;
