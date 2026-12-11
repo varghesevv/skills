@@ -4,6 +4,118 @@
 // CI fails when this file does not match docs/openapi.json. Name the types in api/types.ts.
 
 export interface paths {
+  '/api/v1/admin-handover': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Open Requests
+     * @description The OWNER: the open requests, oldest first.
+     */
+    get: operations['open_requests_api_v1_admin_handover_get']
+    put?: never
+    /**
+     * Ask
+     * @description The ADMIN of a church (never the OWNER, who hands over the OWNER role instead) asks the
+     *     OWNER to let them hand over. Name the new ADMIN, a member of the church (SEARCHER or above),
+     *     and, if you lead a home group with others in it, its new leader, a member of it (it may be the
+     *     new ADMIN; `409 successor_required` without one). Nothing changes until the OWNER decides; one
+     *     request is open at a time (`409 admin_handover_open`). The OWNER is told.
+     */
+    post: operations['ask_api_v1_admin_handover_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/mine': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mine
+     * @description Your open request, if any.
+     */
+    get: operations['mine_api_v1_admin_handover_mine_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/{request_id}/accept': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Accept
+     * @description The OWNER accepts. In one transaction the named member becomes the ADMIN (keeping any group
+     *     they lead), the named member leads the old ADMIN's group, and the old ADMIN becomes a provider
+     *     or a searcher, set by the OWNER (or a VERIFIER, if they are alone in their group). Fails if
+     *     anyone named is no longer eligible (`409 successor_not_member`, `409 request_stale`): decline
+     *     the request then.
+     */
+    post: operations['accept_api_v1_admin_handover__request_id__accept_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/{request_id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Decline
+     * @description The OWNER declines; nothing changes, and the ADMIN is told.
+     */
+    post: operations['decline_api_v1_admin_handover__request_id__decline_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/{request_id}/withdraw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Withdraw
+     * @description Withdraw your open request; the OWNER is told.
+     */
+    post: operations['withdraw_api_v1_admin_handover__request_id__withdraw_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/admin-invitations/accept': {
     parameters: {
       query?: never
@@ -1914,6 +2026,63 @@ export interface components {
       /** Former Admin Keeps Leading */
       former_admin_keeps_leading: boolean
     }
+    /**
+     * AdminHandoverAsk
+     * @description An ADMIN asks the OWNER to let them hand over, naming who takes over.
+     */
+    AdminHandoverAsk: {
+      /**
+       * Former Admin Status
+       * @default provider
+       * @enum {string}
+       */
+      former_admin_status: 'provider' | 'searcher'
+      /**
+       * New Admin Id
+       * Format: uuid
+       */
+      new_admin_id: string
+      /** Reason */
+      reason?: string | null
+      /** Successor Leader Id */
+      successor_leader_id?: string | null
+    }
+    /**
+     * AdminHandoverCurrent
+     * @description The ADMIN's open request, if there is one.
+     */
+    AdminHandoverCurrent: {
+      request: components['schemas']['AdminHandoverOut'] | null
+    }
+    /**
+     * AdminHandoverList
+     * @description The open requests the OWNER decides, oldest first.
+     */
+    AdminHandoverList: {
+      /** Items */
+      items: components['schemas']['AdminHandoverOut'][]
+    }
+    /** AdminHandoverOut */
+    AdminHandoverOut: {
+      admin: components['schemas']['IdName']
+      church: components['schemas']['IdName']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Former Admin Status */
+      former_admin_status: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      new_admin: components['schemas']['IdName']
+      /** Reason */
+      reason: string | null
+      successor_leader: components['schemas']['IdName'] | null
+    }
     /** AdminInvitationAccept */
     AdminInvitationAccept: {
       /** Full Name */
@@ -3764,6 +3933,166 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  open_requests_api_v1_admin_handover_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminHandoverList']
+        }
+      }
+    }
+  }
+  ask_api_v1_admin_handover_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminHandoverAsk']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminHandoverOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  mine_api_v1_admin_handover_mine_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminHandoverCurrent']
+        }
+      }
+    }
+  }
+  accept_api_v1_admin_handover__request_id__accept_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decline_api_v1_admin_handover__request_id__decline_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_api_v1_admin_handover__request_id__withdraw_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   accept_api_v1_admin_invitations_accept_post: {
     parameters: {
       query?: never

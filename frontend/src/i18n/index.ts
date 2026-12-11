@@ -362,7 +362,51 @@ const en = {
   'invite.error.churchTaken':
     'A {organisation} with this name exists already. Ask the {owner} for a new invitation.',
   'invite.error.account': 'This address belongs to an account already.',
-  'handover.nav': 'Handover',
+  'handover.nav.owner': 'Hand over Owner role',
+  'handover.nav.admin': 'Owner handover',
+  'adminHandover.nav': 'Hand over Admin role',
+  'adminHandover.title': 'Hand over the {admin} role',
+  'adminHandover.lead':
+    'Ask the {owner} to let you hand over. Name the new {admin} of your {organisation} and, if you lead your {homegroup}, its new leader. Nothing changes until the {owner} accepts.',
+  'adminHandover.ownerInstead':
+    'You are the {owner}: you hand over the {owner} role instead, from your {owner} menu.',
+  'adminHandover.newAdmin': 'New {admin} of your {organisation}',
+  'adminHandover.newLeader': 'New leader of your {homegroup}',
+  'adminHandover.leaderAlone':
+    'Nobody else is in your {homegroup}, so you keep leading it, as its {verifier}.',
+  'adminHandover.alone':
+    'Nobody else is in your {organisation}, so there is nobody to hand over to.',
+  'adminHandover.former': 'Afterwards I am',
+  'adminHandover.reason': 'Reason (optional)',
+  'adminHandover.submit': 'Ask the {owner}',
+  'adminHandover.sent': 'Your request was sent. Nothing changes until the {owner} accepts it.',
+  'adminHandover.waiting': 'Your request is waiting for the {owner}',
+  'adminHandover.summary.admin': 'New {admin}: {name}',
+  'adminHandover.summary.leader': 'New leader of the {homegroup}: {name}',
+  'adminHandover.summary.former': 'Afterwards {name} is {status}',
+  'adminHandover.summary.reason': 'Reason: {reason}',
+  'adminHandover.withdraw': 'Withdraw the request',
+  'adminHandover.withdrawn': 'You withdrew your request.',
+  'adminHandover.error.open': 'You have already asked. Withdraw that request first.',
+  'adminHandover.error.leader': 'Name a new leader for your {homegroup}: it has other members.',
+  'adminHandover.error.member':
+    'Choose a member of your {organisation} ({workhost} or above) who is still here.',
+  'adminHandover.error.stale':
+    'Someone named in this request is no longer what they were. Decline it, and the {admin} can ask again.',
+  'adminHandover.error.decided': 'This request has been decided meanwhile.',
+  'adminHandovers.nav': 'Admin handovers',
+  'adminHandovers.title': '{Admin} handovers',
+  'adminHandovers.lead':
+    'An {admin} who wants to hand over asks you here, naming who takes over. Accept, and every change happens at once; decline, and nothing changes.',
+  'adminHandovers.none': 'No {admin} is asking to hand over.',
+  'adminHandovers.item': '{name}, {admin} of {church}',
+  'adminHandovers.accept': 'Accept',
+  'adminHandovers.decline': 'Decline',
+  'adminHandovers.acceptWarning':
+    '{name} stops being the {admin}, and {successor} takes over at once. This cannot be undone here.',
+  'adminHandovers.acceptConfirm': 'Yes, accept',
+  'adminHandovers.accepted': '{name} is the {admin} of {church} now.',
+  'adminHandovers.declined': 'You declined the request of {name}. They are told.',
   'handover.title': 'Hand over the {owner} role',
   'handover.leadOwner':
     'The {owner} role passes to the {admin} of another {organisation}. They stay the {admin} of their own {organisation}. You get a new {admin} for yours and a new leader for your {homegroup}, and become {a_freelancer} or {a_workhost}. Nothing changes until they accept.',
@@ -407,6 +451,9 @@ const en = {
   'notifications.handover_cancelled': '{name} cancelled the handover',
   'notifications.owner_handed_over': '{name} is the {owner} now; you handed the role over',
   'notifications.owner_appointed': 'You are the {owner} now, after {name}',
+  'notifications.admin_handover_requested': '{name} asks to hand over the {admin} role',
+  'notifications.admin_handover_declined': '{name} declined your request to hand over',
+  'notifications.admin_handover_withdrawn': '{name} withdrew their request to hand over',
   'owner.nav.views': 'Number views',
   'views.title': 'Who looked at phone numbers',
   'views.lead':

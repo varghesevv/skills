@@ -143,8 +143,8 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 | Find | SEARCHER and above | Search skills (a magnifier in the toolbar; the Find {freelancers} page), Ratings (three stars in the toolbar; the ratings the person gave) |
 | My services | PROVIDER and above | Profile, Skills and labels, Availability, My ratings |
 | Church | VERIFIER and above | Applicants, Members, To re-check, Revoked, My group, Invite to my group (only if they lead one), Moves |
-| Administration | ADMIN and OWNER | Groups, Reports, Handover |
-| Owner | OWNER | Views, Labels, Churches |
+| Admin | ADMIN and OWNER | Groups, Reports; for an ADMIN also Hand over Admin role (asking the OWNER) and Owner handover (accepting the OWNER role when it is offered) |
+| Owner | OWNER | Views, Labels, Churches, Admin handovers (deciding the ADMINs' requests), Hand over Owner role |
 | Account | everyone with an account | Notifications (with the unread count), My account, Android app, Privacy, Leave, Log out. The theme is a light/dark switch beside the bell (a circle half light, half dark), not in the menu |
 
 A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out.
@@ -381,7 +381,7 @@ export function navFor(person: PersonMe): NavGroup[] {
   if (searcher) groups.push({ id: 'find', label: t('member.nav.label'), links: [/* search, ratings given */] })
   if (provider) groups.push({ id: 'services', label: t('nav.services'), links: [/* profile, skills, availability, ratings */] })
   if (leader) groups.push({ id: 'church', label: t('leader.nav.label'), links: [/* applicants … moves, flagged, revoked */] })
-  if (admin) groups.push({ id: 'admin', label: t('nav.admin'), links: [/* groups, reports, handover */] })
+  if (admin) groups.push({ id: 'admin', label: t('nav.admin'), links: [/* groups, reports; an ADMIN: hand over Admin role, Owner handover */] })
   if (person.status === 'owner') groups.push({ id: 'owner', label: t('nav.owner'), links: [/* views, labels, churches */] })
   return groups
 }

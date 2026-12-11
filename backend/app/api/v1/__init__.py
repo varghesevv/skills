@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    admin_handover,
     admin_invitations,
     app_info,
     auth,
@@ -27,6 +28,7 @@ from app.api.v1 import (
 api_v1_router = APIRouter(prefix="/api/v1")
 ROUTERS = (
     app_info,
+    admin_handover,
     admin_invitations,
     auth,
     chat,

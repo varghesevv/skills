@@ -18,6 +18,7 @@ import type {
   GroupRequest,
   GroupRequestCreated,
   GroupStarted,
+  AdminHandover,
   Handover,
   HandoverAccepted,
   InvitationInfo,
@@ -309,6 +310,34 @@ export function acceptHandover(id: string) {
 
 export function cancelHandover(id: string) {
   return request<void>(`/owner/handover/${id}/cancel`, { method: 'POST' })
+}
+
+// ---- an ADMIN asks the OWNER to let them hand over ----
+
+export function fetchMyAdminHandover() {
+  return request<components['schemas']['AdminHandoverCurrent']>('/admin-handover/mine')
+}
+
+export type AdminHandoverBody = components['schemas']['AdminHandoverAsk']
+
+export function askAdminHandover(body: AdminHandoverBody) {
+  return request<AdminHandover>('/admin-handover', { method: 'POST', body })
+}
+
+export function withdrawAdminHandover(id: string) {
+  return request<void>(`/admin-handover/${id}/withdraw`, { method: 'POST' })
+}
+
+export function fetchAdminHandovers() {
+  return request<components['schemas']['AdminHandoverList']>('/admin-handover')
+}
+
+export function acceptAdminHandover(id: string) {
+  return request<void>(`/admin-handover/${id}/accept`, { method: 'POST' })
+}
+
+export function declineAdminHandover(id: string) {
+  return request<void>(`/admin-handover/${id}/decline`, { method: 'POST' })
 }
 
 /** The OWNER replaces the ADMIN of another church with one of its members, in one step. */

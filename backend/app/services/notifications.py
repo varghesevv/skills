@@ -17,6 +17,11 @@ from app.models.church import Person
 from app.models.trust import Notification
 from app.schemas.church import IdName
 from app.schemas.notifications import NotificationItem, NotificationList
+from app.services.admin_handover import (
+    ADMIN_HANDOVER_DECLINED,
+    ADMIN_HANDOVER_REQUESTED,
+    ADMIN_HANDOVER_WITHDRAWN,
+)
 from app.services.admission import ADMITTED
 from app.services.church_invitations import CHURCH_CREATED
 from app.services.closing import GROUP_CLOSED
@@ -72,6 +77,9 @@ KINDS = (
     GROUP_CLOSED,
     HANDOVER_REQUESTED,
     HANDOVER_CANCELLED,
+    ADMIN_HANDOVER_REQUESTED,
+    ADMIN_HANDOVER_DECLINED,
+    ADMIN_HANDOVER_WITHDRAWN,
     OWNER_APPOINTED,
     OWNER_HANDED_OVER,
 )

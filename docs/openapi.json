@@ -83,6 +83,151 @@
         "title": "AdminChanged",
         "type": "object"
       },
+      "AdminHandoverAsk": {
+        "description": "An ADMIN asks the OWNER to let them hand over, naming who takes over.",
+        "properties": {
+          "former_admin_status": {
+            "default": "provider",
+            "enum": [
+              "provider",
+              "searcher"
+            ],
+            "title": "Former Admin Status",
+            "type": "string"
+          },
+          "new_admin_id": {
+            "format": "uuid",
+            "title": "New Admin Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "successor_leader_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Successor Leader Id"
+          }
+        },
+        "required": [
+          "new_admin_id"
+        ],
+        "title": "AdminHandoverAsk",
+        "type": "object"
+      },
+      "AdminHandoverCurrent": {
+        "description": "The ADMIN's open request, if there is one.",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminHandoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "AdminHandoverCurrent",
+        "type": "object"
+      },
+      "AdminHandoverList": {
+        "description": "The open requests the OWNER decides, oldest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminHandoverOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AdminHandoverList",
+        "type": "object"
+      },
+      "AdminHandoverOut": {
+        "properties": {
+          "admin": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "church": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "former_admin_status": {
+            "title": "Former Admin Status",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_admin": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "successor_leader": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "admin",
+          "church",
+          "new_admin",
+          "successor_leader",
+          "former_admin_status",
+          "reason",
+          "created_at"
+        ],
+        "title": "AdminHandoverOut",
+        "type": "object"
+      },
       "AdminInvitationAccept": {
         "properties": {
           "full_name": {
@@ -4724,6 +4869,231 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin-handover": {
+      "get": {
+        "description": "The OWNER: the open requests, oldest first.",
+        "operationId": "open_requests_api_v1_admin_handover_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHandoverList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Requests",
+        "tags": [
+          "admin-handover"
+        ]
+      },
+      "post": {
+        "description": "The ADMIN of a church (never the OWNER, who hands over the OWNER role instead) asks the\nOWNER to let them hand over. Name the new ADMIN, a member of the church (SEARCHER or above),\nand, if you lead a home group with others in it, its new leader, a member of it (it may be the\nnew ADMIN; `409 successor_required` without one). Nothing changes until the OWNER decides; one\nrequest is open at a time (`409 admin_handover_open`). The OWNER is told.",
+        "operationId": "ask_api_v1_admin_handover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminHandoverAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/mine": {
+      "get": {
+        "description": "Your open request, if any.",
+        "operationId": "mine_api_v1_admin_handover_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHandoverCurrent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mine",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/{request_id}/accept": {
+      "post": {
+        "description": "The OWNER accepts. In one transaction the named member becomes the ADMIN (keeping any group\nthey lead), the named member leads the old ADMIN's group, and the old ADMIN becomes a provider\nor a searcher, set by the OWNER (or a VERIFIER, if they are alone in their group). Fails if\nanyone named is no longer eligible (`409 successor_not_member`, `409 request_stale`): decline\nthe request then.",
+        "operationId": "accept_api_v1_admin_handover__request_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/{request_id}/decline": {
+      "post": {
+        "description": "The OWNER declines; nothing changes, and the ADMIN is told.",
+        "operationId": "decline_api_v1_admin_handover__request_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/{request_id}/withdraw": {
+      "post": {
+        "description": "Withdraw your open request; the OWNER is told.",
+        "operationId": "withdraw_api_v1_admin_handover__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
     "/api/v1/admin-invitations/accept": {
       "post": {
         "description": "Public: create the church, its first home group and its ADMIN, who leads it. The email\naddress is the one invited. Rate limited per IP like sign-up.",

@@ -17,6 +17,7 @@ from app.models.reports import ReportRun, ReportSchedule
 from app.models.reveals import PhoneReveal
 from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import (
+    AdminHandoverRequest,
     AdminInvitation,
     ContactView,
     GroupInvitation,
@@ -41,6 +42,7 @@ __all__ = [
     "DeviceToken",
     "GroupInvitation",
     "GroupRequest",
+    "AdminHandoverRequest",
     "HandoverRequest",
     "HomeGroup",
     "InitialSetup",

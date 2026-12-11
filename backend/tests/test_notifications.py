@@ -194,6 +194,9 @@ def test_the_events_so_far_all_write_a_known_kind(
         "handover_cancelled",
         "owner_handed_over",
         "owner_appointed",
+        "admin_handover_requested",
+        "admin_handover_declined",
+        "admin_handover_withdrawn",
     }
     assert written == set(notifications.KINDS) - others
 

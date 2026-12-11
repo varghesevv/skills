@@ -196,6 +196,49 @@ class HandoverRequest(UUIDPrimaryKeyMixin, Base):
     )
 
 
+class AdminHandoverRequest(UUIDPrimaryKeyMixin, Base):
+    """An ADMIN asks the OWNER to let them hand over, naming who takes over; the OWNER accepts
+    (everything happens in one step) or declines (docs/verification.md, "Succession", point 6)."""
+
+    __tablename__ = "admin_handover_requests"
+
+    admin_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
+    new_admin_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    # The new leader of the ADMIN's group, if they lead one with others in it.
+    successor_leader_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
+    # What the ADMIN becomes (PROVIDER or SEARCHER).
+    former_admin_status: Mapped[str] = mapped_column(
+        String(20), default="provider", server_default="provider"
+    )
+    reason: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_at: Mapped[datetime | None] = mapped_column()
+    outcome: Mapped[str | None] = mapped_column(String(20))  # NULL while open
+
+    __table_args__ = (
+        CheckConstraint("admin_id <> new_admin_id", name="different_people"),
+        CheckConstraint(
+            "former_admin_status IN ('provider', 'searcher')", name="former_admin_status_valid"
+        ),
+        CheckConstraint(
+            "outcome IS NULL OR outcome IN ('accepted', 'declined', 'withdrawn')",
+            name="outcome_valid",
+        ),
+        CheckConstraint("(outcome IS NULL) = (decided_at IS NULL)", name="decided_with_outcome"),
+        CheckConstraint("reason IS NULL OR char_length(reason) <= 500", name="reason_length"),
+        Index(
+            "uq_admin_handover_requests_one_open",
+            "admin_id",
+            unique=True,
+            postgresql_where=text("outcome IS NULL"),
+        ),
+        Index(None, "church_id"),
+        Index(None, "new_admin_id"),
+        Index(None, "successor_leader_id"),
+    )
+
+
 class MoveRequest(UUIDPrimaryKeyMixin, Base):
     """A move between groups of one church; it happens when all three agree."""
 

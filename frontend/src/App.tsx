@@ -32,6 +32,8 @@ import GroupInvitations from './pages/person/leader/GroupInvitations'
 import Reports from './pages/person/owner/reports/Reports'
 import RunsPage from './pages/person/owner/reports/RunsPage'
 import SchedulesPage from './pages/person/owner/reports/SchedulesPage'
+import AdminHandoverPage from './pages/person/owner/AdminHandover'
+import AdminHandoversPage from './pages/person/owner/AdminHandovers'
 import HandoverPage from './pages/person/owner/Handover'
 import Views from './pages/person/owner/Views'
 import Churches from './pages/person/owner/Churches'
@@ -56,6 +58,8 @@ import {
   ADMIN_GROUPS,
   OWNER_CHURCHES,
   OWNER_HANDOVER,
+  ADMIN_HANDOVER,
+  OWNER_ADMIN_HANDOVERS,
   OWNER_VIEWS,
   LEADER_GROUP,
   LEADER_INVITATIONS,
@@ -152,6 +156,12 @@ export default function App() {
               </Route>
               <Route path={OWNER_HANDOVER.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<HandoverPage />} />
+              </Route>
+              <Route path={ADMIN_HANDOVER.slice(1)} element={<RequireAdmin />}>
+                <Route index element={<AdminHandoverPage />} />
+              </Route>
+              <Route path={OWNER_ADMIN_HANDOVERS.slice(1)} element={<RequireOwner />}>
+                <Route index element={<AdminHandoversPage />} />
               </Route>
               <Route path={ADMIN_REPORTS.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<Reports />} />

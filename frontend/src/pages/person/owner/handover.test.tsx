@@ -90,14 +90,14 @@ const admin = (extra = {}) => ({
 })
 
 describe('who sees the handover', () => {
-  it.each(['owner', 'admin'])('shows the link and the page to an %s', async (status) => {
+  it.each([
+    ['owner', 'Hand over Owner role'],
+    ['admin', 'Owner handover'],
+  ])('shows the link and the page to an %s', async (status, name) => {
     signedInAs(undefined, status === 'owner' ? owner() : admin())
     renderApp('/member/handover')
     expect(await screen.findByRole('heading', { name: /Hand over the/ })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Handover' })).toHaveAttribute(
-      'href',
-      '/member/handover',
-    )
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/member/handover')
   })
 
   it.each(['verifier', 'provider'])('sends a %s home', async (status) => {
@@ -109,7 +109,7 @@ describe('who sees the handover', () => {
     renderApp('/member/handover')
     expect(await screen.findByText(/^Welcome/)).toBeVisible()
     expect(api.count(CURRENT)).toBe(0)
-    expect(screen.queryByRole('link', { name: 'Handover' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /handover|Hand over/ })).toBeNull()
   })
 
   it('sends a signed-out visitor to sign in', async () => {
