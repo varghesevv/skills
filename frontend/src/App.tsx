@@ -17,6 +17,7 @@ import NotFound from './pages/NotFound'
 import Applicants from './pages/person/leader/Applicants'
 import MyGroup from './pages/person/leader/MyGroup'
 import Account from './pages/person/Account'
+import Leave from './pages/person/Leave'
 import Downloads from './pages/person/Downloads'
 import AdminLabelsPage from './pages/person/owner/Labels'
 import AvailabilityPage from './pages/person/provider/AvailabilityPage'
@@ -64,6 +65,7 @@ import {
   OWNER_REPORT_SCHEDULES,
   PERSON_ACCOUNT,
   PERSON_DOWNLOADS,
+  PERSON_LEAVE,
   PERSON_AVAILABILITY,
   PERSON_PROFILE,
   PERSON_PROVIDERS,
@@ -117,6 +119,7 @@ export default function App() {
             <Route element={<RequireOpenAccount />}>
               <Route path={PERSON_ACCOUNT.slice(1)} element={<Account />} />
               <Route path={PERSON_DOWNLOADS.slice(1)} element={<Downloads />} />
+              <Route path={PERSON_LEAVE.slice(1)} element={<Leave />} />
             </Route>
             <Route element={<RequireSearcher />}>
               <Route path={PERSON_SEARCH.slice(1)} element={<SearchPage />} />

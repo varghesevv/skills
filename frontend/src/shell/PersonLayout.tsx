@@ -8,6 +8,7 @@ import { t } from '../i18n'
 import { NOTIFICATIONS_KEY, NOTIFICATIONS_POLL_MS } from '../pages/person/Notifications'
 import {
   PERSON_ACCOUNT,
+  PERSON_LEAVE,
   PERSON_DOWNLOADS,
   PERSON_HOME,
   PERSON_NOTIFICATIONS,
@@ -145,6 +146,7 @@ export default function PersonLayout() {
     ...(open ? [{ to: PERSON_ACCOUNT, label: t('account.link') }] : []),
     ...(open ? [{ to: PERSON_DOWNLOADS, label: t('downloads.link') }] : []),
     { to: PRIVACY, label: t('privacy.link') },
+    ...(open ? [{ to: PERSON_LEAVE, label: t('applicant.leave.title') }] : []),
   ]
   const account = { id: 'account', label: t('nav.account'), links: accountLinks }
   const signOutItem = (
