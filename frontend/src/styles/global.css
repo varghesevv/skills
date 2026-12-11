@@ -257,6 +257,7 @@ main:focus {
   margin-inline-start: auto;
 }
 .icon-btn.topbar-notifications {
+  border-color: transparent; /* the bell alone; a background shows on hover */
   border-radius: 999px;
 }
 /* The number of unread notifications, on the bell. */
@@ -330,6 +331,7 @@ main:focus {
   gap: 0.25rem;
 }
 .icon-btn.navgroup-icon {
+  border-color: transparent; /* the icon alone; a background shows on hover */
   border-radius: 999px;
 }
 .toolbar-label {
