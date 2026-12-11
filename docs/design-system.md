@@ -155,7 +155,7 @@ From tablet width there are two bars (2026-12-11). The top bar holds only Skills
 Tablet and desktop
 [Skills]
 USE   Find providers · Ratings I gave · [My services ▾]                  (bell) 3  (profile icon) ▾
-LEAD  [Leader ▾] · [Administration ▾] · [Owner ▾]
+LEAD  [ Leader ▾ | Administration ▾ | Owner ▾ ]   (one visible group of joined buttons)
 
 Mobile
 [Skills]                                                                  [Notifications 3] [☰ Menu]

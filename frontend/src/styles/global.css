@@ -348,6 +348,26 @@ main:focus {
   border-color: transparent;
   padding-inline: 0.75rem;
 }
+/* The Lead line: Leader, Administration and Owner as one visible group of joined buttons. */
+.button-group {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+}
+.toolbar .button-group .btn-quiet {
+  border-radius: 0;
+}
+.button-group > .topbar-group + .topbar-group {
+  border-inline-start: 1px solid var(--line-strong);
+}
+.button-group > .topbar-group:first-child .btn-quiet {
+  border-start-start-radius: calc(0.5rem - 1px);
+  border-end-start-radius: calc(0.5rem - 1px);
+}
+.button-group > .topbar-group:last-child .btn-quiet {
+  border-start-end-radius: calc(0.5rem - 1px);
+  border-end-end-radius: calc(0.5rem - 1px);
+}
 .toolbar .navgroup-signout {
   border-color: var(--line-strong); /* Log out stays a button, in the profile menu */
 }
