@@ -153,11 +153,11 @@ On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined bu
 
 ```
 Desktop (one bar)
-[Skills]  USE [ (magnifier) | (three stars) | My services ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
+[Skills]  USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
 
 Tablet (two bars: the groups need the whole width)
 [Skills]                                                                  (bell) 3  (profile icon) ▾
-USE [ (magnifier) | (three stars) | My services ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
+USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
 
 Mobile
 [Skills]                                                                  [Notifications 3] [☰ Menu]

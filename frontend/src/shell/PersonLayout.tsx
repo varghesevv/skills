@@ -66,6 +66,28 @@ function StarsIcon() {
   )
 }
 
+/** A shovel: the menu of a freelancer's own services. */
+function ShovelIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M3 6.5 6.5 3" />
+      <path d="M4.75 4.75 14 14" />
+      <path d="M12.5 15.5 15.5 12.5 19.5 14.5C21.5 16.5 21.5 19 20.25 20.25 19 21.5 16.5 21.5 14.5 19.5Z" />
+    </svg>
+  )
+}
+
 /** A bell: the link to the notifications. */
 function BellIcon() {
   return (
@@ -195,7 +217,15 @@ export default function PersonLayout() {
       </nav>
     ) : (
       <nav key={group.id} className="topbar-group" aria-label={group.label}>
-        <GroupMenu group={group} panel={!wide} onNavigate={close} />
+        <GroupMenu
+          group={group}
+          panel={!wide}
+          onNavigate={close}
+          {...(group.id === 'services' && {
+            icon: <ShovelIcon />,
+            buttonClassName: 'btn btn-quiet toolbar-icon',
+          })}
+        />
       </nav>
     )
   const accountMenu = (
