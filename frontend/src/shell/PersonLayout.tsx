@@ -37,6 +37,35 @@ function SearchIcon() {
   )
 }
 
+/** Three stars: the link to the ratings the person gave. */
+function StarsIcon() {
+  const star = (x: number, y: number, r: number) => {
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const angle = (Math.PI / 5) * i - Math.PI / 2
+      const radius = i % 2 === 0 ? r : r * 0.48
+      return `${(x + radius * Math.cos(angle)).toFixed(2)},${(y + radius * Math.sin(angle)).toFixed(2)}`
+    })
+    return <polygon key={`${x},${y}`} points={points.join(' ')} />
+  }
+  return (
+    <svg
+      width="42"
+      height="24"
+      viewBox="0 0 42 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {star(7.5, 15, 6.5)}
+      {star(21, 8.5, 6.5)}
+      {star(34.5, 15, 6.5)}
+    </svg>
+  )
+}
+
 /** A bell: the link to the notifications. */
 function BellIcon() {
   return (
@@ -147,7 +176,7 @@ export default function PersonLayout() {
     group.inline && wide ? (
       <nav key={group.id} className="topbar-nav" aria-label={group.label}>
         {group.links.map((item) =>
-          item.icon === 'search' ? (
+          item.icon ? (
             <NavLink
               key={item.to}
               className="btn btn-quiet toolbar-icon"
@@ -155,7 +184,7 @@ export default function PersonLayout() {
               aria-label={item.label}
               title={item.label}
             >
-              <SearchIcon />
+              {item.icon === 'search' ? <SearchIcon /> : <StarsIcon />}
             </NavLink>
           ) : (
             <NavLink key={item.to} className="btn btn-quiet" to={item.to}>
