@@ -15,7 +15,7 @@ import {
 } from '../portals/config'
 import GroupMenu from './GroupMenu'
 import { navFor, sectionsOf, type NavGroup } from './nav'
-import { useWide } from './useWide'
+import { useDesktop, useWide } from './useWide'
 
 /** A bell: the link to the notifications. */
 function BellIcon() {
@@ -67,6 +67,7 @@ export default function PersonLayout() {
   const person = usePerson()
   const { signOut } = useAuth()
   const wide = useWide()
+  const desktop = useDesktop()
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -144,9 +145,11 @@ export default function PersonLayout() {
     </nav>
   )
 
-  // From tablet width the bell and the profile icon sit at the right of the toolbar's first line;
-  // with no toolbar (an applicant, a revoked person) they stay in the top bar.
+  // On a desktop the bell and the profile icon sit at the right end of the toolbar. On a tablet
+  // the toolbar's two groups fill its width, so they stay in the top bar, as they do with no
+  // toolbar at all (an applicant, a revoked person).
   const toolbar = wide && groups.length > 0
+  const iconsInToolbar = toolbar && desktop
   const personal = (
     <div className="topbar-end">
       {notificationsLink}
@@ -173,7 +176,7 @@ export default function PersonLayout() {
             {t('app.name')}
           </Link>
           {wide ? (
-            !toolbar && personal
+            !iconsInToolbar && personal
           ) : (
             <>
               {notificationsLink}
@@ -196,13 +199,13 @@ export default function PersonLayout() {
         </header>
         {toolbar && (
           <div className="toolbar">
-            {sectionsOf(groups).map((section, index) => (
+            {sectionsOf(groups).map((section) => (
               <div key={section.id} className={`toolbar-section toolbar-section--${section.id}`}>
                 <span className="toolbar-label">{section.label}</span>
                 <div className="button-group">{section.groups.map(renderGroup)}</div>
-                {index === 0 && personal}
               </div>
             ))}
+            {iconsInToolbar && personal}
           </div>
         )}
       </div>
