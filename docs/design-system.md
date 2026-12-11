@@ -156,7 +156,7 @@ Desktop (one bar)
 [Skills]  USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (◐) (bell) 3  (profile icon) ▾
 
 Tablet (two bars: the groups need the whole width)
-[Skills]                                                                  (◐) (◐) (bell) 3  (profile icon) ▾
+[Skills]                                                                  (◐) (bell) 3  (profile icon) ▾
 USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
 
 Mobile
