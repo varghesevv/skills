@@ -149,14 +149,15 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 
 A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out.
 
-From tablet width there are two bars (2026-12-11). The top bar holds only Skills; the toolbar under it holds the groups, with the bell (unread count) and the profile icon (Account) at its right end on a desktop, in a **Use** group (Find, My services) and, to its right, a **Lead** group (Church, Administration, Owner; left out below VERIFIER). There is no name search in the bars: the Find {freelancers} page has its own name field, with the other filters.
+On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined buttons (Find, My services), to its right a **Lead** group, then the bell (unread count) and the profile icon (Account) at the right end. On a tablet the groups move to a toolbar of their own under a top bar that keeps Skills and the two icons. The **Lead** group (Church, Administration, Owner) is left out below VERIFIER. There is no name search in the bars: the Find {freelancers} page has its own name field, with the other filters.
 
 ```
-Tablet and desktop
-[Skills]
-USE [ Search skills | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Administration ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
+Desktop (one bar)
+[Skills]  USE [ Search skills | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Administration ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
 
-On a tablet the bell and the profile icon stay at the right of the top bar, so the toolbar keeps its width for the two groups.
+Tablet (two bars: the groups need the whole width)
+[Skills]                                                                  (bell) 3  (profile icon) ▾
+USE [ Search skills | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Administration ▾ | Owner ▾ ]
 
 Mobile
 [Skills]                                                                  [Notifications 3] [☰ Menu]

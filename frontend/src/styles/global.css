@@ -346,6 +346,11 @@ main:focus {
   border-color: transparent;
   padding-inline: 0.75rem;
 }
+/* A desktop's single bar: the toolbar with Skills first, as tall as the top bar. */
+.toolbar--single {
+  min-height: var(--topbar-height);
+  padding-block: 0.5rem;
+}
 /* Each line of the toolbar (Use, Lead) is one visible group of joined buttons. */
 .button-group {
   display: inline-flex;

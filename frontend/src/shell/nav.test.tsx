@@ -110,7 +110,7 @@ describe('the top bar', () => {
   })
 
   it('puts the groups in a toolbar, under Use and Lead, with no name search in the bars', async () => {
-    // A desktop: the bell and the profile icon join the toolbar.
+    // A desktop: one bar.
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: true,
       media: query,
@@ -132,11 +132,12 @@ describe('the top bar', () => {
     expect(
       within(sections[1] as HTMLElement).getByRole('button', { name: 'Leader' }),
     ).toBeInTheDocument()
-    // The bell and the profile icon sit at the end of the toolbar, not in the top bar.
+    // A desktop has one bar: Skills, the groups, the bell and the profile icon.
     const bar = toolbar as HTMLElement
+    expect(screen.getAllByRole('banner')).toEqual([bar])
+    expect(within(bar).getByRole('link', { name: 'Skills' })).toBeInTheDocument()
     expect(within(bar).getByRole('link', { name: /Notifications/ })).toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: 'Account' })).toBeInTheDocument()
-    expect(within(screen.getByRole('banner')).queryByRole('button', { name: 'Account' })).toBeNull()
     expect(screen.queryByRole('search')).toBeNull()
   })
 

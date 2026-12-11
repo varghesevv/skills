@@ -145,9 +145,9 @@ export default function PersonLayout() {
     </nav>
   )
 
-  // On a desktop the bell and the profile icon sit at the right end of the toolbar. On a tablet
-  // the toolbar's two groups fill its width, so they stay in the top bar, as they do with no
-  // toolbar at all (an applicant, a revoked person).
+  // On a desktop there is one bar: Skills, the groups, then the bell and the profile icon. On a
+  // tablet the groups fill a toolbar of their own under the top bar, which keeps Skills and the
+  // two icons; with no groups at all (an applicant, a revoked person) there is only the top bar.
   const toolbar = wide && groups.length > 0
   const iconsInToolbar = toolbar && desktop
   const personal = (
@@ -157,58 +157,69 @@ export default function PersonLayout() {
     </div>
   )
 
+  const brand = (
+    <Link className="brand" to={PERSON_HOME}>
+      {t('app.name')}
+    </Link>
+  )
+  const sections = sectionsOf(groups).map((section) => (
+    <div key={section.id} className={`toolbar-section toolbar-section--${section.id}`}>
+      <span className="toolbar-label">{section.label}</span>
+      <div className="button-group">{section.groups.map(renderGroup)}</div>
+    </div>
+  ))
+
   return (
     <div className="public">
       <a className="skip-link" href="#main">
         {t('skip.toContent')}
       </a>
-      <div className="topbars">
-        <header
-          className="topbar"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && !wide && menuOpen) {
-              setMenuOpen(false)
-              menuButton.current?.focus()
-            }
-          }}
-        >
-          <Link className="brand" to={PERSON_HOME}>
-            {t('app.name')}
-          </Link>
-          {wide ? (
-            !iconsInToolbar && personal
-          ) : (
-            <>
-              {notificationsLink}
-              <button
-                type="button"
-                ref={menuButton}
-                className="btn btn-quiet menu-button"
-                aria-expanded={menuOpen}
-                aria-controls="site-menu"
-                onClick={() => setMenuOpen(!menuOpen)}
-              >
-                {t('nav.menu.open')}
-              </button>
-              <div id="site-menu" className="site-menu" data-open={menuOpen}>
-                {groups.map(renderGroup)}
-                {accountMenu}
-              </div>
-            </>
-          )}
-        </header>
-        {toolbar && (
-          <div className="toolbar">
-            {sectionsOf(groups).map((section) => (
-              <div key={section.id} className={`toolbar-section toolbar-section--${section.id}`}>
-                <span className="toolbar-label">{section.label}</span>
-                <div className="button-group">{section.groups.map(renderGroup)}</div>
-              </div>
-            ))}
-            {iconsInToolbar && personal}
-          </div>
-        )}
-      </div>
+      {iconsInToolbar ? (
+        // A desktop: one bar, Skills then Use and Lead, the bell and the profile icon at its end.
+        <div className="topbars">
+          <header className="toolbar toolbar--single">
+            {brand}
+            {sections}
+            {personal}
+          </header>
+        </div>
+      ) : (
+        <div className="topbars">
+          <header
+            className="topbar"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !wide && menuOpen) {
+                setMenuOpen(false)
+                menuButton.current?.focus()
+              }
+            }}
+          >
+            {brand}
+            {wide ? (
+              personal
+            ) : (
+              <>
+                {notificationsLink}
+                <button
+                  type="button"
+                  ref={menuButton}
+                  className="btn btn-quiet menu-button"
+                  aria-expanded={menuOpen}
+                  aria-controls="site-menu"
+                  onClick={() => setMenuOpen(!menuOpen)}
+                >
+                  {t('nav.menu.open')}
+                </button>
+                <div id="site-menu" className="site-menu" data-open={menuOpen}>
+                  {groups.map(renderGroup)}
+                  {accountMenu}
+                </div>
+              </>
+            )}
+          </header>
+          {toolbar && <div className="toolbar">{sections}</div>}
+        </div>
+      )}
       <main id="main" className="public-main" tabIndex={-1}>
         <Outlet />
       </main>
