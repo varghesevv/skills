@@ -1,7 +1,17 @@
 import { t } from '../i18n'
 import { usePageTitle } from '../shared/usePageTitle'
 
-const SECTIONS = ['who', 'keep', 'see', 'close', 'long', 'more', 'tools', 'choices'] as const
+const SECTIONS = [
+  'who',
+  'keep',
+  'see',
+  'close',
+  'long',
+  'more',
+  'tools',
+  'choices',
+  'credits',
+] as const
 
 /** The privacy statement: public, so the app and the sign-up page can point to it. */
 export default function Privacy() {

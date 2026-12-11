@@ -256,6 +256,18 @@ main:focus {
   position: relative;
   margin-inline-start: auto;
 }
+/* An icon from an image, drawn in the text colour so it follows the theme. */
+.mask-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.mask-icon--shovel {
+  --icon: url('/icons/shovel.png');
+}
 .icon-btn.theme-toggle {
   border-color: transparent; /* the circle alone; a background shows on hover */
   border-radius: 999px;
