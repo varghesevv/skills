@@ -763,6 +763,7 @@ const en = {
   'ratings.count': '{count} rating(s)',
 
   'nav.search': 'Search skills',
+  'nav.search.hint': 'Search',
   'nav.given': 'Ratings',
 
   'search.trustLine': '{church} · {group}',

@@ -204,7 +204,7 @@ export default function PersonLayout() {
               className="btn btn-quiet toolbar-icon"
               to={item.to}
               aria-label={item.label}
-              title={item.label}
+              title={item.hint ?? item.label}
             >
               {item.icon === 'search' ? <SearchIcon /> : <StarsIcon />}
             </NavLink>

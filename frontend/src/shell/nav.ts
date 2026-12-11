@@ -31,6 +31,8 @@ export type NavLinkItem = {
   label: string
   /** In the desktop and tablet toolbar the link shows this icon, with the label as its name. */
   icon?: 'search' | 'ratings'
+  /** The words shown when the pointer rests on the icon, if not the label. */
+  hint?: string
 }
 export type NavGroup = {
   id: 'find' | 'services' | 'church' | 'admin' | 'owner'
@@ -60,7 +62,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       label: t('member.nav.label'),
       inline: true,
       links: [
-        { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search' },
+        { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search', hint: t('nav.search.hint') },
         { ...link(PERSON_RATINGS_GIVEN, 'nav.given'), icon: 'ratings' },
       ],
     })

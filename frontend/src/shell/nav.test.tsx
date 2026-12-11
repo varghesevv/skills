@@ -138,6 +138,16 @@ describe('the top bar', () => {
     expect(within(bar).getByRole('link', { name: 'Skills' })).toBeInTheDocument()
     expect(within(bar).getByRole('link', { name: /Notifications/ })).toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: 'Account' })).toBeInTheDocument()
+    // The icons of the Use group say what they are when the pointer rests on them.
+    expect(within(bar).getByRole('link', { name: 'Search skills' })).toHaveAttribute(
+      'title',
+      'Search',
+    )
+    expect(within(bar).getByRole('link', { name: 'Ratings' })).toHaveAttribute('title', 'Ratings')
+    expect(within(bar).getByRole('button', { name: 'My services' })).toHaveAttribute(
+      'title',
+      'My services',
+    )
     expect(screen.queryByRole('search')).toBeNull()
   })
 
