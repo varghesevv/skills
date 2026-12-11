@@ -3,25 +3,22 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { fetchMe } from '../../../api/auth'
-import { ApiError } from '../../../api/http'
 import { closeGroup, fetchHomeGroups, type FormerLeaderStatus } from '../../../api/person'
 import { useAuth, usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
-import { errorMessage } from '../../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { setFlash } from '../../../shared/flash'
 import { Alert, SelectField } from '../../../shared/ui'
 import { PERSON_HOME } from '../../../portals/config'
 import { leadsOwnGroup } from '../leads'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
-function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'group_not_empty') return t('myGroup.error.notEmpty')
-    if (error.code === 'invalid_choice') return t('myGroup.error.choice')
-    if (error.code === 'state_changed') return t('leader.error.changed')
-  }
-  return errorMessage(error)
+/** Where closing a group needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  group_not_empty: 'myGroup.error.notEmpty',
+  invalid_choice: 'myGroup.error.choice',
+  state_changed: 'leader.error.changed',
 }
 
 /** The leader's own group: close it when they are its last member, by joining another one. */
@@ -51,8 +48,7 @@ export default function MyGroup() {
       // are: the notice is kept in the navigation state.
       let me = null
       try {
-        const fresh = await fetchMe()
-        if (fresh.user_type === 'person') me = fresh
+        me = await fetchMe()
       } catch {
         /* the next page load shows it */
       }
@@ -80,7 +76,7 @@ export default function MyGroup() {
             <p className="lead">{t('myGroup.lead', { group: name })}</p>
             {close.error && (
               <Alert kind="error" focus>
-                {problem(close.error)}
+                {errorMessage(close.error, WORDS)}
               </Alert>
             )}
             {groups.isPending && (

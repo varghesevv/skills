@@ -6,7 +6,7 @@ import {
   deleteUnavailability,
   listUnavailability,
   updateUnavailability,
-} from '../../../api/freelancer'
+} from '../../../api/provider'
 import type { Unavailability } from '../../../api/types'
 import { t } from '../../../i18n'
 import { formatDateTime, fromLocalInput, toLocalInput } from '../../../shared/dates'
@@ -16,7 +16,7 @@ import { usePageTitle } from '../../../shared/usePageTitle'
 import type { FieldErrors } from '../../../shared/validation'
 import MonthCalendar from './MonthCalendar'
 
-const KEY = ['freelancer', 'unavailability'] as const
+const KEY = ['provider', 'unavailability'] as const
 
 function PeriodForm({ editing, onDone }: { editing: Unavailability | null; onDone: () => void }) {
   const queryClient = useQueryClient()

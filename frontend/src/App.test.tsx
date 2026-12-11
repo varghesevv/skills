@@ -3,22 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { getRefreshToken } from './auth/tokenStore'
-import {
-  OLD_REFRESH,
-  json,
-  makeMe,
-  makePerson,
-  mockApi,
-  renderApp,
-  signedInAs,
-  tokens,
-} from './testUtils'
+import { OLD_REFRESH, json, makePerson, mockApi, renderApp, signedInAs, tokens } from './testUtils'
 
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
 }
 const asPerson = (status: string = 'searcher') =>
-  signedInAs(makeMe(), {
+  signedInAs(undefined, {
     ...quiet,
     'GET /me': () =>
       json(200, makePerson({ status: status as 'searcher', full_name: 'Sam Searcher' })),
@@ -83,8 +74,8 @@ describe('protected pages', () => {
     expect(getRefreshToken()).toBe('refresh-2')
   })
 
-  it('does not open anything for a token of an account of the older kind', async () => {
-    signedInAs(makeMe({ user_type: 'workhost' }), { ...quiet })
+  it('does not open anything when the answer about who is signed in cannot be read', async () => {
+    signedInAs(undefined, { ...quiet, 'GET /me': () => new Response('not json', { status: 200 }) })
     renderApp('/member')
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })

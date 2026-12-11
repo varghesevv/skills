@@ -6,7 +6,6 @@ import {
   PASSWORD,
   apiError,
   json,
-  makeMe,
   makePerson,
   mockApi,
   renderApp,
@@ -42,7 +41,7 @@ describe('sharing my vouch link', () => {
   it('shows the link once when it is made, and says it will not be shown again', async () => {
     const user = userEvent.setup({ delay: null })
     let active = false
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson()),
       'GET /me/vouch-link': () =>
@@ -68,7 +67,7 @@ describe('sharing my vouch link', () => {
   })
 
   it('does not show the token again after a reload, only that a link works', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson()),
       'GET /me/vouch-link': () => json(200, { active: true, expires_at: '2026-12-20T10:00:00Z' }),
@@ -81,7 +80,7 @@ describe('sharing my vouch link', () => {
 
   it('says why making a link failed', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson()),
       'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
@@ -93,7 +92,7 @@ describe('sharing my vouch link', () => {
   })
 
   it('lists the vouches received and marks the ones that no longer count', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson({ vouch_count: 1 })),
       'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
@@ -135,7 +134,7 @@ describe('the page a vouch link opens', () => {
 
   it('shows who asks and vouches with the token in the body, not the address', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, provider()),
       'POST /vouch-links/vouch': () => json(201, { id: 'v1' }),
@@ -151,7 +150,7 @@ describe('the page a vouch link opens', () => {
   })
 
   it('says so when the person has already vouched', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, provider()),
       'POST /vouch-links/lookup': () => json(200, { ...INFO, already_vouched: true }),
@@ -165,7 +164,7 @@ describe('the page a vouch link opens', () => {
     [404, 'not_found', /not valid any more/],
     [403, 'cannot_vouch_self', /your own link/],
   ])('explains a refused lookup (%s %s)', async (status, code, text) => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, provider()),
       'POST /vouch-links/lookup': () => apiError(status, code),
@@ -180,7 +179,7 @@ describe('the page a vouch link opens', () => {
     [404, 'not_found', /not valid any more/],
   ])('explains a refused vouch (%s %s)', async (status, code, text) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, provider()),
       'POST /vouch-links/vouch': () => apiError(status, code),
@@ -191,7 +190,7 @@ describe('the page a vouch link opens', () => {
   })
 
   it('tells an applicant that only admitted people can vouch, without asking the server', async () => {
-    const api = signedInAs(makeMe(), { ...routes, 'GET /me': () => json(200, makePerson()) })
+    const api = signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
     renderApp(`/vouch/${TOKEN}`)
     expect(await screen.findByText(/Only people who have been admitted can vouch/)).toBeVisible()
     expect(api.count('POST /vouch-links/lookup')).toBe(0)
@@ -218,7 +217,7 @@ describe('the vouches I gave', () => {
   it('lists them and withdraws one that can still be withdrawn', async () => {
     const user = userEvent.setup({ delay: null })
     let withdrawn = false
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       [NOTES]: () => json(200, EMPTY_NOTES),
       'GET /me': () => json(200, provider()),
       'GET /me/vouches-given': () =>
@@ -259,7 +258,7 @@ describe('the vouches I gave', () => {
 
   it('is reached from the home of an admitted person', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       [NOTES]: () => json(200, EMPTY_NOTES),
       'GET /me': () => json(200, provider()),
       'GET /me/vouches-given': () => json(200, { items: [] }),
@@ -308,7 +307,7 @@ describe('notifications', () => {
 
   it('shows the count in the top bar and the list with a line for each kind', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       [NOTES]: () => json(200, NOTE_LIST),
       'GET /me': () => json(200, provider()),
     })
@@ -323,7 +322,7 @@ describe('notifications', () => {
   it('marks one as read and then all', async () => {
     const user = userEvent.setup({ delay: null })
     let list = NOTE_LIST
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       [NOTES]: () => json(200, list),
       'GET /me': () => json(200, provider()),
       'POST /me/notifications/n1/read': () => {
@@ -352,7 +351,7 @@ describe('notifications', () => {
   })
 
   it('says when there is nothing new', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       [NOTES]: () => json(200, EMPTY_NOTES),
       'GET /me': () => json(200, provider()),
     })
@@ -361,7 +360,7 @@ describe('notifications', () => {
   })
 
   it('shows an error with a retry when the list cannot be loaded', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       [NOTES]: () => apiError(500, 'server_error'),
       'GET /me': () => json(200, provider()),
     })
@@ -370,7 +369,7 @@ describe('notifications', () => {
   })
 
   it('is not asked for by a revoked person', async () => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'revoked', home_group: null, leader: null })),
     })
     renderApp('/member')
@@ -382,7 +381,7 @@ describe('notifications', () => {
 
 describe('an applicant on the page of vouches given', () => {
   it('is sent home without a request, because only admitted people vouch', async () => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       [NOTES]: () => json(200, EMPTY_NOTES),
       'GET /me': () => json(200, makePerson()),
       'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
@@ -399,7 +398,7 @@ describe('a revoked person on the pages for members', () => {
   it.each(['/member/notifications', '/member/vouches'])(
     'is sent home from %s without a request',
     async (path) => {
-      const api = signedInAs(makeMe(), {
+      const api = signedInAs(undefined, {
         'GET /me': () =>
           json(200, makePerson({ status: 'revoked', home_group: null, leader: null })),
       })

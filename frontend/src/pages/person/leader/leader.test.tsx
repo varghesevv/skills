@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 
 const NOTES = 'GET /me/notifications?limit=50'
 const APPLICANTS = 'GET /verifier/applicants?limit=50&offset=0'
@@ -40,7 +40,7 @@ const QUIET = {
 
 describe('who sees the screens of a leader', () => {
   it.each(['verifier', 'admin', 'owner'] as const)('shows the links to a %s', async (status) => {
-    signedInAs(makeMe(), { ...base, 'GET /me': () => json(200, makePerson({ status })) })
+    signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
     renderApp('/member')
     expect(await screen.findByRole('link', { name: 'Applicants' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Members' })).toBeVisible()
@@ -49,7 +49,7 @@ describe('who sees the screens of a leader', () => {
   it.each(['pending', 'searcher', 'provider'] as const)(
     'shows nothing of it to a %s, and sends them home from the addresses',
     async (status) => {
-      const api = signedInAs(makeMe(), {
+      const api = signedInAs(undefined, {
         ...base,
         'GET /me': () => json(200, makePerson({ status })),
       })
@@ -70,7 +70,7 @@ describe('applicants', () => {
   })
 
   it('lists them with what they apply for and every voucher, and no number', async () => {
-    signedInAs(makeMe(), routes())
+    signedInAs(undefined, routes())
     renderApp('/member/applicants')
     const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
     expect(within(nadia).getByText(/Applying to offer their skills as a freelancer/)).toBeVisible()
@@ -91,7 +91,7 @@ describe('applicants', () => {
     const user = userEvent.setup({ delay: null })
     let admitted = false
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes({
         [APPLICANTS]: () => json(200, { items: admitted ? [QUIET] : [NADIA, QUIET], total: 2 }),
         'POST /verifier/people/p1/admit': () => {
@@ -113,7 +113,7 @@ describe('applicants', () => {
 
   it('follows the server on whether a provider may be admitted', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       routes({
         [APPLICANTS]: () =>
           json(200, {
@@ -138,7 +138,7 @@ describe('applicants', () => {
   it('admits as a provider when there is a vouch, and not without one', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes({
         'POST /verifier/people/p1/admit': () =>
           json(200, { id: 'p1', status: 'provider', requested_status: null }),
@@ -162,7 +162,10 @@ describe('applicants', () => {
     [404, 'not_found', /no longer exists/],
   ])('explains a refused admission (%s %s)', async (status, code, text) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), routes({ 'POST /verifier/people/p1/admit': () => apiError(status, code) }))
+    signedInAs(
+      undefined,
+      routes({ 'POST /verifier/people/p1/admit': () => apiError(status, code) }),
+    )
     renderApp('/member/applicants')
     await user.click(
       await screen.findByRole('button', { name: 'Admit Nadia Applicant as a work host' }),
@@ -173,7 +176,7 @@ describe('applicants', () => {
   it('asks before declining, and does nothing when cancelled', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes({ 'POST /verifier/people/p1/decline': () => json(204) }),
     )
     renderApp('/member/applicants')
@@ -194,7 +197,7 @@ describe('applicants', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       routes({
         [APPLICANTS]: () =>
           ++attempts === 1
@@ -218,7 +221,7 @@ describe('applicants', () => {
       can_admit_as_provider: true,
     }
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes({
         [APPLICANTS]: () => json(200, { items: [asking], total: 1 }),
         'POST /verifier/people/p3/decline': () => json(204),
@@ -243,7 +246,7 @@ describe('applicants', () => {
   it('asks for the next page by offset', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes({
         [APPLICANTS]: () => json(200, { items: [NADIA], total: 120 }),
         'GET /verifier/applicants?limit=50&offset=50': () =>
@@ -282,7 +285,7 @@ describe('members', () => {
   }
 
   it('lists them with status and group, marks the flagged, and shows no number', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       [MEMBERS]: () => json(200, MEMBER_LIST),
@@ -302,7 +305,7 @@ describe('members', () => {
 
   it('filters by status and starts again from the first page', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       [MEMBERS]: () => json(200, MEMBER_LIST),
@@ -318,7 +321,7 @@ describe('members', () => {
 
   it('goes back to the first page when the filter changes', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       [MEMBERS]: () => json(200, { items: [MEMBER_LIST.items[0]], total: 120 }),
@@ -338,7 +341,7 @@ describe('members', () => {
   })
 
   it('says when nobody is admitted yet', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       [MEMBERS]: () => json(200, { items: [], total: 0 }),
@@ -381,7 +384,7 @@ describe('one person', () => {
   })
 
   it('shows the number, the history and the chain, and asks the server once', async () => {
-    const api = signedInAs(makeMe(), routes())
+    const api = signedInAs(undefined, routes())
     renderApp('/member/people/p1')
     expect(await screen.findByRole('heading', { name: 'Nadia Applicant' })).toBeVisible()
     expect(screen.getByRole('link', { name: '+971500000002' })).toHaveAttribute(
@@ -396,7 +399,7 @@ describe('one person', () => {
   })
 
   it('offers admit and decline for an applicant, and nothing of the kind for a member', async () => {
-    signedInAs(makeMe(), routes())
+    signedInAs(undefined, routes())
     renderApp('/member/people/p1')
     expect(
       await screen.findByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }),
@@ -407,7 +410,7 @@ describe('one person', () => {
   it('updates itself after an admission without asking the server again', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       routes(DETAIL, {
         'POST /verifier/people/p1/admit': () =>
           json(200, { id: 'p1', status: 'provider', requested_status: null }),
@@ -425,7 +428,7 @@ describe('one person', () => {
 
   it('moves focus into the question to decline, and back to the button when it is dropped', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), routes())
+    signedInAs(undefined, routes())
     renderApp('/member/people/p1')
     await user.click(await screen.findByRole('button', { name: 'Decline Nadia Applicant' }))
     expect(screen.getByText(/This closes the application of Nadia Applicant/)).toHaveFocus()
@@ -435,7 +438,7 @@ describe('one person', () => {
 
   it('shows only the outcome after a decline, and not the number', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), routes(DETAIL, { 'POST /verifier/people/p1/decline': () => json(204) }))
+    signedInAs(undefined, routes(DETAIL, { 'POST /verifier/people/p1/decline': () => json(204) }))
     renderApp('/member/people/p1')
     await user.click(await screen.findByRole('button', { name: 'Decline Nadia Applicant' }))
     await user.click(screen.getByRole('button', { name: 'Yes, decline' }))
@@ -446,7 +449,7 @@ describe('one person', () => {
   })
 
   it('puts only digits, plus and spaces into the telephone link', async () => {
-    signedInAs(makeMe(), routes({ ...DETAIL, mobile_number: '+971 50 000 0002;javascript:x' }))
+    signedInAs(undefined, routes({ ...DETAIL, mobile_number: '+971 50 000 0002;javascript:x' }))
     renderApp('/member/people/p1')
     const link = await screen.findByRole('link', { name: /\+971 50 000 0002/ })
     expect(link.getAttribute('href')).toBe('tel:+971 50 000 0002')
@@ -455,7 +458,7 @@ describe('one person', () => {
   it('offers a retry when the page cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       'GET /verifier/people/p1': () =>
@@ -470,7 +473,7 @@ describe('one person', () => {
   it('keeps the page of a member whose request is declined, as a searcher without a request', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       routes(
         { ...DETAIL, status: 'searcher', requested_status: 'provider' },
         { 'POST /verifier/people/p1/decline': () => json(204) },
@@ -487,7 +490,7 @@ describe('one person', () => {
   })
 
   it('follows the server on the provider button, not the vouches it can see', async () => {
-    signedInAs(makeMe(), routes({ ...DETAIL, can_admit_as_provider: false }))
+    signedInAs(undefined, routes({ ...DETAIL, can_admit_as_provider: false }))
     renderApp('/member/people/p1')
     // A live vouch is listed, but the server says it does not make a second vouch.
     expect(await screen.findByText(/Vera Voucher, Hope Church/)).toBeVisible()
@@ -497,14 +500,14 @@ describe('one person', () => {
   })
 
   it('shows a member without the buttons', async () => {
-    signedInAs(makeMe(), routes({ ...DETAIL, status: 'provider', requested_status: null }))
+    signedInAs(undefined, routes({ ...DETAIL, status: 'provider', requested_status: null }))
     renderApp('/member/people/p1')
     await screen.findByRole('heading', { name: 'Nadia Applicant' })
     expect(screen.queryByRole('button', { name: /^Admit/ })).toBeNull()
   })
 
   it('says so for someone out of scope or unknown, in the same words', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       'GET /verifier/people/p1': () => apiError(404, 'not_found'),

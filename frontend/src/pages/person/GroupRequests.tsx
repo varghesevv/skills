@@ -12,26 +12,22 @@ import {
   LEADER_PAGE_SIZE,
 } from '../../api/person'
 import type { GroupRequest, MemberRow } from '../../api/types'
-import { ApiError } from '../../api/http'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
-import { errorMessage } from '../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
 
-/** What a refused request means. The server's code decides the words. */
-function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'group_name_taken') return t('groupRequests.error.taken')
-    if (error.code === 'request_open') return t('groupRequests.error.open')
-    if (error.code === 'successor_required') return t('groupRequests.error.successor')
-    if (error.code === 'not_open') return t('groupRequests.error.decided')
-    if (error.code === 'requester_unavailable') return t('groupRequests.error.gone')
-  }
-  return errorMessage(error)
+/** Where a request needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  group_name_taken: 'groupRequests.error.taken',
+  request_open: 'groupRequests.error.open',
+  successor_required: 'groupRequests.error.successor',
+  not_open: 'groupRequests.error.decided',
+  requester_unavailable: 'groupRequests.error.gone',
 }
 
 /** Start a home group: a member asks, and the ADMIN of the church (or the OWNER) decides. An ADMIN
@@ -99,8 +95,7 @@ function AskForm({ decides }: { decides: boolean }) {
         setDone(t('groupRequests.started', { name: result.group.name }))
         // The group exists now: a failure to refresh who I am must not look like a failed start.
         try {
-          const me = await fetchMe()
-          if (me.user_type === 'person') setPerson(me)
+          setPerson(await fetchMe())
         } catch {
           /* the next page load shows the new group */
         }
@@ -128,7 +123,7 @@ function AskForm({ decides }: { decides: boolean }) {
       )}
       {ask.error && (
         <Alert kind="error" focus>
-          {problem(ask.error)}
+          {errorMessage(ask.error, WORDS)}
         </Alert>
       )}
       <TextField
@@ -263,7 +258,7 @@ function Row({
       </p>
       {failure && (
         <Alert kind="error" focus>
-          {problem(failure)}
+          {errorMessage(failure, WORDS)}
         </Alert>
       )}
       {decides && open && (

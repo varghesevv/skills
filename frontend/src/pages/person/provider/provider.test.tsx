@@ -2,14 +2,14 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 import { ALL_LABELS, ME_ID, makeProfile } from './testData'
 
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
 }
 const as = (status: string, routes: Record<string, () => Response> = {}) =>
-  signedInAs(makeMe(), {
+  signedInAs(undefined, {
     ...quiet,
     'GET /me': () => json(200, makePerson({ status: status as 'provider', id: ME_ID })),
     ...routes,

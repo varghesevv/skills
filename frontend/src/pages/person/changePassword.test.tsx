@@ -7,7 +7,6 @@ import {
   PASSWORD,
   apiError,
   json,
-  makeMe,
   makePerson,
   renderApp,
   signedInAs,
@@ -22,9 +21,12 @@ const quiet = {
 
 describe('a temporary password from the initial config', () => {
   it('keeps the person on the change-password page, whatever they open', async () => {
-    const api = signedInAs(makeMe(), {
-      'GET /me': () => json(200, makePerson({ status: 'owner', must_change_password: true })),
-    })
+    const api = signedInAs(
+      {},
+      {
+        'GET /me': () => json(200, makePerson({ status: 'owner', must_change_password: true })),
+      },
+    )
     renderApp('/member/search')
     expect(await screen.findByRole('heading', { name: 'Choose your own password' })).toBeVisible()
     // Nothing else is asked for: the API would refuse it.
@@ -34,15 +36,18 @@ describe('a temporary password from the initial config', () => {
   it('opens the app once the password is changed, with the new tokens', async () => {
     const user = userEvent.setup({ delay: null })
     let changed = false
-    const api = signedInAs(makeMe(), {
-      ...quiet,
-      'GET /me': () =>
-        json(200, makePerson({ status: 'verifier', must_change_password: !changed })),
-      'POST /auth/change-password': () => {
-        changed = true
-        return json(200, tokens('new'))
+    const api = signedInAs(
+      {},
+      {
+        ...quiet,
+        'GET /me': () =>
+          json(200, makePerson({ status: 'verifier', must_change_password: !changed })),
+        'POST /auth/change-password': () => {
+          changed = true
+          return json(200, tokens('new'))
+        },
       },
-    })
+    )
     renderApp('/member')
     await user.type(await screen.findByLabelText('Temporary password'), TEMPORARY)
     await user.type(screen.getByLabelText('New password'), PASSWORD)
@@ -59,10 +64,13 @@ describe('a temporary password from the initial config', () => {
 
   it('explains a wrong temporary password', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
-      'GET /me': () => json(200, makePerson({ must_change_password: true })),
-      'POST /auth/change-password': () => apiError(403, 'invalid_password'),
-    })
+    signedInAs(
+      {},
+      {
+        'GET /me': () => json(200, makePerson({ must_change_password: true })),
+        'POST /auth/change-password': () => apiError(403, 'invalid_password'),
+      },
+    )
     renderApp('/member/change-password')
     await user.type(await screen.findByLabelText('Temporary password'), TEMPORARY)
     await user.type(screen.getByLabelText('New password'), PASSWORD)
@@ -72,9 +80,12 @@ describe('a temporary password from the initial config', () => {
 
   it('checks the new password before sending it', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
-      'GET /me': () => json(200, makePerson({ must_change_password: true })),
-    })
+    const api = signedInAs(
+      {},
+      {
+        'GET /me': () => json(200, makePerson({ must_change_password: true })),
+      },
+    )
     renderApp('/member/change-password')
     await user.type(await screen.findByLabelText('Temporary password'), TEMPORARY)
     await user.type(screen.getByLabelText('New password'), 'short')
@@ -84,10 +95,13 @@ describe('a temporary password from the initial config', () => {
   })
 
   it('is not shown to a person whose password is their own', async () => {
-    signedInAs(makeMe(), {
-      ...quiet,
-      'GET /me': () => json(200, makePerson({ status: 'searcher' })),
-    })
+    signedInAs(
+      {},
+      {
+        ...quiet,
+        'GET /me': () => json(200, makePerson({ status: 'searcher' })),
+      },
+    )
     renderApp('/member/change-password')
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'Choose your own password' })).toBeNull(),

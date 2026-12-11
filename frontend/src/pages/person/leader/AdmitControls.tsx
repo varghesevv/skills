@@ -5,8 +5,9 @@ import { admitPerson, declinePerson } from '../../../api/person'
 import type { AppliedStatus, PersonStatus } from '../../../api/types'
 import { t } from '../../../i18n'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
+import { errorMessage } from '../../../shared/errors'
 import { Alert } from '../../../shared/ui'
-import { leaderProblem } from './problems'
+import { LEADER_WORDS } from './leaderWords'
 
 export type Outcome = 'declined' | { status: PersonStatus; requested_status: AppliedStatus | null }
 
@@ -61,7 +62,7 @@ export default function AdmitControls({
     <div className="form-grid">
       {failure && (
         <Alert kind="error" focus>
-          {leaderProblem(failure)}
+          {errorMessage(failure, LEADER_WORDS)}
         </Alert>
       )}
       {!confirming ? (

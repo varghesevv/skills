@@ -3,7 +3,6 @@ import { useState } from 'react'
 
 import {
   fetchHomeGroups,
-  fetchMembers,
   reconfirmPerson,
   reinstatePerson,
   revokePerson,
@@ -11,13 +10,13 @@ import {
 import type { PersonDetail } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
-import { ApiError } from '../../../api/http'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
-import { errorMessage } from '../../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
+import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, SelectField } from '../../../shared/ui'
+import { LEADER_WORDS } from './leaderWords'
 import { REVOCATION_KEYS } from './refreshKeys'
 import RevokeAdmin from './RevokeAdmin'
-import { leaderProblem } from './problems'
 
 /** What the page shows of a person after a change: the answer of the server, applied in place. */
 export type Change = Partial<
@@ -26,15 +25,11 @@ export type Change = Partial<
 
 const LEADS = ['verifier', 'admin', 'owner']
 
-/** The words for a refused status change; a VERIFIER's revocation has two of its own. */
-function revokeProblem(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'successor_required') {
-    return t('leader.revoke.needSuccessor')
-  }
-  if (error instanceof ApiError && error.code === 'successor_not_member') {
-    return t('admin.error.notMember')
-  }
-  return leaderProblem(error)
+/** The words for a refused status change; a VERIFIER's revocation needs its own for two codes. */
+const WORDS: ErrorWords = {
+  ...LEADER_WORDS,
+  successor_required: 'leader.revoke.needSuccessor',
+  successor_not_member: 'admin.error.notMember',
 }
 
 /** Revoke (after asking), reinstate a revoked person into a group of their church, or confirm a
@@ -102,13 +97,14 @@ export default function StatusControls({
     },
   })
   // The members who could lead the group of a VERIFIER who is revoked.
-  const members = useQuery({
-    queryKey: ['members', 1, '', person.home_group?.id ?? ''],
-    queryFn: () => fetchMembers(1, undefined, person.home_group?.id),
-    enabled: confirming && isVerifier && !!person.home_group,
+  const members = useSuccessors({
+    scope: { group: person.home_group?.id },
+    leaveOut: person.id,
+    enabled: confirming && isVerifier,
   })
-  const others = (members.data?.items ?? []).filter((m) => m.id !== person.id)
-  const needsSuccessor = isVerifier && (members.isPending || members.isError || others.length > 0)
+  const { query } = members
+  const needsSuccessor =
+    isVerifier && (query.isPending || query.isError || members.choices.length > 0)
   const busy = revoke.isPending || reinstate.isPending || reconfirm.isPending
   const failure = revoke.error ?? reinstate.error ?? reconfirm.error
   const canRevoke =
@@ -120,7 +116,7 @@ export default function StatusControls({
     <div className="form-grid">
       {failure && (
         <Alert kind="error" focus>
-          {revokeProblem(failure)}
+          {errorMessage(failure, WORDS)}
         </Alert>
       )}
 
@@ -225,47 +221,16 @@ export default function StatusControls({
             onConfirm={() => revoke.mutate()}
             onCancel={() => setConfirming(false)}
           >
-            {isVerifier && members.isPending && (
-              <p role="status" className="muted">
-                {t('loading')}
-              </p>
-            )}
-            {isVerifier && members.isError && (
-              <Alert kind="error">
-                <p>{errorMessage(members.error)}</p>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => void members.refetch()}
-                >
-                  {t('common.retry')}
-                </button>
-              </Alert>
-            )}
-            {isVerifier && members.isSuccess && members.data.total > members.data.items.length && (
-              <p className="hint">
-                {t('admin.groups.more', {
-                  count: members.data.items.length,
-                  total: members.data.total,
-                })}
-              </p>
-            )}
-            {isVerifier && members.isSuccess && others.length === 0 && (
-              <p className="hint">{t('leader.revoke.alone')}</p>
-            )}
-            {isVerifier && members.isSuccess && others.length > 0 && (
-              <SelectField
+            {isVerifier && (
+              <SuccessorPicker
+                successors={members}
                 label={t('leader.revoke.successor')}
                 name="revoke-successor"
                 value={successor}
                 onChange={setSuccessor}
-                options={[
-                  { value: '', label: t('leader.revoke.choose') },
-                  ...others.map((m) => ({
-                    value: m.id,
-                    label: `${m.full_name} · ${t(`status.${m.status}`)}`,
-                  })),
-                ]}
+                choose={t('leader.revoke.choose')}
+                more="admin.groups.more"
+                nobody={<p className="hint">{t('leader.revoke.alone')}</p>}
               />
             )}
           </Confirm>

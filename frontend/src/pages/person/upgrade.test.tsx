@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, signedInAs, renderApp } from '../../testUtils'
+import { apiError, json, makePerson, signedInAs, renderApp } from '../../testUtils'
 
 const NOTES = 'GET /me/notifications?limit=50'
 const base = {
@@ -16,7 +16,7 @@ const searcher = (extra = {}) =>
 describe('a searcher who wants to offer their skills', () => {
   it('asks, then sees the request, the vouches so far and their own vouch link', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, searcher()),
       'POST /me/apply-provider': () =>
@@ -32,7 +32,7 @@ describe('a searcher who wants to offer their skills', () => {
   })
 
   it('comes back to the request after signing in again', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, searcher({ requested_status: 'provider', vouch_count: 3 })),
     })
@@ -43,7 +43,7 @@ describe('a searcher who wants to offer their skills', () => {
 
   it('says why asking failed', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, searcher()),
       'POST /me/apply-provider': () => apiError(503, 'service_unavailable'),
@@ -55,7 +55,7 @@ describe('a searcher who wants to offer their skills', () => {
   })
 
   it.each(['provider', 'verifier'] as const)('is not offered to a %s', async (status) => {
-    signedInAs(makeMe(), { ...base, 'GET /me': () => json(200, makePerson({ status })) })
+    signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
     renderApp('/member')
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('button', { name: 'I want to offer my skills' })).toBeNull()
@@ -64,7 +64,7 @@ describe('a searcher who wants to offer their skills', () => {
 
 describe('notifications about it', () => {
   it('says what happened for the leader and for the member', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, searcher()),
       [NOTES]: () =>

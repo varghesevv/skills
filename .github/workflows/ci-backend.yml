@@ -1,10 +1,10 @@
 name: ci-backend
 
+# Pull requests only. The branch must be up to date with main before it merges, and these
+# checks run on the pull request merged into main, so a second run after the merge would
+# test the same code again. Nothing after the merge waits for this workflow.
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths: ["backend/**", ".github/workflows/ci-backend.yml"]
 
 permissions:
   contents: read
@@ -16,10 +16,9 @@ concurrency:
 jobs:
   test:
     name: backend-test
-    runs-on: [self-hosted, Linux, X64]
-    # Runs on a self-hosted runner (the Raspberry Pi or the Linux x64 container runner). Never run code
-    # from fork pull requests on it. PostgreSQL is started by scripts/ci-postgres.sh because GitHub does
-    # not allow service containers on a runner that runs inside a container.
+    runs-on: ubuntu-latest
+    # Never expose repository secrets to pull requests from forks. PostgreSQL is started by
+    # scripts/ci-postgres.sh.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     defaults:
       run:

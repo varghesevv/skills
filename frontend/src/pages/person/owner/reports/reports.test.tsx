@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../../testUtils'
 
 const ui = () => userEvent.setup({ delay: null })
 const quiet = {
@@ -17,10 +17,9 @@ const quiet = {
 }
 const persona = (status: string) =>
   makePerson({ status: status as 'owner', full_name: 'Olive Owner' })
-/** The OWNER, who runs every report and has the history and the schedules. */
-const admin = makeMe()
+/** The OWNER by default, who runs every report and has the history and the schedules. */
 const signedIn = (routes: Record<string, () => Response>, status = 'owner') =>
-  signedInAs(admin, { ...quiet, 'GET /me': () => json(200, persona(status)), ...routes })
+  signedInAs(undefined, { ...quiet, 'GET /me': () => json(200, persona(status)), ...routes })
 
 const info = (name: string, title: string, filters: string[] = []) => ({
   name,

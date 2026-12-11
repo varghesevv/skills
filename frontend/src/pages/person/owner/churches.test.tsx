@@ -2,15 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import {
-  apiError,
-  json,
-  makeMe,
-  makePerson,
-  mockApi,
-  renderApp,
-  signedInAs,
-} from '../../../testUtils'
+import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../../../testUtils'
 
 const CHURCHES = 'GET /owner/churches?limit=50&offset=0'
 const INVITES = 'GET /owner/churches/invitations?limit=50&offset=0'
@@ -62,7 +54,7 @@ const OLD = {
 
 describe('who sees the churches', () => {
   it('shows the link and the page to the OWNER only', async () => {
-    signedInAs(makeMe(), owner({ [CHURCHES]: () => json(200, { items: [OWN], total: 1 }) }))
+    signedInAs(undefined, owner({ [CHURCHES]: () => json(200, { items: [OWN], total: 1 }) }))
     renderApp('/member/churches')
     expect(await screen.findByRole('heading', { name: 'Grace Church' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Organisations' })).toHaveAttribute(
@@ -72,7 +64,7 @@ describe('who sees the churches', () => {
   })
 
   it.each(['admin', 'verifier', 'provider'])('sends an %s home', async (status) => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as(status),
       [CHURCHES]: () => json(200, { items: [OWN], total: 1 }),
       [INVITES]: () => json(200, { items: [], total: 0 }),
@@ -94,7 +86,7 @@ describe('who sees the churches', () => {
 describe('the list of churches', () => {
   it('shows each church with its ADMIN and its counts, and closes only the others', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       owner({ [CHURCHES]: () => json(200, { items: [OWN, HOPE, OLD], total: 3 }) }),
     )
     renderApp('/member/churches')
@@ -113,7 +105,7 @@ describe('the list of churches', () => {
   it('asks first, closes the church and says what was closed', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () => json(200, { items: [OWN, HOPE], total: 2 }),
         'POST /owner/churches/church-2/close': () =>
@@ -133,7 +125,7 @@ describe('the list of churches', () => {
 
   it('moves focus into the question to close, and back to the button when it is dropped', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), owner({ [CHURCHES]: () => json(200, { items: [OWN, HOPE], total: 2 }) }))
+    signedInAs(undefined, owner({ [CHURCHES]: () => json(200, { items: [OWN, HOPE], total: 2 }) }))
     renderApp('/member/churches')
     await user.click(await screen.findByRole('button', { name: 'Close Hope Church' }))
     expect(screen.getByText(/It cannot be undone/)).toHaveFocus()
@@ -144,7 +136,7 @@ describe('the list of churches', () => {
   it('puts a refusal to close the own church in words', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () => json(200, { items: [HOPE], total: 1 }),
         'POST /owner/churches/church-2/close': () => apiError(409, 'owner_church'),
@@ -159,7 +151,7 @@ describe('the list of churches', () => {
   it('can be cancelled at the question, and shows a refusal in words', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () => json(200, { items: [OWN, HOPE], total: 2 }),
         'POST /owner/churches/church-2/close': () => apiError(409, 'state_changed'),
@@ -178,7 +170,7 @@ describe('the list of churches', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [CHURCHES]: () =>
           ++attempts === 1
@@ -201,7 +193,7 @@ describe('invite the ADMIN of a new church', () => {
   it('sends the name and address and shows the link once, with the token only in the link', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'POST /owner/churches': () =>
           json(201, { id: 'i1', token: FIRST, expires_at: '2026-11-28T08:00:00Z' }),
@@ -230,7 +222,7 @@ describe('invite the ADMIN of a new church', () => {
     const user = userEvent.setup({ delay: null })
     let calls = 0
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'POST /owner/churches': () =>
           ++calls === 1
@@ -252,7 +244,7 @@ describe('invite the ADMIN of a new church', () => {
 
   it('keeps the button off until both fields are filled', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), owner())
+    signedInAs(undefined, owner())
     renderApp('/member/churches')
     const submit = await screen.findByRole('button', { name: 'Create the invitation' })
     expect(submit).toBeDisabled()
@@ -268,7 +260,7 @@ describe('invite the ADMIN of a new church', () => {
     ['account_exists', 409, /belongs to an account already/],
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), owner({ 'POST /owner/churches': () => apiError(status, code) }))
+    signedInAs(undefined, owner({ 'POST /owner/churches': () => apiError(status, code) }))
     renderApp('/member/churches')
     await fill(user, 'Hope Church', 'ada@example.com')
     await user.click(screen.getByRole('button', { name: 'Create the invitation' }))
@@ -290,7 +282,7 @@ describe('invitations waiting', () => {
     const user = userEvent.setup({ delay: null })
     let cancelled = false
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [INVITES]: () =>
           json(200, {
@@ -317,7 +309,7 @@ describe('invitations waiting', () => {
   })
 
   it('says when none are waiting', async () => {
-    signedInAs(makeMe(), owner())
+    signedInAs(undefined, owner())
     renderApp('/member/churches')
     expect(await screen.findByText('No invitations are waiting.')).toBeVisible()
   })
@@ -342,7 +334,7 @@ describe('replace the ADMIN of a church', () => {
   }
 
   it('is offered for another open church only', async () => {
-    signedInAs(makeMe(), withChurches())
+    signedInAs(undefined, withChurches())
     renderApp('/member/churches')
     await screen.findByRole('heading', { name: 'Hope Church' })
     expect(screen.getAllByRole('button', { name: /^Replace the admin of/ })).toHaveLength(1)
@@ -353,7 +345,7 @@ describe('replace the ADMIN of a church', () => {
   it('chooses a member who is not the old ADMIN, what the old one becomes, and who leads their group', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () =>
           json(200, {
@@ -394,7 +386,7 @@ describe('replace the ADMIN of a church', () => {
   it('sends no group successor when none is chosen, and says if the old ADMIN keeps their group', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () =>
           json(200, {
@@ -423,7 +415,7 @@ describe('replace the ADMIN of a church', () => {
   it('says when nobody else is in the church, and can be closed', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () => json(200, { items: [member('ada', 'Ada Admin', 'admin')], total: 1 }),
       }),
@@ -443,7 +435,7 @@ describe('replace the ADMIN of a church', () => {
   ])('puts %s in words', async (code, status, words) => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () => json(200, { items: [member('m1', 'Mia Member', 'provider')], total: 1 }),
         'PUT /churches/church-2/admin': () => apiError(status, code),
@@ -460,7 +452,7 @@ describe('replace the ADMIN of a church', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () =>
           ++attempts === 1
@@ -481,7 +473,7 @@ describe('replace the ADMIN of a church', () => {
       home_group: { id: 'g9', name: 'North' },
     }
     signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () =>
           json(200, {
@@ -511,7 +503,7 @@ describe('replace the ADMIN of a church', () => {
   it('offers nobody as leader of their group when the old ADMIN is not in the loaded page', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () => json(200, { items: [member('m1', 'Mia Member', 'provider')], total: 90 }),
       }),
@@ -527,7 +519,7 @@ describe('replace the ADMIN of a church', () => {
   it('forgets a refusal and the choices when the form is dropped and opened again', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       withChurches({
         [MEMBERS]: () => json(200, { items: [member('m1', 'Mia Member', 'provider')], total: 1 }),
         'PUT /churches/church-2/admin': () => apiError(409, 'state_changed'),
@@ -548,7 +540,7 @@ describe('replace the ADMIN of a church', () => {
 
   it('shows a loading line while the members come, and hides the close button meanwhile', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), withChurches({ [MEMBERS]: () => new Promise(() => {}) as never }))
+    signedInAs(undefined, withChurches({ [MEMBERS]: () => new Promise(() => {}) as never }))
     renderApp('/member/churches')
     await open(user)
     expect(await screen.findByRole('status')).toBeVisible()

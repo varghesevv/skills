@@ -1,4 +1,4 @@
-import type { FreelancerPublic, SearchResult } from '../../../api/types'
+import type { ProviderPublic, SearchResult } from '../../../api/types'
 
 export const PERSON_ID = '22222222-2222-2222-2222-222222222222'
 
@@ -24,7 +24,7 @@ export function makeResult(overrides: Partial<SearchResult> = {}): SearchResult 
   }
 }
 
-export function makePerson(overrides: Partial<FreelancerPublic> = {}): FreelancerPublic {
+export function makePerson(overrides: Partial<ProviderPublic> = {}): ProviderPublic {
   return {
     id: PERSON_ID,
     full_name: 'Anita Sharma',

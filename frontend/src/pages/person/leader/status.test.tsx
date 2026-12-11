@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 
 const leader = () => makePerson({ status: 'verifier', full_name: 'Lena Leader', leader: null })
 const base = {
@@ -34,7 +34,7 @@ const person = (d: Record<string, unknown>) => ({
 
 describe('the revoked and the flagged lists', () => {
   it('lists the revoked with where they were removed from, and no number', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /verifier/revoked?limit=50&offset=0': () =>
         json(200, {
@@ -58,7 +58,7 @@ describe('the revoked and the flagged lists', () => {
   })
 
   it('says when nobody is revoked, or flagged', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /verifier/revoked?limit=50&offset=0': () => json(200, { items: [], total: 0 }),
       'GET /verifier/flagged?limit=50&offset=0': () => json(200, { items: [], total: 0 }),
@@ -68,7 +68,7 @@ describe('the revoked and the flagged lists', () => {
   })
 
   it('lists the flagged with who set their status', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base,
       'GET /verifier/flagged?limit=50&offset=0': () =>
         json(200, {
@@ -91,7 +91,7 @@ describe('the revoked and the flagged lists', () => {
   })
 
   it('links to both lists from the leader menu', async () => {
-    signedInAs(makeMe(), base)
+    signedInAs(undefined, base)
     renderApp('/member')
     expect(await screen.findByRole('link', { name: 'Revoked' })).toHaveAttribute(
       'href',
@@ -107,10 +107,15 @@ describe('the revoked and the flagged lists', () => {
 describe('revoke', () => {
   it('asks first, revokes, and shows the person as revoked without asking again', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...person(detail()),
       'PUT /verifier/people/p1/status': () =>
-        json(200, { id: 'p1', status: 'revoked', home_group_id: null, flagged_for_recheck: false }),
+        json(200, {
+          id: 'p1',
+          status: 'revoked',
+          home_group_id: null,
+          flagged_for_recheck: false,
+        }),
       'GET /churches/church-1/home-groups': () => json(200, { items: [] }),
     })
     renderApp('/member/people/p1')
@@ -128,7 +133,7 @@ describe('revoke', () => {
 
   it('moves focus into the question and back to the button when it is dropped', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), person(detail()))
+    signedInAs(undefined, person(detail()))
     renderApp('/member/people/p1')
     await user.click(await screen.findByRole('button', { name: 'Revoke Sam Searcher' }))
     expect(screen.getByText(/Everyone whose status they set will be flagged/)).toHaveFocus()
@@ -138,7 +143,7 @@ describe('revoke', () => {
 
   it('can be cancelled', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), person(detail()))
+    const api = signedInAs(undefined, person(detail()))
     renderApp('/member/people/p1')
     await user.click(await screen.findByRole('button', { name: 'Revoke Sam Searcher' }))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -147,7 +152,7 @@ describe('revoke', () => {
   })
 
   it('does not offer a VERIFIER to revoke another VERIFIER, and says only an ADMIN can', async () => {
-    signedInAs(makeMe(), person(detail({ status: 'verifier' })))
+    signedInAs(undefined, person(detail({ status: 'verifier' })))
     renderApp('/member/people/p1')
     await screen.findByRole('heading', { name: 'Sam Searcher' })
     expect(screen.queryByRole('button', { name: /^Revoke/ })).toBeNull()
@@ -157,7 +162,7 @@ describe('revoke', () => {
   it.each(['admin'])(
     'does not offer to revoke an ADMIN to an %s: only the OWNER can',
     async (actor) => {
-      signedInAs(makeMe(), {
+      signedInAs(undefined, {
         ...person(detail({ status: 'admin' })),
         'GET /me': () => json(200, makePerson({ status: actor as 'admin' })),
       })
@@ -170,7 +175,7 @@ describe('revoke', () => {
 
   it('does not offer to revoke the OWNER, an applicant or someone already revoked', async () => {
     for (const status of ['owner', 'pending']) {
-      signedInAs(makeMe(), person(detail({ status })))
+      signedInAs(undefined, person(detail({ status })))
       const { unmount } = renderApp('/member/people/p1')
       await screen.findByRole('heading', { name: 'Sam Searcher' })
       expect(screen.queryByRole('button', { name: /^Revoke/ })).toBeNull()
@@ -180,7 +185,7 @@ describe('revoke', () => {
 
   it("puts the server's refusal in words", async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...person(detail()),
       'PUT /verifier/people/p1/status': () => apiError(403, 'status_not_allowed'),
     })
@@ -211,7 +216,7 @@ describe('revoke a VERIFIER with a successor', () => {
   it('asks who leads the group, and revokes with the choice', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       asAdmin({
         [MEMBERS]: () =>
           json(200, {
@@ -249,7 +254,7 @@ describe('revoke a VERIFIER with a successor', () => {
   it('revokes without a choice when they are alone in the group, which closes it', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       asAdmin({
         [MEMBERS]: () => json(200, { items: [member('p1', 'Sam Searcher', 'verifier')], total: 1 }),
         'PUT /verifier/people/p1/status': () =>
@@ -275,7 +280,7 @@ describe('revoke a VERIFIER with a successor', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       asAdmin({
         [MEMBERS]: () =>
           ++attempts === 1
@@ -294,7 +299,7 @@ describe('revoke a VERIFIER with a successor', () => {
   it('says to choose a successor when the server still asks for one', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       asAdmin({
         [MEMBERS]: () => json(200, { items: [member('p2', 'Pia Provider', 'provider')], total: 1 }),
         'PUT /verifier/people/p1/status': () => apiError(409, 'successor_required'),
@@ -312,7 +317,7 @@ describe('revoke a VERIFIER with a successor', () => {
   it('says to choose a member of the group when the successor is not one', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       asAdmin({
         [MEMBERS]: () => json(200, { items: [member('p2', 'Pia Provider', 'provider')], total: 1 }),
         'PUT /verifier/people/p1/status': () => apiError(409, 'successor_not_member'),
@@ -328,7 +333,7 @@ describe('revoke a VERIFIER with a successor', () => {
   it('tells the ADMIN when only the first page of the members is shown', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       asAdmin({
         [MEMBERS]: () =>
           json(200, { items: [member('p2', 'Pia Provider', 'provider')], total: 90 }),
@@ -354,7 +359,7 @@ describe('reinstate', () => {
 
   it('puts them into a chosen group of their church with the chosen status', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...person(revoked),
       ...groups,
       'PUT /verifier/people/p1/status': () =>
@@ -383,7 +388,7 @@ describe('reinstate', () => {
   })
 
   it('says when the church has no open group, and offers no revoke', async () => {
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...person(revoked),
       'GET /churches/church-1/home-groups': () => json(200, { items: [] }),
     })
@@ -394,7 +399,7 @@ describe('reinstate', () => {
 
   it('shows the refusal when a higher leader revoked them', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...person(revoked),
       ...groups,
       'PUT /verifier/people/p1/status': () => apiError(403, 'status_not_allowed'),
@@ -410,7 +415,7 @@ describe('reinstate', () => {
 describe('reconfirm', () => {
   it('confirms a flagged status and clears the flag in place', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...person(detail({ flagged_for_recheck: true })),
       'POST /verifier/people/p1/reconfirm': () =>
         json(200, {
@@ -432,7 +437,7 @@ describe('reconfirm', () => {
   })
 
   it('offers nothing when there is no flag', async () => {
-    signedInAs(makeMe(), person(detail()))
+    signedInAs(undefined, person(detail()))
     renderApp('/member/people/p1')
     await screen.findByRole('heading', { name: 'Sam Searcher' })
     expect(screen.queryByRole('button', { name: /^Confirm the status/ })).toBeNull()
@@ -440,7 +445,7 @@ describe('reconfirm', () => {
 
   it('says so when the flag is already gone', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...person(detail({ flagged_for_recheck: true })),
       'POST /verifier/people/p1/reconfirm': () => apiError(409, 'not_flagged'),
     })

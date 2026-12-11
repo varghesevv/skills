@@ -2,15 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import {
-  apiError,
-  json,
-  makeMe,
-  makePerson,
-  mockApi,
-  renderApp,
-  signedInAs,
-} from '../../../testUtils'
+import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../../../testUtils'
 
 const ALL = 'GET /owner/contact-views?limit=50&offset=0'
 const NOTES = 'GET /me/notifications?limit=50'
@@ -40,7 +32,7 @@ const owner = (extra = {}) => ({
 
 describe('who sees the log', () => {
   it('shows the link and the page to the OWNER', async () => {
-    signedInAs(makeMe(), owner())
+    signedInAs(undefined, owner())
     renderApp('/member/views')
     expect(await screen.findByText(/Lena Leader looked at the number of Fay First/)).toBeVisible()
     expect(screen.getByRole('link', { name: 'Number views' })).toHaveAttribute(
@@ -50,7 +42,7 @@ describe('who sees the log', () => {
   })
 
   it.each(['admin', 'verifier', 'provider'])('sends an %s home', async (status) => {
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...as(status),
       [ALL]: () => json(200, { items: ROWS, total: 3 }),
     })
@@ -70,7 +62,7 @@ describe('who sees the log', () => {
 
 describe('the log', () => {
   it('lists who looked at whom and when, and never a number', async () => {
-    signedInAs(makeMe(), owner())
+    signedInAs(undefined, owner())
     renderApp('/member/views')
     const first = (
       await screen.findByText(/Lena Leader looked at the number of Fay First/)
@@ -82,7 +74,7 @@ describe('the log', () => {
 
   it('says a closed account is one, instead of leaving a gap', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [ALL]: () => json(200, { items: [row('v9', LENA, { id: 'gone', name: '' })], total: 1 }),
       }),
@@ -94,7 +86,7 @@ describe('the log', () => {
   it('narrows to one viewer, starting again from the first page, and clears', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'GET /owner/contact-views?limit=50&offset=0&viewer_id=lena': () =>
           json(200, { items: [ROWS[0], ROWS[2]], total: 2 }),
@@ -115,7 +107,7 @@ describe('the log', () => {
   it('narrows to one person, and to both together', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'GET /owner/contact-views?limit=50&offset=0&person_id=sam': () =>
           json(200, { items: [ROWS[1], ROWS[2]], total: 2 }),
@@ -140,7 +132,7 @@ describe('the log', () => {
   it('goes back to the first page when the filter changes', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [ALL]: () => json(200, { items: [ROWS[0]], total: 120 }),
         'GET /owner/contact-views?limit=50&offset=50': () =>
@@ -164,7 +156,7 @@ describe('the log', () => {
     const user = userEvent.setup({ delay: null })
     let attempts = 0
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [ALL]: () =>
           ++attempts === 1
@@ -180,7 +172,7 @@ describe('the log', () => {
   it('moves focus to the line that says what is shown, and back to the heading when cleared', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         'GET /owner/contact-views?limit=50&offset=0&viewer_id=lena': () =>
           json(200, { items: [ROWS[0]], total: 1 }),
@@ -203,7 +195,7 @@ describe('the log', () => {
     const user = userEvent.setup({ delay: null })
     const gone = { id: 'gone', name: '' }
     signedInAs(
-      makeMe(),
+      undefined,
       owner({
         [ALL]: () => json(200, { items: [row('v9', gone, FAY)], total: 1 }),
         'GET /owner/contact-views?limit=50&offset=0&viewer_id=gone': () =>

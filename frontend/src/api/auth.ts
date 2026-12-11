@@ -1,5 +1,11 @@
 import { request } from './http'
-import type { AnyMe, TokenResponse } from './types'
+import type {
+  ForgotPasswordAccepted,
+  ForgotPasswordRequest,
+  PersonMe,
+  ResetPasswordRequest,
+  TokenResponse,
+} from './types'
 
 export function logoutRequest(refreshToken: string) {
   return request<void>('/auth/logout', {
@@ -9,20 +15,20 @@ export function logoutRequest(refreshToken: string) {
   })
 }
 
-export function forgotPasswordRequest(body: { email: string; user_type: 'person' }) {
-  return request<{ status: string }>('/auth/forgot-password', {
+export function forgotPasswordRequest(body: ForgotPasswordRequest) {
+  return request<ForgotPasswordAccepted>('/auth/forgot-password', {
     method: 'POST',
     body,
     auth: false,
   })
 }
 
-export function resetPasswordRequest(body: { token: string; new_password: string }) {
+export function resetPasswordRequest(body: ResetPasswordRequest) {
   return request<void>('/auth/reset-password', { method: 'POST', body, auth: false })
 }
 
 export function fetchMe() {
-  return request<AnyMe>('/me')
+  return request<PersonMe>('/me')
 }
 
 /** The signed-in person chooses a new password; every other session ends, these tokens are new. */

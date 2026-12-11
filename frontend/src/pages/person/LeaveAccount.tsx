@@ -2,20 +2,16 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { closeAccount } from '../../api/person'
-import { ApiError } from '../../api/http'
 import { useAuth } from '../../auth/AuthContext'
 import { t } from '../../i18n'
-import { errorMessage } from '../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, PasswordField } from '../../shared/ui'
 
-/** What the server's refusals of closing an account mean, in words. */
-function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'leads_a_group') return t('applicant.leave.error.leadsGroup')
-    if (error.code === 'leads_a_church') return t('applicant.leave.error.leadsChurch')
-    if (error.code === 'account_revoked') return t('applicant.leave.error.revoked')
-  }
-  return errorMessage(error)
+/** Where closing an account needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  leads_a_group: 'applicant.leave.error.leadsGroup',
+  leads_a_church: 'applicant.leave.error.leadsChurch',
+  account_revoked: 'applicant.leave.error.revoked',
 }
 
 /** Close one's own account, after asking for the password again. A leader hands their group on
@@ -52,7 +48,7 @@ export default function LeaveAccount() {
       await signOut() // every session of the closed account is already ended
       navigate('/', { replace: true })
     } catch (error) {
-      setFormError(problem(error))
+      setFormError(errorMessage(error, WORDS))
       setBusy(false)
     }
   }

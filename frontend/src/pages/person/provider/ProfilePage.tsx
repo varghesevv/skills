@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 
-import { getProfile, updateProfile } from '../../../api/freelancer'
-import type { FreelancerProfile } from '../../../api/types'
+import { getProfile, updateProfile } from '../../../api/provider'
+import type { ProviderProfile } from '../../../api/types'
 import { t } from '../../../i18n'
 import { errorMessage, serverFieldErrors } from '../../../shared/errors'
 import { Alert, CheckboxField, QueryBoundary, TextField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
-import { freelancerProfileSchema, validate, type FieldErrors } from '../../../shared/validation'
+import { providerProfileSchema, validate, type FieldErrors } from '../../../shared/validation'
 
-export const PROFILE_KEY = ['freelancer', 'profile'] as const
+export const PROFILE_KEY = ['provider', 'profile'] as const
 
 const CURRENCIES = ['AED', 'USD', 'EUR', 'GBP', 'INR', 'SAR', 'QAR', 'KWD', 'BHD', 'OMR', 'PHP']
 
@@ -24,7 +24,7 @@ type Values = {
   is_rate_negotiable: boolean
 }
 
-function initialValues(profile: FreelancerProfile): Values {
+function initialValues(profile: ProviderProfile): Values {
   return {
     full_name: profile.full_name ?? '',
     mobile_number: profile.mobile_number,
@@ -37,7 +37,7 @@ function initialValues(profile: FreelancerProfile): Values {
   }
 }
 
-function ProfileForm({ profile }: { profile: FreelancerProfile }) {
+function ProfileForm({ profile }: { profile: ProviderProfile }) {
   const queryClient = useQueryClient()
   const [values, setValues] = useState(() => initialValues(profile))
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -66,7 +66,7 @@ function ProfileForm({ profile }: { profile: FreelancerProfile }) {
     event.preventDefault()
     setFormError(null)
     setSaved(false)
-    const result = validate(freelancerProfileSchema, values)
+    const result = validate(providerProfileSchema, values)
     if (!result.ok) {
       setErrors(result.errors)
       return

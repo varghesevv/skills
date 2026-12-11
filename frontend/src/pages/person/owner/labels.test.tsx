@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 import { ALL_LABELS } from '../provider/testData'
 
 const ui = () => userEvent.setup({ delay: null })
@@ -11,7 +11,7 @@ const quiet = {
 }
 /** The OWNER, who manages the labels. */
 function asOwner(routes: Record<string, () => Response> = {}) {
-  return signedInAs(makeMe(), {
+  return signedInAs(undefined, {
     ...quiet,
     'GET /me': () => json(200, makePerson({ status: 'owner' })),
     ...routes,

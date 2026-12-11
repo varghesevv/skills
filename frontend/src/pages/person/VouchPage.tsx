@@ -2,27 +2,26 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { ApiError } from '../../api/http'
 import { lookupVouchLink, vouchThroughLink } from '../../api/person'
 import { usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { PERSON_HOME } from '../../portals/config'
-import { errorMessage } from '../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 
-/** What a failed lookup or vouch means for the person, by the code the server answers with. */
-function vouchProblem(error: unknown, name: string): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'cannot_vouch_self') return t('vouch.page.self')
-    if (error.code === 'already_vouched') {
-      return name ? t('vouch.page.already', { name }) : t('vouch.page.alreadyGeneric')
-    }
-    if (error.code === 'not_found') return t('vouch.page.bad')
-    if (error.code === 'rate_limited') return t('vouch.page.limit')
-    if (error.code === 'not_admitted') return t('vouch.page.notAdmitted')
-  }
-  return errorMessage(error)
+/** Where a vouch link needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  cannot_vouch_self: 'vouch.page.self',
+  already_vouched: 'vouch.page.alreadyGeneric',
+  not_found: 'vouch.page.bad',
+  rate_limited: 'vouch.page.limit',
+  not_admitted: 'vouch.page.notAdmitted',
+}
+
+/** The same, once the name of the person asking is known. */
+function wordsFor(name: string): ErrorWords {
+  return name ? { ...WORDS, already_vouched: 'vouch.page.already' } : WORDS
 }
 
 /** The page a vouch link opens: who asks, and one button to vouch. */
@@ -65,7 +64,7 @@ export default function VouchPage() {
   if (info.isError) {
     return (
       <Card>
-        <Alert kind="error">{vouchProblem(info.error, '')}</Alert>
+        <Alert kind="error">{errorMessage(info.error, WORDS)}</Alert>
       </Card>
     )
   }
@@ -97,7 +96,9 @@ export default function VouchPage() {
       <p className="hint">{t('vouch.page.warning')}</p>
       {vouch.isError && (
         <Alert kind="error" focus>
-          {vouchProblem(vouch.error, data.applicant_name)}
+          {errorMessage(vouch.error, wordsFor(data.applicant_name), {
+            name: data.applicant_name,
+          })}
         </Alert>
       )}
       <button

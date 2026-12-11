@@ -16,7 +16,6 @@ describe('password reset', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(/If an account exists/)
     expect(api.last('POST /auth/forgot-password')?.body).toEqual({
       email: 'w@example.com',
-      user_type: 'person',
     })
   })
 

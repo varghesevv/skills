@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { getProfile, listLabels, replaceLabels } from '../../../api/freelancer'
-import type { FreelancerProfile, LabelOut, LabelType } from '../../../api/types'
+import { getProfile, listLabels, replaceLabels } from '../../../api/provider'
+import type { ProviderProfile, LabelOut, LabelType } from '../../../api/types'
 import { t, type StringKey } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
 import { Alert, QueryBoundary } from '../../../shared/ui'
@@ -32,7 +32,7 @@ export function sortLevels(levels: LabelOut[]): LabelOut[] {
 // label id -> chosen level id (or null)
 type Selection = Record<string, string | null>
 
-function initialSelection(profile: FreelancerProfile, available: LabelOut[]): Selection {
+function initialSelection(profile: ProviderProfile, available: LabelOut[]): Selection {
   // A label an admin has since switched off cannot be saved again, so it is dropped here.
   const activeIds = new Set(available.map((label) => label.id))
   const selection: Selection = {}
@@ -44,7 +44,7 @@ function initialSelection(profile: FreelancerProfile, available: LabelOut[]): Se
   return selection
 }
 
-function LabelsForm({ profile, labels }: { profile: FreelancerProfile; labels: LabelOut[] }) {
+function LabelsForm({ profile, labels }: { profile: ProviderProfile; labels: LabelOut[] }) {
   const queryClient = useQueryClient()
   const [selection, setSelection] = useState(() => initialSelection(profile, labels))
   const [formError, setFormError] = useState<string | null>(null)

@@ -1,11 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 
-import { ApiError } from '../../../api/http'
 import {
   cancelChurchInvitation,
   closeChurch,
-  fetchMembers,
   fetchChurchInvitations,
   fetchOwnerChurches,
   inviteAdmin,
@@ -18,7 +16,8 @@ import { Confirm, useReturnFocus } from '../../../shared/Confirm'
 import { t } from '../../../i18n'
 import { INVITE_LINK_PREFIX } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
-import { errorMessage } from '../../../shared/errors'
+import { errorMessage, type ErrorWords } from '../../../shared/errors'
+import { SuccessorPicker, successorOptions, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
@@ -27,19 +26,16 @@ export function inviteUrl(token: string): string {
   return `${window.location.origin}${INVITE_LINK_PREFIX}${token}`
 }
 
-/** What a refused action means for the OWNER. The server's code decides the words. */
-function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'church_name_taken') return t('owner.error.nameTaken')
-    if (error.code === 'invitation_exists') return t('owner.error.invited')
-    if (error.code === 'account_exists') return t('owner.error.account')
-    if (error.code === 'owner_church') return t('owner.error.own')
-    if (error.code === 'state_changed') return t('owner.error.changed')
-    if (error.code === 'successor_not_member') return t('owner.error.notMember')
-    if (error.code === 'invalid_choice') return t('owner.error.adminChoice')
-    if (error.code === 'status_not_allowed') return t('owner.error.notAllowed')
-  }
-  return errorMessage(error)
+/** Where the OWNER's actions need other words than the shared ones. */
+const WORDS: ErrorWords = {
+  church_name_taken: 'owner.error.nameTaken',
+  invitation_exists: 'owner.error.invited',
+  owner_church: 'owner.error.own',
+  account_exists: 'owner.error.account',
+  state_changed: 'owner.error.changed',
+  successor_not_member: 'owner.error.notMember',
+  invalid_choice: 'owner.error.adminChoice',
+  status_not_allowed: 'owner.error.notAllowed',
 }
 
 /** The OWNER's view of every church, with the invitation of a new church's ADMIN and the closing
@@ -105,7 +101,7 @@ function InviteForm() {
       <h2 className="span-2">{t('owner.invite.title')}</h2>
       {invite.error && (
         <Alert kind="error" focus>
-          {problem(invite.error)}
+          {errorMessage(invite.error, WORDS)}
         </Alert>
       )}
       {created && (
@@ -181,7 +177,7 @@ function Invitations() {
           )}
           {cancel.error && (
             <Alert kind="error" focus>
-              {problem(cancel.error)}
+              {errorMessage(cancel.error, WORDS)}
             </Alert>
           )}
           {data.items.length === 0 ? (
@@ -290,7 +286,7 @@ function ChurchRow({ church, onDone }: { church: OwnerChurch; onDone: (message: 
       </p>
       {close.error && (
         <Alert kind="error" focus>
-          {problem(close.error)}
+          {errorMessage(close.error, WORDS)}
         </Alert>
       )}
       {church.open && !own && !confirming && (
@@ -338,9 +334,10 @@ function ReplaceAdmin({
   const [successor, setSuccessor] = useState('')
   const [groupSuccessor, setGroupSuccessor] = useState('')
   const [former, setFormer] = useState<'provider' | 'searcher'>('provider')
-  const members = useQuery({
-    queryKey: ['members', 1, '', '', church.id],
-    queryFn: () => fetchMembers(1, undefined, undefined, church.id),
+  // The old ADMIN is not a choice for the new one.
+  const members = useSuccessors({
+    scope: { church: church.id },
+    leaveOut: church.admin_id ?? undefined,
     enabled: open,
   })
   const replace = useMutation({
@@ -369,19 +366,14 @@ function ReplaceAdmin({
     setFormer('provider')
     setOpen(false)
   }
-  // The old ADMIN is not a choice for the new one.
-  const others = (members.data?.items ?? []).filter((m) => m.id !== church.admin_id)
+  const others = members.choices
   // The leader of their group is one of its members: the old ADMIN's row says which group.
-  const oldAdmin = (members.data?.items ?? []).find((m) => m.id === church.admin_id)
+  const oldAdmin = members.replaced
   // Without their row (a long list is cut at the first page) nobody is offered: the server
   // refuses a leader from another group, and "nobody" is what an ADMIN alone in it needs.
   const inTheirGroup = oldAdmin?.home_group
     ? others.filter((m) => m.home_group?.id === oldAdmin.home_group?.id)
     : []
-  const options = (rows: typeof others, none?: string) => [
-    { value: '', label: none ?? t('owner.admin.choose') },
-    ...rows.map((m) => ({ value: m.id, label: `${m.full_name} · ${t(`status.${m.status}`)}` })),
-  ]
   if (!open) {
     return (
       <button type="button" className="btn btn-quiet" onClick={() => setOpen(true)}>
@@ -400,42 +392,22 @@ function ReplaceAdmin({
     >
       {replace.error && (
         <Alert kind="error" focus>
-          {problem(replace.error)}
+          {errorMessage(replace.error, WORDS)}
         </Alert>
       )}
-      {members.isPending && (
-        <p role="status" className="muted span-2">
-          {t('loading')}
-        </p>
-      )}
-      {members.isError && (
-        <Alert kind="error">
-          <p>{errorMessage(members.error)}</p>
-          <button type="button" className="btn btn-quiet" onClick={() => void members.refetch()}>
-            {t('common.retry')}
-          </button>
-        </Alert>
-      )}
-      {members.isSuccess && others.length === 0 && (
-        <p className="muted span-2">{t('owner.admin.nobody')}</p>
-      )}
-      {members.isSuccess && others.length > 0 && (
+      <SuccessorPicker
+        successors={members}
+        label={t('owner.admin.successor')}
+        name={`successor-${church.id}`}
+        value={successor}
+        onChange={setSuccessor}
+        choose={t('owner.admin.choose')}
+        more="owner.admin.more"
+        nobody={<p className="muted span-2">{t('owner.admin.nobody')}</p>}
+        wide
+      />
+      {members.query.isSuccess && others.length > 0 && (
         <>
-          {members.data.total > members.data.items.length && (
-            <p className="hint span-2">
-              {t('owner.admin.more', {
-                count: members.data.items.length,
-                total: members.data.total,
-              })}
-            </p>
-          )}
-          <SelectField
-            label={t('owner.admin.successor')}
-            name={`successor-${church.id}`}
-            value={successor}
-            onChange={setSuccessor}
-            options={options(others)}
-          />
           <SelectField
             label={t('owner.admin.former')}
             name={`former-${church.id}`}
@@ -451,7 +423,7 @@ function ReplaceAdmin({
             name={`group-${church.id}`}
             value={groupSuccessor}
             onChange={setGroupSuccessor}
-            options={options(inTheirGroup, t('owner.admin.groupNone'))}
+            options={successorOptions(inTheirGroup, t('owner.admin.groupNone'))}
           />
           <div className="form-actions span-2">
             <button
@@ -467,7 +439,7 @@ function ReplaceAdmin({
           </div>
         </>
       )}
-      {(!members.isSuccess || others.length === 0) && (
+      {(!members.query.isSuccess || others.length === 0) && (
         <div className="form-actions span-2">
           <button type="button" className="btn btn-quiet" onClick={close}>
             {t('common.cancel')}

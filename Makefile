@@ -13,7 +13,7 @@ PI_COPY := mkdir w && (cd /src && tar --exclude=node_modules --exclude=dist -cf 
 
 .DEFAULT_GOAL := help
 
-.PHONY: help env check-secrets install-hooks up down logs ps reset-db be-install be-check be-test be-migrate openapi fe-install fe-check \
+.PHONY: help env check-secrets install-hooks up down logs ps reset-db be-install be-check be-test be-migrate openapi api-types fe-install fe-check \
 	sync-start sync-status sync-stop pi-sync pi-up pi-down pi-ps pi-logs pi-reset-db \
 	pi-test pi-check pi-test-web pi-format-web pi-lock-web pi-upgrade-web pi-format pi-shell \
 	pi-lock pi-migrate pi-seed-demo pi-create-owner \
@@ -52,6 +52,8 @@ be-test: ## Backend tests incl. PostgreSQL tests (starts db first)
 	$(DB_ENV) && cd backend && uv run pytest
 openapi: ## Regenerate docs/openapi.json after an API change (CI fails when it is out of date)
 	cd backend && uv run python -m app.openapi_export --write
+api-types: ## Regenerate the web app's API types (frontend/src/api/schema.gen.ts) from docs/openapi.json
+	cd frontend && npm run api:types
 be-migrate: ## Apply database migrations
 	docker compose up -d --wait db
 	$(DB_ENV) && cd backend && uv run alembic upgrade head
@@ -60,7 +62,7 @@ be-migrate: ## Apply database migrations
 fe-install: ## Install frontend dependencies
 	cd frontend && npm install
 fe-check: ## Lint, format check, type check and test frontend
-	cd frontend && npm run lint && npm run format:check && npm run typecheck && npm test
+	cd frontend && npm run api:types -- --check && npm run lint && npm run format:check && npm run typecheck && npm test
 
 ## ---- Mac to Pi file sync (one way, needs Mutagen: see docs) ----
 sync-start: ## Start continuous Mac -> Pi sync (Mutagen)

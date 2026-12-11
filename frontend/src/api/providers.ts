@@ -1,6 +1,7 @@
 import { request } from './http'
+import type { components } from './schema.gen'
 import type {
-  FreelancerPublic,
+  ProviderPublic,
   GivenRating,
   Page,
   RevealedMobile,
@@ -15,13 +16,13 @@ export const GIVEN_PAGE_SIZE = 10
 export const searchProviders = (query: string) =>
   request<Page<SearchResult>>(`/search/freelancers?${query}`)
 
-export const getProvider = (id: string) => request<FreelancerPublic>(`/freelancers/${id}`)
+export const getProvider = (id: string) => request<ProviderPublic>(`/freelancers/${id}`)
 
 /** The only call that returns a mobile number. Every call is recorded and rate limited. */
 export const revealMobile = (providerId: string, body: RevealRequest) =>
   request<RevealedMobile>(`/freelancers/${providerId}/reveal-mobile`, { method: 'POST', body })
 
-export type RatingBody = { rating: number; comment: string | null }
+export type RatingBody = components['schemas']['RatingUpdate']
 
 export const createRating = (providerId: string, body: RatingBody) =>
   request<GivenRating>('/ratings', {

@@ -6,7 +6,7 @@ import type { AdminInvitationInfo } from '../../api/types'
 import { ApiError } from '../../api/http'
 import { t } from '../../i18n'
 import { PERSON_SIGN_IN } from '../../portals/config'
-import { errorMessage, serverFieldErrors } from '../../shared/errors'
+import { errorMessage, type ErrorWords, serverFieldErrors } from '../../shared/errors'
 import { Alert, LoadingScreen, PasswordField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { acceptInvitationSchema, validate, type FieldErrors } from '../../shared/validation'
@@ -17,15 +17,12 @@ type Lookup =
   | { state: 'bad' }
   | { state: 'failed'; error: unknown }
 
-/** What a refused acceptance means. The server's code decides the words. */
-function problem(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.code === 'church_name_taken') return t('invite.error.churchTaken')
-    if (error.code === 'group_name_taken') return t('invite.error.taken')
-    if (error.code === 'account_exists') return t('invite.error.account')
-    if (error.code === 'not_found') return t('invite.bad')
-  }
-  return errorMessage(error)
+/** Where a refused acceptance needs other words than the shared ones. */
+const WORDS: ErrorWords = {
+  church_name_taken: 'invite.error.churchTaken',
+  group_name_taken: 'invite.error.taken',
+  account_exists: 'invite.error.account',
+  not_found: 'invite.bad',
 }
 
 /** The page an invited ADMIN opens (`/invite/<token>`): the church and the domain of the address,
@@ -82,7 +79,7 @@ export default function AcceptInvitation() {
       const fields = serverFieldErrors(error)
       if (Object.keys(fields).length > 0) setErrors(fields)
       if (error instanceof ApiError && error.code === 'not_found') setLookup({ state: 'bad' })
-      setFormError(problem(error))
+      setFormError(errorMessage(error, WORDS))
     } finally {
       setBusy(false)
     }

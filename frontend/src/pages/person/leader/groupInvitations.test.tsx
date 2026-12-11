@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { apiError, json, makeMe, makePerson, renderApp, signedInAs } from '../../../testUtils'
+import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 
 const LIST = 'GET /verifier/group-invitations'
 const MAKE = 'POST /verifier/group-invitations'
@@ -30,16 +30,20 @@ const token = () => `tok-${crypto.randomUUID()}`
 
 describe('invitation links to my group', () => {
   it('shows the nav link to a leader of a group and not to one who does not lead theirs', async () => {
-    signedInAs(makeMe(), base())
+    signedInAs(undefined, base())
     const first = renderApp('/member/applicants')
     expect(await screen.findByRole('link', { name: /^Invite to my/ })).toBeVisible()
     first.unmount()
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base(),
       'GET /me': () =>
         json(
           200,
-          makePerson({ status: 'admin', full_name: 'Ada Admin', leader: { name: 'Lena Leader' } }),
+          makePerson({
+            status: 'admin',
+            full_name: 'Ada Admin',
+            leader: { name: 'Lena Leader' },
+          }),
         ),
     })
     renderApp('/member/applicants')
@@ -50,7 +54,7 @@ describe('invitation links to my group', () => {
   it('makes a link, shows it once with the token only in the link, and copies it', async () => {
     const user = userEvent.setup({ delay: null })
     const secret = token()
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base(),
       [MAKE]: () => json(201, { id: 'i1', token: secret, expires_at: '2026-12-20T08:00:00Z' }),
     })
@@ -71,7 +75,7 @@ describe('invitation links to my group', () => {
 
   it('lists the links that work and ends one', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(makeMe(), {
+    const api = signedInAs(undefined, {
       ...base([row('i1', '2026-11-10', '2026-12-10'), row('i2', '2026-11-12', '2026-12-12')]),
       'DELETE /verifier/group-invitations/i1': () => new Response(null, { status: 204 }),
     })
@@ -89,7 +93,7 @@ describe('invitation links to my group', () => {
 
   it('ending the link that was just made takes it off the screen', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base(),
       [MAKE]: () => json(201, { id: 'i1', token: token(), expires_at: '2026-12-20T08:00:00Z' }),
       'DELETE /verifier/group-invitations/i1': () => new Response(null, { status: 204 }),
@@ -108,7 +112,7 @@ describe('invitation links to my group', () => {
   it('ending another link leaves the one just made on the screen', async () => {
     const user = userEvent.setup({ delay: null })
     const secret = token()
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base([row('i0', '2026-11-01', '2026-12-01')]),
       [MAKE]: () => json(201, { id: 'i1', token: secret, expires_at: '2026-12-20T08:00:00Z' }),
       'DELETE /verifier/group-invitations/i0': () => new Response(null, { status: 204 }),
@@ -129,7 +133,7 @@ describe('invitation links to my group', () => {
 
   it('a failed ending does not stand next to the success of an earlier one', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base([row('i1', '2026-11-10', '2026-12-10'), row('i2', '2026-11-12', '2026-12-12')]),
       'DELETE /verifier/group-invitations/i1': () => new Response(null, { status: 204 }),
       'DELETE /verifier/group-invitations/i2': () => apiError(500, 'server_error'),
@@ -150,7 +154,7 @@ describe('invitation links to my group', () => {
 
   it('making a link clears the notice of an earlier ending', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base([row('i1', '2026-11-10', '2026-12-10')]),
       'DELETE /verifier/group-invitations/i1': () => new Response(null, { status: 204 }),
       [MAKE]: () => json(201, { id: 'i2', token: token(), expires_at: '2026-12-20T08:00:00Z' }),
@@ -167,7 +171,7 @@ describe('invitation links to my group', () => {
 
   it('a failed ending does not stand next to the success of making a link', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base([row('i1', '2026-11-10', '2026-12-10')]),
       'DELETE /verifier/group-invitations/i1': () => apiError(500, 'server_error'),
       [MAKE]: () => json(201, { id: 'i2', token: token(), expires_at: '2026-12-20T08:00:00Z' }),
@@ -183,7 +187,7 @@ describe('invitation links to my group', () => {
 
   it('a failed make does not hide the success of ending a link', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base([row('i1', '2026-11-10', '2026-12-10')]),
       'DELETE /verifier/group-invitations/i1': () => new Response(null, { status: 204 }),
       [MAKE]: () => apiError(500, 'server_error'),
@@ -200,7 +204,7 @@ describe('invitation links to my group', () => {
 
   it('reloads the list when ending a link is refused, so a link gone elsewhere disappears', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base([row('i1', '2026-11-10', '2026-12-10')]),
       'DELETE /verifier/group-invitations/i1': () => apiError(404, 'not_found'),
     })
@@ -214,7 +218,7 @@ describe('invitation links to my group', () => {
 
   it('names each button after the link it ends', async () => {
     signedInAs(
-      makeMe(),
+      undefined,
       base([row('i1', '2026-11-10', '2026-12-10'), row('i2', '2026-11-12', '2026-12-12')]),
     )
     renderApp('/member/invitations')
@@ -229,7 +233,7 @@ describe('invitation links to my group', () => {
 
   it('says so for a leader who handed their group on, when making a link', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs(makeMe(), { ...base(), [MAKE]: () => apiError(409, 'no_home_group') })
+    signedInAs(undefined, { ...base(), [MAKE]: () => apiError(409, 'no_home_group') })
     renderApp('/member/invitations')
     await screen.findByText('No link works now.')
     await user.click(screen.getByRole('button', { name: 'Make a link' }))
@@ -237,7 +241,7 @@ describe('invitation links to my group', () => {
   })
 
   it('says so when the list itself is refused for the same reason', async () => {
-    signedInAs(makeMe(), { ...base(), [LIST]: () => apiError(409, 'no_home_group') })
+    signedInAs(undefined, { ...base(), [LIST]: () => apiError(409, 'no_home_group') })
     renderApp('/member/invitations')
     expect(await screen.findByText(/do not lead a/)).toBeVisible()
   })
@@ -245,7 +249,7 @@ describe('invitation links to my group', () => {
   it('offers a retry when the links cannot be loaded', async () => {
     const user = userEvent.setup({ delay: null })
     let failing = true
-    signedInAs(makeMe(), {
+    signedInAs(undefined, {
       ...base(),
       [LIST]: () => (failing ? apiError(500, 'server_error') : json(200, { items: [] })),
     })
