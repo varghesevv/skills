@@ -762,7 +762,7 @@ const en = {
   'ratings.noComment': 'No comment.',
   'ratings.count': '{count} rating(s)',
 
-  'nav.search': 'Find {freelancers}',
+  'nav.search': 'Search skills',
   'nav.given': 'Ratings',
 
   'search.trustLine': '{church} · {group}',

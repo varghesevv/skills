@@ -120,7 +120,7 @@ describe('the top bar', () => {
       'Lead',
     ])
     expect(
-      within(sections[0] as HTMLElement).getByRole('link', { name: 'Find freelancers' }),
+      within(sections[0] as HTMLElement).getByRole('link', { name: 'Search skills' }),
     ).toBeInTheDocument()
     expect(
       within(sections[1] as HTMLElement).getByRole('button', { name: 'Leader' }),
@@ -168,8 +168,8 @@ describe('the top bar', () => {
 
 describe('the tiles of the member home', () => {
   it.each([
-    ['searcher', ['Find freelancers', 'Vouches I gave']],
-    ['provider', ['Find freelancers', 'Profile', 'Vouches I gave']],
+    ['searcher', ['Search skills', 'Vouches I gave']],
+    ['provider', ['Search skills', 'Profile', 'Vouches I gave']],
   ] as const)('are ordered for a %s, the search first', async (status, first) => {
     as(status)
     renderApp('/member')
