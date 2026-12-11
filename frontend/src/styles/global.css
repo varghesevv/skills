@@ -272,25 +272,55 @@ main:focus {
   display: flex;
 }
 .site-menu,
-.site-menu > *,
-.gsearch > * {
+.site-menu > * {
   min-width: 0;
 }
-.gsearch {
+
+/* A signed-in person's bars: the top bar (Skills, Notifications, Account) and, from 640px, the
+   toolbar under it with a "Use" and a "Lead" section (docs/design-system.md, section 2.2). */
+.topbars {
+  position: static;
+  top: 0;
+  z-index: 20;
+}
+.topbars > .topbar {
+  position: relative;
+}
+.topbar-end {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+  margin-inline-start: auto;
 }
-.gsearch input {
-  flex: 1 1 0;
-  width: 0; /* an input has a width of its own that would widen the panel on a small phone */
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font: inherit;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
+.toolbar {
+  position: relative; /* the lists of its groups drop from the toolbar */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.25rem;
+  padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.toolbar-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.toolbar-label {
+  margin-inline: 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Links, not a row of competing buttons: no border until hovered or current. */
+.toolbar .btn-quiet {
+  border-color: transparent;
+  padding-inline: 0.75rem;
 }
 .navgroup-title {
   margin: 0.5rem 0.75rem 0.25rem;
@@ -880,7 +910,8 @@ input[aria-invalid='true'] {
 /* ---------- Tablet: 640px and up ---------- */
 
 @media (min-width: 640px) {
-  .topbar {
+  .topbar,
+  .topbars {
     position: sticky;
   }
   h1 {
@@ -901,11 +932,6 @@ input[aria-invalid='true'] {
   }
   .topbar-account {
     order: 6;
-  }
-  .gsearch {
-    flex: 1 1 12rem;
-    max-width: 22rem;
-    margin-inline-start: auto;
   }
   /* The lists drop from the bar itself, not from their button: the bar wraps, so a button can sit
      anywhere in it and a list under the button could run off the screen. */
@@ -931,6 +957,14 @@ input[aria-invalid='true'] {
     inset-inline-start: auto;
     inset-inline-end: 0.5rem;
   }
+  /* In the toolbar a list drops from its own button. */
+  .toolbar .navgroup {
+    position: relative;
+  }
+  .toolbar .navgroup-list {
+    inset-inline-start: 0;
+    width: 16rem;
+  }
   .form-grid.cols-2 {
     grid-template-columns: 1fr 1fr;
   }
@@ -954,6 +988,11 @@ input[aria-invalid='true'] {
 /* ---------- Desktop: 1024px and up ---------- */
 
 @media (min-width: 1024px) {
+  /* One line from here, so a rule can part the two sections. */
+  .toolbar-section + .toolbar-section {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--line);
+  }
   .facts {
     grid-template-columns: repeat(4, 1fr);
   }

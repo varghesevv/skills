@@ -110,3 +110,16 @@ export function navFor(person: PersonMe): NavGroup[] {
   }
   return groups
 }
+
+export type NavSection = { id: 'use' | 'lead'; label: string; groups: NavGroup[] }
+
+/** The toolbar's two sections: what a member uses (Find, My services) and what a leader leads
+ *  (Leader, Administration, Owner). A section with no group is left out. */
+export function sectionsOf(groups: NavGroup[]): NavSection[] {
+  const use = groups.filter((group) => group.id === 'find' || group.id === 'services')
+  const lead = groups.filter((group) => !use.includes(group))
+  const sections: NavSection[] = []
+  if (use.length > 0) sections.push({ id: 'use', label: t('nav.section.use'), groups: use })
+  if (lead.length > 0) sections.push({ id: 'lead', label: t('nav.section.lead'), groups: lead })
+  return sections
+}

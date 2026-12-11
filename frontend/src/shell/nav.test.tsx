@@ -109,15 +109,34 @@ describe('the top bar', () => {
     expect(screen.queryByRole('link', { name: 'My account' })).toBeNull()
   })
 
-  it('searches by name from the bar', async () => {
-    const user = userEvent.setup()
+  it('puts the groups in a toolbar, under Use and Lead, with no name search in the bars', async () => {
+    as('owner')
+    renderApp('/member')
+    const toolbar = (await screen.findByRole('button', { name: 'Owner' })).closest('.toolbar')
+    expect(toolbar).not.toBeNull()
+    const sections = [...toolbar!.querySelectorAll('.toolbar-section')]
+    expect(sections.map((s) => s.querySelector('.toolbar-label')?.textContent)).toEqual([
+      'Use',
+      'Lead',
+    ])
+    expect(
+      within(sections[0] as HTMLElement).getByRole('link', { name: 'Find freelancers' }),
+    ).toBeInTheDocument()
+    expect(
+      within(sections[1] as HTMLElement).getByRole('button', { name: 'Leader' }),
+    ).toBeInTheDocument()
+    // Notifications and Account stay in the top bar.
+    const topbar = screen.getByRole('banner')
+    expect(within(topbar).getByRole('link', { name: /Notifications/ })).toBeInTheDocument()
+    expect(within(topbar).getByRole('button', { name: 'Account' })).toBeInTheDocument()
+    expect(screen.queryByRole('search')).toBeNull()
+  })
+
+  it('shows a searcher no Lead section', async () => {
     as('searcher')
     renderApp('/member')
-    await user.type(await screen.findByLabelText('Search by name'), 'anita')
-    await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { level: 1, name: /Find/ })).toBeInTheDocument()
-    // The search page has its own name field, which now carries the name.
-    expect(screen.getByLabelText('Search by name')).toHaveValue('anita')
+    expect(await screen.findByText('Use')).toBeInTheDocument()
+    expect(screen.queryByText('Lead')).toBeNull()
   })
 
   it('on a phone puts the groups behind one Menu button, open, under headings', async () => {
