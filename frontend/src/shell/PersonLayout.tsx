@@ -67,7 +67,8 @@ function StarsIcon() {
   )
 }
 
-/** A shovel: the menu of a freelancer's own services. */
+/** A shovel: the menu of a freelancer's own services. The "shovel" icon of Lucide
+ *  (lucide.dev, ISC licence, Copyright (c) Lucide Contributors), turned upright. */
 function ShovelIcon() {
   return (
     <svg
@@ -82,9 +83,11 @@ function ShovelIcon() {
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M9 2.5h6" />
-      <path d="M12 2.5v10.5" />
-      <path d="M8.5 13h7v3.75c0 2.4-1.6 4.1-3.5 4.75-1.9-.65-3.5-2.35-3.5-4.75Z" />
+      <g transform="rotate(-45 12 12) translate(12 12) scale(0.86) translate(-12 -12)">
+        <path d="M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z" />
+        <path d="M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z" />
+        <path d="m9 15 7.879-7.878" />
+      </g>
     </svg>
   )
 }
