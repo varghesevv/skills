@@ -17,6 +17,26 @@ import GroupMenu from './GroupMenu'
 import { navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
 
+/** A magnifying glass: the link to the freelancer search. */
+function SearchIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5 20 20" />
+    </svg>
+  )
+}
+
 /** A bell: the link to the notifications. */
 function BellIcon() {
   return (
@@ -126,11 +146,23 @@ export default function PersonLayout() {
   const renderGroup = (group: NavGroup) =>
     group.inline && wide ? (
       <nav key={group.id} className="topbar-nav" aria-label={group.label}>
-        {group.links.map((item) => (
-          <NavLink key={item.to} className="btn btn-quiet" to={item.to}>
-            {item.label}
-          </NavLink>
-        ))}
+        {group.links.map((item) =>
+          item.icon === 'search' ? (
+            <NavLink
+              key={item.to}
+              className="btn btn-quiet toolbar-icon"
+              to={item.to}
+              aria-label={item.label}
+              title={item.label}
+            >
+              <SearchIcon />
+            </NavLink>
+          ) : (
+            <NavLink key={item.to} className="btn btn-quiet" to={item.to}>
+              {item.label}
+            </NavLink>
+          ),
+        )}
       </nav>
     ) : (
       <nav key={group.id} className="topbar-group" aria-label={group.label}>

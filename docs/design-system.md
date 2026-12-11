@@ -140,7 +140,7 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 
 | Group | Who | Links (existing routes) |
 |---|---|---|
-| Find | SEARCHER and above | Search skills (the Find {freelancers} page), Ratings (the ratings the person gave) |
+| Find | SEARCHER and above | Search skills (a magnifier in the toolbar; the Find {freelancers} page), Ratings (the ratings the person gave) |
 | My services | PROVIDER and above | Profile, Skills and labels, Availability, My ratings |
 | Church | VERIFIER and above | Applicants, Members, To re-check, Revoked, My group, Invite to my group (only if they lead one), Moves |
 | Administration | ADMIN and OWNER | Groups, Reports, Handover |
@@ -153,11 +153,11 @@ On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined bu
 
 ```
 Desktop (one bar)
-[Skills]  USE [ Search skills | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
+[Skills]  USE [ (magnifier) | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (bell) 3  (profile icon) ▾
 
 Tablet (two bars: the groups need the whole width)
 [Skills]                                                                  (bell) 3  (profile icon) ▾
-USE [ Search skills | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
+USE [ (magnifier) | Ratings | My services ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
 
 Mobile
 [Skills]                                                                  [Notifications 3] [☰ Menu]

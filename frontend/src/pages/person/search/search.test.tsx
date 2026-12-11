@@ -481,7 +481,7 @@ describe('who may search', () => {
       expect(
         within(nav)
           .getAllByRole('link')
-          .map((link) => link.textContent),
+          .map((link) => link.getAttribute('aria-label') ?? link.textContent),
       ).toEqual(['Search skills', 'Ratings'])
     },
   )

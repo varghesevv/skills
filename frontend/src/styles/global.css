@@ -378,6 +378,9 @@ main:focus {
   border-start-end-radius: calc(0.5rem - 1px);
   border-end-end-radius: calc(0.5rem - 1px);
 }
+.toolbar .toolbar-icon {
+  padding-inline: 0.875rem;
+}
 .toolbar .navgroup-signout {
   border-color: var(--line-strong); /* Log out stays a button, in the profile menu */
 }

@@ -26,7 +26,12 @@ import {
 // docs/design-system.md, section 2.2: the one place that decides what each status sees in the
 // top bar. A higher status includes the lower ones.
 
-export type NavLinkItem = { to: string; label: string }
+export type NavLinkItem = {
+  to: string
+  label: string
+  /** In the desktop and tablet toolbar the link shows this icon, with the label as its name. */
+  icon?: 'search'
+}
 export type NavGroup = {
   id: 'find' | 'services' | 'church' | 'admin' | 'owner'
   label: string
@@ -54,7 +59,10 @@ export function navFor(person: PersonMe): NavGroup[] {
       id: 'find',
       label: t('member.nav.label'),
       inline: true,
-      links: [link(PERSON_SEARCH, 'nav.search'), link(PERSON_RATINGS_GIVEN, 'nav.given')],
+      links: [
+        { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search' },
+        link(PERSON_RATINGS_GIVEN, 'nav.given'),
+      ],
     })
   }
   if (atLeast(person, 'provider')) {
