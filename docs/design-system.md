@@ -149,12 +149,12 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 
 A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out.
 
-From tablet width there are two bars (2026-12-11). The top bar holds only Skills and the person's own items; the toolbar under it holds the groups, in a **Use** line (Find, My services) and a **Lead** line (Church, Administration, Owner; left out below VERIFIER). There is no name search in the bars: the Find {freelancers} page has its own name field, with the other filters.
+From tablet width there are two bars (2026-12-11). The top bar holds only Skills; the toolbar under it holds the groups, with the bell (unread count) and the profile icon (Account) at the right of its first line, in a **Use** line (Find, My services) and a **Lead** line (Church, Administration, Owner; left out below VERIFIER). There is no name search in the bars: the Find {freelancers} page has its own name field, with the other filters.
 
 ```
 Tablet and desktop
-[Skills]                                                                  [(bell) 3] [(profile icon) ▾]
-USE   Find providers · Ratings I gave · [My services ▾]
+[Skills]
+USE   Find providers · Ratings I gave · [My services ▾]                  (bell) 3  (profile icon) ▾
 LEAD  [Leader ▾] · [Administration ▾] · [Owner ▾]
 
 Mobile

@@ -144,6 +144,16 @@ export default function PersonLayout() {
     </nav>
   )
 
+  // From tablet width the bell and the profile icon sit at the right of the toolbar's first line;
+  // with no toolbar (an applicant, a revoked person) they stay in the top bar.
+  const toolbar = wide && groups.length > 0
+  const personal = (
+    <div className="topbar-end">
+      {notificationsLink}
+      {accountMenu}
+    </div>
+  )
+
   return (
     <div className="public">
       <a className="skip-link" href="#main">
@@ -163,10 +173,7 @@ export default function PersonLayout() {
             {t('app.name')}
           </Link>
           {wide ? (
-            <div className="topbar-end">
-              {notificationsLink}
-              {accountMenu}
-            </div>
+            !toolbar && personal
           ) : (
             <>
               {notificationsLink}
@@ -187,12 +194,13 @@ export default function PersonLayout() {
             </>
           )}
         </header>
-        {wide && groups.length > 0 && (
+        {toolbar && (
           <div className="toolbar">
-            {sectionsOf(groups).map((section) => (
+            {sectionsOf(groups).map((section, index) => (
               <div key={section.id} className="toolbar-section">
                 <span className="toolbar-label">{section.label}</span>
                 {section.groups.map(renderGroup)}
+                {index === 0 && personal}
               </div>
             ))}
           </div>

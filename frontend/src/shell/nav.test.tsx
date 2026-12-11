@@ -125,10 +125,11 @@ describe('the top bar', () => {
     expect(
       within(sections[1] as HTMLElement).getByRole('button', { name: 'Leader' }),
     ).toBeInTheDocument()
-    // Notifications and Account stay in the top bar.
-    const topbar = screen.getByRole('banner')
-    expect(within(topbar).getByRole('link', { name: /Notifications/ })).toBeInTheDocument()
-    expect(within(topbar).getByRole('button', { name: 'Account' })).toBeInTheDocument()
+    // The bell and the profile icon sit at the end of the Use line, not in the top bar.
+    const use = sections[0] as HTMLElement
+    expect(within(use).getByRole('link', { name: /Notifications/ })).toBeInTheDocument()
+    expect(within(use).getByRole('button', { name: 'Account' })).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).queryByRole('button', { name: 'Account' })).toBeNull()
     expect(screen.queryByRole('search')).toBeNull()
   })
 

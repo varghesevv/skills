@@ -348,6 +348,9 @@ main:focus {
   border-color: transparent;
   padding-inline: 0.75rem;
 }
+.toolbar .navgroup-signout {
+  border-color: var(--line-strong); /* Log out stays a button, in the profile menu */
+}
 .navgroup-title {
   margin: 0.5rem 0.75rem 0.25rem;
   font-size: 0.875rem;
@@ -990,6 +993,10 @@ input[aria-invalid='true'] {
   .toolbar .navgroup-list {
     inset-inline-start: 0;
     width: 16rem;
+  }
+  .toolbar .topbar-account .navgroup-list {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
   .form-grid.cols-2 {
     grid-template-columns: 1fr 1fr;
