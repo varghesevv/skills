@@ -192,7 +192,7 @@ const en = {
   // The screens of a leader (roadmap S3.5).
   'leader.nav.label': 'Leader',
   'provider.nav.label': 'My services',
-  'nav.admin': 'Administration',
+  'nav.admin': 'Admin',
   'nav.owner': 'Owner',
   'nav.account': 'Account',
   'nav.menu.open': 'Menu',
