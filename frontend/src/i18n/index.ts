@@ -362,9 +362,9 @@ const en = {
   'invite.error.churchTaken':
     'A {organisation} with this name exists already. Ask the {owner} for a new invitation.',
   'invite.error.account': 'This address belongs to an account already.',
-  'handover.nav.owner': 'Hand over Owner role',
+  'handover.nav.owner': 'Handover role',
   'handover.nav.admin': 'Owner handover',
-  'adminHandover.nav': 'Hand over Admin role',
+  'adminHandover.nav': 'Handover role',
   'adminHandover.title': 'Hand over the {admin} role',
   'adminHandover.lead':
     'Ask the {owner} to let you hand over. Name the new {admin} of your {organisation} and, if you lead your {homegroup}, its new leader. Nothing changes until the {owner} accepts.',

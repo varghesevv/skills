@@ -91,7 +91,7 @@ const admin = (extra = {}) => ({
 
 describe('who sees the handover', () => {
   it.each([
-    ['owner', 'Hand over Owner role'],
+    ['owner', 'Handover role'],
     ['admin', 'Owner handover'],
   ])('shows the link and the page to an %s', async (status, name) => {
     signedInAs(undefined, status === 'owner' ? owner() : admin())

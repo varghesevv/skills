@@ -68,7 +68,7 @@ describe('an ADMIN asking to hand over', () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(undefined, admin({ 'POST /admin-handover': () => json(201, REQUEST) }))
     renderApp('/member/admin-handover')
-    expect(await screen.findByRole('link', { name: 'Hand over Admin role' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Handover role' })).toHaveAttribute(
       'href',
       '/member/admin-handover',
     )
