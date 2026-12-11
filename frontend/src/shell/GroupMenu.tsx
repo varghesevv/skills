@@ -57,7 +57,26 @@ export default function GroupMenu({
           title={icon ? group.label : undefined}
           onClick={() => setOpen(!open)}
         >
-          {icon ?? group.label}
+          {icon ?? (
+            <>
+              {group.label}
+              <svg
+                className="navgroup-caret"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 4.5 6 7.5 9 4.5" />
+              </svg>
+            </>
+          )}
         </button>
       )}
       <ul id={id} className="navgroup-list plain-list">
