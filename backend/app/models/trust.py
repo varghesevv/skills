@@ -3,7 +3,17 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPrimaryKeyMixin
@@ -20,6 +30,10 @@ class StatusChange(UUIDPrimaryKeyMixin, Base):
     to_status: Mapped[str] = mapped_column(String(20))
     changed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     kind: Mapped[str] = mapped_column(String(20))
+    # On an "admit": the wording of each verification condition the verifier ticked (all of the
+    # current ones; empty when there are none). NULL for every other kind, and for admissions
+    # made before conditions were recorded.
+    confirmed_conditions: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     __table_args__ = (
@@ -35,6 +49,9 @@ class StatusChange(UUIDPrimaryKeyMixin, Base):
         # Nobody changes their own status, except the OWNER in a handover.
         CheckConstraint(
             "changed_by_id IS DISTINCT FROM person_id OR kind = 'handover'", name="not_self"
+        ),
+        CheckConstraint(
+            "confirmed_conditions IS NULL OR kind = 'admit'", name="conditions_only_on_admit"
         ),
         Index("ix_status_changes_person_at", "person_id", "at"),
         Index(None, "changed_by_id"),

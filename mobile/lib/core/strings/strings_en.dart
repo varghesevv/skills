@@ -97,11 +97,6 @@ const stringsEn = <String, String>{
   'login.submit': 'Log in',
   'login.working': 'Logging in…',
   'login.forgot': 'Forgot your password?',
-  'changePassword.title': 'Choose your own password',
-  'changePassword.text': 'You signed in with a temporary password. Choose your own before you continue; the temporary one then stops working.',
-  'changePassword.current': 'Temporary password',
-  'changePassword.submit': 'Save and continue',
-  'changePassword.working': 'Saving…',
   'forgot.title': 'Reset your password',
   'forgot.text':
       'Enter your email and we will send a reset link if an account exists.',
@@ -253,6 +248,7 @@ const stringsEn = <String, String>{
   'leader.admit.providerHint':
       'Offering skills needs a vouch from someone besides you.',
   'leader.admit.working': 'Working…',
+  'leader.conditions': 'Before you admit {name}, confirm that they:',
   'leader.admit.done': '{name} was admitted.',
   'leader.decline.open': 'Decline {name}',
   'leader.decline.warning': 'This closes the application of {name}. Nobody is revoked, and they can sign up again later.',
@@ -262,6 +258,7 @@ const stringsEn = <String, String>{
       'Offering skills needs a vouch from someone besides you.',
   'leader.error.notPending':
       'This person is no longer waiting. Reload the list.',
+  'leader.error.conditions': 'Tick every condition before you admit.',
   'leader.error.changed':
       'This person changed meanwhile. Reload and try again.',
   'leader.members.title': 'Members',

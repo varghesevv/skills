@@ -1,25 +1,28 @@
 {
   "$schema": "./schema.json",
-  "owner": { "email": "ray.minister@example.com", "password": "temporary, change on first sign-in (secret-scan:allow)" },
-  "organisations": [
-    {
-      "name": "Fellowship Example",
-      "admin": {
-        "name": "Ray Minister",
-        "email": "ray.minister@example.com",
-        "mobile": "+971500000001"
-      },
-      "homegroups": [
-        {
-          "name": "Deira",
-          "verifier": {
-            "name": "Lena Leader",
-            "email": "lena.leader@example.com",
-            "mobile": "+971500000002",
-            "password": "temporary, change on first sign-in (secret-scan:allow)"
-          }
+  "owner": { "email": "owner@example.com" },
+  "homegroup-conditions": [
+    "Attends a home group with reasonable consistency",
+    "Is known to the home group's leader",
+    "Has a credible profession of Christian faith",
+    "Adheres to their church's constitution"
+  ],
+  "organisation": {
+    "name": "Fellowship Example",
+    "admin": {
+      "name": "Olive Owner",
+      "email": "owner@example.com",
+      "mobile": "+971500000001"
+    },
+    "homegroups": [
+      {
+        "name": "Deira",
+        "verifier": {
+          "name": "Lena Leader",
+          "email": "leader@example.com",
+          "mobile": "+971500000002"
         }
-      ]
-    }
-  ]
+      }
+    ]
+  }
 }

@@ -92,6 +92,11 @@ final leaderRepositoryProvider = Provider<LeaderRepository>((ref) {
   return LeaderRepository(ref.watch(apiClientProvider));
 });
 
+/// The verification conditions, fixed once Skills is set up: read once per session.
+final verificationConditionsProvider = FutureProvider<List<String>>((ref) {
+  return ref.watch(leaderRepositoryProvider).conditions();
+});
+
 final groupRepositoryProvider = Provider<GroupRepository>((ref) {
   return GroupRepository(ref.watch(apiClientProvider));
 });

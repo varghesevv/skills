@@ -659,20 +659,47 @@ const en = {
   'forgot.done': 'If an account exists for that email, a reset link is on its way.',
   'forgot.back': 'Back to log in',
 
-  'changePassword.title': 'Choose your own password',
-  'changePassword.text':
-    'You signed in with a temporary password. Choose your own before you continue; the temporary one then stops working.',
-  'changePassword.current': 'Temporary password',
-  'changePassword.submit': 'Save and continue',
-  'changePassword.working': 'Saving…',
-  'error.passwordChangeRequired': 'Choose a new password before you continue.',
-  'error.samePassword': 'Choose a password that is different from the current one.',
   'reset.title': 'Choose a new password',
   'reset.submit': 'Save new password',
   'reset.working': 'Saving…',
   'reset.done': 'Your password was changed. You can now log in.',
   'reset.missingToken': 'This reset link is incomplete. Request a new one.',
   'reset.requestNew': 'Request a new link',
+
+  // Set-your-password link of a leader, and setting Skills up from the initial config (S100).
+  'setPassword.title': 'Choose your password',
+  'setPassword.text':
+    'Skills has been set up with you as a leader. Choose your password to sign in; nobody else will know it.',
+  'setPassword.done': 'Your password is set. You can now log in.',
+  'setup.title': 'Set up Skills',
+  'setup.code.lead':
+    'Enter the one-time setup code from the server log. It was written there when Skills started for the first time.',
+  'setup.code': 'Setup code',
+  'setup.code.submit': 'Continue',
+  'setup.code.bad':
+    'This setup code is not valid. Use the newest code in the server log; once setup is complete, no code works.',
+  'setup.lead':
+    'This is {church} as the initial config describes it. Enter the real details: yours and your password as the {owner}, and those of each leader. Then confirm the conditions every leader ticks before admitting someone.',
+  'setup.owner': 'You, the {owner}',
+  'setup.owner.hint': 'You are the {admin} of {church}.',
+  'setup.leads': 'Leads {group}',
+  'setup.member': 'Member of {group}',
+  'setup.leader': 'Leader of {group}',
+  'setup.conditions': 'Conditions for being verified',
+  'setup.conditions.hint':
+    'Each leader ticks every condition before admitting someone. Once setup is complete the wording cannot be changed.',
+  'setup.condition': 'Condition {number}',
+  'setup.condition.add': 'Add a condition',
+  'setup.condition.remove': 'Remove condition {number}',
+  'setup.submit': 'Complete setup',
+  'setup.working': 'Saving…',
+  'setup.done.title': 'Skills is set up',
+  'setup.done.text':
+    'You are signed in. Each leader’s set-your-password link has been written to the server log: send each their own.',
+  'setup.done.continue': 'Continue',
+  'error.invalidSetupCode': 'This setup code is not valid.',
+  'error.conditionsNotConfirmed': 'Tick every condition before you admit.',
+  'leader.conditions': 'Before you admit {name}, confirm that they:',
 
   'nav.profile': 'Profile',
   'nav.labels': 'Skills and labels',

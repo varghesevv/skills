@@ -233,6 +233,16 @@
       },
       "AdmitRequest": {
         "properties": {
+          "confirmed_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Confirmed Conditions",
+            "type": "array"
+          },
           "to": {
             "enum": [
               "searcher",
@@ -453,31 +463,6 @@
           "status"
         ],
         "title": "ChainLink",
-        "type": "object"
-      },
-      "ChangePasswordRequest": {
-        "properties": {
-          "current_password": {
-            "format": "password",
-            "maxLength": 1024,
-            "title": "Current Password",
-            "type": "string",
-            "writeOnly": true
-          },
-          "new_password": {
-            "format": "password",
-            "maxLength": 128,
-            "minLength": 10,
-            "title": "New Password",
-            "type": "string",
-            "writeOnly": true
-          }
-        },
-        "required": [
-          "current_password",
-          "new_password"
-        ],
-        "title": "ChangePasswordRequest",
         "type": "object"
       },
       "ChurchClosed": {
@@ -2979,11 +2964,6 @@
             "title": "Mobile Number",
             "type": "string"
           },
-          "must_change_password": {
-            "default": false,
-            "title": "Must Change Password",
-            "type": "boolean"
-          },
           "requested_status": {
             "anyOf": [
               {
@@ -3890,6 +3870,213 @@
         "title": "SettingsUpdate",
         "type": "object"
       },
+      "SetupCodeRequest": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SetupCodeRequest",
+        "type": "object"
+      },
+      "SetupOwnerDetails": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "mobile_number": {
+            "title": "Mobile Number",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "mobile_number",
+          "password"
+        ],
+        "title": "SetupOwnerDetails",
+        "type": "object"
+      },
+      "SetupPerson": {
+        "description": "Someone named in the initial config, with the placeholder details from the file.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "home_group": {
+            "title": "Home Group",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "leads": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leads"
+          },
+          "mobile_number": {
+            "title": "Mobile Number",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "verifier"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "home_group",
+          "leads",
+          "name",
+          "email",
+          "mobile_number"
+        ],
+        "title": "SetupPerson",
+        "type": "object"
+      },
+      "SetupPersonDetails": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mobile_number": {
+            "title": "Mobile Number",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "mobile_number"
+        ],
+        "title": "SetupPersonDetails",
+        "type": "object"
+      },
+      "SetupRequest": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Conditions",
+            "type": "array"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/SetupOwnerDetails"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SetupPersonDetails"
+            },
+            "maxItems": 200,
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "owner",
+          "people",
+          "conditions"
+        ],
+        "title": "SetupRequest",
+        "type": "object"
+      },
+      "SetupView": {
+        "properties": {
+          "church": {
+            "title": "Church",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SetupPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "church",
+          "people",
+          "conditions"
+        ],
+        "title": "SetupView",
+        "type": "object"
+      },
       "SignupRequest": {
         "properties": {
           "email": {
@@ -4232,6 +4419,40 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationConditionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationConditionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VerificationConditionList",
+        "type": "object"
+      },
+      "VerificationConditionOut": {
+        "properties": {
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "wording": {
+            "title": "Wording",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "wording"
+        ],
+        "title": "VerificationConditionOut",
         "type": "object"
       },
       "VouchCreated": {
@@ -4674,53 +4895,6 @@
         "summary": "Download Android",
         "tags": [
           "app"
-        ]
-      }
-    },
-    "/api/v1/auth/change-password": {
-      "post": {
-        "description": "Any signed-in person: choose a new password, giving the current one. Also open to a person\nwho must replace a temporary password (initial config), which nothing else is until then.\nEvery other session ends; the answer is new tokens for this one.",
-        "operationId": "change_password_api_v1_auth_change_password_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangePasswordRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Change Password",
-        "tags": [
-          "auth"
         ]
       }
     },
@@ -9033,6 +9207,83 @@
         ]
       }
     },
+    "/api/v1/setup/complete": {
+      "post": {
+        "description": "Public, with the setup code: the OWNER's details and password, the real details of every\nleader in the initial config, and the wording of the conditions, which is fixed from then on.\nThe code stops working; each leader's set-your-password link is written to the server log.\nThe OWNER then signs in as usual.",
+        "operationId": "complete_api_v1_setup_complete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/v1/setup/lookup": {
+      "post": {
+        "description": "Public, with the one-time setup code from the server log (story S100): the church, the\npeople named in the initial config with their placeholder details, and the default wording of\nthe verification conditions. A wrong code, or a setup that is complete, is `400\ninvalid_setup_code`. Rate limited per IP.",
+        "operationId": "lookup_api_v1_setup_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lookup",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
     "/api/v1/verifier/applicants": {
       "get": {
         "description": "PENDING applicants in scope, the most vouched first. No phone numbers.",
@@ -9091,6 +9342,33 @@
           }
         ],
         "summary": "Applicants",
+        "tags": [
+          "verifier"
+        ]
+      }
+    },
+    "/api/v1/verifier/conditions": {
+      "get": {
+        "description": "The verification conditions a verifier ticks before Admit, in order (story S100). Empty\nwhen Skills was set up without them.",
+        "operationId": "conditions_api_v1_verifier_conditions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationConditionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conditions",
         "tags": [
           "verifier"
         ]
@@ -9422,7 +9700,7 @@
     },
     "/api/v1/verifier/people/{person_id}/admit": {
       "post": {
-        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`).",
+        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of\nevery current verification condition, in order (`409 conditions_not_confirmed`).",
         "operationId": "admit_api_v1_verifier_people__person_id__admit_post",
         "parameters": [
           {

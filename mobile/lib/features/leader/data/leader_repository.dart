@@ -57,9 +57,28 @@ class LeaderRepository {
     PersonDetail.fromJson,
   );
 
-  /// Throws `ApiException` (`not_enough_vouches`, `not_pending`, `state_changed`, `not_found`).
-  Future<AdmitResult> admit(String id, String to) async => parseResponse(
-    await _api.post('/verifier/people/$id/admit', body: {'to': to}),
+  /// The wording of the verification conditions a verifier ticks before Admit, in order
+  /// (story S100). Empty when Skills was set up without them.
+  Future<List<String>> conditions() async => parseResponse(
+    await _api.get('/verifier/conditions'),
+    (json) => [
+      for (final item in json['items']! as List)
+        (item as Map<String, Object?>)['wording']! as String,
+    ],
+  );
+
+  /// Admitting confirms every verification condition: [confirmed] is their wording, as ticked.
+  /// Throws `ApiException` (`conditions_not_confirmed`, `not_enough_vouches`, `not_pending`,
+  /// `state_changed`, `not_found`).
+  Future<AdmitResult> admit(
+    String id,
+    String to, [
+    List<String> confirmed = const [],
+  ]) async => parseResponse(
+    await _api.post(
+      '/verifier/people/$id/admit',
+      body: {'to': to, 'confirmed_conditions': confirmed},
+    ),
     AdmitResult.fromJson,
   );
 

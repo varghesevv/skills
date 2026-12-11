@@ -250,12 +250,13 @@ Rollback: restore the backup taken by the deploy (section 6, disaster recovery) 
 
 ### Set up Skills from an initial config (story S100)
 
-Instead of `create-owner`, the API can set up the OWNER, the churches with their ADMINs and the home groups with their leaders from a JSON file when it starts (`backend/initial.example.json` is an example, `backend/schema.json` the format). It is off unless `INITIAL_CONFIG_PATH` names a file the API container can read; `infra/docker/compose.demo.yml` does not set it yet, so on the server add the variable and mount the file read-only, readable by the container user (uid 10001) and nobody else, before starting the stack.
+Instead of `create-owner`, the API can set up the OWNER, their church and its home groups with their leaders from a JSON file when it starts (`backend/initial.example.json` is an example, `backend/schema.json` the format). It is off unless `INITIAL_CONFIG_PATH` names a file the API container can read; `infra/docker/compose.demo.yml` does not set it yet, so on the server add the variable and mount the file read-only, readable by the container user (uid 10001) and nobody else, before starting the stack.
 
 - Tables: when the API starts on a database that has **no tables at all** (a new installation), it creates them (every migration, up to the newest) before reading the file. A database that has tables is never migrated at start-up: `deploy.sh` does that, after its backup. `CREATE_TABLES_AT_STARTUP=false` turns this off.
-- Empty database: everyone in the file is created in one transaction (operator rows in the history) and the log says `Initial config applied`. Each person signs in with the temporary password from the file and must change it first.
-- Set-up database: the file is checked against it. When they differ the API does not start, and the log names what differs (no emails, no passwords). Update or remove the file after a legitimate change in the app.
-- The file holds passwords and personal details. Never commit it (the repository is public), and delete it from the server once everyone has changed their password, or keep it only as long as the start-up check is wanted.
+- Empty database: the structure is created in one transaction (operator rows in the history), and the log gives a **one-time setup code** and the setup page (`FRONTEND_BASE_URL/setup`). Nobody can sign in yet. Until setup is done, every restart logs a new code and the old one stops working.
+- Setup: the OWNER opens the page with the code, enters their own details and password and those of each leader, and confirms the verification conditions. The log then has each leader's set-your-password link (valid `SETUP_LINK_DAYS`, default 7); send each to its owner privately. An expired link: the leader uses "Forgot password".
+- Set-up database: only the structure is checked against the file. When it differs the API does not start, and the log names what differs (no emails). Update or remove the file after a legitimate change in the app.
+- The file holds no passwords, but may hold personal details: never commit it (the repository is public).
 
 ### Set up Skills: the first OWNER (church trust model)
 

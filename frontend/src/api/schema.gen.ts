@@ -106,28 +106,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/auth/change-password': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Change Password
-     * @description Any signed-in person: choose a new password, giving the current one. Also open to a person
-     *     who must replace a temporary password (initial config), which nothing else is until then.
-     *     Every other session ends; the answer is new tokens for this one.
-     */
-    post: operations['change_password_api_v1_auth_change_password_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/v1/auth/forgot-password': {
     parameters: {
       query?: never
@@ -1460,6 +1438,52 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/setup/complete': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Complete
+     * @description Public, with the setup code: the OWNER's details and password, the real details of every
+     *     leader in the initial config, and the wording of the conditions, which is fixed from then on.
+     *     The code stops working; each leader's set-your-password link is written to the server log.
+     *     The OWNER then signs in as usual.
+     */
+    post: operations['complete_api_v1_setup_complete_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/setup/lookup': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Lookup
+     * @description Public, with the one-time setup code from the server log (story S100): the church, the
+     *     people named in the initial config with their placeholder details, and the default wording of
+     *     the verification conditions. A wrong code, or a setup that is complete, is `400
+     *     invalid_setup_code`. Rate limited per IP.
+     */
+    post: operations['lookup_api_v1_setup_lookup_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/verifier/applicants': {
     parameters: {
       query?: never
@@ -1472,6 +1496,27 @@ export interface paths {
      * @description PENDING applicants in scope, the most vouched first. No phone numbers.
      */
     get: operations['applicants_api_v1_verifier_applicants_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/verifier/conditions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Conditions
+     * @description The verification conditions a verifier ticks before Admit, in order (story S100). Empty
+     *     when Skills was set up without them.
+     */
+    get: operations['conditions_api_v1_verifier_conditions_get']
     put?: never
     post?: never
     delete?: never
@@ -1591,7 +1636,8 @@ export interface paths {
     /**
      * Admit
      * @description Admit an applicant as a searcher or a provider. A provider needs a live vouch from
-     *     someone besides you (`409 not_enough_vouches`).
+     *     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
+     *     every current verification condition, in order (`409 conditions_not_confirmed`).
      */
     post: operations['admit_api_v1_verifier_people__person_id__admit_post']
     delete?: never
@@ -1932,6 +1978,11 @@ export interface components {
     /** AdmitRequest */
     AdmitRequest: {
       /**
+       * Confirmed Conditions
+       * @default []
+       */
+      confirmed_conditions: string[]
+      /**
        * To
        * @enum {string}
        */
@@ -2012,19 +2063,6 @@ export interface components {
       id: string
       /** Status */
       status: string
-    }
-    /** ChangePasswordRequest */
-    ChangePasswordRequest: {
-      /**
-       * Current Password
-       * Format: password
-       */
-      current_password: string
-      /**
-       * New Password
-       * Format: password
-       */
-      new_password: string
     }
     /** ChurchClosed */
     ChurchClosed: {
@@ -3018,11 +3056,6 @@ export interface components {
       leader: components['schemas']['NameRef'] | null
       /** Mobile Number */
       mobile_number: string
-      /**
-       * Must Change Password
-       * @default false
-       */
-      must_change_password: boolean
       /** Requested Status */
       requested_status: string | null
       /** Status */
@@ -3360,6 +3393,90 @@ export interface components {
       /** Muted */
       muted?: boolean | null
     }
+    /** SetupCodeRequest */
+    SetupCodeRequest: {
+      /** Code */
+      code: string
+    }
+    /** SetupOwnerDetails */
+    SetupOwnerDetails: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /** Mobile Number */
+      mobile_number: string
+      /** Name */
+      name: string
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+    }
+    /**
+     * SetupPerson
+     * @description Someone named in the initial config, with the placeholder details from the file.
+     */
+    SetupPerson: {
+      /** Email */
+      email: string
+      /** Home Group */
+      home_group: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Leads */
+      leads: string | null
+      /** Mobile Number */
+      mobile_number: string
+      /** Name */
+      name: string
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'owner' | 'verifier'
+    }
+    /** SetupPersonDetails */
+    SetupPersonDetails: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Mobile Number */
+      mobile_number: string
+      /** Name */
+      name: string
+    }
+    /** SetupRequest */
+    SetupRequest: {
+      /** Code */
+      code: string
+      /** Conditions */
+      conditions: string[]
+      owner: components['schemas']['SetupOwnerDetails']
+      /** People */
+      people: components['schemas']['SetupPersonDetails'][]
+    }
+    /** SetupView */
+    SetupView: {
+      /** Church */
+      church: string
+      /** Conditions */
+      conditions: string[]
+      /** People */
+      people: components['schemas']['SetupPerson'][]
+    }
     /** SignupRequest */
     SignupRequest: {
       /**
@@ -3512,6 +3629,18 @@ export interface components {
       msg: string
       /** Error Type */
       type: string
+    }
+    /** VerificationConditionList */
+    VerificationConditionList: {
+      /** Items */
+      items: components['schemas']['VerificationConditionOut'][]
+    }
+    /** VerificationConditionOut */
+    VerificationConditionOut: {
+      /** Position */
+      position: number
+      /** Wording */
+      wording: string
     }
     /** VouchCreated */
     VouchCreated: {
@@ -3758,39 +3887,6 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  change_password_api_v1_auth_change_password_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ChangePasswordRequest']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['TokenResponse']
-        }
       }
       /** @description Validation Error */
       422: {
@@ -6264,6 +6360,70 @@ export interface operations {
       }
     }
   }
+  complete_api_v1_setup_complete_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetupRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  lookup_api_v1_setup_lookup_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetupCodeRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SetupView']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   applicants_api_v1_verifier_applicants_get: {
     parameters: {
       query?: {
@@ -6292,6 +6452,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  conditions_api_v1_verifier_conditions_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VerificationConditionList']
         }
       }
     }

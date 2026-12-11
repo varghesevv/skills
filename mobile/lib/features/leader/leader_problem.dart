@@ -9,6 +9,8 @@ String leaderProblem(AppText text, Object error) {
         return text('leader.error.notEnough');
       case 'not_pending':
         return text('leader.error.notPending');
+      case 'conditions_not_confirmed':
+        return text('leader.error.conditions');
       case 'status_not_allowed':
         return text('leader.error.notAllowed');
       case 'already_revoked':

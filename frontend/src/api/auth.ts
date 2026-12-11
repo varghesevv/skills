@@ -4,7 +4,6 @@ import type {
   ForgotPasswordRequest,
   PersonMe,
   ResetPasswordRequest,
-  TokenResponse,
 } from './types'
 
 export function logoutRequest(refreshToken: string) {
@@ -29,9 +28,4 @@ export function resetPasswordRequest(body: ResetPasswordRequest) {
 
 export function fetchMe() {
   return request<PersonMe>('/me')
-}
-
-/** The signed-in person chooses a new password; every other session ends, these tokens are new. */
-export function changePasswordRequest(body: { current_password: string; new_password: string }) {
-  return request<TokenResponse>('/auth/change-password', { method: 'POST', body })
 }

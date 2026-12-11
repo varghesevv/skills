@@ -50,7 +50,6 @@ export function makePerson(overrides: Partial<PersonMe> = {}): PersonMe {
     status_set_by: null,
     flagged_for_recheck: false,
     vouch_count: 0,
-    must_change_password: false,
     ...overrides,
   }
 }
@@ -99,6 +98,8 @@ export function signedInAs(person: Partial<PersonMe> = {}, routes: Record<string
     'POST /auth/refresh': () => json(200, tokens('2')),
     'GET /me': () => json(200, makePerson(person)),
     'POST /auth/logout': () => json(204),
+    // No verification conditions unless a test gives some (story S100).
+    'GET /verifier/conditions': () => json(200, { items: [] }),
     ...routes,
   })
 }

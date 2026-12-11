@@ -1,23 +1,21 @@
-"""The initial config: the first people of Skills, read from `initial.json` when the API starts.
+"""The initial config: the structure of Skills, read from `initial.json` when the API starts.
 
-Story S100 (stories/s100-initial-config.md). The file names the OWNER, the churches
-("organisations") with their ADMINs, and the home groups with their leaders (VERIFIERs): the
-people the trust model needs before anyone else can join (docs/verification.md). Searchers and
-providers are not in it: they sign up and are admitted in the app, with their vouches, as usual.
+Story S100 (stories/s100-initial-config.md, docs/verification.md "Creating a church"). The file
+names the church ("organisation"), its home groups, and who holds which role: the OWNER (who is
+the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
+placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
+of the verification conditions (`homegroup-conditions`). It holds no passwords. Searchers and
+providers are never in it: they sign up and are admitted in the app, with their vouches.
 
 What happens at start-up (`run_at_startup`):
 
 - no file configured, or no file at the path: nothing; the API starts as before;
-- an empty database (no OWNER): everything in the file is created in one transaction, written to
-  the history as operator changes;
-- a database that has an OWNER: the file is checked against it, and the API refuses to start when
-  they disagree (the message says what differs). After a legitimate change in the app (a handover,
-  a succession) update the file or remove it.
-
-Every password in the file is temporary. It is hashed like any other and never logged; the person
-must choose their own the first time they sign in (`Person.must_change_password`), and nothing else
-is open to them until then. The file holds passwords and personal details: git and the Docker image
-leave it out, and it must never be committed (the repository is public).
+- an empty database (no OWNER): the structure is created in one transaction, written to the
+  history as operator changes, with the conditions and a **one-time setup code**, which is written
+  to the log. Nobody has a password, so nobody can sign in until setup (app/services/setup.py);
+- a database that has an OWNER: only the structure is compared (the church's name, its home
+  groups, and which of them the OWNER leads), and the API refuses to start when they differ. While
+  setup is not complete, each start writes a new setup code to the log (the old one stops working).
 
 `backend/schema.json` is the JSON Schema of the file, generated from the models here:
 
@@ -28,28 +26,26 @@ leave it out, and it must never be committed (the repository is public).
 import argparse
 import json
 import logging
+import secrets
 import sys
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import (
-    MIN_STRICT_SECRET_LENGTH,
-    STRICT_ENVIRONMENTS,
-    WEAK_SECRETS,
-    Settings,
-)
-from app.core.security import hash_password
+from app.core.config import Settings
+from app.core.security import NO_PASSWORD, hash_token
 from app.models.church import Church, HomeGroup, Person
+from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
-from app.schemas.auth import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, Email, Mobile, PersonName
+from app.schemas.auth import Email, Mobile, PersonName
 
 logger = logging.getLogger(__name__)
 
@@ -57,31 +53,27 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 SCHEMA_FILE = BACKEND_DIR / "schema.json"
 # One start-up at a time applies or checks the file (several API processes may start together).
 _LOCK_KEY = "skills-initial-config"
+# The setup code: easy to read out and type (no 0/O, 1/I/L), 3 groups of 4.
+_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+MAX_CONDITIONS = 20
+MAX_CONDITION_LENGTH = 500
 
 
 class InitialConfigError(Exception):
-    """The file cannot be used. The message is safe to log: no password and no email address."""
+    """The file cannot be used. The message is safe to log: no email address."""
 
 
 # --- the file ------------------------------------------------------------------------------------
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-TemporaryPassword = Annotated[
-    SecretStr,
-    Field(
-        min_length=MIN_PASSWORD_LENGTH,
-        max_length=MAX_PASSWORD_LENGTH,
-        description=(
-            "A temporary password. The person must change it the first time they sign in. "
-            f"In demo and prod it must be at least {MIN_STRICT_SECRET_LENGTH} characters."
-        ),
-    ),
+Condition = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_CONDITION_LENGTH)
 ]
 MobileNumber = Annotated[
     Mobile,
     Field(
-        description="7 to 15 digits, optionally starting with +; spaces and dashes are ignored. "
-        "Unique across Skills."
+        description="A placeholder: 7 to 15 digits, optionally starting with +; spaces and "
+        "dashes are ignored. Unique in the file. The real number is entered at setup."
     ),
 ]
 
@@ -91,27 +83,22 @@ class _Entry(BaseModel):
 
 
 class OwnerEntry(_Entry):
-    """The OWNER. Their name and mobile number are on the `admin` of their own organisation."""
+    """The OWNER, named by email. The OWNER is the church's ADMIN, so this is `organisation.admin`
+    and their name and mobile number are there."""
 
-    email: Annotated[Email, Field(description="Must be the admin email of one organisation.")]
-    password: TemporaryPassword
+    email: Annotated[Email, Field(description="Must be the email of organisation.admin.")]
 
 
 class PersonEntry(_Entry):
+    """A placeholder for a person: the OWNER enters their real details on the setup page."""
+
     name: PersonName
     email: Email
     mobile: MobileNumber
-    password: Annotated[
-        TemporaryPassword | None,
-        Field(
-            description="Required once for every person except the OWNER, whose password is "
-            "`owner.password`. A person named twice (ADMIN and leader) gives it once."
-        ),
-    ] = None
 
 
 class AdminEntry(PersonEntry):
-    """The church's ADMIN, or the OWNER in the OWNER's own church."""
+    """The church's ADMIN, who is the OWNER."""
 
     homegroup: Annotated[
         Name | None,
@@ -131,7 +118,7 @@ class HomeGroupEntry(_Entry):
 
 
 class OrganisationEntry(_Entry):
-    """A church."""
+    """The church."""
 
     name: Name
     admin: AdminEntry
@@ -139,10 +126,9 @@ class OrganisationEntry(_Entry):
 
 
 class InitialConfig(_Entry):
-    """The first people of Skills: the OWNER, the churches with their ADMINs and the home groups
-    with their leaders. Searchers and providers are not in the file: they join through the app.
-    A row of demo-logins.csv maps here as: status owner/admin/verifier = where the person is
-    named, church = organisation name, home_group = home group name."""
+    """The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each
+    group's leader, with placeholder details, and the default wording of the verification
+    conditions. No passwords. Searchers and providers are not in the file: they join in the app."""
 
     model_config = ConfigDict(
         extra="forbid", frozen=True, title="Skills initial config (initial.json)"
@@ -150,7 +136,18 @@ class InitialConfig(_Entry):
 
     schema_: Annotated[str | None, Field(alias="$schema")] = None
     owner: OwnerEntry
-    organisations: Annotated[list[OrganisationEntry], Field(min_length=1)]
+    homegroup_conditions: Annotated[
+        list[Condition],
+        Field(
+            alias="homegroup-conditions",
+            min_length=1,
+            max_length=MAX_CONDITIONS,
+            description="The default wording of the conditions a verifier ticks before Admit "
+            "(docs/verification.md, 'What verified means'). The OWNER confirms or edits it at "
+            "setup; it is fixed after that.",
+        ),
+    ]
+    organisation: OrganisationEntry
 
 
 def json_schema() -> dict[str, Any]:
@@ -182,109 +179,81 @@ class PlannedPerson:
     email: str
     name: str
     mobile: str
-    password: str
-    status: Literal["owner", "admin", "verifier"]
-    church: str  # the organisation's name, as written
+    status: Literal["owner", "verifier"]
     group: str  # their home group's name
     where: str  # where in the file, for messages
 
 
 @dataclass
-class PlannedChurch:
-    name: str
-    admin_email: str
-    groups: dict[str, str] = field(default_factory=dict)  # group name -> leader email
-
-
-@dataclass
 class Plan:
-    owner_email: str
-    churches: list[PlannedChurch]
-    people: list[PlannedPerson]
+    church: str
+    groups: dict[str, bool] = field(default_factory=dict)  # group name -> led by the OWNER
+    leaders: dict[str, str] = field(default_factory=dict)  # group name -> leader email
+    people: list[PlannedPerson] = field(default_factory=list)
+    conditions: list[str] = field(default_factory=list)
+
+    @property
+    def owner(self) -> PlannedPerson:
+        return next(p for p in self.people if p.status == "owner")
 
 
 def _key(name: str) -> str:
     return name.strip().lower()
 
 
-def plan(config: InitialConfig, *, environment: str) -> Plan:
+def plan(config: InitialConfig) -> Plan:
     """Check the rules the schema cannot express, and work out who is who.
 
-    The rules are those of docs/verification.md: one OWNER, the ADMIN of their own church; one
-    ADMIN per church; one leader per group, who leads no other; every person in one church and one
-    home group; email and mobile number unique. Raises InitialConfigError with every problem.
+    The rules are those of docs/verification.md: one OWNER, who is the ADMIN of their church; one
+    leader per group, who leads no other; every person in one home group; email and mobile number
+    unique. Raises InitialConfigError with every problem.
     """
     problems: list[str] = []
-    owner_email = config.owner.email
-    owner_orgs = [o for o in config.organisations if o.admin.email == owner_email]
-    if len(owner_orgs) != 1:
+    org = config.organisation
+    admin = org.admin
+    if config.owner.email != admin.email:
         problems.append(
-            "owner.email must be the admin email of exactly one organisation "
-            f"(found {len(owner_orgs)}): the OWNER is the ADMIN of their own church"
+            "owner.email must be the email of organisation.admin: the OWNER is the ADMIN of "
+            "their own church"
         )
-
-    seen_orgs: set[str] = set()
-    for i, org in enumerate(config.organisations):
-        if _key(org.name) in seen_orgs:
-            problems.append(f"organisations[{i}].name: two organisations have this name")
-        seen_orgs.add(_key(org.name))
+    planned = Plan(church=org.name.strip(), conditions=list(config.homegroup_conditions))
+    if len({_key(c) for c in planned.conditions}) != len(planned.conditions):
+        problems.append("homegroup-conditions: the same condition is given twice")
 
     # Every mention of a person, by email.
-    mentions: dict[str, list[tuple[str, int, PersonEntry]]] = {}
-    for i, org in enumerate(config.organisations):
-        mentions.setdefault(org.admin.email, []).append((f"organisations[{i}].admin", i, org.admin))
-        for j, group in enumerate(org.homegroups):
-            where = f"organisations[{i}].homegroups[{j}].verifier"
-            mentions.setdefault(group.verifier.email, []).append((where, i, group.verifier))
+    mentions: dict[str, list[tuple[str, PersonEntry]]] = {
+        admin.email: [("organisation.admin", admin)]
+    }
+    for j, group in enumerate(org.homegroups):
+        if _key(group.name) in {_key(g) for g in planned.groups}:
+            problems.append(f"organisation.homegroups[{j}].name: two home groups have this name")
+        planned.groups[group.name.strip()] = group.verifier.email == admin.email
+        planned.leaders[group.name.strip()] = group.verifier.email
+        where = f"organisation.homegroups[{j}].verifier"
+        mentions.setdefault(group.verifier.email, []).append((where, group.verifier))
 
-    people: list[PlannedPerson] = []
     mobiles: dict[str, str] = {}
-    churches: list[PlannedChurch] = []
-    for i, org in enumerate(config.organisations):
-        church = PlannedChurch(name=org.name.strip(), admin_email=org.admin.email)
-        churches.append(church)
-        for j, group in enumerate(org.homegroups):
-            if _key(group.name) in {_key(g) for g in church.groups}:
-                problems.append(
-                    f"organisations[{i}].homegroups[{j}].name: two home groups of this "
-                    "organisation have this name"
-                )
-            church.groups[group.name.strip()] = group.verifier.email
-
     for email, found in mentions.items():
-        where, org_index, first = found[0]
-        if len({m[1] for m in found}) > 1:
-            problems.append(f"{where}: the same email is used in more than one organisation")
-            continue
-        if any(m[2].name != first.name or m[2].mobile != first.mobile for m in found[1:]):
+        where, first = found[0]
+        if any(m.name != first.name or m.mobile != first.mobile for _, m in found[1:]):
             problems.append(f"{where}: the same email is given with different names or mobiles")
-        org = config.organisations[org_index]
         led = [g.name.strip() for g in org.homegroups if g.verifier.email == email]
         if len(led) > 1:
             problems.append(f"{where}: one person can lead only one home group")
             continue
-        is_owner = email == owner_email
-        is_admin = org.admin.email == email
-        status: Literal["owner", "admin", "verifier"] = (
-            "owner" if is_owner else "admin" if is_admin else "verifier"
-        )
-
+        is_owner = email == admin.email
         group_name = led[0] if led else None
-        if is_admin and org.admin.homegroup is not None:
+        if is_owner and admin.homegroup is not None:
             chosen = next(
-                (
-                    g.name.strip()
-                    for g in org.homegroups
-                    if _key(g.name) == _key(org.admin.homegroup)
-                ),
+                (g.name.strip() for g in org.homegroups if _key(g.name) == _key(admin.homegroup)),
                 None,
             )
             if chosen is None:
-                problems.append(f"organisations[{org_index}].admin.homegroup: no such home group")
+                problems.append("organisation.admin.homegroup: no such home group")
             elif group_name is not None and chosen != group_name:
                 problems.append(
-                    f"organisations[{org_index}].admin.homegroup: the ADMIN leads another home "
-                    "group, and a leader belongs to the group they lead"
+                    "organisation.admin.homegroup: the ADMIN leads another home group, and a "
+                    "leader belongs to the group they lead"
                 )
             group_name = group_name or chosen
         if group_name is None:
@@ -292,44 +261,19 @@ def plan(config: InitialConfig, *, environment: str) -> Plan:
                 group_name = org.homegroups[0].name.strip()
             else:
                 problems.append(
-                    f"organisations[{org_index}].admin.homegroup: say which home group the ADMIN "
-                    "belongs to (they lead none)"
+                    "organisation.admin.homegroup: say which home group the ADMIN belongs to "
+                    "(they lead none)"
                 )
                 continue
-
-        passwords = {m[2].password.get_secret_value() for m in found if m[2].password is not None}
-        if is_owner:
-            if passwords:
-                problems.append(f"{where}: the OWNER's password is owner.password, not given here")
-            password = config.owner.password.get_secret_value()
-        elif len(passwords) != 1:
-            problems.append(
-                f"{where}: give this person's password once"
-                if not passwords
-                else f"{where}: this person is given different passwords"
-            )
-            continue
-        else:
-            password = passwords.pop()
-        if environment in STRICT_ENVIRONMENTS and (
-            password.lower() in WEAK_SECRETS or len(password) < MIN_STRICT_SECRET_LENGTH
-        ):
-            problems.append(
-                f"{where}: in {environment} the password must be strong and at least "
-                f"{MIN_STRICT_SECRET_LENGTH} characters"
-            )
-
         if first.mobile in mobiles:
             problems.append(f"{where}: the mobile number is also given at {mobiles[first.mobile]}")
         mobiles.setdefault(first.mobile, where)
-        people.append(
+        planned.people.append(
             PlannedPerson(
                 email=email,
                 name=first.name,
                 mobile=first.mobile,
-                password=password,
-                status=status,
-                church=org.name.strip(),
+                status="owner" if is_owner else "verifier",
                 group=group_name,
                 where=where,
             )
@@ -337,7 +281,7 @@ def plan(config: InitialConfig, *, environment: str) -> Plan:
 
     if problems:
         raise InitialConfigError("initial.json breaks the rules: " + "; ".join(problems))
-    return Plan(owner_email=owner_email, churches=churches, people=people)
+    return planned
 
 
 # --- applying and checking -----------------------------------------------------------------------
@@ -347,50 +291,58 @@ def _owner(db: Session) -> Person | None:
     return db.scalar(select(Person).where(Person.status == "owner", Person.closed_at.is_(None)))
 
 
-def apply(db: Session, planned: Plan) -> None:
-    """Create everyone in the plan, in one transaction committed here. The database must have no
-    OWNER (an empty installation)."""
+def new_setup_code() -> str:
+    raw = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(12))
+    return "-".join(raw[i : i + 4] for i in range(0, 12, 4))
+
+
+def normalise_code(code: str) -> str:
+    """What the person typed, as stored: upper case, the dashes and spaces optional."""
+    raw = "".join(c for c in code.upper() if c.isalnum())
+    return "-".join(raw[i : i + 4] for i in range(0, len(raw), 4))
+
+
+def hash_setup_code(code: str) -> str:
+    return hash_token(normalise_code(code))
+
+
+def apply(db: Session, planned: Plan) -> str:
+    """Create the structure in the plan, in one transaction committed here, and return the
+    one-time setup code. The database must have no OWNER (an empty installation). Nobody gets a
+    password: the OWNER chooses theirs at setup, the leaders through a link."""
     if _owner(db) is not None:
         raise InitialConfigError("Skills is already set up: there is an OWNER")
     person_ids = {p.email: uuid.uuid4() for p in planned.people}
-    church_ids: dict[str, uuid.UUID] = {}
-    group_ids: dict[tuple[str, str], uuid.UUID] = {}
+    owner_id = person_ids[planned.owner.email]
+    church_id = uuid.uuid4()
+    group_ids = {name: uuid.uuid4() for name in planned.groups}
+    code = new_setup_code()
+    now = datetime.now(UTC)
     try:
-        # Churches and groups name their ADMIN and leader before those exist: checked at commit.
-        for church in planned.churches:
-            church_ids[church.name] = uuid.uuid4()
+        # The church and groups name their ADMIN and leader before those exist: checked at commit.
+        db.add(Church(id=church_id, name=planned.church, admin_id=owner_id))
+        db.flush()
+        for name in planned.groups:
             db.add(
-                Church(
-                    id=church_ids[church.name],
-                    name=church.name,
-                    admin_id=person_ids[church.admin_email],
+                HomeGroup(
+                    id=group_ids[name],
+                    church_id=church_id,
+                    name=name,
+                    leader_id=person_ids[planned.leaders[name]],
                 )
             )
-        db.flush()
-        for church in planned.churches:
-            for group_name, leader_email in church.groups.items():
-                group_ids[(church.name, group_name)] = uuid.uuid4()
-                db.add(
-                    HomeGroup(
-                        id=group_ids[(church.name, group_name)],
-                        church_id=church_ids[church.name],
-                        name=group_name,
-                        leader_id=person_ids[leader_email],
-                    )
-                )
         db.flush()
         for person in planned.people:
             db.add(
                 Person(
                     id=person_ids[person.email],
                     status=person.status,
-                    church_id=church_ids[person.church],
-                    home_group_id=group_ids[(person.church, person.group)],
+                    church_id=church_id,
+                    home_group_id=group_ids[person.group],
                     full_name=person.name,
                     email=person.email,
                     mobile_number=person.mobile,
-                    password_hash=hash_password(person.password),
-                    must_change_password=True,
+                    password_hash=NO_PASSWORD,  # nobody signs in before setup
                 )
             )
         db.flush()
@@ -405,71 +357,104 @@ def apply(db: Session, planned: Plan) -> None:
                     kind="operator",
                 )
             )
+        for position, wording in enumerate(planned.conditions, start=1):
+            db.add(VerificationCondition(position=position, wording=wording))
+        db.add(InitialSetup(id=1, code_hash=hash_setup_code(code), code_created_at=now))
         db.commit()
     except (IntegrityError, DataError):
         db.rollback()
         raise InitialConfigError(
             "initial.json could not be applied: the database refused it (nothing was created)"
         ) from None
+    return code
 
 
 def differences(db: Session, planned: Plan) -> list[str]:
-    """What in the file the database does not have. Names, mobile numbers and passwords are not
-    compared: people change those themselves in the app. More in the database is fine."""
-
-    def email_of(person_id: uuid.UUID) -> str | None:
-        person = db.get(Person, person_id)
-        return person.email if person is not None and person.closed_at is None else None
-
+    """What in the file's structure the database does not have: the church, its home groups, and
+    which of them the OWNER leads. People's details are never compared: they live only in the
+    database. More in the database (groups started in the app) is fine."""
     found: list[str] = []
     owner = _owner(db)
-    if owner is None or owner.email != planned.owner_email:
-        found.append("the OWNER is someone else")
-    for church in planned.churches:
-        row = db.scalar(
-            select(Church).where(
-                func.lower(Church.name) == _key(church.name), Church.closed_at.is_(None)
+    church = db.scalar(
+        select(Church).where(
+            func.lower(Church.name) == _key(planned.church), Church.closed_at.is_(None)
+        )
+    )
+    if church is None:
+        return [f"there is no open church named {planned.church!r}"]
+    if owner is None or church.admin_id != owner.id:
+        found.append(f"the OWNER is not the ADMIN of {planned.church!r}")
+    for name, led_by_owner in planned.groups.items():
+        group = db.scalar(
+            select(HomeGroup).where(
+                HomeGroup.church_id == church.id,
+                func.lower(HomeGroup.name) == _key(name),
+                HomeGroup.closed_at.is_(None),
             )
         )
-        if row is None:
-            found.append(f"there is no open church named {church.name!r}")
-            continue
-        if email_of(row.admin_id) != church.admin_email:
-            found.append(f"the church {church.name!r} has another ADMIN")
-        for group_name, leader_email in church.groups.items():
-            group = db.scalar(
-                select(HomeGroup).where(
-                    HomeGroup.church_id == row.id,
-                    func.lower(HomeGroup.name) == _key(group_name),
-                    HomeGroup.closed_at.is_(None),
-                )
+        if group is None:
+            found.append(f"the church {planned.church!r} has no open home group {name!r}")
+        elif owner is not None and (group.leader_id == owner.id) != led_by_owner:
+            found.append(
+                f"the home group {name!r} is "
+                + ("not led by the OWNER" if led_by_owner else "led by the OWNER")
             )
-            if group is None:
-                found.append(f"the church {church.name!r} has no open home group {group_name!r}")
-            elif email_of(group.leader_id) != leader_email:
-                found.append(f"the home group {group_name!r} of {church.name!r} has another leader")
     return found
 
 
-Outcome = Literal["no_file", "applied", "matches"]
+def open_setup(db: Session) -> InitialSetup | None:
+    """The setup row while setup is not complete (locked for update), else None."""
+    return db.scalar(
+        select(InitialSetup).where(InitialSetup.completed_at.is_(None)).with_for_update()
+    )
 
 
-def apply_or_check(db: Session, config: InitialConfig, *, environment: str) -> Outcome:
-    """Apply the config to an empty database, or check it against one that is set up."""
-    planned = plan(config, environment=environment)
+Outcome = Literal["no_file", "applied", "awaiting_setup", "matches"]
+
+
+@dataclass
+class Result:
+    outcome: Outcome
+    code: str | None = None  # a new one-time setup code, while setup is not complete
+
+
+def apply_or_check(db: Session, config: InitialConfig) -> Result:
+    """Apply the config to an empty database, or check it against one that is set up. While
+    setup is not complete, a new setup code replaces the old one."""
+    planned = plan(config)
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": _LOCK_KEY})
     if _owner(db) is None:
-        apply(db, planned)
-        return "applied"
+        return Result("applied", apply(db, planned))
     found = differences(db, planned)
-    db.rollback()  # ends the transaction and its lock; nothing was changed
     if found:
+        db.rollback()  # ends the transaction and its lock; nothing was changed
         raise InitialConfigError(
             "initial.json does not match the database: "
             + "; ".join(found)
             + ". Update the file (or remove it) after a change made in the app."
         )
-    return "matches"
+    setup = open_setup(db)
+    if setup is None:
+        db.rollback()
+        return Result("matches")
+    code = new_setup_code()
+    setup.code_hash = hash_setup_code(code)
+    setup.code_created_at = datetime.now(UTC)
+    db.commit()
+    return Result("awaiting_setup", code)
+
+
+def _log_code(settings: Settings, code: str) -> None:
+    page = f"{settings.frontend_base_url.rstrip('/')}/setup"
+    # Like a password reset link, the setup code is deliberately logged: whoever can read the
+    # server log is trusted to set Skills up. Only its hash is stored.
+    logger.warning(
+        "Skills is waiting to be set up. Open %s and enter the one-time setup code %s "
+        "(a new code is written at each start until setup is complete)",
+        page,
+        code,
+        extra={"reset_link": code},
+    )
 
 
 def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -> Outcome:
@@ -482,15 +467,18 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         return "no_file"
     config = parse(path.read_text(encoding="utf-8"))
     with session_factory() as db:
-        outcome = apply_or_check(db, config, environment=settings.environment)
-    if outcome == "applied":
+        result = apply_or_check(db, config)
+    if result.outcome == "applied":
         logger.info(
-            "Initial config applied: %d churches; each person must change their password",
-            len(config.organisations),
+            "Initial config applied: the church, %d home groups and %d conditions",
+            len(config.organisation.homegroups),
+            len(config.homegroup_conditions),
         )
-    else:
+    elif result.outcome == "matches":
         logger.info("Initial config matches the database")
-    return outcome
+    if result.code is not None:
+        _log_code(settings, result.code)
+    return result.outcome
 
 
 def _main(argv: list[str] | None = None) -> int:

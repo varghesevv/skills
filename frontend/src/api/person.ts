@@ -174,8 +174,12 @@ export function fetchPersonDetail(id: string) {
   return request<PersonDetail>(`/verifier/people/${id}`)
 }
 
-export function admitPerson(id: string, to: AppliedStatus) {
-  return request<AdmitResult>(`/verifier/people/${id}/admit`, { method: 'POST', body: { to } })
+/** Admitting confirms every verification condition: `confirmed` is their wording, as ticked. */
+export function admitPerson(id: string, to: AppliedStatus, confirmed: string[] = []) {
+  return request<AdmitResult>(`/verifier/people/${id}/admit`, {
+    method: 'POST',
+    body: { to, confirmed_conditions: confirmed },
+  })
 }
 
 export function declinePerson(id: string) {

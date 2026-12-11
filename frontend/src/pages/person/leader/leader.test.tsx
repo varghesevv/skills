@@ -105,10 +105,47 @@ describe('applicants', () => {
       await screen.findByRole('button', { name: 'Admit Nadia Applicant as a work host' }),
     )
     expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
-    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({ to: 'searcher' })
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'searcher',
+      confirmed_conditions: [],
+    })
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'Nadia Applicant' })).toBeNull(),
     )
+  })
+
+  it('admits only once every verification condition is ticked, and sends their wording', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(
+      undefined,
+      routes({
+        'GET /verifier/conditions': () =>
+          json(200, {
+            items: [
+              { position: 1, wording: 'Attends a home group' },
+              { position: 2, wording: 'Is known to the leader' },
+            ],
+          }),
+        'POST /verifier/people/p1/admit': () =>
+          json(200, { id: 'p1', status: 'searcher', requested_status: null }),
+      }),
+    )
+    renderApp('/member/applicants')
+    const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
+    const admit = await within(nadia).findByRole('button', {
+      name: 'Admit Nadia Applicant as a work host',
+    })
+    expect(admit).toBeDisabled()
+    await user.click(within(nadia).getByRole('checkbox', { name: 'Attends a home group' }))
+    expect(admit).toBeDisabled()
+    await user.click(within(nadia).getByRole('checkbox', { name: 'Is known to the leader' }))
+    expect(admit).toBeEnabled()
+    await user.click(admit)
+    expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'searcher',
+      confirmed_conditions: ['Attends a home group', 'Is known to the leader'],
+    })
   })
 
   it('follows the server on whether a provider may be admitted', async () => {
@@ -147,12 +184,15 @@ describe('applicants', () => {
     renderApp('/member/applicants')
     const quinn = (await screen.findByRole('heading', { name: 'Quinn Quiet' })).closest('li')!
     expect(
-      within(quinn).getByRole('button', { name: 'Admit Quinn Quiet as a freelancer' }),
+      await within(quinn).findByRole('button', { name: 'Admit Quinn Quiet as a freelancer' }),
     ).toBeDisabled()
     expect(within(quinn).getByText(/needs a vouch from someone besides you/)).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }))
     expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
-    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({ to: 'provider' })
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'provider',
+      confirmed_conditions: [],
+    })
   })
 
   it.each([
@@ -181,7 +221,7 @@ describe('applicants', () => {
     )
     renderApp('/member/applicants')
     const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
-    await user.click(within(nadia).getByRole('button', { name: 'Decline Nadia Applicant' }))
+    await user.click(await within(nadia).findByRole('button', { name: 'Decline Nadia Applicant' }))
     expect(within(nadia).getByText(/Nobody is revoked, and they can sign up again/)).toBeVisible()
     await user.click(within(nadia).getByRole('button', { name: 'Cancel' }))
     expect(api.count('POST /verifier/people/p1/decline')).toBe(0)
@@ -230,10 +270,10 @@ describe('applicants', () => {
     renderApp('/member/applicants')
     const row = (await screen.findByRole('heading', { name: 'Sam Searcher' })).closest('li')!
     expect(within(row).getByText('Member asking to offer their skills')).toBeVisible()
-    expect(within(row).queryByRole('button', { name: /as a work host/ })).toBeNull()
     expect(
-      within(row).getByRole('button', { name: 'Admit Sam Searcher as a freelancer' }),
+      await within(row).findByRole('button', { name: 'Admit Sam Searcher as a freelancer' }),
     ).toBeEnabled()
+    expect(within(row).queryByRole('button', { name: /as a work host/ })).toBeNull()
     await user.click(
       within(row).getByRole('button', { name: 'Decline the request of Sam Searcher' }),
     )
@@ -495,7 +535,7 @@ describe('one person', () => {
     // A live vouch is listed, but the server says it does not make a second vouch.
     expect(await screen.findByText(/Vera Voucher, Hope Church/)).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }),
+      await screen.findByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }),
     ).toBeDisabled()
   })
 

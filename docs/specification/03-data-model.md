@@ -74,7 +74,6 @@ One row per person, whatever their status.
 | requested_status | text | CHECK in (searcher, provider); what the applicant applies for, also set when a searcher applies to provide |
 | status_set_by_id | uuid FK people | who set the current status; NULL for new applicants, the first OWNER, and an OWNER appointed by the operators |
 | flagged_for_recheck | boolean NOT NULL default false | set when whoever set their current status is revoked |
-| must_change_password | boolean NOT NULL default false | set for a person created from the initial config (temporary password); cleared when they change or reset it (migration 0022) |
 | whatsapp_availability | boolean NOT NULL default false | provider profile |
 | nationality, primary_language | text | provider profile |
 | rate_per_hour | numeric(10,2) | CHECK >= 0 |
@@ -97,6 +96,7 @@ Permanent, append-only history. The chain of trust is built from it.
 | to_status | text NOT NULL | |
 | changed_by_id | uuid FK people | NULL if and only if `kind` is `signup` or `operator` (an operator change in the database); CHECK (changed_by_id IS DISTINCT FROM person_id OR kind = 'handover'), because nobody changes their own status except the OWNER in a handover |
 | kind | text NOT NULL | CHECK in (signup, admit, appoint, step-down, revoke, reinstate, reconfirm, handover, operator) |
+| confirmed_conditions | text[] | On an `admit`: the wording of every verification condition the verifier ticked (empty when there are none). NULL for every other kind, and for admissions recorded before migration 0022; CHECK (confirmed_conditions IS NULL OR kind = 'admit') |
 | at | timestamptz NOT NULL | |
 
 A trigger refuses `UPDATE` and `DELETE` on this table. `people.status_set_by_id` is the `changed_by_id` of the latest row, so both are NULL for a new applicant.
@@ -182,6 +182,9 @@ id uuid PK, user_id FK people (ON DELETE CASCADE), token_hash text, expires_at t
 
 ### device_tokens and push_outbox (chat push, S8.5, migration 0021)
 `device_tokens`: id, person_id FK people (cascade), token (unique, at most 512 characters; the phone's Firebase address), platform (`android`), created_at, last_seen_at. At most `CHAT_MAX_DEVICES_PER_PERSON` (10) per person: registering an eleventh forgets the least recently seen. An address that is registered by another person moves to them. `push_outbox`: id, person_id (the recipient), conversation_id, side (the recipient's side), last_seq, message_count, attempts, created_at, send_after, state (`pending`, `sent`, `cancelled`), finished_at, reason (`delivered`, `muted`, `blocked`, `closed` (also a revoked person), `no_device`, `failed`). A partial unique index allows one pending row per person and conversation, so a burst raises `message_count` instead of adding rows. No message text or name is stored in either table. Closing an account deletes the person's devices and outbox rows, and a conversation whose two people have both closed their accounts is deleted with its messages, reports and pending pushes (decision D-53; at once when the second account is closed, and by the worker's hourly sweep when two were closed at the same moment). Finished rows are deleted after `CHAT_PUSH_KEEP_DAYS` (7) by the worker.
+
+### initial_setup and verification_conditions (story S100, migration 0022)
+`initial_setup`: one row (`id` = 1), written when the structure of `initial.json` is created on an empty installation: `code_hash` (SHA-256 of the one-time setup code, never the code), `code_created_at`, `created_at`, `completed_at`. CHECK: a code while setup is open, none once it is complete. People created from the file have no usable password until setup (the OWNER) or their set-your-password link (the leaders). `verification_conditions`: id, `position` (1, 2, ...; unique), `wording` (1 to 500 characters), created_at. The default wording comes from the file; the OWNER confirms or edits it at setup, after which it does not change.
 
 ### report_schedules and report_runs
 - `report_schedules`: id, report_name, cron_expression, timezone, is_enabled, recipients (text).

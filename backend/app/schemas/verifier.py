@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from app.schemas.church import IdName, NameRef
 
@@ -108,6 +108,11 @@ class PersonDetail(BaseModel):
 
 class AdmitRequest(BaseModel):
     to: Literal["searcher", "provider"]
+    # The wording of every current verification condition, as ticked (docs/verification.md,
+    # "What verified means"). Empty when there are no conditions.
+    confirmed_conditions: Annotated[
+        list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=20)
+    ] = []
 
 
 class AdmitResult(BaseModel):

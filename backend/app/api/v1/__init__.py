@@ -18,6 +18,7 @@ from app.api.v1 import (
     ratings,
     reports,
     search,
+    setup,
     verifier,
     vouching,
     workhosts,
@@ -43,6 +44,7 @@ ROUTERS = (
     ratings,
     search,
     reports,
+    setup,
     verifier,
     vouching,
 )

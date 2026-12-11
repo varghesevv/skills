@@ -9,12 +9,13 @@ everything in one transaction: the status, who set it, the history row and the n
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
 from app.models.church import Person
+from app.models.setup import VerificationCondition
 from app.models.trust import Notification, StatusChange, VouchLink
 from app.services import account_closing, provider_upgrade, vouching
 from app.services.locks import locked_in_scope
@@ -27,8 +28,30 @@ from app.services.permissions import (
 ADMITTED = "admitted"  # notification kind: a leader admitted you
 
 
-def admit(db: Session, actor: Person, person_id: uuid.UUID, to: str) -> Person:
+def current_conditions(db: Session) -> list[str]:
+    """The wording of the verification conditions, in order; empty when there are none."""
+    return list(
+        db.scalars(select(VerificationCondition.wording).order_by(VerificationCondition.position))
+    )
+
+
+def admit(
+    db: Session,
+    actor: Person,
+    person_id: uuid.UUID,
+    to: str,
+    confirmed_conditions: list[str] | None = None,
+) -> Person:
+    """Admitting someone confirms every verification condition: the request must name each
+    current one (`409 conditions_not_confirmed` otherwise), and the history keeps the wording."""
     applicant = locked_in_scope(db, actor, person_id)
+    conditions = current_conditions(db)
+    if [c.strip() for c in confirmed_conditions or []] != conditions:
+        raise ApiError(
+            409,
+            "conditions_not_confirmed",
+            "Confirm every verification condition before you admit",
+        )
     waiting_for_provider = (
         applicant.status == "searcher" and applicant.requested_status == "provider"
     )
@@ -56,6 +79,7 @@ def admit(db: Session, actor: Person, person_id: uuid.UUID, to: str) -> Person:
             to_status=to,
             changed_by_id=actor.id,
             kind="admit",
+            confirmed_conditions=conditions,
         )
     )
     db.add(Notification(person_id=applicant.id, kind=ADMITTED, subject_id=actor.id))

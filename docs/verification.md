@@ -17,7 +17,7 @@ Accepted, 2026-11-12 ([ADR-0016](adr/0016-church-trust-hierarchy-verification-mo
 
 A person is **verified** when a verifier admits them: their status is SEARCHER or higher, and not REVOKED. A PENDING applicant is not yet verified. Skills is for Christians, so being in a home group is not enough: someone who attends a group without meeting these conditions is not verified.
 
-The conditions are one list for every church. Each is a short description shown beside a checkbox; it has no other meaning in the system. The initial config (`verification_conditions` in `initial.json`) gives the default wording, the OWNER confirms or edits it once during [setup](#creating-a-church), and it is fixed after that. At a minimum, a verified person:
+The conditions are one list for every church. Each is a short description shown beside a checkbox; it has no other meaning in the system. The initial config (`homegroup-conditions` in `initial.json`) gives the default wording, the OWNER confirms or edits it once during [setup](#creating-a-church), and it is fixed after that. At a minimum, a verified person:
 
 1. **attends a home group** with reasonable consistency;
 2. **is known to the home group's leader**;
@@ -104,11 +104,11 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 ## Creating a church
 
 1. **Setting up Skills.** When the OWNER creates their profile, they also give the name of their church and of their home group. This creates the first church, with that home group inside it. The OWNER is its first member, the group's leader and the church's ADMIN, so the church is complete from the start.
-   - **Or from an initial config.** The platform operators can instead set Skills up from a file read when the server starts (`initial.json`, story S100). The file is public (it is committed to the repository), so it holds **only the structure**: any number of churches, each church's home groups, who is the OWNER, each church's ADMIN and each group's leader (with placeholder names and emails), and the default wording of the verification conditions. It holds no passwords and no real personal details. The rules are the same as for any church: the OWNER is the ADMIN of their own church; every ADMIN and every leader belongs to one home group of their church (a leader to the group they lead); an ADMIN may also be named as the leader of one of their groups. The OWNER and an ADMIN need not lead a group. Searchers and providers are never in the file: they sign up and are admitted with their vouches, as usual.
+   - **Or from an initial config.** The platform operators can instead set Skills up from a file read when the server starts (`initial.json`, story S100). The file holds **only the structure**: one church (the `organisation`), its home groups, who is the OWNER, the church's ADMIN and each group's leader (with placeholder names, emails and mobile numbers), and the default wording of the verification conditions. It holds no passwords. The file itself is never committed (the repository is public); `backend/initial.example.json` is the committed example. Further churches are created in the app, as below. The rules are the same as for any church: the OWNER is the ADMIN of their own church; every ADMIN and every leader belongs to one home group of their church (a leader to the group they lead); an ADMIN may also be named as the leader of one of their groups. The OWNER and an ADMIN need not lead a group. Searchers and providers are never in the file: they sign up and are admitted with their vouches, as usual.
      1. **First start.** On an empty installation the server creates the tables and the structure, as one operator change in the history, so nobody's status is recorded as set by a person. Nobody can sign in yet. The server writes a **one-time setup code** to its log.
      2. **Setup.** Whoever can read the server log opens the setup page with that code. The OWNER enters their own name, email, mobile number and password; the name, email and mobile number of every ADMIN and leader in the file; and confirms or edits the wording of the verification conditions. When setup is complete the code stops working.
      3. **Everyone else's password.** Each ADMIN and leader receives a **set-your-password link** (written to the server log until email is available) and chooses their own password. Nobody, the OWNER included, ever knows another person's password.
-     4. **Later starts** check only the structure in the file (the names of churches and home groups, and which role each named place has) against the database, and refuse to start when they differ. People's details are never compared: they live only in the database.
+     4. **Later starts** check only the structure in the file (the name of the church and its home groups, that the OWNER is its ADMIN, and which groups the OWNER leads) against the database, and refuse to start when they differ. People's details are never compared: they live only in the database.
 2. **Other churches.** To create a church, the OWNER invites its ADMIN by email, giving the church's name. The church is created when the invitation is accepted, so it never exists without an ADMIN.
 3. The invited person signs up through the invitation and becomes the church's ADMIN directly, with the OWNER recorded as the verifier who set their status. They do not go through PENDING. As part of accepting, they give the name of their home group, which creates it with them as its first member and its leader.
 4. Members then start the church's other home groups, with the ADMIN's approval (see [Home group leaders](#home-group-leaders)).
@@ -340,6 +340,16 @@ interface MoveRequest {          // moving between groups by agreement, no ADMIN
   agreedByFromLeader: boolean;
   agreedByToLeader: boolean;     // the move happens when all three agree
 }
+
+interface VerificationCondition { // one list for every church; ticked by the verifier at every Admit
+  position: number;              // 1, 2, ...
+  wording: string;               // default from initial.json; confirmed or edited once at setup, fixed after
+}
+
+interface InitialSetup {         // only when set up from initial.json (S100); a single record
+  codeHash: string | null;       // the one-time setup code, hashed; null once setup is complete
+  completedAt: Date | null;      // nobody can sign in before this; ADMINs and leaders then set their password by link
+}
 ```
 
 ### Invariants
@@ -408,7 +418,7 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Operation | Who | Effect |
 |---|---|---|
 | Set up Skills | First OWNER | Creates OWNER, first church and first home group, with the OWNER as the group's leader and the church's ADMIN |
-| Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then OWNER, churches with their ADMIN, and home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can sign in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
+| Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can sign in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
 | Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` approved: group created, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |

@@ -100,10 +100,15 @@ export const acceptInvitationSchema = z.object({
 
 export const resetPasswordSchema = z.object({ new_password: newPassword })
 
-/** Replacing a temporary password (initial config) or one's own: the current one, then a new one. */
-export const changePasswordSchema = z.object({
-  current_password: z.string().min(1, 'validation.required').max(1024, 'validation.tooLong'),
-  new_password: newPassword,
+/** Setup from the initial config: the OWNER's own details and password. */
+export const setupOwnerSchema = signupDetailsSchema
+
+/** Setup: the real details of a leader named in the initial config. */
+export const setupPersonSchema = z.object({ full_name: fullName, email, mobile_number: mobile })
+
+/** Setup: the wording of one verification condition. */
+export const setupConditionSchema = z.object({
+  wording: z.string().trim().min(1, 'validation.required').max(500, 'validation.tooLong'),
 })
 
 export type FieldErrors = Record<string, string>

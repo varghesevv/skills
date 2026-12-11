@@ -49,7 +49,7 @@ import PersonSignIn from './pages/person/PersonSignIn'
 import SignUp from './pages/person/SignUp'
 import VouchPage from './pages/person/VouchPage'
 import ResetPassword from './pages/ResetPassword'
-import ChangePassword from './pages/person/ChangePassword'
+import Setup from './pages/Setup'
 import {
   LEADER_APPLICANTS,
   ADMIN_GROUPS,
@@ -63,7 +63,6 @@ import {
   OWNER_REPORT_HISTORY,
   OWNER_REPORT_SCHEDULES,
   PERSON_ACCOUNT,
-  PERSON_CHANGE_PASSWORD,
   PERSON_DOWNLOADS,
   PERSON_AVAILABILITY,
   PERSON_PROFILE,
@@ -103,13 +102,11 @@ export default function App() {
           <Route path={PRIVACY.slice(1)} element={<Privacy />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="reset-password" element={<ResetPassword />} />
+          <Route path="set-password" element={<ResetPassword mode="set" />} />
+          <Route path="setup" element={<Setup />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route element={<RequireAuth />}>
-          {/* Outside the member layout: its menus call endpoints that are closed until then. */}
-          <Route element={<PublicLayout />}>
-            <Route path={PERSON_CHANGE_PASSWORD.slice(1)} element={<ChangePassword />} />
-          </Route>
           <Route element={<PersonLayout />}>
             <Route path={PERSON_HOME.slice(1)} element={<PersonHome />} />
             <Route path={PERSON_GROUP_REQUESTS.slice(1)} element={<GroupRequests />} />

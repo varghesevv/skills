@@ -161,6 +161,7 @@ void main() {
       'GET /verifier/members': '200',
       'GET /verifier/people/{person_id}': '200',
       'POST /verifier/people/{person_id}/admit': '200',
+      'GET /verifier/conditions': '200',
       'POST /verifier/people/{person_id}/decline': '204',
       'GET /verifier/revoked': '200',
       'GET /verifier/flagged': '200',
@@ -450,21 +451,29 @@ void main() {
       expect(properties('ChainLink'), {'id', 'full_name', 'status'});
     });
 
-    test('admitting sends the status and reads the new one', () {
-      expect(
-        requestSchema('POST', '/verifier/people/{person_id}/admit'),
-        'AdmitRequest',
-      );
-      expect(properties('AdmitRequest'), {'to'});
-      expect(
-        responseSchema('POST', '/verifier/people/{person_id}/admit', '200'),
-        'AdmitResult',
-      );
-      expect(
-        properties('AdmitResult'),
-        containsAll(['status', 'requested_status']),
-      );
-    });
+    test(
+      'admitting sends the status and the conditions, and reads the new status',
+      () {
+        expect(
+          requestSchema('POST', '/verifier/people/{person_id}/admit'),
+          'AdmitRequest',
+        );
+        expect(properties('AdmitRequest'), {'to', 'confirmed_conditions'});
+        expect(
+          responseSchema('GET', '/verifier/conditions', '200'),
+          'VerificationConditionList',
+        );
+        expect(properties('VerificationConditionOut'), {'position', 'wording'});
+        expect(
+          responseSchema('POST', '/verifier/people/{person_id}/admit', '200'),
+          'AdmitResult',
+        );
+        expect(
+          properties('AdmitResult'),
+          containsAll(['status', 'requested_status']),
+        );
+      },
+    );
 
     test('the revoked and the flagged lists have the fields the app reads', () {
       expect(responseSchema('GET', '/verifier/revoked', '200'), 'RevokedList');

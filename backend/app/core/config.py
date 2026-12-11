@@ -105,6 +105,8 @@ class Settings(BaseSettings):
     # A database with no tables gets them when the API starts (app/services/database_setup.py).
     # One that has tables is never migrated here. The tests turn this off.
     create_tables_at_startup: bool = True
+    # How long the set-your-password links written at setup work (story S100).
+    setup_link_days: int = Field(default=7, ge=1, le=30)
 
     @field_validator("reveal_max_per_day")
     @classmethod

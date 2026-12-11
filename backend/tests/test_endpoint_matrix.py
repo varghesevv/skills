@@ -42,8 +42,9 @@ MATRIX: dict[tuple[str, str], str] = {
     ("POST", "/auth/refresh"): PUBLIC,
     ("POST", "/auth/reset-password"): PUBLIC,
     ("POST", "/auth/signup"): PUBLIC,
-    # Any token, even of a revoked person or one who must replace a temporary password (S100).
-    ("POST", "/auth/change-password"): ANY,
+    # With the one-time setup code from the server log (story S100).
+    ("POST", "/setup/lookup"): PUBLIC,
+    ("POST", "/setup/complete"): PUBLIC,
     ("GET", "/churches"): PUBLIC,
     ("GET", "/churches/{church_id}/home-groups"): PUBLIC,
     ("POST", "/group-invitations/lookup"): PUBLIC,
@@ -106,6 +107,7 @@ MATRIX: dict[tuple[str, str], str] = {
     ("GET", "/verifier/flagged"): "verifier",
     ("GET", "/verifier/people/{person_id}"): "verifier",
     ("POST", "/verifier/people/{person_id}/admit"): "verifier",
+    ("GET", "/verifier/conditions"): "verifier",
     ("POST", "/verifier/people/{person_id}/decline"): "verifier",
     ("PUT", "/verifier/people/{person_id}/status"): "verifier",
     ("POST", "/verifier/people/{person_id}/reconfirm"): "verifier",

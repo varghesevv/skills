@@ -218,9 +218,66 @@ void main() {
         app.adapter.seen
             .singleWhere((r) => r.path == '/verifier/people/a2/admit')
             .body,
-        {'to': 'searcher'},
+        {'to': 'searcher', 'confirmed_conditions': <String>[]},
       );
     });
+
+    testWidgets(
+      'admits only once every condition is ticked, and sends their wording',
+      (tester) async {
+        final app = await _open(
+          tester,
+          'leader-applicants',
+          arrange: (a) => a
+            ..setReply(
+              'GET',
+              '/verifier/conditions',
+              FakeReply(200, {
+                'items': [
+                  {'position': 1, 'wording': 'Attends a home group'},
+                  {'position': 2, 'wording': 'Is known to the leader'},
+                ],
+              }),
+            )
+            ..reply('GET', '/verifier/applicants', FakeReply(200, list))
+            ..reply(
+              'POST',
+              '/verifier/people/a2/admit',
+              FakeReply(200, {
+                'id': 'a2',
+                'status': 'searcher',
+                'requested_status': null,
+              }),
+            ),
+        );
+        final button = find.byKey(const Key('admit-searcher-a2'));
+        await tester.scrollUntilVisible(
+          button,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        FilledButton admit() => tester.widget<FilledButton>(button);
+        expect(admit().onPressed, isNull);
+        await tapKey(tester, 'condition-a2-0');
+        expect(admit().onPressed, isNull);
+        await tapKey(tester, 'condition-a2-1');
+        expect(admit().onPressed, isNotNull);
+        await tapKey(tester, 'admit-searcher-a2');
+        expect(find.text('Sam Second was admitted.'), findsOneWidget);
+        expect(
+          app.adapter.seen
+              .singleWhere((r) => r.path == '/verifier/people/a2/admit')
+              .body,
+          {
+            'to': 'searcher',
+            'confirmed_conditions': [
+              'Attends a home group',
+              'Is known to the leader',
+            ],
+          },
+        );
+      },
+    );
 
     testWidgets('the provider button works only when the server says it will', (
       tester,
@@ -254,7 +311,7 @@ void main() {
         app.adapter.seen
             .singleWhere((r) => r.path == '/verifier/people/a1/admit')
             .body,
-        {'to': 'provider'},
+        {'to': 'provider', 'confirmed_conditions': <String>[]},
       );
     });
 

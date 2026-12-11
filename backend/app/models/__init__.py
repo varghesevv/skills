@@ -15,6 +15,7 @@ from app.models.labels import Label, PersonLabel
 from app.models.ratings import Rating
 from app.models.reports import ReportRun, ReportSchedule
 from app.models.reveals import PhoneReveal
+from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import (
     AdminInvitation,
     ContactView,
@@ -42,12 +43,14 @@ __all__ = [
     "GroupRequest",
     "HandoverRequest",
     "HomeGroup",
+    "InitialSetup",
     "MoveRequest",
     "Notification",
     "Person",
     "PushOutbox",
     "StatusChange",
     "Vouch",
+    "VerificationCondition",
     "VouchLink",
     "Base",
     "PersonLabel",

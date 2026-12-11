@@ -20,9 +20,8 @@ const MESSAGES = {
   email_taken: 'error.emailTaken',
   invalid_password: 'error.invalidPassword', // secret-scan:allow (a message key)
   invalid_reset_token: 'error.invalidResetToken', // secret-scan:allow (a message key)
+  invalid_setup_code: 'error.invalidSetupCode',
   account_revoked: 'error.accountRevoked',
-  password_change_required: 'error.passwordChangeRequired', // secret-scan:allow (a message key)
-  same_password: 'error.samePassword', // secret-scan:allow (a message key)
   not_admitted: 'error.generic',
 
   // The older organisation model; the server may still answer with these.
@@ -39,6 +38,7 @@ const MESSAGES = {
   already_vouched: 'error.alreadyVouched',
   cannot_vouch_self: 'error.generic',
   not_enough_vouches: 'error.generic',
+  conditions_not_confirmed: 'error.conditionsNotConfirmed',
 
   // Statuses a leader sets.
   status_not_allowed: 'error.generic',

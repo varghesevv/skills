@@ -2,7 +2,7 @@
   "$defs": {
     "AdminEntry": {
       "additionalProperties": false,
-      "description": "The church's ADMIN, or the OWNER in the OWNER's own church.",
+      "description": "The church's ADMIN, who is the OWNER.",
       "properties": {
         "email": {
           "format": "email",
@@ -25,7 +25,7 @@
           "title": "Homegroup"
         },
         "mobile": {
-          "description": "7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique across Skills.",
+          "description": "A placeholder: 7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
           "title": "Mobile",
           "type": "string"
         },
@@ -34,24 +34,6 @@
           "minLength": 2,
           "title": "Name",
           "type": "string"
-        },
-        "password": {
-          "anyOf": [
-            {
-              "description": "A temporary password. The person must change it the first time they sign in. In demo and prod it must be at least 16 characters.",
-              "format": "password",
-              "maxLength": 128,
-              "minLength": 10,
-              "type": "string",
-              "writeOnly": true
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Required once for every person except the OWNER, whose password is `owner.password`. A person named twice (ADMIN and leader) gives it once.",
-          "title": "Password"
         }
       },
       "required": [
@@ -85,7 +67,7 @@
     },
     "OrganisationEntry": {
       "additionalProperties": false,
-      "description": "A church.",
+      "description": "The church.",
       "properties": {
         "admin": {
           "$ref": "#/$defs/AdminEntry"
@@ -115,33 +97,24 @@
     },
     "OwnerEntry": {
       "additionalProperties": false,
-      "description": "The OWNER. Their name and mobile number are on the `admin` of their own organisation.",
+      "description": "The OWNER, named by email. The OWNER is the church's ADMIN, so this is `organisation.admin`\nand their name and mobile number are there.",
       "properties": {
         "email": {
-          "description": "Must be the admin email of one organisation.",
+          "description": "Must be the email of organisation.admin.",
           "format": "email",
           "title": "Email",
           "type": "string"
-        },
-        "password": {
-          "description": "A temporary password. The person must change it the first time they sign in. In demo and prod it must be at least 16 characters.",
-          "format": "password",
-          "maxLength": 128,
-          "minLength": 10,
-          "title": "Password",
-          "type": "string",
-          "writeOnly": true
         }
       },
       "required": [
-        "email",
-        "password"
+        "email"
       ],
       "title": "OwnerEntry",
       "type": "object"
     },
     "PersonEntry": {
       "additionalProperties": false,
+      "description": "A placeholder for a person: the OWNER enters their real details on the setup page.",
       "properties": {
         "email": {
           "format": "email",
@@ -149,7 +122,7 @@
           "type": "string"
         },
         "mobile": {
-          "description": "7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique across Skills.",
+          "description": "A placeholder: 7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
           "title": "Mobile",
           "type": "string"
         },
@@ -158,24 +131,6 @@
           "minLength": 2,
           "title": "Name",
           "type": "string"
-        },
-        "password": {
-          "anyOf": [
-            {
-              "description": "A temporary password. The person must change it the first time they sign in. In demo and prod it must be at least 16 characters.",
-              "format": "password",
-              "maxLength": 128,
-              "minLength": 10,
-              "type": "string",
-              "writeOnly": true
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Required once for every person except the OWNER, whose password is `owner.password`. A person named twice (ADMIN and leader) gives it once.",
-          "title": "Password"
         }
       },
       "required": [
@@ -189,7 +144,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "The first people of Skills: the OWNER, the churches with their ADMINs and the home groups\nwith their leaders. Searchers and providers are not in the file: they join through the app.\nA row of demo-logins.csv maps here as: status owner/admin/verifier = where the person is\nnamed, church = organisation name, home_group = home group name.",
+  "description": "The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each\ngroup's leader, with placeholder details, and the default wording of the verification\nconditions. No passwords. Searchers and providers are not in the file: they join in the app.",
   "properties": {
     "$schema": {
       "anyOf": [
@@ -203,13 +158,20 @@
       "default": null,
       "title": "$Schema"
     },
-    "organisations": {
+    "homegroup-conditions": {
+      "description": "The default wording of the conditions a verifier ticks before Admit (docs/verification.md, 'What verified means'). The OWNER confirms or edits it at setup; it is fixed after that.",
       "items": {
-        "$ref": "#/$defs/OrganisationEntry"
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
       },
+      "maxItems": 20,
       "minItems": 1,
-      "title": "Organisations",
+      "title": "Homegroup-Conditions",
       "type": "array"
+    },
+    "organisation": {
+      "$ref": "#/$defs/OrganisationEntry"
     },
     "owner": {
       "$ref": "#/$defs/OwnerEntry"
@@ -217,7 +179,8 @@
   },
   "required": [
     "owner",
-    "organisations"
+    "homegroup-conditions",
+    "organisation"
   ],
   "title": "Skills initial config (initial.json)",
   "type": "object"
