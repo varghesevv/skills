@@ -295,6 +295,12 @@ main:focus {
 }
 /* The number of unread notifications, on the bell. */
 /* Home groups: the list of groups, and beside it the members of the one chosen. */
+/* A vertical divider between the list of groups and the details. */
+.groups-split > :last-child {
+  align-self: stretch;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid var(--line);
+}
 /* The chosen group's details: a panel 300px wide beside the list. */
 .group-detail {
   width: 300px;
@@ -355,7 +361,8 @@ main:focus {
 }
 .groups-split {
   display: grid;
-  grid-template-columns: 200px 300px;
+  grid-template-columns: 200px auto;
+  justify-content: start;
   gap: 1.5rem;
   align-items: start;
 }
@@ -366,6 +373,10 @@ main:focus {
   .group-grid,
   .group-detail {
     width: auto;
+  }
+  .groups-split > :last-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
   }
 }
 .group-list,
