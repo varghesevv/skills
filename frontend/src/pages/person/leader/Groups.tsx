@@ -68,13 +68,7 @@ export default function Groups() {
                     {t('admin.groups.add')}
                   </Link>
                 </div>
-                <div>
-                  {group ? (
-                    <GroupRow key={group.id} group={group} onDone={setDone} />
-                  ) : (
-                    data.items.length > 0 && <p className="muted">{t('admin.groups.pick')}</p>
-                  )}
-                </div>
+                <div>{group && <GroupRow key={group.id} group={group} onDone={setDone} />}</div>
               </div>
             )
           }}

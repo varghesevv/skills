@@ -526,7 +526,6 @@ const en = {
   'admin.groups.none': 'There is no open {homegroup}.',
   'admin.groups.leader': 'Leader: {name}',
   'admin.groups.add': 'Add +',
-  'admin.groups.pick': 'Choose a {homegroup} to see who is in it.',
   'admin.groups.members': 'Members of {group}',
   'admin.groups.leaderLabel': 'Leader',
   'admin.groups.replace': 'Change the leader of {group}',

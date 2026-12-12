@@ -53,8 +53,8 @@ describe('who sees the groups', () => {
         }),
     })
     renderApp('/member/groups')
-    expect(await screen.findByText('Choose a home group to see who is in it.')).toBeVisible()
-    const riverside = screen.getByRole('button', { name: 'Riverside' })
+    const riverside = await screen.findByRole('button', { name: 'Riverside' })
+    expect(screen.queryByRole('list', { name: /^Members of/ })).toBeNull()
     await user.click(riverside)
     expect(riverside).toHaveAttribute('aria-pressed', 'true')
     const list = await screen.findByRole('list', { name: 'Members of Riverside' })
