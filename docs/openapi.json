@@ -9904,7 +9904,7 @@
     },
     "/api/v1/verifier/applicants": {
       "get": {
-        "description": "PENDING applicants in scope, the most vouched first. No phone numbers.",
+        "description": "PENDING applicants in scope, the most vouched first. No phone numbers. Filter by\n`home_group_id`.",
         "operationId": "applicants_api_v1_verifier_applicants_get",
         "parameters": [
           {
@@ -9929,6 +9929,23 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home Group Id"
             }
           }
         ],
@@ -9994,6 +10011,7 @@
     },
     "/api/v1/verifier/flagged": {
       "get": {
+        "description": "People to re-check in scope, by name. Filter by `home_group_id`.",
         "operationId": "flagged_api_v1_verifier_flagged_get",
         "parameters": [
           {
@@ -10018,6 +10036,23 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home Group Id"
             }
           }
         ],
@@ -10586,6 +10621,7 @@
     },
     "/api/v1/verifier/revoked": {
       "get": {
+        "description": "Revoked people in scope, by name. Filter by `home_group_id` (the group they were in).",
         "operationId": "revoked_api_v1_verifier_revoked_get",
         "parameters": [
           {
@@ -10610,6 +10646,23 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home Group Id"
             }
           }
         ],

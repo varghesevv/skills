@@ -8,13 +8,18 @@ import { LEADER_PERSON } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
 import { Pager, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { useListGroupId } from './scope'
 
 /** The revoked people of the leader's scope, with the group they were removed from. A revoked
  *  person is brought back from their own page. No numbers in the list. */
 export default function Revoked() {
   usePageTitle(t('leader.revoked.title'))
   const [page, setPage] = useState(1)
-  const list = useQuery({ queryKey: ['revoked', page], queryFn: () => fetchRevoked(page) })
+  const groupId = useListGroupId()
+  const list = useQuery({
+    queryKey: ['revoked', page, groupId ?? ''],
+    queryFn: () => fetchRevoked(page, groupId),
+  })
   return (
     <div className="container">
       <div className="card">

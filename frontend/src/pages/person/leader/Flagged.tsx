@@ -7,13 +7,18 @@ import { t } from '../../../i18n'
 import { LEADER_PERSON } from '../../../portals/config'
 import { Pager, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { useListGroupId } from './scope'
 
 /** People whose status was set by someone since revoked. They keep their access; a leader
  *  confirms each one from their own page. No numbers in the list. */
 export default function Flagged() {
   usePageTitle(t('leader.flagged.title'))
   const [page, setPage] = useState(1)
-  const list = useQuery({ queryKey: ['flagged', page], queryFn: () => fetchFlagged(page) })
+  const groupId = useListGroupId()
+  const list = useQuery({
+    queryKey: ['flagged', page, groupId ?? ''],
+    queryFn: () => fetchFlagged(page, groupId),
+  })
   return (
     <div className="container">
       <div className="card">

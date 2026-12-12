@@ -40,10 +40,39 @@ const QUIET = {
 
 describe('who sees the screens of a leader', () => {
   it.each(['verifier', 'admin', 'owner'] as const)('shows the links to a %s', async (status) => {
-    signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
+    const leads = makePerson({ status, leader: { name: 'Nadia Applicant' } })
+    signedInAs(undefined, { ...base, 'GET /me': () => json(200, leads) })
     renderApp('/member/leader')
     expect(await screen.findByRole('button', { name: 'Applicants' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Members' })).toBeVisible()
+  })
+
+  it.each(['admin', 'owner'] as const)(
+    'gives a %s who leads no group the lists of every group on the Admin tab',
+    async (status) => {
+      const user = userEvent.setup({ delay: null })
+      const api = signedInAs(undefined, {
+        ...base,
+        'GET /me': () => json(200, makePerson({ status })),
+      })
+      renderApp('/member/admin')
+      await user.click(await screen.findByRole('button', { name: 'Applicants' }))
+      await waitFor(() => expect(api.count(APPLICANTS)).toBeGreaterThan(0))
+      expect(screen.queryByRole('link', { name: /^Leader/ })).toBeNull()
+    },
+  )
+
+  it('keeps the Leader tab of an ADMIN who leads a group to that group', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...base,
+      'GET /me': () =>
+        json(200, makePerson({ status: 'admin', leader: { name: 'Nadia Applicant' } })),
+      [`${APPLICANTS}&home_group_id=group-1`]: () => json(200, { items: [], total: 0 }),
+    })
+    renderApp('/member/leader')
+    await user.click(await screen.findByRole('button', { name: 'Applicants' }))
+    await waitFor(() => expect(api.count(`${APPLICANTS}&home_group_id=group-1`)).toBe(1))
   })
 
   it.each(['pending', 'searcher', 'provider'] as const)(

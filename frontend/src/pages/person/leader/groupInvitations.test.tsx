@@ -46,9 +46,11 @@ describe('invitation links to my group', () => {
           }),
         ),
     })
-    renderApp('/member/leader')
+    // Leading no group, they have no Leader tab; the Admin tab has the lists but no invitations.
+    renderApp('/member/admin')
     await screen.findByRole('button', { name: /^Members/ })
     expect(screen.queryByRole('button', { name: /^Invite to my/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Leader/ })).toBeNull()
   })
 
   it('makes a link, shows it once with the token only in the link, and copies it', async () => {

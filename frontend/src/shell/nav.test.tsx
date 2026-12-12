@@ -25,8 +25,9 @@ const GROUPS: Record<PersonStatus, string[]> = {
   searcher: ['find'],
   provider: ['find', 'services'],
   verifier: ['find', 'services', 'church'],
-  admin: ['find', 'services', 'church', 'admin'],
-  owner: ['find', 'services', 'church', 'admin', 'owner'],
+  // An ADMIN or the OWNER who leads no group has no Leader tab.
+  admin: ['find', 'services', 'admin'],
+  owner: ['find', 'services', 'admin', 'owner'],
 }
 
 describe('navFor', () => {
@@ -35,22 +36,35 @@ describe('navFor', () => {
     expect(navFor(person).map((group) => group.id)).toEqual(GROUPS[status])
   })
 
-  it('never lists a link twice, whatever the status', () => {
+  it('gives an ADMIN or the OWNER who leads their group the Leader tab too', () => {
+    for (const status of ['admin', 'owner'] as const) {
+      const person = makePerson({ status, leader: { name: 'Nadia Applicant' } })
+      expect(navFor(person).map((group) => group.id)).toContain('church')
+    }
+  })
+
+  it('never lists a link twice in one group, whatever the status', () => {
     for (const status of STATUSES) {
-      const links = navFor(makePerson({ status })).flatMap((group) => group.links.map((l) => l.to))
-      expect(new Set(links).size).toBe(links.length)
+      for (const group of navFor(makePerson({ status, leader: { name: 'Nadia Applicant' } }))) {
+        const links = group.links.map((l) => l.to)
+        expect(new Set(links).size).toBe(links.length)
+      }
     }
   })
 
   it('offers the invitation link only to a leader of a group', () => {
     const leads = makePerson({ status: 'verifier', full_name: 'Lena Leader' })
-    const other = makePerson({ status: 'verifier', full_name: 'Someone Else' })
+    const other = makePerson({
+      status: 'admin',
+      full_name: 'Someone Else',
+      leader: { name: 'Lena Leader' },
+    })
     const church = (p: typeof leads) =>
       navFor(p)
         .find((group) => group.id === 'church')
         ?.links.map((l) => l.to)
     expect(church(leads)).toContain('/member/invitations')
-    expect(church(other)).not.toContain('/member/invitations')
+    expect(church(other)).toBeUndefined()
   })
 
   it('keeps the owner screens to the owner and the reports to an admin and above', () => {
@@ -73,8 +87,10 @@ describe('navFor', () => {
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 2 }),
 }
-const as = (status: PersonStatus) =>
-  signedInAs(undefined, { ...quiet, 'GET /me': () => json(200, makePerson({ status })) })
+const as = (status: PersonStatus, extra = {}) =>
+  signedInAs(undefined, { ...quiet, 'GET /me': () => json(200, makePerson({ status, ...extra })) })
+/** An OWNER who leads their own group, and so has every tab. */
+const LEADING = { leader: { name: 'Nadia Applicant' } }
 
 describe('the top bar', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -117,7 +133,7 @@ describe('the top bar', () => {
       addEventListener: () => undefined,
       removeEventListener: () => undefined,
     }))
-    as('owner')
+    as('owner', LEADING)
     renderApp('/member')
     const toolbar = (await screen.findByRole('link', { name: 'Owner' })).closest('.toolbar')
     expect(toolbar).not.toBeNull()
@@ -154,7 +170,7 @@ describe('the top bar', () => {
   it('shows how many things wait in Leader, Admin and Owner', async () => {
     signedInAs(undefined, {
       ...quiet,
-      'GET /me': () => json(200, makePerson({ status: 'owner' })),
+      'GET /me': () => json(200, makePerson({ status: 'owner', ...LEADING })),
       'GET /me/to-do': () => json(200, { leader: 3, admin: 0, owner: 120 }),
     })
     renderApp('/member')

@@ -18,7 +18,8 @@ function me(role: Role) {
     requested_status: null,
     church: { id: 'church-1', name: 'Grace Community Church of the Valley' },
     home_group: { id: 'group-1', name: 'Riverside' },
-    leader: { name: 'Lena Leader' },
+    // The OWNER leads their own group, so every tab shows (the Leader tab needs a group).
+    leader: { name: role === 'owner' ? 'Fatima Alexandrina Khan-Smithsonian' : 'Lena Leader' },
     status_set_by: { name: 'Lena Leader' },
     flagged_for_recheck: false,
     vouch_count: 0,

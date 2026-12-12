@@ -155,8 +155,10 @@ export const LEADER_PAGE_SIZE = 50
 
 const paging = (page: number) => `limit=${LEADER_PAGE_SIZE}&offset=${(page - 1) * LEADER_PAGE_SIZE}`
 
-export function fetchApplicants(page: number) {
-  return request<Paged<ApplicantRow>>(`/verifier/applicants?${paging(page)}`)
+const inGroup = (homeGroupId?: string) => (homeGroupId ? `&home_group_id=${homeGroupId}` : '')
+
+export function fetchApplicants(page: number, homeGroupId?: string) {
+  return request<Paged<ApplicantRow>>(`/verifier/applicants?${paging(page)}${inGroup(homeGroupId)}`)
 }
 
 export function fetchMembers(
@@ -187,12 +189,12 @@ export function declinePerson(id: string) {
   return request<void>(`/verifier/people/${id}/decline`, { method: 'POST' })
 }
 
-export function fetchRevoked(page: number) {
-  return request<Paged<RevokedRow>>(`/verifier/revoked?${paging(page)}`)
+export function fetchRevoked(page: number, homeGroupId?: string) {
+  return request<Paged<RevokedRow>>(`/verifier/revoked?${paging(page)}${inGroup(homeGroupId)}`)
 }
 
-export function fetchFlagged(page: number) {
-  return request<Paged<FlaggedRow>>(`/verifier/flagged?${paging(page)}`)
+export function fetchFlagged(page: number, homeGroupId?: string) {
+  return request<Paged<FlaggedRow>>(`/verifier/flagged?${paging(page)}${inGroup(homeGroupId)}`)
 }
 
 /** Revoke someone below you. A VERIFIER's group gets `successorId` as its leader in the same step

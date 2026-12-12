@@ -87,22 +87,21 @@ export function navFor(person: PersonMe): NavGroup[] {
       ],
     })
   }
-  if (atLeast(person, 'verifier')) {
-    const church: NavLinkItem[] = [
-      link(LEADER_APPLICANTS, 'leader.nav.applicants'),
-      link(LEADER_MEMBERS, 'leader.nav.members'),
-    ]
-    if (leadsOwnGroup(person)) church.push(link(LEADER_INVITATIONS, 'invitations.nav'))
-    church.push(
-      link(PERSON_MOVES, 'leader.nav.moves'),
-      link(LEADER_FLAGGED, 'leader.nav.flagged'),
-      link(LEADER_REVOKED, 'leader.nav.revoked'),
-    )
+  // The Leader tab: what someone does as the leader of their own group. Only a person who leads a
+  // group has it; an ADMIN or the OWNER who leads none finds the church-wide lists on the Admin tab.
+  if (leadsOwnGroup(person)) {
     groups.push({
       id: 'church',
       label: t('leader.nav.label'),
       inline: false,
-      links: church,
+      links: [
+        link(LEADER_APPLICANTS, 'leader.nav.applicants'),
+        link(LEADER_MEMBERS, 'leader.nav.members'),
+        link(LEADER_INVITATIONS, 'invitations.nav'),
+        link(PERSON_MOVES, 'leader.nav.moves'),
+        link(LEADER_FLAGGED, 'leader.nav.flagged'),
+        link(LEADER_REVOKED, 'leader.nav.revoked'),
+      ],
       home: LEADER_HOME,
     })
   }
@@ -115,6 +114,11 @@ export function navFor(person: PersonMe): NavGroup[] {
       links: [
         link(ADMIN_GROUPS, 'admin.nav.groups'),
         link(PERSON_GROUP_REQUESTS, 'admin.nav.groupRequests'),
+        // The same lists as the Leader tab's, for every group of the church.
+        link(LEADER_APPLICANTS, 'leader.nav.applicants'),
+        link(LEADER_MEMBERS, 'leader.nav.members'),
+        link(LEADER_FLAGGED, 'leader.nav.flagged'),
+        link(LEADER_REVOKED, 'leader.nav.revoked'),
         link(ADMIN_REPORTS, 'nav.reports'),
         // An ADMIN asks the OWNER to let them hand over, and accepts or declines a handover of
         // the OWNER role offered to them; the OWNER has both in their own menu.

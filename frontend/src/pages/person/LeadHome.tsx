@@ -28,6 +28,7 @@ import GroupInvitations from './leader/GroupInvitations'
 import Groups from './leader/Groups'
 import Members from './leader/Members'
 import Revoked from './leader/Revoked'
+import { ListScopeContext } from './leader/scope'
 import Moves from './Moves'
 import AdminHandoverPage from './owner/AdminHandover'
 import AdminHandoversPage from './owner/AdminHandovers'
@@ -73,9 +74,11 @@ export default function LeadHome({ id }: { id: NavGroup['id'] }) {
     <div className="container">
       <h1>{group.label}</h1>
       <div className="lead-panels">
-        {group.links.map((item) => (
-          <Panel key={item.to} item={item} />
-        ))}
+        <ListScopeContext.Provider value={id === 'church' ? 'group' : 'church'}>
+          {group.links.map((item) => (
+            <Panel key={item.to} item={item} />
+          ))}
+        </ListScopeContext.Provider>
       </div>
     </div>
   )

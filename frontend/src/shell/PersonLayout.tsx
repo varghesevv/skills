@@ -150,13 +150,16 @@ export default function PersonLayout() {
     refetchInterval: NOTIFICATIONS_POLL_MS,
     enabled: leads,
   })
-  const waiting: Record<string, number> = {
-    church: toDo.data?.leader ?? 0,
-    admin: toDo.data?.admin ?? 0,
-    owner: toDo.data?.owner ?? 0,
-  }
   const open = person.status !== 'revoked'
   const groups: NavGroup[] = navFor(person)
+  // Someone who leads no group has no Leader tab: what waits for a leader counts under Admin,
+  // where their lists of every group are.
+  const hasLeaderTab = groups.some((g) => g.id === 'church')
+  const waiting: Record<string, number> = {
+    church: toDo.data?.leader ?? 0,
+    admin: (toDo.data?.admin ?? 0) + (hasLeaderTab ? 0 : (toDo.data?.leader ?? 0)),
+    owner: toDo.data?.owner ?? 0,
+  }
 
   // A page change closes the phone's menu.
   useEffect(() => setMenuOpen(false), [location.pathname])

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 
-const leader = () => makePerson({ status: 'verifier', full_name: 'Lena Leader', leader: null })
+const leader = () =>
+  makePerson({ status: 'verifier', full_name: 'Lena Leader', leader: { name: 'Lena Leader' } })
 const base = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
   'GET /me': () => json(200, leader()),

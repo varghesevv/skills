@@ -7,6 +7,7 @@ import { t } from '../../../i18n'
 import { LEADER_PERSON } from '../../../portals/config'
 import { Badge, Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { useListGroupId } from './scope'
 
 const FILTERS = ['searcher', 'provider', 'verifier', 'admin', 'owner'] as const
 type Filter = (typeof FILTERS)[number]
@@ -16,9 +17,10 @@ export default function Members() {
   usePageTitle(t('leader.members.title'))
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState<Filter | ''>('')
+  const groupId = useListGroupId()
   const list = useQuery({
-    queryKey: ['members', page, status],
-    queryFn: () => fetchMembers(page, status || undefined),
+    queryKey: ['members', page, status, groupId ?? ''],
+    queryFn: () => fetchMembers(page, status || undefined, groupId),
   })
   return (
     <div className="container">

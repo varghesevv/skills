@@ -1657,7 +1657,8 @@ export interface paths {
     }
     /**
      * Applicants
-     * @description PENDING applicants in scope, the most vouched first. No phone numbers.
+     * @description PENDING applicants in scope, the most vouched first. No phone numbers. Filter by
+     *     `home_group_id`.
      */
     get: operations['applicants_api_v1_verifier_applicants_get']
     put?: never
@@ -1696,7 +1697,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Flagged */
+    /**
+     * Flagged
+     * @description People to re-check in scope, by name. Filter by `home_group_id`.
+     */
     get: operations['flagged_api_v1_verifier_flagged_get']
     put?: never
     post?: never
@@ -1902,7 +1906,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Revoked */
+    /**
+     * Revoked
+     * @description Revoked people in scope, by name. Filter by `home_group_id` (the group they were in).
+     */
     get: operations['revoked_api_v1_verifier_revoked_get']
     put?: never
     post?: never
@@ -6936,6 +6943,7 @@ export interface operations {
       query?: {
         limit?: number
         offset?: number
+        home_group_id?: string | null
       }
       header?: never
       path?: never
@@ -6988,6 +6996,7 @@ export interface operations {
       query?: {
         limit?: number
         offset?: number
+        home_group_id?: string | null
       }
       header?: never
       path?: never
@@ -7320,6 +7329,7 @@ export interface operations {
       query?: {
         limit?: number
         offset?: number
+        home_group_id?: string | null
       }
       header?: never
       path?: never

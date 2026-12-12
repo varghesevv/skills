@@ -78,9 +78,11 @@ def applicants(
     db: Annotated[Session, Depends(get_session)],
     limit: Page = 50,
     offset: From = 0,
+    home_group_id: uuid.UUID | None = None,
 ) -> ApplicantList:
-    """PENDING applicants in scope, the most vouched first. No phone numbers."""
-    return verifier_views.applicants(db, verifier, limit, offset)
+    """PENDING applicants in scope, the most vouched first. No phone numbers. Filter by
+    `home_group_id`."""
+    return verifier_views.applicants(db, verifier, limit, offset, home_group_id)
 
 
 @router.get("/members")
@@ -114,8 +116,10 @@ def revoked(
     db: Annotated[Session, Depends(get_session)],
     limit: Page = 50,
     offset: From = 0,
+    home_group_id: uuid.UUID | None = None,
 ) -> RevokedList:
-    return verifier_views.revoked(db, verifier, limit, offset)
+    """Revoked people in scope, by name. Filter by `home_group_id` (the group they were in)."""
+    return verifier_views.revoked(db, verifier, limit, offset, home_group_id)
 
 
 @router.get("/flagged")
@@ -124,8 +128,10 @@ def flagged(
     db: Annotated[Session, Depends(get_session)],
     limit: Page = 50,
     offset: From = 0,
+    home_group_id: uuid.UUID | None = None,
 ) -> FlaggedList:
-    return verifier_views.flagged(db, verifier, limit, offset)
+    """People to re-check in scope, by name. Filter by `home_group_id`."""
+    return verifier_views.flagged(db, verifier, limit, offset, home_group_id)
 
 
 @router.get("/people/{person_id}")

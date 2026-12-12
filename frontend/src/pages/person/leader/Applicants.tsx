@@ -8,6 +8,7 @@ import { LEADER_PERSON } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
 import { Alert, Badge, Pager, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { useListGroupId } from './scope'
 import AdmitControls from './AdmitControls'
 
 /** The people waiting in the leader's scope, the most vouched first, with admit and decline. */
@@ -15,9 +16,10 @@ export default function Applicants() {
   usePageTitle(t('leader.applicants.title'))
   const [page, setPage] = useState(1)
   const [done, setDone] = useState<string | null>(null)
+  const groupId = useListGroupId()
   const list = useQuery({
-    queryKey: ['applicants', page],
-    queryFn: () => fetchApplicants(page),
+    queryKey: ['applicants', page, groupId ?? ''],
+    queryFn: () => fetchApplicants(page, groupId),
     refetchInterval: 60_000,
   })
   return (
