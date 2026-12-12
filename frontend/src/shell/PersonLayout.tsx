@@ -289,6 +289,12 @@ export default function PersonLayout() {
   const status = (
     <p className="toolbar-status">
       {t('member.yourStatus', { status: t(`status.${person.status}`) })}
+      {person.home_group && (
+        <>
+          {' · '}
+          {t('member.yourGroup', { group: person.home_group.name })}
+        </>
+      )}
     </p>
   )
   const sections = sectionsOf(groups).map((section) => (
