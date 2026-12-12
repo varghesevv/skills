@@ -406,28 +406,6 @@ main:focus {
 .group-detail .member-list li + li {
   border-block-start: 1px solid var(--line);
 }
-/* The Map button above the list, and the map of every group in place of the details. */
-.groups-left {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-}
-.groups-map-toggle {
-  justify-self: start;
-}
-.groups-map-toggle[aria-pressed='true'] {
-  background: var(--accent-bg);
-  color: var(--accent-bg-ink);
-}
-.groups-map {
-  width: 640px;
-  max-width: 100%;
-}
-.groups-map-box {
-  height: 420px;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
 /* The groups and Add + as rows of one bordered grid, 200px wide. */
 .group-grid {
   width: 200px;

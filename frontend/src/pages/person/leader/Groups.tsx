@@ -12,7 +12,6 @@ import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { GroupPlace, LocationPanel } from './GroupLocation'
-import GroupsMap from './GroupsMap'
 
 /** Where a change of leader needs other words than the shared ones. */
 const WORDS: ErrorWords = {
@@ -30,7 +29,6 @@ export default function Groups() {
   usePageTitle(t('admin.groups.title'))
   const [done, setDone] = useState<string | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
-  const [showMap, setShowMap] = useState(false)
   const list = useQuery({
     queryKey: ['church-groups', person.church.id],
     queryFn: () => fetchHomeGroups(person.church.id),
@@ -49,52 +47,30 @@ export default function Groups() {
             const group = data.items.find((g) => g.id === chosen)
             return (
               <div className="groups-split">
-                <div className="groups-left">
-                  <button
-                    type="button"
-                    className="btn btn-quiet groups-map-toggle"
-                    aria-pressed={showMap}
-                    onClick={() => setShowMap(!showMap)}
-                  >
-                    {t('admin.groups.mapButton')}
-                  </button>
-                  <div className="group-grid">
-                    {data.items.length === 0 ? (
-                      <p className="muted">{t('admin.groups.none')}</p>
-                    ) : (
-                      <ul className="group-list" aria-label={t('admin.groups.title')}>
-                        {data.items.map((g) => (
-                          <li key={g.id}>
-                            <button
-                              type="button"
-                              aria-pressed={!showMap && g.id === chosen}
-                              onClick={() => {
-                                setShowMap(false)
-                                setChosen(g.id === chosen ? null : g.id)
-                              }}
-                            >
-                              {g.name}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <Link className="group-add" to={PERSON_GROUP_REQUESTS}>
-                      {t('admin.groups.add')}
-                    </Link>
-                  </div>
+                <div className="group-grid">
+                  {data.items.length === 0 ? (
+                    <p className="muted">{t('admin.groups.none')}</p>
+                  ) : (
+                    <ul className="group-list" aria-label={t('admin.groups.title')}>
+                      {data.items.map((g) => (
+                        <li key={g.id}>
+                          <button
+                            type="button"
+                            aria-pressed={g.id === chosen}
+                            onClick={() => setChosen(g.id === chosen ? null : g.id)}
+                          >
+                            {g.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link className="group-add" to={PERSON_GROUP_REQUESTS}>
+                    {t('admin.groups.add')}
+                  </Link>
                 </div>
                 <div>
-                  {showMap && (
-                    <GroupsMap
-                      groups={data.items}
-                      onChoose={(id) => {
-                        setChosen(id)
-                        setShowMap(false)
-                      }}
-                    />
-                  )}
-                  {!showMap && group && (
+                  {group && (
                     <div className="group-detail-row">
                       <GroupRow key={group.id} group={group} onDone={setDone} />
                       <LocationPanel key={`where-${group.id}`} group={group} />

@@ -378,31 +378,3 @@ describe('where a group meets', () => {
     expect(screen.queryByRole('button', { name: /location/ })).toBeNull()
   })
 })
-
-describe('the map of every group', () => {
-  it('opens from the Map button above the list, and choosing a group closes it', async () => {
-    const user = userEvent.setup({ delay: null })
-    signedInAs(undefined, {
-      ...as('admin'),
-      [GROUPS]: TWO_GROUPS,
-      'GET /home-groups/g1/location': () =>
-        json(200, { location: 'https://www.google.com/maps/@25.27,55.31,15z', can_edit: false }),
-      'GET /home-groups/g2/location': () => json(200, { location: null, can_edit: false }),
-      'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
-        json(200, { items: [], total: 0 }),
-    })
-    renderApp('/member/groups')
-    const button = await screen.findByRole('button', { name: 'Map' })
-    await user.click(button)
-    expect(button).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('region', { name: 'Map of every home group' })).toBeInTheDocument()
-    const pins = await screen.findByRole('list', { name: 'Home groups on the map' })
-    expect(await within(pins).findByText('Riverside')).toBeInTheDocument()
-    expect(
-      await screen.findByText(/Not on the map \(no location, or it could not be found\): Harbour/),
-    ).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Riverside' }))
-    expect(button).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.queryByRole('region', { name: 'Map of every home group' })).toBeNull()
-  })
-})

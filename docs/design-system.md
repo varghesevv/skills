@@ -467,5 +467,3 @@ Each has a default that this document already assumes.
 6. **Name suggestions and the `/` key.** Default: later (step 6).
 7. **Indigo replaces teal.** The accent today is teal (`#0A6C6C`). Default: indigo, as proposed. Say so now if teal means something to the church or its logo.
 8. **Tailwind.** Not adopted. The tokens are plain CSS variables and map to a Tailwind theme if it is ever wanted. That would be its own decision.
-
-- **Home groups on the Admin page.** A Map button above the list of groups shows every group as a pin on one OpenStreetMap map (no key) in place of the details; clicking a pin, or a group in the list, shows that group. A location with coordinates is placed as it is; an address or place name is looked up on OpenStreetMap (Nominatim) in the browser.
