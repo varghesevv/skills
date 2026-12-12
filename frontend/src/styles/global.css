@@ -311,6 +311,21 @@ main:focus {
 .group-detail .btn {
   white-space: normal;
 }
+/* The members as a visible list: a bordered box with a line between rows. */
+.group-detail .member-list {
+  gap: 0;
+  margin: 0 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.group-detail .member-list li {
+  border-radius: 0;
+  padding: 0.625rem 0.75rem;
+}
+.group-detail .member-list li + li {
+  border-block-start: 1px solid var(--line);
+}
 /* The groups and Add + as rows of one bordered grid, 200px wide. */
 .group-grid {
   width: 200px;
