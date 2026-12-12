@@ -3,6 +3,9 @@ import { t, type StringKey } from '../i18n'
 import { leadsOwnGroup } from '../pages/person/leads'
 import {
   ADMIN_GROUPS,
+  ADMIN_HOME,
+  LEADER_HOME,
+  OWNER_HOME,
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
   LEADER_FLAGGED,
@@ -43,6 +46,8 @@ export type NavGroup = {
   /** Shown as plain links in the bar (the everyday ones) rather than behind a button. */
   inline: boolean
   links: NavLinkItem[]
+  /** A tab rather than a menu: its page shows the links as buttons (Leader, Admin, Owner). */
+  home?: string
 }
 
 const ORDER: PersonStatus[] = ['searcher', 'provider', 'verifier', 'admin', 'owner']
@@ -95,13 +100,20 @@ export function navFor(person: PersonMe): NavGroup[] {
       link(LEADER_FLAGGED, 'leader.nav.flagged'),
       link(LEADER_REVOKED, 'leader.nav.revoked'),
     )
-    groups.push({ id: 'church', label: t('leader.nav.label'), inline: false, links: church })
+    groups.push({
+      id: 'church',
+      label: t('leader.nav.label'),
+      inline: false,
+      links: church,
+      home: LEADER_HOME,
+    })
   }
   if (atLeast(person, 'admin')) {
     groups.push({
       id: 'admin',
       label: t('nav.admin'),
       inline: false,
+      home: ADMIN_HOME,
       links: [
         link(ADMIN_GROUPS, 'admin.nav.groups'),
         link(PERSON_GROUP_REQUESTS, 'admin.nav.groupRequests'),
@@ -122,6 +134,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       id: 'owner',
       label: t('nav.owner'),
       inline: false,
+      home: OWNER_HOME,
       links: [
         link(OWNER_VIEWS, 'owner.nav.views'),
         link(OWNER_LABELS, 'nav.adminLabels'),

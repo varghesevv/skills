@@ -172,7 +172,7 @@ describe('close my group', () => {
     expect(out.count(GROUPS)).toBe(0)
     second.unmount()
     signedInAs(undefined, lead())
-    renderApp('/member')
+    renderApp('/member/leader')
     expect(await screen.findByRole('link', { name: /^My (?!ratings|account)/ })).toHaveAttribute(
       'href',
       '/member/group',

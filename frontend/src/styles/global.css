@@ -304,6 +304,7 @@ main:focus {
 }
 
 /* The number of things waiting in a leader's menu, at the top left corner of its button. */
+.navgroup-tab,
 .navgroup > button {
   position: relative;
 }
@@ -436,12 +437,14 @@ main:focus {
   flex-wrap: nowrap;
 }
 .toolbar .button-group > :first-child > a:first-child,
-.toolbar .button-group > :first-child > .navgroup > button {
+.toolbar .button-group > :first-child > .navgroup > button,
+.toolbar .button-group > :first-child > .navgroup-tab {
   border-start-start-radius: calc(0.5rem - 1px);
   border-end-start-radius: calc(0.5rem - 1px);
 }
 .toolbar .button-group > :last-child > a:last-child,
-.toolbar .button-group > :last-child > .navgroup > button {
+.toolbar .button-group > :last-child > .navgroup > button,
+.toolbar .button-group > :last-child > .navgroup-tab {
   border-start-end-radius: calc(0.5rem - 1px);
   border-end-end-radius: calc(0.5rem - 1px);
 }
@@ -475,7 +478,8 @@ main:focus {
   background: var(--bg);
 }
 .navgroup-list a[aria-current='page'],
-.topbar-nav a[aria-current='page'] {
+.topbar-nav a[aria-current='page'],
+.navgroup-tab[aria-current='page'] {
   background: var(--accent-bg);
   color: var(--accent-bg-ink);
   font-weight: 650;

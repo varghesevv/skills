@@ -16,7 +16,7 @@ import {
   PRIVACY,
 } from '../portals/config'
 import ThemeToggle from '../shared/ThemeToggle'
-import GroupMenu from './GroupMenu'
+import GroupMenu, { Count, CountWords } from './GroupMenu'
 import { atLeast, navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
 
@@ -201,8 +201,31 @@ export default function PersonLayout() {
     </Link>
   )
 
+  // A tab is current on its own page and on every page it leads to.
+  const inTab = (group: NavGroup) =>
+    location.pathname === group.home ||
+    group.links.some((item) => location.pathname.startsWith(item.to))
+  const renderTab = (group: NavGroup) => {
+    const count = leads ? (waiting[group.id] ?? 0) : 0
+    return (
+      <nav key={group.id} className="topbar-group" aria-label={group.label}>
+        <Link
+          className="btn btn-quiet navgroup-tab"
+          to={group.home ?? PERSON_HOME}
+          aria-current={inTab(group) ? 'page' : undefined}
+          onClick={close}
+        >
+          {count > 0 && <Count count={count} />}
+          {group.label}
+          {count > 0 && <CountWords count={count} />}
+        </Link>
+      </nav>
+    )
+  }
   const renderGroup = (group: NavGroup) =>
-    group.inline && wide ? (
+    group.home ? (
+      renderTab(group)
+    ) : group.inline && wide ? (
       <nav key={group.id} className="topbar-nav" aria-label={group.label}>
         {group.links.map((item) =>
           item.icon ? (

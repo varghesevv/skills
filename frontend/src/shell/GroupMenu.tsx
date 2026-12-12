@@ -110,7 +110,7 @@ export default function GroupMenu({
 }
 
 /** The small number of things waiting in a menu; the words for a screen reader follow the name. */
-function Count({ count }: { count: number }) {
+export function Count({ count }: { count: number }) {
   return (
     <span className="navgroup-count" aria-hidden="true">
       {count > 99 ? '99+' : count}
@@ -118,6 +118,6 @@ function Count({ count }: { count: number }) {
   )
 }
 
-function CountWords({ count }: { count: number }) {
+export function CountWords({ count }: { count: number }) {
   return <span className="sr-only"> {t('nav.toDo', { count })}</span>
 }

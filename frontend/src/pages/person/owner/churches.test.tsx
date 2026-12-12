@@ -57,10 +57,7 @@ describe('who sees the churches', () => {
     signedInAs(undefined, owner({ [CHURCHES]: () => json(200, { items: [OWN], total: 1 }) }))
     renderApp('/member/churches')
     expect(await screen.findByRole('heading', { name: 'Grace Church' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Organisations' })).toHaveAttribute(
-      'href',
-      '/member/churches',
-    )
+    expect(screen.getByRole('link', { name: /^Owner/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each(['admin', 'verifier', 'provider'])('sends an %s home', async (status) => {

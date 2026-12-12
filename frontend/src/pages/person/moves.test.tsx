@@ -120,7 +120,7 @@ describe('asking to move', () => {
     )
     unmount()
     signedInAs(undefined, lead())
-    renderApp('/member')
+    renderApp('/member/leader')
     expect(await screen.findByRole('link', { name: 'Moves' })).toHaveAttribute(
       'href',
       '/member/moves',

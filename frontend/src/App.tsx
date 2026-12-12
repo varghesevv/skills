@@ -38,6 +38,7 @@ import HandoverPage from './pages/person/owner/Handover'
 import Views from './pages/person/owner/Views'
 import Churches from './pages/person/owner/Churches'
 import Groups from './pages/person/leader/Groups'
+import LeadHome from './pages/person/LeadHome'
 import Flagged from './pages/person/leader/Flagged'
 import AcceptInvitation from './pages/person/AcceptInvitation'
 import Moves from './pages/person/Moves'
@@ -56,6 +57,9 @@ import Setup from './pages/Setup'
 import {
   LEADER_APPLICANTS,
   ADMIN_GROUPS,
+  ADMIN_HOME,
+  LEADER_HOME,
+  OWNER_HOME,
   OWNER_CHURCHES,
   OWNER_HANDOVER,
   ADMIN_HANDOVER,
@@ -148,6 +152,13 @@ export default function App() {
                     </Frame>
                   }
                 />
+              </Route>
+              <Route path={LEADER_HOME.slice(1)} element={<LeadHome id="church" />} />
+              <Route path={ADMIN_HOME.slice(1)} element={<RequireAdmin />}>
+                <Route index element={<LeadHome id="admin" />} />
+              </Route>
+              <Route path={OWNER_HOME.slice(1)} element={<RequireOwner />}>
+                <Route index element={<LeadHome id="owner" />} />
               </Route>
               <Route path={LEADER_APPLICANTS.slice(1)} element={<Applicants />} />
               <Route path={LEADER_MEMBERS.slice(1)} element={<Members />} />

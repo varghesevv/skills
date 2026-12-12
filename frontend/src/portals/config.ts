@@ -34,6 +34,10 @@ export const OWNER_REPORT_SCHEDULES = '/member/report-schedules'
 export const LEADER_REVOKED = '/member/revoked'
 export const LEADER_FLAGGED = '/member/flagged'
 export const LEADER_PERSON = '/member/people'
+/** The pages of the Leader, Admin and Owner tabs: their screens as buttons. */
+export const LEADER_HOME = '/member/leader'
+export const ADMIN_HOME = '/member/admin'
+export const OWNER_HOME = '/member/owner'
 /** A vouch link opens here; the token is the last part of the address. */
 export const INVITE_LINK_PREFIX = '/invite/'
 export const VOUCH_LINK_PREFIX = '/vouch/'

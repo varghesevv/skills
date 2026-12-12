@@ -168,8 +168,8 @@ test('the phone menu of an owner, open', async ({ page }, testInfo) => {
   await mockApi(page, 'owner')
   await page.goto('/member')
   await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(page.getByRole('link', { name: 'Applicants' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Number views' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Leader/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Owner/ })).toBeVisible()
   expect(
     await horizontalOverflow(page),
     `the page scrolls sideways: ${(await reachingPastTheEdge(page)).join('; ')}`,
@@ -178,15 +178,15 @@ test('the phone menu of an owner, open', async ({ page }, testInfo) => {
   await keepScreenshot(page, testInfo, 'phone menu open')
 })
 
-// On a tablet or desktop a group opens as a floating list.
-test('a group menu of the top bar opens', async ({ page }, testInfo) => {
+// On a tablet or desktop Leader is a tab: its page shows its screens as buttons.
+test('the Leader tab opens its page', async ({ page }, testInfo) => {
   test.skip(['phone-small-360x640', 'phone-390x844'].includes(testInfo.project.name), 'wider')
   await mockApi(page, 'owner')
   await page.goto('/member')
-  await page.getByRole('button', { name: 'Leader' }).click()
-  await expect(page.getByRole('link', { name: 'Applicants' })).toBeVisible()
+  await page.getByRole('link', { name: /^Leader/ }).click()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Applicants' })).toBeVisible()
   expect(await horizontalOverflow(page), 'the page scrolls sideways').toBeLessThanOrEqual(0)
-  await keepScreenshot(page, testInfo, 'group menu open')
+  await keepScreenshot(page, testInfo, 'leader tab page')
 })
 
 // Section 4, step 1: no automatically detectable accessibility problem (contrast included) in

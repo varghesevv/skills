@@ -34,10 +34,7 @@ describe('who sees the groups', () => {
     renderApp('/member/groups')
     expect(await screen.findByText('Leader: Lena Leader')).toBeVisible()
     expect(screen.getByText('Leader: Hal Harbour')).toBeVisible()
-    expect(screen.getByRole('link', { name: /^Home groups/i })).toHaveAttribute(
-      'href',
-      '/member/groups',
-    )
+    expect(screen.getByRole('link', { name: /^Admin/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each(['verifier', 'provider'])('sends a %s home, and shows no link', async (status) => {

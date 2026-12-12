@@ -92,7 +92,7 @@ describe('the revoked and the flagged lists', () => {
 
   it('links to both lists from the leader menu', async () => {
     signedInAs(undefined, base)
-    renderApp('/member')
+    renderApp('/member/leader')
     expect(await screen.findByRole('link', { name: 'Revoked' })).toHaveAttribute(
       'href',
       '/member/revoked',

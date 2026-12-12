@@ -35,10 +35,7 @@ describe('who sees the log', () => {
     signedInAs(undefined, owner())
     renderApp('/member/views')
     expect(await screen.findByText(/Lena Leader looked at the number of Fay First/)).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Number views' })).toHaveAttribute(
-      'href',
-      '/member/views',
-    )
+    expect(screen.getByRole('link', { name: /^Owner/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each(['admin', 'verifier', 'provider'])('sends an %s home', async (status) => {

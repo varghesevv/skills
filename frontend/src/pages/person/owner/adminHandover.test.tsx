@@ -68,9 +68,9 @@ describe('an ADMIN asking to hand over', () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(undefined, admin({ 'POST /admin-handover': () => json(201, REQUEST) }))
     renderApp('/member/admin-handover')
-    expect(await screen.findByRole('link', { name: 'Handover role' })).toHaveAttribute(
-      'href',
-      '/member/admin-handover',
+    expect(await screen.findByRole('link', { name: /^Admin/ })).toHaveAttribute(
+      'aria-current',
+      'page',
     )
     const submit = await screen.findByRole('button', { name: 'Ask the owner' })
     expect(submit).toBeDisabled()
@@ -118,9 +118,9 @@ describe('the OWNER deciding', () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(undefined, owner({ 'POST /admin-handover/r1/accept': () => json(204) }))
     renderApp('/member/admin-handovers')
-    expect(await screen.findByRole('link', { name: 'Admin handovers' })).toHaveAttribute(
-      'href',
-      '/member/admin-handovers',
+    expect(await screen.findByRole('link', { name: /^Owner/ })).toHaveAttribute(
+      'aria-current',
+      'page',
     )
     const item = await screen.findByRole('region', { name: 'Ada Admin' })
     expect(within(item).getByText('New leader of the home group: Lia Leader')).toBeVisible()

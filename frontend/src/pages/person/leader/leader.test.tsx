@@ -41,7 +41,7 @@ const QUIET = {
 describe('who sees the screens of a leader', () => {
   it.each(['verifier', 'admin', 'owner'] as const)('shows the links to a %s', async (status) => {
     signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
-    renderApp('/member')
+    renderApp('/member/leader')
     expect(await screen.findByRole('link', { name: 'Applicants' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Members' })).toBeVisible()
   })

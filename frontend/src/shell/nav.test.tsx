@@ -119,7 +119,7 @@ describe('the top bar', () => {
     }))
     as('owner')
     renderApp('/member')
-    const toolbar = (await screen.findByRole('button', { name: 'Owner' })).closest('.toolbar')
+    const toolbar = (await screen.findByRole('link', { name: 'Owner' })).closest('.toolbar')
     expect(toolbar).not.toBeNull()
     const sections = [...toolbar!.querySelectorAll('.toolbar-section')]
     expect(sections.map((s) => s.querySelector('.toolbar-label')?.textContent)).toEqual([
@@ -130,8 +130,8 @@ describe('the top bar', () => {
       within(sections[0] as HTMLElement).getByRole('link', { name: 'Search skills' }),
     ).toBeInTheDocument()
     expect(
-      within(sections[1] as HTMLElement).getByRole('button', { name: 'Leader' }),
-    ).toBeInTheDocument()
+      within(sections[1] as HTMLElement).getByRole('link', { name: 'Leader' }),
+    ).toHaveAttribute('href', '/member/leader')
     // A desktop has one bar: Skills, the groups, the bell and the profile icon.
     const bar = toolbar as HTMLElement
     expect(screen.getAllByRole('banner')).toEqual([bar])
@@ -158,9 +158,9 @@ describe('the top bar', () => {
       'GET /me/to-do': () => json(200, { leader: 3, admin: 0, owner: 120 }),
     })
     renderApp('/member')
-    expect(await screen.findByRole('button', { name: 'Leader (3 waiting)' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument()
-    const owner = screen.getByRole('button', { name: 'Owner (120 waiting)' })
+    expect(await screen.findByRole('link', { name: 'Leader (3 waiting)' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument()
+    const owner = screen.getByRole('link', { name: 'Owner (120 waiting)' })
     expect(owner.querySelector('.navgroup-count')).toHaveTextContent('99+')
   })
 
@@ -171,7 +171,7 @@ describe('the top bar', () => {
     expect(screen.queryByText('Lead')).toBeNull()
   })
 
-  it('on a phone puts the groups behind one Menu button, open, under headings', async () => {
+  it('on a phone puts the groups behind one Menu button, Leader as a tab', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: false,
       media: query,
@@ -187,13 +187,40 @@ describe('the top bar', () => {
     await user.click(menu)
     const panel = document.getElementById('site-menu') as HTMLElement
     expect(panel).toHaveAttribute('data-open', 'true')
-    // Headings, not buttons: no second tap to reach a link.
-    expect(within(panel).getByRole('heading', { name: 'Leader' })).toBeInTheDocument()
-    expect(within(panel).queryByRole('button', { name: 'Leader' })).toBeNull()
-    expect(within(panel).getByRole('link', { name: 'Applicants' })).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Leader' })).toHaveAttribute(
+      'href',
+      '/member/leader',
+    )
+    expect(within(panel).queryByRole('link', { name: 'Applicants' })).toBeNull()
     await user.keyboard('{Escape}')
     expect(menu).toHaveAttribute('aria-expanded', 'false')
     expect(menu).toHaveFocus()
+  })
+})
+
+describe('the pages of the Leader, Admin and Owner tabs', () => {
+  it('show their screens as buttons, and the tab is current there and on those screens', async () => {
+    as('owner')
+    const { unmount } = renderApp('/member/admin')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
+    const main = within(screen.getByRole('main'))
+    expect(main.getByRole('link', { name: 'Home groups' })).toHaveAttribute(
+      'href',
+      '/member/groups',
+    )
+    expect(main.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/member/reports')
+    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page')
+    unmount()
+    as('owner')
+    renderApp('/member/owner')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Owner' })).toBeVisible()
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Labels' })).toBeVisible()
+  })
+
+  it('are closed to a status below them', async () => {
+    as('verifier')
+    renderApp('/member/admin')
+    expect(await screen.findByText(/^Welcome/)).toBeVisible()
   })
 })
 

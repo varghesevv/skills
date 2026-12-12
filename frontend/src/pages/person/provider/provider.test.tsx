@@ -158,7 +158,7 @@ describe('the labels of the OWNER', () => {
     renderApp('/member/labels')
     expect(await screen.findByText('plumbing')).toBeVisible()
     expect(api.count('GET /labels?include_inactive=true')).toBe(1)
-    expect(screen.getByRole('link', { name: 'Labels' })).toBeVisible()
+    expect(screen.getByRole('link', { name: /^Owner/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it('lets the OWNER deactivate a label, and nobody else reach the page', async () => {
