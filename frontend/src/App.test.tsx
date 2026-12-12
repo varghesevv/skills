@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -40,6 +40,16 @@ describe('public pages', () => {
     renderApp('/')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Welcome to Grace')
     expect(screen.getByText('Ask the freelancers you trust.')).toBeVisible()
+  })
+
+  it('offers the day and night switch in the top bar before anyone logs in', async () => {
+    mockApi({})
+    renderApp('/')
+    const banner = within(await screen.findByRole('banner'))
+    expect(banner.getByRole('button', { name: 'Dark theme' })).toHaveAttribute(
+      'title',
+      'Appearance',
+    )
   })
 
   it('shows a not-found page', async () => {
