@@ -62,6 +62,7 @@ def config_data() -> dict[str, Any]:
             "homegroups": [
                 {
                     "name": "Riverside",
+                    "location": "https://www.google.com/maps/@25.27,55.31,15z",
                     "verifier": {
                         "name": "Olive Owner",
                         "email": "owner@example.com",
@@ -70,6 +71,7 @@ def config_data() -> dict[str, Any]:
                 },
                 {
                     "name": "Harbour",
+                    "location": "Port Rashid, Dubai",
                     "verifier": {
                         "name": "Hal Leader",
                         "email": "hal@example.com",
@@ -260,6 +262,10 @@ def test_an_empty_database_gets_the_structure_and_a_setup_code(empty: Session) -
         owner.id,
     )
     assert harbour is not None and (harbour.name, harbour.leader_id) == ("Harbour", hal.id)
+    assert (riverside.location, harbour.location) == (
+        "https://www.google.com/maps/@25.27,55.31,15z",
+        "Port Rashid, Dubai",
+    )
 
     for person in (owner, hal):
         assert person.password_hash == UNUSABLE_HASH  # nobody can sign in before setup
@@ -574,3 +580,34 @@ def test_setup_needs_everyone_once_with_their_own_details(
     assert client.post(url, json=short).status_code == 422
     # Nothing was saved: the code still works.
     assert lookup(client, code).status_code == 200
+
+
+def test_a_home_group_needs_a_location() -> None:
+    data = config_data()
+    del data["organisation"]["homegroups"][0]["location"]
+    with pytest.raises(InitialConfigError):
+        parse(json.dumps(data))
+    data["organisation"]["homegroups"][0]["location"] = "   "
+    with pytest.raises(InitialConfigError):
+        parse(json.dumps(data))
+
+
+@pytest.mark.db
+def test_a_later_start_fills_a_missing_location_but_keeps_one_set_in_the_app(
+    empty: Session,
+) -> None:
+    _, people = applied(empty)
+    setup = empty.get(InitialSetup, 1)
+    assert setup is not None
+    setup.code_hash, setup.completed_at = None, setup.created_at
+    riverside = empty.get(HomeGroup, people["owner@example.com"].home_group_id)
+    harbour = empty.get(HomeGroup, people["hal@example.com"].home_group_id)
+    assert riverside is not None and harbour is not None
+    riverside.location = None
+    harbour.location = "Changed in the app"
+    empty.commit()
+    assert apply_or_check(empty, parse(json.dumps(config_data()))).outcome == "matches"
+    empty.refresh(riverside)
+    empty.refresh(harbour)
+    assert riverside.location == "https://www.google.com/maps/@25.27,55.31,15z"
+    assert harbour.location == "Changed in the app"

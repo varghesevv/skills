@@ -46,6 +46,7 @@ cat > "$E2E_WORK_DIR/initial.json" <<JSON
     "homegroups": [
       {
         "name": "Deira",
+        "location": "https://www.google.com/maps/place/Deira,+Dubai/@25.2711,55.3075,14z",
         "verifier": { "name": "Lena Leader", "email": "$E2E_LEADER_EMAIL", "mobile": "+971500000102" }
       }
     ]

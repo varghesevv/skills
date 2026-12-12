@@ -114,6 +114,15 @@ class AdminEntry(PersonEntry):
 
 class HomeGroupEntry(_Entry):
     name: Name
+    location: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=500),
+        Field(
+            description="Where the group meets: a Google Maps link (or an address). Only its "
+            "members, its leader, the ADMIN and the OWNER see it. Set when the group is created; "
+            "a group already in the database gets it if it has none."
+        ),
+    ]
     verifier: Annotated[
         PersonEntry,
         Field(description="The group's leader. May be the organisation's ADMIN (same email)."),
@@ -249,6 +258,7 @@ class Plan:
     church: str
     groups: dict[str, bool] = field(default_factory=dict)  # group name -> led by the OWNER
     leaders: dict[str, str] = field(default_factory=dict)  # group name -> leader email
+    locations: dict[str, str] = field(default_factory=dict)  # group name -> where it meets
     people: list[PlannedPerson] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
 
@@ -289,6 +299,7 @@ def plan(config: InitialConfig) -> Plan:
             problems.append(f"organisation.homegroups[{j}].name: two home groups have this name")
         planned.groups[group.name.strip()] = group.verifier.email == admin.email
         planned.leaders[group.name.strip()] = group.verifier.email
+        planned.locations[group.name.strip()] = group.location
         where = f"organisation.homegroups[{j}].verifier"
         mentions.setdefault(group.verifier.email, []).append((where, group.verifier))
 
@@ -389,6 +400,7 @@ def apply(db: Session, planned: Plan) -> str:
                     church_id=church_id,
                     name=name,
                     leader_id=person_ids[planned.leaders[name]],
+                    location=planned.locations.get(name),
                 )
             )
         db.flush()
@@ -462,6 +474,31 @@ def differences(db: Session, planned: Plan) -> list[str]:
     return found
 
 
+def fill_locations(db: Session, planned: Plan) -> int:
+    """Give each of the file's groups that has no location the one in the file. A location set
+    in the app is kept: the file never overwrites it. Returns how many groups got one."""
+    church = db.scalar(
+        select(Church).where(
+            func.lower(Church.name) == _key(planned.church), Church.closed_at.is_(None)
+        )
+    )
+    if church is None:
+        return 0
+    filled = 0
+    for name, location in planned.locations.items():
+        group = db.scalar(
+            select(HomeGroup).where(
+                HomeGroup.church_id == church.id,
+                func.lower(HomeGroup.name) == _key(name),
+                HomeGroup.closed_at.is_(None),
+            )
+        )
+        if group is not None and group.location is None:
+            group.location = location
+            filled += 1
+    return filled
+
+
 def open_setup(db: Session) -> InitialSetup | None:
     """The setup row while setup is not complete (locked for update), else None."""
     return db.scalar(
@@ -493,9 +530,13 @@ def apply_or_check(db: Session, config: InitialConfig) -> Result:
             + "; ".join(found)
             + ". Update the file (or remove it) after a change made in the app."
         )
+    filled = fill_locations(db, planned)
     setup = open_setup(db)
     if setup is None:
-        db.rollback()
+        if filled:
+            db.commit()
+        else:
+            db.rollback()
         return Result("matches")
     code = new_setup_code()
     setup.code_hash = hash_setup_code(code)

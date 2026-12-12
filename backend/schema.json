@@ -47,6 +47,13 @@
     "HomeGroupEntry": {
       "additionalProperties": false,
       "properties": {
+        "location": {
+          "description": "Where the group meets: a Google Maps link (or an address). Only its members, its leader, the ADMIN and the OWNER see it. Set when the group is created; a group already in the database gets it if it has none.",
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
         "name": {
           "maxLength": 200,
           "minLength": 1,
@@ -60,6 +67,7 @@
       },
       "required": [
         "name",
+        "location",
         "verifier"
       ],
       "title": "HomeGroupEntry",

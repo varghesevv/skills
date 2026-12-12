@@ -19,6 +19,7 @@
     "homegroups": [
       {
         "name": "Deira",
+        "location": "https://www.google.com/maps/place/Deira,+Dubai/@25.2711,55.3075,14z",
         "verifier": {
           "name": "Lena Leader",
           "email": "leader@example.com",
