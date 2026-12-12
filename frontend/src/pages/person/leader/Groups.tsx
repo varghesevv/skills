@@ -1,14 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
+import {
+  fetchGroupLocation,
+  fetchHomeGroups,
+  replaceLeader,
+  saveGroupLocation,
+  type FormerLeaderStatus,
+} from '../../../api/person'
 import type { HomeGroupSummary, MemberRow } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { PERSON_GROUP_REQUESTS } from '../../../portals/config'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
+import { mapEmbedUrl, mapLink } from '../../../shared/googleMap'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
@@ -72,10 +79,7 @@ export default function Groups() {
                   {group && (
                     <div className="group-detail-row">
                       <GroupRow key={group.id} group={group} onDone={setDone} />
-                      <aside className="group-note" aria-label={t('admin.groups.noteTitle')}>
-                        <h3>{t('admin.groups.noteTitle')}</h3>
-                        <p>{t('admin.groups.note')}</p>
-                      </aside>
+                      <LocationPanel key={`where-${group.id}`} group={group} />
                     </div>
                   )}
                 </div>
@@ -97,6 +101,8 @@ function GroupRow({
 }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
+  const [showNote, setShowNote] = useState(false)
+  const noteId = useId()
   const [successor, setSuccessor] = useState('')
   const [former, setFormer] = useState<FormerLeaderStatus>('provider')
   // The leader is not a choice. The public list gives only their name, so a leader is told apart
@@ -132,7 +138,27 @@ function GroupRow({
   const formerValue = formerOptions.includes(former) ? former : formerOptions[0]
   return (
     <section className="group-detail" aria-label={group.name}>
-      <h2>{t('admin.groups.name', { name: group.name })}</h2>
+      <div className="group-detail-heading">
+        <h2>{t('admin.groups.name', { name: group.name })}</h2>
+        <button
+          type="button"
+          className="info-button"
+          aria-label={t('admin.groups.noteTitle')}
+          aria-expanded={showNote}
+          aria-controls={noteId}
+          onClick={() => setShowNote(!showNote)}
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M10 9v5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+            <circle cx="10" cy="6.25" r="1.1" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+      <div id={noteId} className="group-note" hidden={!showNote}>
+        <h3>{t('admin.groups.noteTitle')}</h3>
+        <p>{t('admin.groups.note')}</p>
+      </div>
       <QueryBoundary query={members.query}>
         {() => (
           <ul className="member-list" aria-label={t('admin.groups.members', { group: group.name })}>
@@ -202,6 +228,103 @@ function GroupRow({
           )}
         </form>
       )}
+    </section>
+  )
+}
+
+/** Where the group meets, as a small Google map, and a way to change it for those who may. */
+function LocationPanel({ group }: { group: HomeGroupSummary }) {
+  const queryClient = useQueryClient()
+  const key = ['group-location', group.id]
+  const where = useQuery({ queryKey: key, queryFn: () => fetchGroupLocation(group.id) })
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const save = useMutation({
+    mutationFn: () => saveGroupLocation(group.id, draft),
+    onSuccess: (result) => {
+      queryClient.setQueryData(key, result)
+      setEditing(false)
+    },
+  })
+  return (
+    <section
+      className="group-location"
+      aria-label={t('admin.groups.location', { group: group.name })}
+    >
+      <h3>{t('admin.groups.locationTitle')}</h3>
+      <QueryBoundary query={where}>
+        {(data) => (
+          <>
+            {data.location ? (
+              <>
+                <iframe
+                  className="group-map"
+                  title={t('admin.groups.map', { group: group.name })}
+                  src={mapEmbedUrl(data.location)}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <p className="group-location-text">
+                  {data.location}{' '}
+                  <a href={mapLink(data.location)} target="_blank" rel="noreferrer noopener">
+                    {t('admin.groups.openMap')}
+                  </a>
+                </p>
+              </>
+            ) : (
+              <p className="muted">{t('admin.groups.noLocation')}</p>
+            )}
+            {data.can_edit &&
+              (editing ? (
+                <form
+                  className="form-grid group-location-form"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    save.mutate()
+                  }}
+                >
+                  {save.error && (
+                    <Alert kind="error" focus>
+                      {errorMessage(save.error)}
+                    </Alert>
+                  )}
+                  <label className="field span-2">
+                    <span className="field-label">{t('admin.groups.locationLabel')}</span>
+                    <input
+                      value={draft}
+                      maxLength={500}
+                      onChange={(event) => setDraft(event.target.value)}
+                    />
+                    <span className="hint">{t('admin.groups.locationHint')}</span>
+                  </label>
+                  <div className="form-actions span-2">
+                    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+                      {t('common.save')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => setEditing(false)}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setDraft(data.location ?? '')
+                    setEditing(true)
+                  }}
+                >
+                  {data.location ? t('admin.groups.changeLocation') : t('admin.groups.setLocation')}
+                </button>
+              ))}
+          </>
+        )}
+      </QueryBoundary>
     </section>
   )
 }

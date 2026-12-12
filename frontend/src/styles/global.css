@@ -301,21 +301,72 @@ main:focus {
   padding-inline-start: 1.5rem;
   border-inline-start: 1px solid var(--line);
 }
-/* The details, and to their right a note on closing a group. */
+/* The details, and to their right where the group meets. */
 .group-detail-row {
   display: flex;
   flex-wrap: wrap;
   gap: 1.5rem;
   align-items: start;
 }
+.group-location {
+  width: 360px;
+  max-width: 100%;
+}
+.group-location h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.group-map {
+  display: block;
+  width: 100%;
+  height: 240px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.group-location-text {
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.group-location-form {
+  grid-template-columns: 1fr;
+}
+/* The name of the group, and the info button that shows the note on closing it. */
+.group-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-block-end: 0.75rem;
+}
+.group-detail-heading h2 {
+  margin: 0;
+}
+.info-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+.info-button:hover,
+.info-button[aria-expanded='true'] {
+  background: var(--accent-bg);
+}
 .group-note {
-  max-width: 22rem;
+  margin-block-end: 0.75rem;
   padding: 0.75rem 1rem;
   border-inline-start: 3px solid var(--accent);
   background: var(--accent-bg);
   border-radius: 0 0.5rem 0.5rem 0;
   color: var(--ink);
   font-size: 0.9375rem;
+}
+.group-note[hidden] {
+  display: none;
 }
 .group-note h3 {
   margin: 0 0 0.25rem;
@@ -330,9 +381,6 @@ main:focus {
   padding: 1rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
-}
-.group-detail h2 {
-  margin-block-start: 0;
 }
 .group-detail .form-grid {
   grid-template-columns: 1fr;

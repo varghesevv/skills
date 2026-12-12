@@ -54,6 +54,7 @@ The last pull request that removes an old table also removes the old identity ta
 | church_id | uuid NOT NULL FK churches | UNIQUE (id, church_id) so `people` can reference both |
 | name | varchar(200) NOT NULL | unique per church among open groups |
 | leader_id | uuid NOT NULL FK people | `DEFERRABLE INITIALLY DEFERRED`. A person leads at most one open group: `EXCLUDE USING btree (leader_id WITH =) WHERE (closed_at IS NULL) DEFERRABLE INITIALLY DEFERRED`. A closed group keeps its last leader as history only |
+| location | varchar(500) | where the group meets: an address, place name or Google Maps link; NULL when not set. Readable only by the group's members (SEARCHER or above), its leader, the church's ADMIN and the OWNER (migration 0024) |
 | created_at | timestamptz NOT NULL | |
 | closed_at | timestamptz | set when the group is closed |
 

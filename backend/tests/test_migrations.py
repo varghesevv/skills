@@ -37,6 +37,20 @@ def test_removing_the_older_accounts_keeps_people_and_what_hangs_on_them(
     command.downgrade(config, "base")
     command.upgrade(config, "0017")
     engine = create_engine(url)
+    # The rows are made with today's models, which insert every column of a table; columns that
+    # later migrations add are there only while they are made.
+    later: list[tuple[str, str]] = []
+    with engine.begin() as connection:
+        for table in ("people", "home_groups"):
+            existing = {c["name"] for c in inspect(connection).get_columns(table)}
+            for column in Base.metadata.tables[table].columns:
+                if column.name not in existing:
+                    connection.execute(
+                        text(
+                            f"ALTER TABLE {table} ADD COLUMN {column.name} {column.type.compile()}"
+                        )
+                    )
+                    later.append((table, column.name))
     unknown = uuid.uuid4()
     with Session(engine) as session, session.begin():
         world = World(session)
@@ -82,6 +96,9 @@ def test_removing_the_older_accounts_keeps_people_and_what_hangs_on_them(
             {"owner": owner, "provider": provider},
         )
 
+    with engine.begin() as connection:
+        for table, name in later:
+            connection.execute(text(f"ALTER TABLE {table} DROP COLUMN {name}"))
     command.upgrade(config, "head")
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())

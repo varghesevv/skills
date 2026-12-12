@@ -61,6 +61,9 @@ class HomeGroup(UUIDPrimaryKeyMixin, Base):
     leader_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("people.id", deferrable=True, initially="DEFERRED", use_alter=True)
     )
+    # Where the group meets: an address, place name or Google Maps link. Only its members, its
+    # leader, the church's ADMIN and the OWNER see it (docs/verification.md, "Home group leaders").
+    location: Mapped[str | None] = mapped_column(String(500))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     closed_at: Mapped[datetime | None] = mapped_column()
 

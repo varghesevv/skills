@@ -834,6 +834,33 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/home-groups/{group_id}/location': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Location
+     * @description Where an open home group meets: an address, place name or Google Maps link, or `null`. Its
+     *     members (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for
+     *     anyone else. `can_edit` says whether the caller may change it.
+     */
+    get: operations['read_location_api_v1_home_groups__group_id__location_get']
+    /**
+     * Change Location
+     * @description Set or clear where a home group meets. The group's leader, the ADMIN of its church or the
+     *     OWNER; a member who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     */
+    put: operations['change_location_api_v1_home_groups__group_id__location_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/labels': {
     parameters: {
       query?: never
@@ -2728,6 +2755,13 @@ export interface components {
        */
       id: string
     }
+    /** GroupLocation */
+    GroupLocation: {
+      /** Can Edit */
+      can_edit: boolean
+      /** Location */
+      location: string | null
+    }
     /** GroupRequestApprove */
     GroupRequestApprove: {
       /** Successor Id */
@@ -2968,6 +3002,14 @@ export interface components {
     LeaderChanged: {
       group: components['schemas']['IdName']
       leader: components['schemas']['IdName']
+    }
+    /**
+     * LocationChange
+     * @description Where the group meets: an address, place name or Google Maps link; empty clears it.
+     */
+    LocationChange: {
+      /** Location */
+      location?: string | null
     }
     /** LoginRequest */
     LoginRequest: {
@@ -5463,6 +5505,72 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['LeaderChanged']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  read_location_api_v1_home_groups__group_id__location_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_location_api_v1_home_groups__group_id__location_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
         }
       }
       /** @description Validation Error */

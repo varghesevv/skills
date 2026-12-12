@@ -8,14 +8,22 @@ from app.api.deps import current_person
 from app.core.db import get_session
 from app.models.church import Person
 from app.schemas.church import IdName
-from app.schemas.home_groups import GroupClose, GroupClosed, LeaderChange, LeaderChanged
-from app.services import closing, succession
+from app.schemas.home_groups import (
+    GroupClose,
+    GroupClosed,
+    GroupLocation,
+    LeaderChange,
+    LeaderChanged,
+    LocationChange,
+)
+from app.services import closing, group_location, succession
 from app.services.succession import end_commit
 
 router = APIRouter(prefix="/home-groups", tags=["home-groups"])
 
 Admin = Annotated[Person, Depends(current_person("admin"))]
 Leader = Annotated[Person, Depends(current_person("verifier"))]
+Member = Annotated[Person, Depends(current_person("searcher"))]
 
 
 @router.put("/{group_id}/leader")
@@ -63,3 +71,29 @@ def close_group(
         joined_group=IdName(id=joined.id, name=joined.name),
         status=me.status if me else leader.status,
     )
+
+
+@router.get("/{group_id}/location")
+def read_location(
+    group_id: uuid.UUID,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Where an open home group meets: an address, place name or Google Maps link, or `null`. Its
+    members (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for
+    anyone else. `can_edit` says whether the caller may change it."""
+    group = group_location.read(db, member, group_id)
+    return GroupLocation(location=group.location, can_edit=group_location.can_edit(member, group))
+
+
+@router.put("/{group_id}/location")
+def change_location(
+    group_id: uuid.UUID,
+    body: LocationChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set or clear where a home group meets. The group's leader, the ADMIN of its church or the
+    OWNER; a member who may only see it gets `403 status_not_allowed`, anyone else `404`."""
+    group = group_location.set_location(db, member, group_id, body.location)
+    return GroupLocation(location=group.location, can_edit=True)

@@ -11,6 +11,7 @@ const quiet = {
 const as = (status: string) => ({
   ...quiet,
   'GET /me': () => json(200, makePerson({ status: status as 'admin' })),
+  'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: true }),
 })
 const row = (id: string, name: string, status: string, group = 'g1') => ({
   id,
@@ -51,6 +52,7 @@ describe('who sees the groups', () => {
           items: [row('p2', 'Sam Searcher', 'searcher'), row('p1', 'Lena Leader', 'verifier')],
           total: 2,
         }),
+      'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: true }),
     })
     renderApp('/member/groups')
     const riverside = await screen.findByRole('button', { name: 'Riverside' })
@@ -63,9 +65,11 @@ describe('who sees the groups', () => {
     expect(rows.map((r) => r.textContent)).toEqual(['Lena LeaderLeader', 'Sam Searcher'])
     expect(rows[0]).toHaveClass('member-leader')
     expect(screen.getByRole('heading', { name: 'Name: Riverside' })).toBeInTheDocument()
-    expect(screen.getByRole('complementary', { name: 'Closing a home group' })).toHaveTextContent(
-      /An admin cannot close a home group/,
-    )
+    const info = screen.getByRole('button', { name: 'Closing a home group' })
+    expect(screen.getByText(/An admin cannot close a home group/)).not.toBeVisible()
+    await user.click(info)
+    expect(info).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/An admin cannot close a home group/)).toBeVisible()
     await user.click(riverside)
     expect(riverside).toHaveAttribute('aria-pressed', 'false')
     expect(screen.queryByRole('list', { name: 'Members of Riverside' })).toBeNull()
@@ -331,5 +335,56 @@ describe('move a member', () => {
     await user.selectOptions(screen.getByLabelText('Move to'), 'g2')
     await user.click(screen.getByRole('button', { name: 'Move Sam Searcher' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Change the leader first/)
+  })
+})
+
+describe('where a group meets', () => {
+  it('shows its small map and lets the admin set it', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...as('admin'),
+      [GROUPS]: TWO_GROUPS,
+      'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
+        json(200, { items: [row('p1', 'Lena Leader', 'verifier')], total: 1 }),
+      'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: true }),
+      'PUT /home-groups/g1/location': () =>
+        json(200, { location: 'Al Rigga Road, Deira', can_edit: true }),
+    })
+    renderApp('/member/groups')
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    expect(await screen.findByText('No location yet.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set the location' }))
+    await user.type(
+      screen.getByLabelText(/Address, place or Google Maps link/),
+      'Al Rigga Road, Deira',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    const map = await screen.findByTitle('Map of Riverside')
+    expect(map).toHaveAttribute(
+      'src',
+      'https://maps.google.com/maps?q=Al%20Rigga%20Road%2C%20Deira&z=15&output=embed',
+    )
+    expect(screen.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=Al%20Rigga%20Road%2C%20Deira',
+    )
+    expect(api.calls.find((c) => c.key === 'PUT /home-groups/g1/location')?.body).toEqual({
+      location: 'Al Rigga Road, Deira',
+    })
+  })
+
+  it('offers no change to someone who may only see it', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...as('admin'),
+      [GROUPS]: TWO_GROUPS,
+      'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
+        json(200, { items: [], total: 0 }),
+      'GET /home-groups/g1/location': () => json(200, { location: 'Deira', can_edit: false }),
+    })
+    renderApp('/member/groups')
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    expect(await screen.findByTitle('Map of Riverside')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /location/ })).toBeNull()
   })
 })

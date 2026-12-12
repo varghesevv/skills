@@ -1,0 +1,54 @@
+"""Where a home group meets (docs/verification.md, "Home group leaders", step 3).
+
+Its members (SEARCHER or above), its leader, the church's ADMIN and the OWNER see it; the leader,
+the ADMIN and the OWNER change it. Anyone else is told the group does not exist.
+"""
+
+import uuid
+
+from sqlalchemy.orm import Session
+
+from app.core.errors import ApiError
+from app.models.church import HomeGroup, Person
+from app.models.enums import STATUS_RANK
+
+
+def _open_group(db: Session, group_id: uuid.UUID) -> HomeGroup:
+    group = db.get(HomeGroup, group_id)
+    if group is None or group.closed_at is not None:
+        raise ApiError(404, "not_found", "There is no such home group")
+    return group
+
+
+def can_edit(person: Person, group: HomeGroup) -> bool:
+    return (
+        person.status == "owner"
+        or (person.status == "admin" and person.church_id == group.church_id)
+        or group.leader_id == person.id
+    )
+
+
+def can_see(person: Person, group: HomeGroup) -> bool:
+    return can_edit(person, group) or (
+        person.home_group_id == group.id
+        and person.status != "revoked"
+        and STATUS_RANK[person.status] >= STATUS_RANK["searcher"]
+    )
+
+
+def read(db: Session, person: Person, group_id: uuid.UUID) -> HomeGroup:
+    group = _open_group(db, group_id)
+    if not can_see(person, group):
+        raise ApiError(404, "not_found", "There is no such home group")
+    return group
+
+
+def set_location(
+    db: Session, person: Person, group_id: uuid.UUID, location: str | None
+) -> HomeGroup:
+    group = read(db, person, group_id)
+    if not can_edit(person, group):
+        raise ApiError(403, "status_not_allowed", "You may not make this change")
+    group.location = location
+    db.commit()
+    return group

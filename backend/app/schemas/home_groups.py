@@ -1,7 +1,7 @@
 import uuid
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.church import IdName
 
@@ -51,3 +51,20 @@ class GroupClosed(BaseModel):
     closed_group: IdName
     joined_group: IdName
     status: str
+
+
+class LocationChange(BaseModel):
+    """Where the group meets: an address, place name or Google Maps link; empty clears it."""
+
+    location: str | None = Field(default=None, max_length=500)
+
+    @field_validator("location")
+    @classmethod
+    def _trim(cls, value: str | None) -> str | None:
+        value = (value or "").strip()
+        return value or None
+
+
+class GroupLocation(BaseModel):
+    location: str | None
+    can_edit: bool  # the caller is the group's leader, the church's ADMIN or the OWNER

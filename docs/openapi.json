@@ -1790,6 +1790,31 @@
         "title": "GroupInvitationSummary",
         "type": "object"
       },
+      "GroupLocation": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          }
+        },
+        "required": [
+          "location",
+          "can_edit"
+        ],
+        "title": "GroupLocation",
+        "type": "object"
+      },
       "GroupRequestApprove": {
         "properties": {
           "successor_id": {
@@ -2399,6 +2424,25 @@
           "leader"
         ],
         "title": "LeaderChanged",
+        "type": "object"
+      },
+      "LocationChange": {
+        "description": "Where the group meets: an address, place name or Google Maps link; empty clears it.",
+        "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          }
+        },
+        "title": "LocationChange",
         "type": "object"
       },
       "LoginRequest": {
@@ -7139,6 +7183,112 @@
           }
         ],
         "summary": "Change Leader",
+        "tags": [
+          "home-groups"
+        ]
+      }
+    },
+    "/api/v1/home-groups/{group_id}/location": {
+      "get": {
+        "description": "Where an open home group meets: an address, place name or Google Maps link, or `null`. Its\nmembers (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for\nanyone else. `can_edit` says whether the caller may change it.",
+        "operationId": "read_location_api_v1_home_groups__group_id__location_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Location",
+        "tags": [
+          "home-groups"
+        ]
+      },
+      "put": {
+        "description": "Set or clear where a home group meets. The group's leader, the ADMIN of its church or the\nOWNER; a member who may only see it gets `403 status_not_allowed`, anyone else `404`.",
+        "operationId": "change_location_api_v1_home_groups__group_id__location_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Location",
         "tags": [
           "home-groups"
         ]

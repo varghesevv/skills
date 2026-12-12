@@ -425,3 +425,17 @@ export function makeGroupInvitation() {
 export function endGroupInvitation(id: string) {
   return request<void>(`/verifier/group-invitations/${id}`, { method: 'DELETE' })
 }
+
+export type GroupLocation = components['schemas']['GroupLocation']
+
+/** Where a home group meets; only its members, its leader, the ADMIN and the OWNER may read it. */
+export function fetchGroupLocation(groupId: string) {
+  return request<GroupLocation>(`/home-groups/${groupId}/location`)
+}
+
+export function saveGroupLocation(groupId: string, location: string | null) {
+  return request<GroupLocation>(`/home-groups/${groupId}/location`, {
+    method: 'PUT',
+    body: { location },
+  })
+}
