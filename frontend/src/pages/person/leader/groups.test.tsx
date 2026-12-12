@@ -34,7 +34,7 @@ describe('who sees the groups', () => {
     renderApp('/member/groups')
     expect(await screen.findByText('Leader: Lena Leader')).toBeVisible()
     expect(screen.getByText('Leader: Hal Harbour')).toBeVisible()
-    expect(screen.getByRole('link', { name: /Home groups/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Home groups/i })).toHaveAttribute(
       'href',
       '/member/groups',
     )
@@ -46,7 +46,7 @@ describe('who sees the groups', () => {
     // The home page appears: the redirect happened, so nothing of the groups was asked for.
     expect(await screen.findByText(/^Welcome/)).toBeVisible()
     expect(screen.queryByText('Leader: Lena Leader')).toBeNull()
-    expect(screen.queryByRole('link', { name: /Home groups/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Home groups/i })).toBeNull()
     expect(api.count(GROUPS)).toBe(0)
   })
 })

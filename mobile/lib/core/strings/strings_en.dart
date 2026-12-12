@@ -480,7 +480,7 @@ const stringsEn = <String, String>{
   'leader.revoke.adminOnly': '{name} leads a {homegroup}. Only an {admin} or the {owner} can revoke a {verifier}.',
   'leader.revoke.needSuccessor':
       'Choose who leads the {homegroup} from now on, then revoke.',
-  'moves.link': 'Move to another {homegroup}',
+  'moves.link': 'Transfer {homegroups}',
   'moves.title': 'Moves between {homegroups}',
   'moves.lead': 'Ask to move to another {homegroup} of your {organisation}. You agree by asking; the leaders of both {homegroups} must agree too, and then you move.',
   'moves.ask.to': 'Move to',

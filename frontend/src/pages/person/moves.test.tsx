@@ -110,10 +110,11 @@ describe('asking to move', () => {
     expect(out.count(LIST)).toBe(0)
   })
 
-  it('is linked from the home of a member and the leader menu', async () => {
+  it('is linked from the profile menu of a member and the leader menu', async () => {
     signedInAs(undefined, as('provider'))
     const { unmount } = renderApp('/member')
-    expect(await screen.findByRole('link', { name: /^Move to another/ })).toHaveAttribute(
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Account' }))
+    expect(screen.getByRole('link', { name: 'Transfer home groups' })).toHaveAttribute(
       'href',
       '/member/moves',
     )

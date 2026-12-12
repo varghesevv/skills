@@ -312,7 +312,7 @@ const en = {
     'Others are still in this {homegroup}. An {admin} or the {owner} must choose a new leader first.',
   'myGroup.error.choice':
     'That choice does not fit you. A {verifier} becomes {a_freelancer} or {a_workhost}; an {admin} or the {owner} keep their status.',
-  'moves.link': 'Move to another {homegroup}',
+  'moves.link': 'Transfer {homegroups}',
   'moves.title': 'Moves between {homegroups}',
   'moves.lead':
     'Ask to move to another {homegroup} of your {organisation}. You agree by asking; the leaders of both {homegroups} must agree too, and then you move.',

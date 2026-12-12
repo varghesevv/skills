@@ -11,12 +11,13 @@ import {
   PERSON_LEAVE,
   PERSON_DOWNLOADS,
   PERSON_HOME,
+  PERSON_MOVES,
   PERSON_NOTIFICATIONS,
   PRIVACY,
 } from '../portals/config'
 import ThemeToggle from '../shared/ThemeToggle'
 import GroupMenu from './GroupMenu'
-import { navFor, sectionsOf, type NavGroup } from './nav'
+import { atLeast, navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
 
 /** A magnifying glass: the link to the freelancer search. */
@@ -161,6 +162,8 @@ export default function PersonLayout() {
 
   const accountLinks = [
     ...(open ? [{ to: PERSON_ACCOUNT, label: t('account.link') }] : []),
+    // An admitted member asks to move to another group of their church.
+    ...(open && atLeast(person, 'searcher') ? [{ to: PERSON_MOVES, label: t('moves.link') }] : []),
     ...(open ? [{ to: PERSON_DOWNLOADS, label: t('downloads.link') }] : []),
     { to: PRIVACY, label: t('privacy.link') },
     ...(open ? [{ to: PERSON_LEAVE, label: t('applicant.leave.title') }] : []),

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { applyForProvider } from '../../api/person'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
-import { PERSON_GROUP_REQUESTS, PERSON_MOVES } from '../../portals/config'
+import { PERSON_GROUP_REQUESTS } from '../../portals/config'
 import { errorMessage } from '../../shared/errors'
 import { takeFlash } from '../../shared/flash'
 import { Alert } from '../../shared/ui'
@@ -37,7 +37,6 @@ function RevokedHome() {
 function tiles(): { to: string; label: string }[] {
   const all: { to: string; label: string; show: boolean }[] = [
     { to: PERSON_GROUP_REQUESTS, label: t('groupRequests.link'), show: true },
-    { to: PERSON_MOVES, label: t('moves.link'), show: true },
   ]
   return all.filter((tile) => tile.show)
 }
