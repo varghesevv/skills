@@ -58,8 +58,8 @@ function MemberHome() {
         <h1>{t('member.welcome', { name: person.full_name })}</h1>
         <p>{t('member.yourStatus', { status: t(`status.${person.status}`) })}</p>
         <p>
-          {person.church.name}
-          {person.home_group ? `, ${person.home_group.name}` : ''}
+          {t('member.church', { name: person.church.name })}
+          {person.home_group ? `, ${t('member.group', { name: person.home_group.name })}` : ''}
         </p>
         <ul className="tiles plain-list">
           {tiles().map((tile) => (

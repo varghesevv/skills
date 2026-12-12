@@ -48,6 +48,8 @@ const en = {
   'status.revoked': 'No access',
   'member.welcome': 'Welcome, {name}',
   'member.yourStatus': 'Your status: {status}',
+  'member.church': '{Organisation}: {name}',
+  'member.group': '{Homegroup}: {name}',
   'member.soon': 'The screens for your status are still being built.',
   'applicant.title': 'Your application',
   'applicant.lead': 'The leader of your {homegroup} decides when you are admitted.',

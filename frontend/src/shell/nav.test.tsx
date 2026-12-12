@@ -207,5 +207,6 @@ describe('the tiles of the member home', () => {
     await screen.findByRole('heading', { level: 1 })
     const tiles = [...document.querySelectorAll('.tiles a')].map((a) => a.textContent)
     expect(tiles).toEqual(first)
+    expect(screen.getByText(/^Organisation: .+, Home group: .+$/)).toBeVisible()
   })
 })
