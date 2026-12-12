@@ -144,7 +144,7 @@ id, viewer_id FK people, person_id FK people, screen text, viewed_at. One row ea
 |---|---|---|
 | id | uuid PK | |
 | label_name | text NOT NULL | |
-| label_type | text NOT NULL | CHECK in (skill, language, timing, skill_level) (nativity was removed in migration 0026) |
+| label_type | text NOT NULL | CHECK in (skill, language, timing, skill_level) |
 | is_active | boolean NOT NULL default true | |
 | | | UNIQUE (label_type, label_name) |
 
