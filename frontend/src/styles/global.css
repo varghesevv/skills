@@ -1753,3 +1753,11 @@ input[aria-invalid='true'] {
 .info-tip:focus-within .info-tip-text {
   display: block;
 }
+
+/* The person's home group after their status: a house, then its name. */
+.toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  vertical-align: -0.15em;
+}

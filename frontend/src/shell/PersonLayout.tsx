@@ -292,7 +292,25 @@ export default function PersonLayout() {
       {person.home_group && (
         <>
           {' · '}
-          {t('member.yourGroup', { group: person.home_group.name })}
+          <span className="toolbar-group">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              role="img"
+              aria-label={t('member.yourGroupIcon')}
+            >
+              <path
+                d="M3 9.5 10 3.5l7 6M5 8v8.5h3.75v-4.5h2.5v4.5H15V8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {person.home_group.name}
+          </span>
         </>
       )}
     </p>

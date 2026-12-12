@@ -301,7 +301,9 @@ describe('the home of a person by status', () => {
     })
     renderApp('/member')
     expect(await screen.findByRole('heading', { name: 'Welcome, Pia Provider' })).toBeVisible()
-    expect(screen.getByText('Status: Freelancer · Home group: Riverside')).toBeVisible()
+    const status = screen.getByText(/Status: Freelancer/)
+    expect(status).toHaveTextContent('Status: Freelancer · Riverside')
+    expect(within(status).getByRole('img', { name: 'My home group' })).toBeInTheDocument()
   })
 
   it('needs a login', async () => {

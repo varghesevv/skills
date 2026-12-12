@@ -48,7 +48,7 @@ const en = {
   'status.revoked': 'No access',
   'member.welcome': 'Welcome, {name}',
   'member.yourStatus': 'Status: {status}',
-  'member.yourGroup': '{Homegroup}: {group}',
+  'member.yourGroupIcon': 'My {homegroup}',
   'member.church': '{Organisation}: {name}',
   'member.group': '{Homegroup}: {name}',
   'applicant.title': 'Your application',
