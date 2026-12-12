@@ -132,7 +132,7 @@ function GroupRow({
   const formerValue = formerOptions.includes(former) ? former : formerOptions[0]
   return (
     <section className="group-detail" aria-label={group.name}>
-      <h2>{group.name}</h2>
+      <h2>{t('admin.groups.name', { name: group.name })}</h2>
       <QueryBoundary query={members.query}>
         {() => (
           <ul className="member-list" aria-label={t('admin.groups.members', { group: group.name })}>

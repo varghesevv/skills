@@ -526,6 +526,7 @@ const en = {
   'admin.groups.none': 'There is no open {homegroup}.',
   'admin.groups.leader': 'Leader: {name}',
   'admin.groups.add': 'Add +',
+  'admin.groups.name': 'Name: {name}',
   'admin.groups.noteTitle': 'Closing a {homegroup}',
   'admin.groups.note':
     'An {admin} cannot close a {homegroup}. Its leader closes it once they are the last person in it, by moving to another {homegroup} of the {organisation}. It also closes when its leader leaves and nobody else is in it. You can move its members to other {homegroups} and change its leader.',
