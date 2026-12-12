@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
-import type { HomeGroupSummary } from '../../../api/types'
+import type { HomeGroupSummary, MemberRow } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
+import { PERSON_GROUP_REQUESTS } from '../../../portals/config'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
@@ -25,6 +27,7 @@ export default function Groups() {
   const person = usePerson()
   usePageTitle(t('admin.groups.title'))
   const [done, setDone] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<string | null>(null)
   const list = useQuery({
     queryKey: ['church-groups', person.church.id],
     queryFn: () => fetchHomeGroups(person.church.id),
@@ -40,19 +43,42 @@ export default function Groups() {
           </Alert>
         )}
         <QueryBoundary query={list}>
-          {(data) =>
-            data.items.length === 0 ? (
-              <p className="muted">{t('admin.groups.none')}</p>
-            ) : (
-              <ul className="plain-list">
-                {data.items.map((group) => (
-                  <li key={group.id}>
-                    <GroupRow group={group} onDone={setDone} />
-                  </li>
-                ))}
-              </ul>
+          {(data) => {
+            const group = data.items.find((g) => g.id === chosen)
+            return (
+              <div className="groups-split">
+                <div>
+                  {data.items.length === 0 ? (
+                    <p className="muted">{t('admin.groups.none')}</p>
+                  ) : (
+                    <ul className="group-list" aria-label={t('admin.groups.title')}>
+                      {data.items.map((g) => (
+                        <li key={g.id}>
+                          <button
+                            type="button"
+                            aria-pressed={g.id === chosen}
+                            onClick={() => setChosen(g.id)}
+                          >
+                            {g.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link className="group-add" to={PERSON_GROUP_REQUESTS}>
+                    {t('admin.groups.add')}
+                  </Link>
+                </div>
+                <div>
+                  {group ? (
+                    <GroupRow key={group.id} group={group} onDone={setDone} />
+                  ) : (
+                    data.items.length > 0 && <p className="muted">{t('admin.groups.pick')}</p>
+                  )}
+                </div>
+              </div>
             )
-          }
+          }}
         </QueryBoundary>
       </div>
     </div>
@@ -76,8 +102,12 @@ function GroupRow({
     scope: { group: group.id },
     leaveOut: (m) =>
       m.full_name === group.leader_name && ['verifier', 'admin', 'owner'].includes(m.status),
-    enabled: open,
   })
+  // Everyone in the group, the leader first.
+  const isLeader = (m: MemberRow) =>
+    m.full_name === group.leader_name && ['verifier', 'admin', 'owner'].includes(m.status)
+  const everyone = members.query.data?.items ?? []
+  const ordered = [...everyone.filter(isLeader), ...everyone.filter((m) => !isLeader(m))]
   const change = useMutation({
     mutationFn: () => replaceLeader(group.id, successor, formerValue),
     onSuccess: async (result) => {
@@ -100,7 +130,18 @@ function GroupRow({
   return (
     <div>
       <h2>{group.name}</h2>
-      <p>{t('admin.groups.leader', { name: group.leader_name })}</p>
+      <QueryBoundary query={members.query}>
+        {() => (
+          <ul className="member-list" aria-label={t('admin.groups.members', { group: group.name })}>
+            {ordered.map((m) => (
+              <li key={m.id} className={isLeader(m) ? 'member-leader' : undefined}>
+                <span>{m.full_name}</span>
+                {isLeader(m) && <span>{t('admin.groups.leaderLabel')}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </QueryBoundary>
       {!open ? (
         <button type="button" className="btn btn-quiet" onClick={() => setOpen(true)}>
           {t('admin.groups.replace', { group: group.name })}

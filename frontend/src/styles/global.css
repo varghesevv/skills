@@ -33,6 +33,7 @@
   --accent-ink: #ffffff;
   --accent-bg: #e0e7ff;
   --accent-bg-ink: #3730a3;
+  --leader-bg: #fdf0c8; /* pastel: the leader's row in a home group */
   --success: #065f46;
   --success-bg: #d1fae5;
   --danger: #b42318;
@@ -62,6 +63,7 @@
     --accent-ink: #0f0e2a;
     --accent-bg: #26254f;
     --accent-bg-ink: #c7d2fe;
+    --leader-bg: #3b3420;
     --success: #6ee7b7;
     --success-bg: #0f2a22;
     --danger: #fda29b;
@@ -90,6 +92,7 @@
   --accent-ink: #0f0e2a;
   --accent-bg: #26254f;
   --accent-bg-ink: #c7d2fe;
+  --leader-bg: #3b3420;
   --success: #6ee7b7;
   --success-bg: #0f2a22;
   --danger: #fda29b;
@@ -291,6 +294,65 @@ main:focus {
   border-radius: 999px;
 }
 /* The number of unread notifications, on the bell. */
+/* Home groups: the list of groups, and beside it the members of the one chosen. */
+.groups-split {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 40rem) {
+  .groups-split {
+    grid-template-columns: 1fr;
+  }
+}
+.group-list,
+.member-list {
+  margin-block-end: 1rem;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-list button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.group-list button:hover {
+  background: var(--bg);
+}
+.group-list button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent-bg-ink);
+  font-weight: 650;
+}
+.group-add {
+  display: inline-block;
+  margin-block-start: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 650;
+}
+.member-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.member-list li.member-leader {
+  background: var(--leader-bg);
+  font-weight: 650;
+}
+
 /* The page of a Leader, Admin or Owner tab: rows that open a screen in a panel. */
 .lead-panels {
   display: grid;
