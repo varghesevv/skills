@@ -317,8 +317,6 @@ class _Member extends ConsumerWidget {
           onTap: () => context.push(personSettings),
         ),
         const LeaveAccount(),
-        const SizedBox(height: 8),
-        Text(text('member.soon')),
       ],
     ),
   );

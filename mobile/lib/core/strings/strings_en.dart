@@ -145,7 +145,6 @@ const stringsEn = <String, String>{
   'status.revoked': 'No access',
   'member.welcome': 'Welcome, {name}',
   'member.yourStatus': 'Status: {status}',
-  'member.soon': 'The screens for your status are still being built.',
   'applicant.title': 'Your application',
   'applicant.lead':
       'The leader of your {homegroup} decides when you are admitted.',

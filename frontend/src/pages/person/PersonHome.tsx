@@ -71,7 +71,6 @@ function MemberHome() {
             </li>
           ))}
         </ul>
-        <p className="hint">{t('member.soon')}</p>
       </div>
       {person.status === 'searcher' && <Upgrade />}
     </div>

@@ -50,7 +50,6 @@ const en = {
   'member.yourStatus': 'Status: {status}',
   'member.church': '{Organisation}: {name}',
   'member.group': '{Homegroup}: {name}',
-  'member.soon': 'The screens for your status are still being built.',
   'applicant.title': 'Your application',
   'applicant.lead': 'The leader of your {homegroup} decides when you are admitted.',
   'applicant.church': '{Organisation}',
