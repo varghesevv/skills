@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
@@ -16,10 +16,10 @@ import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
-import { mapLink } from '../../shared/googleMap'
+import { mapLink, placeName } from '../../shared/googleMap'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../shared/ui'
-import { usePageTitle } from '../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
 
 /** Where a request needs other words than the shared ones. */
@@ -35,11 +35,16 @@ const WORDS: ErrorWords = {
  *  or the OWNER start one at once. Whoever leads a group now says who leads it from now on. */
 export default function GroupRequests() {
   const person = usePerson()
+  const embedded = useContext(EmbeddedContext)
   usePageTitle(t('groupRequests.title'))
   if (person.status === 'pending' || person.status === 'revoked') {
     return <Navigate to={PERSON_HOME} replace />
   }
   const decides = person.status === 'admin' || person.status === 'owner'
+  if (decides && embedded) {
+    // On the Admin page: just the people who ask to lead a new group, to approve or deny.
+    return <Requests decides />
+  }
   return (
     <div className="container">
       <div className="card">
@@ -194,11 +199,28 @@ function Requests({ decides }: { decides: boolean }) {
           )}
           {data.items.length === 0 ? (
             <p className="muted">{t('groupRequests.none')}</p>
+          ) : decides ? (
+            <table className="request-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('groupRequests.col.name')}</th>
+                  <th scope="col">{t('groupRequests.col.location')}</th>
+                  <th scope="col">
+                    <span className="sr-only">{t('groupRequests.col.decide')}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((request) => (
+                  <DecideRow key={request.id} request={request} onDone={setDone} />
+                ))}
+              </tbody>
+            </table>
           ) : (
             <ul className="plain-list">
               {data.items.map((request) => (
                 <li key={request.id}>
-                  <Row request={request} decides={decides} onDone={setDone} />
+                  <Row request={request} onDone={setDone} />
                 </li>
               ))}
             </ul>
@@ -210,22 +232,38 @@ function Requests({ decides }: { decides: boolean }) {
   )
 }
 
-function Row({
+function Row({ request }: { request: GroupRequest; onDone: (message: string) => void }) {
+  return (
+    <p>
+      <strong>{request.group_name}</strong>
+      {request.location && (
+        <>
+          {' · '}
+          <a href={mapLink(request.location)} target="_blank" rel="noreferrer noopener">
+            {t('groupRequests.where')}
+          </a>
+        </>
+      )}
+      {' · '}
+      {t(`groupRequests.state.${request.state}`)}
+      {' · '}
+      <time dateTime={request.created_at}>{formatDate(request.created_at)}</time>
+    </p>
+  )
+}
+
+/** One person who asks to lead a new group: their name, where it will meet, Approve and Deny. When
+ *  they lead a group now, someone must take it over first (docs/verification.md). */
+function DecideRow({
   request,
-  decides,
   onDone,
 }: {
   request: GroupRequest
-  decides: boolean
   onDone: (message: string) => void
 }) {
   const queryClient = useQueryClient()
   const [successor, setSuccessor] = useState('')
-  const open = request.state === 'open'
-  const candidates = useCandidates(
-    decides && open && request.requester_leads_a_group,
-    request.requester_group?.id,
-  )
+  const candidates = useCandidates(request.requester_leads_a_group, request.requester_group?.id)
   // Someone must take over the group the requester leaves, unless they are its only member.
   const others = (candidates.data ?? []).filter((m) => m.id !== request.requester.id)
   const needsChoice =
@@ -234,6 +272,7 @@ function Row({
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
     await queryClient.invalidateQueries({ queryKey: ['members'] })
+    await queryClient.invalidateQueries({ queryKey: ['church-groups'] })
   }
   const approve = useMutation({
     mutationFn: () => approveGroupRequest(request.id, successor || undefined),
@@ -242,93 +281,82 @@ function Row({
       onDone(t('groupRequests.approved', { name: result.group.name }))
     },
   })
-  const decline = useMutation({
+  const deny = useMutation({
     mutationFn: () => declineGroupRequest(request.id),
     onSuccess: async () => {
       await refresh()
-      onDone(t('groupRequests.declined'))
+      onDone(t('groupRequests.denied', { name: request.requester.name }))
     },
   })
-  const busy = approve.isPending || decline.isPending
-  const failure = approve.error ?? decline.error
+  const busy = approve.isPending || deny.isPending
+  const failure = approve.error ?? deny.error
+  const name = request.requester.name
   return (
-    <div>
-      <p>
-        <strong>{request.group_name}</strong>
-        {request.location && (
-          <>
-            {' · '}
+    <>
+      <tr>
+        <td>{name}</td>
+        <td>
+          {request.location ? (
             <a href={mapLink(request.location)} target="_blank" rel="noreferrer noopener">
-              {t('groupRequests.where')}
+              {placeName(request.location) ?? t('admin.groups.openMap')}
             </a>
-          </>
-        )}
-        {decides && (
-          <>
-            {' '}
-            · {t('groupRequests.by', { name: request.requester.name, group: request.group_name })}
-            {' · '}
-            {request.church.name}
-          </>
-        )}
-        {' · '}
-        {t(`groupRequests.state.${request.state}`)}
-        {' · '}
-        <time dateTime={request.created_at}>{formatDate(request.created_at)}</time>
-      </p>
-      {failure && (
-        <Alert kind="error" focus>
-          {errorMessage(failure, WORDS)}
-        </Alert>
-      )}
-      {decides && open && (
-        <div className="form-grid">
-          {request.requester_leads_a_group && (
-            <>
-              <p className="hint span-2">
-                {t('groupRequests.leads', { name: request.requester.name })}
-              </p>
-              {candidates.isError && (
-                <Alert kind="error">
-                  <p>{errorMessage(candidates.error)}</p>
-                  <button
-                    type="button"
-                    className="btn btn-quiet"
-                    onClick={() => void candidates.refetch()}
-                  >
-                    {t('common.retry')}
-                  </button>
-                </Alert>
-              )}
+          ) : (
+            '—'
+          )}
+        </td>
+        <td className="request-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy || (needsChoice && !successor)}
+            aria-label={t('groupRequests.approveName', { name })}
+            onClick={() => approve.mutate()}
+          >
+            {t('groupRequests.approveShort')}
+          </button>
+          <button
+            type="button"
+            className="btn btn-quiet"
+            disabled={busy}
+            aria-label={t('groupRequests.denyName', { name })}
+            onClick={() => deny.mutate()}
+          >
+            {t('groupRequests.deny')}
+          </button>
+        </td>
+      </tr>
+      {(request.requester_leads_a_group || failure) && (
+        <tr className="request-more">
+          <td colSpan={3}>
+            {failure && (
+              <Alert kind="error" focus>
+                {errorMessage(failure, WORDS)}
+              </Alert>
+            )}
+            {request.requester_leads_a_group && candidates.isError && (
+              <Alert kind="error">
+                <p>{errorMessage(candidates.error)}</p>
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => void candidates.refetch()}
+                >
+                  {t('common.retry')}
+                </button>
+              </Alert>
+            )}
+            {request.requester_leads_a_group && (
               <SelectField
-                label={t('groupRequests.successorOf', { name: request.requester.name })}
+                label={t('groupRequests.successorOf', { name })}
                 name={`successor-${request.id}`}
                 value={successor}
                 onChange={setSuccessor}
                 options={candidateOptions(others, candidates.isSuccess && others.length === 0)}
               />
-            </>
-          )}
-          <div className="form-actions span-2">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy || (needsChoice && !successor)}
-              onClick={() => approve.mutate()}
-            >
-              {t('groupRequests.approve', { group: request.group_name })}
-            </button>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              disabled={busy}
-              onClick={() => decline.mutate()}
-            >
-              {t('groupRequests.decline', { group: request.group_name })}
-            </button>
-          </div>
-        </div>
+            )}
+          </td>
+        </tr>
       )}
-    </div>
+    </>
   )
 }

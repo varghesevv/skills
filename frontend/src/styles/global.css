@@ -1715,3 +1715,23 @@ input[aria-invalid='true'] {
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   }
 }
+
+/* The people who ask to lead a new home group: name, location, Approve and Deny. */
+.request-table {
+  border-collapse: collapse;
+  width: auto;
+}
+.request-table th,
+.request-table td {
+  text-align: start;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.request-table .request-more td {
+  padding-top: 0;
+}
+.request-actions {
+  display: flex;
+  gap: 0.5rem;
+}

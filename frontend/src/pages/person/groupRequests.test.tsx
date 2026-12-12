@@ -116,8 +116,8 @@ describe('an ADMIN decides', () => {
       },
     })
     renderApp('/member/group-requests')
-    const row = (await screen.findByText(/Pia Provider asks to start Harbour/)).closest('li')!
-    await user.click(within(row).getByRole('button', { name: 'Approve Harbour' }))
+    const row = (await screen.findByRole('cell', { name: 'Pia Provider' })).closest('tr')!
+    await user.click(within(row).getByRole('button', { name: 'Approve Pia Provider' }))
     expect(await screen.findByText(/Harbour was started/)).toBeVisible()
     expect(api.calls.find((c) => c.key === 'POST /group-requests/r1/approve')?.body).toEqual({})
     await waitFor(() => expect(screen.queryByText(/Pia Provider asks/)).toBeNull())
@@ -130,8 +130,8 @@ describe('an ADMIN decides', () => {
       'POST /group-requests/r1/decline': () => json(204),
     })
     renderApp('/member/group-requests')
-    await user.click(await screen.findByRole('button', { name: 'Decline Harbour' }))
-    expect(await screen.findByText('The request was declined.')).toBeVisible()
+    await user.click(await screen.findByRole('button', { name: 'Deny Pia Provider' }))
+    expect(await screen.findByText('Pia Provider will not lead a new home group.')).toBeVisible()
     expect(api.count('POST /group-requests/r1/decline')).toBe(1)
   })
 
@@ -161,11 +161,11 @@ describe('an ADMIN decides', () => {
       'POST /group-requests/r1/approve': () => json(200, { group: { id: 'g2', name: 'Harbour' } }),
     })
     renderApp('/member/group-requests')
-    expect(await screen.findByText(/Pia Provider leads a .* now/)).toBeVisible()
+    expect(await screen.findByRole('combobox', { name: /Pia Provider/ })).toBeVisible()
     await screen.findByRole('option', { name: 'Sam Searcher · Riverside' })
     expect(screen.queryByRole('option', { name: /^Pia Provider/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
-    const approve = screen.getByRole('button', { name: 'Approve Harbour' })
+    const approve = screen.getByRole('button', { name: 'Approve Pia Provider' })
     expect(approve).toBeDisabled()
     await user.selectOptions(screen.getByLabelText(/Leads the .* of Pia Provider/), 'p7')
     await user.click(approve)
@@ -185,28 +185,24 @@ describe('an ADMIN decides', () => {
       'POST /group-requests/r1/approve': () => json(200, { group: { id: 'g2', name: 'Harbour' } }),
     })
     renderApp('/member/group-requests')
-    const approve = await screen.findByRole('button', { name: 'Approve Harbour' })
+    const approve = await screen.findByRole('button', { name: 'Approve Pia Provider' })
     await waitFor(() => expect(approve).toBeEnabled())
     await user.click(approve)
     await screen.findByText(/Harbour was started/)
     expect(api.calls.find((c) => c.key === 'POST /group-requests/r1/approve')?.body).toEqual({})
   })
 
-  it('names the church of each request to the OWNER', async () => {
+  it('lists each person who asks with where the group will meet, and Approve and Deny', async () => {
     signedInAs(undefined, {
       ...as('owner'),
-      [LIST]: () =>
-        json(200, {
-          items: [
-            REQUEST,
-            { ...REQUEST, id: 'r2', church: { id: 'church-2', name: 'Hope Church' } },
-          ],
-          total: 2,
-        }),
+      [LIST]: () => json(200, { items: [REQUEST], total: 1 }),
     })
     renderApp('/member/group-requests')
-    expect(await screen.findByText(/Grace Church/)).toBeVisible()
-    expect(screen.getByText(/Hope Church/)).toBeVisible()
+    const row = (await screen.findByRole('cell', { name: 'Pia Provider' })).closest('tr')!
+    expect(within(row).getByRole('link')).toHaveAttribute('href', expect.stringContaining('maps'))
+    expect(within(row).getByRole('button', { name: 'Approve Pia Provider' })).toBeVisible()
+    expect(within(row).getByRole('button', { name: 'Deny Pia Provider' })).toBeVisible()
+    expect(within(row).queryByText(/Grace Church|asks to start/)).toBeNull()
   })
 
   it('says so when the request was decided meanwhile, or the name is taken', async () => {
@@ -216,7 +212,7 @@ describe('an ADMIN decides', () => {
       'POST /group-requests/r1/approve': () => apiError(409, 'not_open'),
     })
     renderApp('/member/group-requests')
-    await user.click(await screen.findByRole('button', { name: 'Approve Harbour' }))
+    await user.click(await screen.findByRole('button', { name: 'Approve Pia Provider' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/decided already/)
   })
 
@@ -258,7 +254,7 @@ describe('more refusals and failures', () => {
         'POST /group-requests/r1/approve': () => apiError(409, code),
       })
       const { unmount } = renderApp('/member/group-requests')
-      await user.click(await screen.findByRole('button', { name: 'Approve Harbour' }))
+      await user.click(await screen.findByRole('button', { name: 'Approve Pia Provider' }))
       expect(await screen.findByRole('alert')).toHaveTextContent(words)
       unmount()
     }
@@ -367,7 +363,7 @@ describe('more refusals and failures', () => {
     })
     renderApp('/member/group-requests')
     const retry = await screen.findByRole('button', { name: 'Try again' })
-    expect(screen.getByRole('button', { name: 'Approve Harbour' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Approve Pia Provider' })).toBeDisabled()
     expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
     await user.click(retry)
     expect(await screen.findByRole('option', { name: 'Sam Searcher · Riverside' })).toBeVisible()
@@ -438,5 +434,22 @@ describe('notifications about group requests', () => {
     expect(screen.getByText(/Lena Leader declined your request/)).toBeVisible()
     expect(screen.getByText(/Lena Leader brought you back/)).toBeVisible()
     expect(screen.queryByText('Something happened')).toBeNull()
+  })
+})
+
+describe('the panel on the Admin page', () => {
+  it('is only the list of people who ask, with no form', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...as('admin'),
+      [LIST]: () => json(200, { items: [REQUEST], total: 1 }),
+    })
+    renderApp('/member/admin')
+    const row = await screen.findByRole('button', { name: 'Home group requests' })
+    await user.click(row)
+    const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
+    expect(await within(panel).findByRole('cell', { name: 'Pia Provider' })).toBeVisible()
+    expect(within(panel).queryByRole('textbox')).toBeNull()
+    expect(within(panel).queryByRole('heading')).toBeNull()
   })
 })
