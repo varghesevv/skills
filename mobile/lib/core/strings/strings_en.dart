@@ -451,7 +451,7 @@ const stringsEn = <String, String>{
   'admin.groups.lead': 'The open {homegroups} of your {organisation} and who leads each. Choose someone to lead a {homegroup} from now on.',
   'admin.groups.none': 'There is no open {homegroup}.',
   'admin.groups.leader': 'Leader: {name}',
-  'admin.groups.replace': 'Change the leader of {group}',
+  'admin.groups.replace': 'Change leader',
   'admin.groups.successor': 'New leader',
   'admin.groups.choose': 'Choose a member…',
   'admin.groups.former': 'The leader who steps down becomes',

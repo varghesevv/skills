@@ -547,7 +547,7 @@ const en = {
     'An {admin} cannot close a {homegroup}. Its leader closes it once they are the last person in it, by moving to another {homegroup} of the {organisation}. It also closes when its leader leaves and nobody else is in it. You can move its members to other {homegroups} and change its leader.',
   'admin.groups.members': 'Members of {group}',
   'admin.groups.leaderLabel': 'Leader',
-  'admin.groups.replace': 'Change the leader of {group}',
+  'admin.groups.replace': 'Change leader',
   'admin.groups.successor': 'New leader',
   'admin.groups.choose': 'Choose a member…',
   'admin.groups.former': 'The leader who steps down becomes',
