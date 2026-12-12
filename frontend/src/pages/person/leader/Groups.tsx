@@ -56,7 +56,7 @@ export default function Groups() {
                           <button
                             type="button"
                             aria-pressed={g.id === chosen}
-                            onClick={() => setChosen(g.id)}
+                            onClick={() => setChosen(g.id === chosen ? null : g.id)}
                           >
                             {g.name}
                           </button>

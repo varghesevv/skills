@@ -62,6 +62,9 @@ describe('who sees the groups', () => {
     const rows = within(list).getAllByRole('listitem')
     expect(rows.map((r) => r.textContent)).toEqual(['Lena LeaderLeader', 'Sam Searcher'])
     expect(rows[0]).toHaveClass('member-leader')
+    await user.click(riverside)
+    expect(riverside).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('list', { name: 'Members of Riverside' })).toBeNull()
   })
 
   it.each(['verifier', 'provider'])('sends a %s home, and shows no link', async (status) => {
