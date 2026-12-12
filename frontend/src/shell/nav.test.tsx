@@ -199,8 +199,8 @@ describe('the top bar', () => {
 
 describe('the tiles of the member home', () => {
   it.each([
-    ['searcher', ['Create home group']],
-    ['provider', ['Create home group']],
+    ['searcher', ['+ Create home group']],
+    ['provider', ['+ Create home group']],
   ] as const)('are only what the bars do not have, for a %s', async (status, first) => {
     as(status)
     renderApp('/member')

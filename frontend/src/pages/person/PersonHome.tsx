@@ -65,6 +65,7 @@ function MemberHome() {
           {tiles().map((tile) => (
             <li key={tile.to}>
               <Link className="card shortcut" to={tile.to}>
+                <span aria-hidden="true">+ </span>
                 {tile.label}
               </Link>
             </li>
