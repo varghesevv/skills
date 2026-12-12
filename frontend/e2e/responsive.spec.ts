@@ -179,12 +179,15 @@ test('the phone menu of an owner, open', async ({ page }, testInfo) => {
 })
 
 // On a tablet or desktop Leader is a tab: its page shows its screens as buttons.
-test('the Leader tab opens its page', async ({ page }, testInfo) => {
+test('the Leader tab opens its page, and a row opens its screen', async ({ page }, testInfo) => {
   test.skip(['phone-small-360x640', 'phone-390x844'].includes(testInfo.project.name), 'wider')
   await mockApi(page, 'owner')
   await page.goto('/member')
   await page.getByRole('link', { name: /^Leader/ }).click()
-  await expect(page.getByRole('main').getByRole('link', { name: 'Applicants' })).toBeVisible()
+  const row = page.getByRole('main').getByRole('button', { name: 'Applicants' })
+  await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.lead-panel-body:not([hidden])')).toBeVisible()
   expect(await horizontalOverflow(page), 'the page scrolls sideways').toBeLessThanOrEqual(0)
   await keepScreenshot(page, testInfo, 'leader tab page')
 })

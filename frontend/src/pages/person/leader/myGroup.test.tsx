@@ -173,9 +173,9 @@ describe('close my group', () => {
     second.unmount()
     signedInAs(undefined, lead())
     renderApp('/member/leader')
-    expect(await screen.findByRole('link', { name: /^My (?!ratings|account)/ })).toHaveAttribute(
-      'href',
-      '/member/group',
+    expect(await screen.findByRole('button', { name: 'My home group' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     )
   })
 

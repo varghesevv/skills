@@ -121,9 +121,9 @@ describe('asking to move', () => {
     unmount()
     signedInAs(undefined, lead())
     renderApp('/member/leader')
-    expect(await screen.findByRole('link', { name: 'Moves' })).toHaveAttribute(
-      'href',
-      '/member/moves',
+    expect(await screen.findByRole('button', { name: 'Moves' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     )
   })
 })

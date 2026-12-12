@@ -42,8 +42,8 @@ describe('who sees the screens of a leader', () => {
   it.each(['verifier', 'admin', 'owner'] as const)('shows the links to a %s', async (status) => {
     signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
     renderApp('/member/leader')
-    expect(await screen.findByRole('link', { name: 'Applicants' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Members' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Applicants' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Members' })).toBeVisible()
   })
 
   it.each(['pending', 'searcher', 'provider'] as const)(
@@ -55,7 +55,7 @@ describe('who sees the screens of a leader', () => {
       })
       renderApp('/member/applicants')
       await waitFor(() => expect(screen.queryByRole('heading', { name: 'Applicants' })).toBeNull())
-      expect(screen.queryByRole('link', { name: 'Applicants' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Applicants' })).toBeNull()
       expect(api.count(APPLICANTS)).toBe(0)
     },
   )

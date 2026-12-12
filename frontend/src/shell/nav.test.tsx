@@ -204,17 +204,33 @@ describe('the pages of the Leader, Admin and Owner tabs', () => {
     const { unmount } = renderApp('/member/admin')
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
     const main = within(screen.getByRole('main'))
-    expect(main.getByRole('link', { name: 'Home groups' })).toHaveAttribute(
-      'href',
-      '/member/groups',
+    expect(main.getByRole('button', { name: 'Home groups' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     )
-    expect(main.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/member/reports')
+    expect(main.getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page')
     unmount()
     as('owner')
     renderApp('/member/owner')
     expect(await screen.findByRole('heading', { level: 1, name: 'Owner' })).toBeVisible()
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Labels' })).toBeVisible()
+    expect(within(screen.getByRole('main')).getByRole('button', { name: 'Labels' })).toBeVisible()
+  })
+
+  it('open a screen in a panel under its row, and close it again', async () => {
+    const user = userEvent.setup()
+    as('verifier')
+    renderApp('/member/leader')
+    const row = await screen.findByRole('button', { name: 'Applicants' })
+    const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
+    expect(panel).not.toBeVisible()
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+    expect(await within(panel).findByRole('heading', { name: 'Applicants' })).toBeInTheDocument()
+    expect(document.title).toMatch(/^Leader/)
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-expanded', 'false')
+    expect(panel).toBeEmptyDOMElement()
   })
 
   it('are closed to a status below them', async () => {

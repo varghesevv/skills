@@ -32,7 +32,7 @@ describe('invitation links to my group', () => {
   it('shows the nav link to a leader of a group and not to one who does not lead theirs', async () => {
     signedInAs(undefined, base())
     const first = renderApp('/member/leader')
-    expect(await screen.findByRole('link', { name: /^Invite to my/ })).toBeVisible()
+    expect(await screen.findByRole('button', { name: /^Invite to my/ })).toBeVisible()
     first.unmount()
     signedInAs(undefined, {
       ...base(),
@@ -47,8 +47,8 @@ describe('invitation links to my group', () => {
         ),
     })
     renderApp('/member/leader')
-    await screen.findByRole('link', { name: /^Members/ })
-    expect(screen.queryByRole('link', { name: /^Invite to my/ })).toBeNull()
+    await screen.findByRole('button', { name: /^Members/ })
+    expect(screen.queryByRole('button', { name: /^Invite to my/ })).toBeNull()
   })
 
   it('makes a link, shows it once with the token only in the link, and copies it', async () => {

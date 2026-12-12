@@ -291,6 +291,69 @@ main:focus {
   border-radius: 999px;
 }
 /* The number of unread notifications, on the bell. */
+/* The page of a Leader, Admin or Owner tab: rows that open a screen in a panel. */
+.lead-panels {
+  display: grid;
+  gap: 0.75rem;
+}
+.card.lead-panel {
+  padding: 0;
+}
+.lead-panel-heading {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.lead-panel-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
+}
+.lead-panel-triangle {
+  flex: none;
+  transition: transform 150ms ease;
+}
+.lead-panel-toggle[aria-expanded='true'] .lead-panel-triangle {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lead-panel-triangle {
+    transition: none;
+  }
+}
+.lead-panel-body {
+  padding: 0 1.25rem 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+/* A screen shown in a panel keeps its content but not the page frame around it. */
+.lead-panel-body .container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+/* Its heading repeats the row's label, and its card sits in the panel's. */
+.lead-panel-body h1 {
+  display: none;
+}
+.lead-panel-body .card {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.lead-panel-body > :first-child {
+  margin-block-start: 1rem;
+}
+
 /* The person's status, after the button groups of the toolbar. */
 .toolbar-status {
   align-self: center;
