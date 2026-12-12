@@ -811,7 +811,6 @@ const en = {
   'labels.skill': 'Skills',
   'labels.language': 'Languages',
   'labels.timing': 'Timings',
-  'labels.nativity': 'Nativity',
   'labels.level': 'Level for {skill}',
   'labels.noLevel': 'No level',
   'labels.empty': 'No labels of this kind are available yet.',
@@ -974,7 +973,7 @@ const en = {
   'nav.adminLabels': 'Labels',
   'adminLabels.title': 'Labels',
   'adminLabels.lead':
-    'Skills, levels, languages, timings and nativity people can choose from. Labels are never deleted; deactivate one to stop it being chosen.',
+    'Skills, levels, languages and timings people can choose from. Labels are never deleted; deactivate one to stop it being chosen.',
   'adminLabels.kind': 'Kind of label',
   'adminLabels.skillLevel': 'Skill levels',
   'adminLabels.name': 'Name',

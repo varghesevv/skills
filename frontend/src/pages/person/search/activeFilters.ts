@@ -22,7 +22,7 @@ export function activeChips(
 ): FilterChip[] {
   const chips: FilterChip[] = []
   const drop =
-    (name: 'skills' | 'languages' | 'timings' | 'nativity', value: string) =>
+    (name: 'skills' | 'languages' | 'timings', value: string) =>
     (current: FilterValues): FilterValues => ({
       ...current,
       [name]: current[name].filter((item) => item !== value),
@@ -48,7 +48,6 @@ export function activeChips(
   for (const [name, list] of [
     ['languages', values.languages],
     ['timings', values.timings],
-    ['nativity', values.nativity],
   ] as const) {
     for (const item of list)
       chips.push({ key: `${name}:${item}`, label: item, without: drop(name, item) })

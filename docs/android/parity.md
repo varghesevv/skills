@@ -41,7 +41,7 @@ The per-church ADMIN and the VERIFIER use the app; only the OWNER is web only (d
 | Screen | Web counterpart | Slice | Status | Test file |
 |---|---|---|---|---|
 | Profile and rate | `ProfilePage.tsx` | S5.7 | done: the person's own profile at `/member/profile` for a PROVIDER or above, on `/freelancers/me` (D-41) | `test/features/freelancer/profile_test.dart`, `test/features/person/provider_pages_test.dart` |
-| Labels (skills with level, languages, timings, nativity) | `LabelsPage.tsx` | S5.7 | done at `/member/skills` | `test/features/freelancer/labels_test.dart`, `test/features/person/provider_pages_test.dart` |
+| Labels (skills with level, languages, timings) | `LabelsPage.tsx` | S5.7 | done at `/member/skills` | `test/features/freelancer/labels_test.dart`, `test/features/person/provider_pages_test.dart` |
 | Availability list with add, edit, delete | `AvailabilityPage.tsx` | S5.7 | done at `/member/availability` (month calendar is for larger screens, not built) | `test/features/freelancer/availability_test.dart`, `test/features/person/provider_pages_test.dart` |
 | Ratings received | `RatingsPage.tsx` | S5.7 | done at `/member/ratings`, with the person's own id | `test/features/freelancer/ratings_test.dart`, `test/features/person/provider_pages_test.dart` |
 | Who vouched for me | `/me/vouches` | S3.6 | done on the applicant home (no organisation vouches screen any more) | `test/features/person/vouching_test.dart` |
@@ -50,7 +50,7 @@ The per-church ADMIN and the VERIFIER use the app; only the OWNER is web only (d
 
 | Screen | Web counterpart | Slice | Status | Test file |
 |---|---|---|---|---|
-| Search with filters, name search, sort, chips, paging | `SearchPage.tsx` | S5.8 | done at `/member/search` for a SEARCHER or above: skills (any or all), level, languages, times, nativity, rate and currency, negotiable, minimum rating, dates, church and home group in a bottom sheet; name search; a chip per filter; sort; twelve at a time; results never carry a number | `test/features/search/search_test.dart`, `test/contract/api_contract_test.dart` |
+| Search with filters, name search, sort, chips, paging | `SearchPage.tsx` | S5.8 | done at `/member/search` for a SEARCHER or above: skills (any or all), level, languages, times, rate and currency, negotiable, minimum rating, dates, church and home group in a bottom sheet; name search; a chip per filter; sort; twelve at a time; results never carry a number | `test/features/search/search_test.dart`, `test/contract/api_contract_test.dart` |
 | Provider detail (labels, rate, ratings, church and home group, availability, my rating, rate form) | `FreelancerDetailPage.tsx` | S5.9 | done at `/member/providers/<id>` from a result: facts, labels, time off, the ratings, the caller's own rating to give or change (a score and a comment), and no rating form or Reveal on one's own page | `test/features/search/provider_page_test.dart`, `test/contract/api_contract_test.dart` |
 | Reveal: greyed placeholder, Reveal, `tel:` (number only in memory) | `RevealMobile.tsx`, FR-M-05 to FR-M-07 | S5.9 | done: asked for only when the button is pressed, kept in the page's state alone, the dialler opens with it; the limit is explained | `test/features/search/provider_page_test.dart` |
 | Ratings given (edit) | `GivenRatingsPage.tsx` | S5.10 | done at `/member/ratings-given` for a SEARCHER or above: ten at a time, each row opens the provider, where the rating is changed | `test/features/person/account_and_given_test.dart`, `test/contract/api_contract_test.dart` |

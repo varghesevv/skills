@@ -200,13 +200,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               (v) => setState(() => _filters = _filters.copyWith(timings: v)),
               'timing',
             ),
-            chips(
-              text('search.nativity'),
-              names('nativity'),
-              _filters.nativity,
-              (v) => setState(() => _filters = _filters.copyWith(nativity: v)),
-              'nativity',
-            ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('max-rate'),

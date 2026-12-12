@@ -1,4 +1,4 @@
-/// One label of the catalogue (`GET /labels`): a skill, language, timing, nativity or skill level.
+/// One label of the catalogue (`GET /labels`): a skill, language, timing or skill level.
 class Label {
   const Label({
     required this.id,
@@ -16,7 +16,7 @@ class Label {
 
   final String id;
   final String name;
-  final String type; // skill | language | timing | nativity | skill_level
+  final String type; // skill | language | timing | skill_level
   final bool isActive;
 }
 

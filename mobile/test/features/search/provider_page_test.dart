@@ -107,7 +107,6 @@ Map<String, Object?> _row() => {
   ],
   'languages': ['English'],
   'timings': <Object?>[],
-  'nativity': <Object?>[],
 };
 
 Future<TestApp> _open(

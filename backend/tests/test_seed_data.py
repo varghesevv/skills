@@ -10,7 +10,6 @@ EXPECTED_LABEL_COUNTS = {
     "skill": 5,
     "timing": 4,
     "language": 3,
-    "nativity": 5,
     "skill_level": 3,
 }
 

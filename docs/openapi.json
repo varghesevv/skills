@@ -2289,7 +2289,6 @@
               "skill",
               "language",
               "timing",
-              "nativity",
               "skill_level"
             ],
             "title": "Label Type",
@@ -3951,13 +3950,6 @@
             ],
             "title": "Nationality"
           },
-          "nativity": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Nativity",
-            "type": "array"
-          },
           "primary_language": {
             "anyOf": [
               {
@@ -4029,8 +4021,7 @@
           "rating_count",
           "skills",
           "languages",
-          "timings",
-          "nativity"
+          "timings"
         ],
         "title": "SearchResult",
         "type": "object"
@@ -7328,7 +7319,6 @@
                     "skill",
                     "language",
                     "timing",
-                    "nativity",
                     "skill_level"
                   ],
                   "type": "string"
@@ -9580,26 +9570,6 @@
                 }
               ],
               "title": "Timing"
-            }
-          },
-          {
-            "in": "query",
-            "name": "nativity",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "items": {
-                    "type": "string"
-                  },
-                  "maxItems": 20,
-                  "type": "array"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Nativity"
             }
           },
           {

@@ -20,7 +20,6 @@ final catalog = [
   label('s3', 'Plumbing', 'skill'),
   label('l1', 'Arabic', 'language'),
   label('l2', 'English', 'language'),
-  label('n1', 'Native', 'nativity'),
   label('v3', '80%', 'skill_level'),
   label('v1', 'basic', 'skill_level'),
   label('v2', '50%', 'skill_level'),
@@ -146,12 +145,7 @@ void main() {
       expect(isChecked(tester, 'Carpentry'), isFalse);
       expect(isChecked(tester, 'English'), isTrue);
       expect(find.text('Welding'), findsNothing); // switched off by an admin
-      await tester.scrollUntilVisible(
-        find.text('Nativity (0 selected)'),
-        100,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Nativity (0 selected)'), findsOneWidget);
+      expect(find.textContaining('Nativity'), findsNothing);
     });
 
     testWidgets('a kind without labels says so', (tester) async {
@@ -222,7 +216,6 @@ void main() {
         await check(tester, 'Carpentry');
         await check(tester, 'Arabic');
         await check(tester, 'English'); // remove English
-        await check(tester, 'Native');
         app.adapter.reply(
           'PUT',
           '/freelancers/me/labels',
@@ -236,7 +229,6 @@ void main() {
             {'label_id': 's1', 'level_label_id': null},
             {'label_id': 's3', 'level_label_id': 'v3'},
             {'label_id': 'l1', 'level_label_id': null},
-            {'label_id': 'n1', 'level_label_id': null},
           ],
         });
         expect(find.text('Saved.'), findsOneWidget);

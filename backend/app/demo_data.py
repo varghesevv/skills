@@ -1,7 +1,7 @@
 """Generates a believable, repeatable demo data set (all fake people), over the church model.
 
 Churches with an ADMIN each, home groups with a leader each, and people of every status:
-providers with skills, skill levels, timings, languages, nativity and planned unavailability;
+providers with skills, skill levels, timings, languages and planned unavailability;
 searchers who rate providers and reveal their numbers; applicants with vouches; and a few
 revoked people. Every person has a history (sign-up, admission by their leader, revocation), and
 dates are spread over the last 60 days. A short named cast comes first, so a demo has people to
@@ -44,10 +44,9 @@ DEMO_DATA_DOMAIN = "demo.example.com"
 
 # --- name pools (fictional combinations) ---------------------------------------------------
 
-# group -> (nativity label, nationality, primary language, first names, last names, extra languages)
+# group -> (nationality, primary language, first names, last names, extra languages)
 GROUPS: dict[str, dict[str, object]] = {
     "indian": {
-        "nativity": "Indian",
         "nationality": "Indian",
         "language": "Hindi",
         "first": ["Anita", "Rahul", "Priya", "Vikram", "Sunita", "Amit", "Neha", "Rohan", "Kavita"],
@@ -55,7 +54,6 @@ GROUPS: dict[str, dict[str, object]] = {
         "labels": ["Hindi", "English"],
     },
     "keralite": {
-        "nativity": "Keralite",
         "nationality": "Indian",
         "language": "Malayalam",
         "first": ["Joseph", "Anil", "Deepa", "Biju", "Sreeja", "Thomas", "Reshma", "Sajan"],
@@ -63,7 +61,6 @@ GROUPS: dict[str, dict[str, object]] = {
         "labels": ["English", "Tamil"],
     },
     "tamil": {
-        "nativity": "Indian",
         "nationality": "Indian",
         "language": "Tamil",
         "first": ["Karthik", "Lakshmi", "Murugan", "Divya", "Senthil", "Meena", "Arun", "Selvi"],
@@ -71,7 +68,6 @@ GROUPS: dict[str, dict[str, object]] = {
         "labels": ["Tamil", "English"],
     },
     "srilankan": {
-        "nativity": "Srilankan",
         "nationality": "Sri Lankan",
         "language": "Tamil",
         "first": ["Nimal", "Kumari", "Suresh", "Dilani", "Ruwan", "Shalini", "Chamara", "Thilini"],
@@ -79,7 +75,6 @@ GROUPS: dict[str, dict[str, object]] = {
         "labels": ["Tamil", "English"],
     },
     "bangla": {
-        "nativity": "Bangla",
         "nationality": "Bangladeshi",
         "language": "Bengali",
         "first": ["Rahim", "Fatima", "Kamal", "Nasrin", "Jamal", "Shirin", "Imran", "Rokeya"],
@@ -87,7 +82,6 @@ GROUPS: dict[str, dict[str, object]] = {
         "labels": ["Hindi", "English"],
     },
     "philippines": {
-        "nativity": "Philippines",
         "nationality": "Filipino",
         "language": "English",
         "first": ["Maria", "Jose", "Grace", "Mark", "Angelica", "Paolo", "Joy", "Ronald", "Liza"],
@@ -393,7 +387,7 @@ def generate(
             group_ids[index % len(group_ids)] if index < len(cast_roles) else rng.choice(group_ids)
         )
         church, group, leader = church_of[group_id], group_of[group_id], leaders[group_id]
-        # One origin per person: their name, nationality, languages, nativity and skills agree.
+        # One origin per person: their name, nationality, languages and skills agree.
         nat_key = rng.choices(list(GROUP_WEIGHTS), list(GROUP_WEIGHTS.values()))[0]
         if index < len(cast_roles):  # the named cast, in the first groups
             role = cast_roles[index]
@@ -480,9 +474,6 @@ def generate(
             label_rows.append(
                 PersonLabel(person_id=row.id, label_id=labels[("language", language)].id)
             )
-        label_rows.append(
-            PersonLabel(person_id=row.id, label_id=labels[("nativity", str(pool["nativity"]))].id)
-        )
         if rng.random() < 0.25:  # planned time off, never overlapping
             start = (now + timedelta(days=rng.randint(2, 20))).replace(
                 hour=0, minute=0, second=0, microsecond=0

@@ -91,7 +91,7 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 |---|---|
 | FR-P-01 | Maintain profile: full name, mobile number, WhatsApp availability (yes/no), nationality, primary language. |
 | FR-P-02 | Set hourly rate, currency (ISO 4217) and whether the rate is negotiable. |
-| FR-P-03 | Select labels: skills (each with a skill level), languages, timings, nativity. |
+| FR-P-03 | Select labels: skills (each with a skill level), languages, timings. |
 | FR-P-04 | Add, edit and delete unavailability periods (from < to). |
 | FR-P-05 | View own ratings and comments. |
 | FR-P-06 | View their home group, church and status, and who vouched for them. |
@@ -113,7 +113,7 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 
 | ID | Requirement |
 |---|---|
-| FR-S-01 | Filter by skill (any/all), skill level, language, timing, nativity. |
+| FR-S-01 | Filter by skill (any/all), skill level, language, timing. |
 | FR-S-02 | Filter by maximum rate, currency and negotiable only. |
 | FR-S-03 | Filter by availability on a given date range (excludes overlapping unavailability). |
 | FR-S-04 | Filter by church or home group, and by minimum average rating. |

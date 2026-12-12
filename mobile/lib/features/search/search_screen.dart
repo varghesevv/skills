@@ -232,12 +232,6 @@ class _Chips extends StatelessWidget {
           t,
           () => filters.copyWith(timings: [...filters.timings]..remove(t)),
         ),
-      for (final n in filters.nativity)
-        (
-          'nativity-$n',
-          n,
-          () => filters.copyWith(nativity: [...filters.nativity]..remove(n)),
-        ),
       if (filters.maxRate.isNotEmpty)
         (
           'rate',

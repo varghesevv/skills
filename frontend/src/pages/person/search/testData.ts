@@ -19,7 +19,6 @@ export function makeResult(overrides: Partial<SearchResult> = {}): SearchResult 
     skills: [{ name: 'plumbing', level: '80%' }],
     languages: ['English'],
     timings: ['weekends'],
-    nativity: [],
     ...overrides,
   }
 }

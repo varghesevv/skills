@@ -2950,7 +2950,7 @@ export interface components {
        * Label Type
        * @enum {string}
        */
-      label_type: 'skill' | 'language' | 'timing' | 'nativity' | 'skill_level'
+      label_type: 'skill' | 'language' | 'timing' | 'skill_level'
     }
     /** LabelOut */
     LabelOut: {
@@ -3611,8 +3611,6 @@ export interface components {
       languages: string[]
       /** Nationality */
       nationality: string | null
-      /** Nativity */
-      nativity: string[]
       /** Primary Language */
       primary_language: string | null
       /** Rate Currency */
@@ -5599,7 +5597,7 @@ export interface operations {
   list_labels_api_v1_labels_get: {
     parameters: {
       query?: {
-        type?: ('skill' | 'language' | 'timing' | 'nativity' | 'skill_level') | null
+        type?: ('skill' | 'language' | 'timing' | 'skill_level') | null
         include_inactive?: boolean
       }
       header?: never
@@ -6834,7 +6832,6 @@ export interface operations {
         skill_level?: string | null
         language?: string[] | null
         timing?: string[] | null
-        nativity?: string[] | null
         max_rate?: number | string | null
         currency?: string | null
         negotiable?: boolean

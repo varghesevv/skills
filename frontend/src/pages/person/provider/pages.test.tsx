@@ -168,7 +168,7 @@ describe('skills and labels page', () => {
       'GET /labels': () => json(200, [PLUMBING]),
     })
     renderApp('/member/skills')
-    expect((await screen.findAllByText('No labels of this kind are available yet.')).length).toBe(3)
+    expect((await screen.findAllByText('No labels of this kind are available yet.')).length).toBe(2)
   })
 })
 

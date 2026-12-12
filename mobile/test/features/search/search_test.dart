@@ -42,7 +42,6 @@ Map<String, Object?> _result(int n, {String id = ''}) => {
   ],
   'languages': ['English'],
   'timings': <Object?>[],
-  'nativity': <Object?>[],
 };
 
 Map<String, Object?> _page(

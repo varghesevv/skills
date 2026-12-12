@@ -361,7 +361,6 @@ class _Labels extends StatelessWidget {
             group(text('labels.skill'), 'skill'),
             group(text('labels.language'), 'language'),
             group(text('labels.timing'), 'timing'),
-            group(text('labels.nativity'), 'nativity'),
           ],
         ),
       ),

@@ -139,7 +139,7 @@ class RatingUpdate(BaseModel):
 
 class LabelCreate(BaseModel):
     label_name: Annotated[str, Field(min_length=1, max_length=100)]
-    label_type: Literal["skill", "language", "timing", "nativity", "skill_level"]
+    label_type: Literal["skill", "language", "timing", "skill_level"]
 
 
 class LabelUpdate(BaseModel):

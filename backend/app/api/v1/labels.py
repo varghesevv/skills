@@ -36,7 +36,7 @@ def list_labels(
     person: Annotated[Person, Depends(current_person("searcher"))],
     db: Session = Depends(get_session),
     label_type: Annotated[
-        Literal["skill", "language", "timing", "nativity", "skill_level"] | None,
+        Literal["skill", "language", "timing", "skill_level"] | None,
         Query(alias="type"),
     ] = None,
     include_inactive: bool = False,

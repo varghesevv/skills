@@ -226,12 +226,6 @@ export default function FilterForm({
         selected={values.timings}
         onChange={(next) => set('timings', next)}
       />
-      <CheckGroup
-        legend={t('labels.nativity')}
-        options={names('nativity')}
-        selected={values.nativity}
-        onChange={(next) => set('nativity', next)}
-      />
       <TextField
         label={t('search.maxRate')}
         name="max_rate"

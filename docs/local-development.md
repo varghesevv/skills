@@ -187,7 +187,7 @@ web-1     |   ➜  Local:   http://localhost:5173/
 
 This terminal now belongs to the application. Leave it open; press `Ctrl+C` to stop it. (To run it in the background instead, use `make up`, and `make logs` to watch.)
 
-On the first start the API also creates all database tables and the starting labels (skills, languages, timings, nativity, skill levels) by itself. You do not run any database command.
+On the first start the API also creates all database tables and the starting labels (skills, languages, timings, skill levels) by itself. You do not run any database command.
 
 ### 4.3 Check that it works
 
@@ -248,7 +248,7 @@ If an OWNER exists already (you set up Skills first, section 5.3 or 5.4), that O
 
 5.1 and 5.2 are alternatives: run one of them on a fresh database. To switch from one to the other, wipe the database first (`make reset-db`).
 
-This creates 3 churches with 3 home groups each and 200 people (providers with varied skills, skill levels, timings, languages and nativity; searchers; applicants with vouches; a few revoked people), plus ratings, number reveals and planned time off, and the named cast of 5.1. It writes a login list as a CSV file:
+This creates 3 churches with 3 home groups each and 200 people (providers with varied skills, skill levels, timings and languages; searchers; applicants with vouches; a few revoked people), plus ratings, number reveals and planned time off, and the named cast of 5.1. It writes a login list as a CSV file:
 
 ```bash
 docker compose exec -T \
@@ -492,7 +492,7 @@ Still stuck? Copy the error text (never the contents of `.env`), look in `docker
 | **Docker Compose** | The tool that starts all containers together from `docker-compose.yml`. |
 | **Migration** | A versioned script that changes the database structure (Alembic). |
 | **Seed** | Creating starting or demo data. |
-| **Label** | A choice such as a skill, language, timing, nativity or skill level that describes a provider. |
+| **Label** | A choice such as a skill, language, timing or skill level that describes a provider. |
 | **Vouch** | A member of a church saying "I know this person", for someone who has applied (an applicant, or a searcher who asks to become a provider). |
 | **Status** | What a person may do: applicant (pending), searcher, provider, group leader (verifier), church admin or owner. Applicants and members are admitted, revoked or reinstated by their group leader; leaders are appointed by their church admin, and church admins by the owner ([verification rules](verification.md)). The status is read from the database on every request. |
 | **Token** | The proof of login the site sends with every request. The API is stateless: no server-side sessions. |

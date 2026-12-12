@@ -873,7 +873,7 @@ void main() {
               .toSet();
       expect(
         kinds,
-        containsAll(['skill', 'language', 'timing', 'nativity', 'skill_level']),
+        containsAll(['skill', 'language', 'timing', 'skill_level']),
       );
     });
   });
@@ -925,7 +925,6 @@ void main() {
           'skill_level',
           'language',
           'timing',
-          'nativity',
           'max_rate',
           'currency',
           'negotiable',

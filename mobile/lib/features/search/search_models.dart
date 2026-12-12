@@ -19,7 +19,6 @@ class SearchFilters {
     this.skillLevel = '',
     this.languages = const [],
     this.timings = const [],
-    this.nativity = const [],
     this.maxRate = '',
     this.currency = '',
     this.negotiable = false,
@@ -37,7 +36,6 @@ class SearchFilters {
   final String skillLevel;
   final List<String> languages;
   final List<String> timings;
-  final List<String> nativity;
   final String maxRate;
   final String currency;
   final bool negotiable;
@@ -55,7 +53,6 @@ class SearchFilters {
     String? skillLevel,
     List<String>? languages,
     List<String>? timings,
-    List<String>? nativity,
     String? maxRate,
     String? currency,
     bool? negotiable,
@@ -72,7 +69,6 @@ class SearchFilters {
     skillLevel: skillLevel ?? this.skillLevel,
     languages: languages ?? this.languages,
     timings: timings ?? this.timings,
-    nativity: nativity ?? this.nativity,
     maxRate: maxRate ?? this.maxRate,
     currency: currency ?? this.currency,
     negotiable: negotiable ?? this.negotiable,
@@ -95,7 +91,6 @@ class SearchFilters {
       skills.length +
       languages.length +
       timings.length +
-      nativity.length +
       [
         skillLevel,
         maxRate,
@@ -114,7 +109,6 @@ class SearchFilters {
     if (skillLevel.isNotEmpty) 'skill_level': skillLevel,
     if (languages.isNotEmpty) 'language': languages,
     if (timings.isNotEmpty) 'timing': timings,
-    if (nativity.isNotEmpty) 'nativity': nativity,
     if (maxRate.trim().isNotEmpty) 'max_rate': maxRate.trim(),
     if (currency.trim().isNotEmpty) 'currency': currency.trim().toUpperCase(),
     if (negotiable) 'negotiable': 'true',

@@ -144,7 +144,7 @@ id, viewer_id FK people, person_id FK people, screen text, viewed_at. One row ea
 |---|---|---|
 | id | uuid PK | |
 | label_name | text NOT NULL | |
-| label_type | text NOT NULL | CHECK in (skill, language, timing, nativity, skill_level) |
+| label_type | text NOT NULL | CHECK in (skill, language, timing, skill_level) (nativity was removed in migration 0026) |
 | is_active | boolean NOT NULL default true | |
 | | | UNIQUE (label_type, label_name) |
 
@@ -224,7 +224,6 @@ The service layer decides who may do what (the permission module of S2.2); the c
 | skill | plumbing, electrical, networking, patientcare, assistance |
 | timing | 06-12, 08-06, 20-24, 24h (meaning of 08-06: Q2) |
 | language | English, Hindi, Tamil |
-| nativity | Indian, Srilankan, Keralite, Bangla, Philippines |
 | skill_level | basic, 50%, 80% |
 
 Seeding is done by a migration so every environment has the same base labels. The report schedules are seeded in the same way (timezone Asia/Dubai); the set follows the redefined reports of S5.3. The first church, home group and OWNER are not seeded: the operator command `create-owner` (S2.4) creates them.

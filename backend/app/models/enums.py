@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-LABEL_TYPES = ("skill", "language", "timing", "nativity", "skill_level")
+LABEL_TYPES = ("skill", "language", "timing", "skill_level")
 CHAT_SIDES = ("starter", "provider")
 PUSH_PLATFORMS = ("android",)
 PUSH_STATES = ("pending", "sent", "cancelled")

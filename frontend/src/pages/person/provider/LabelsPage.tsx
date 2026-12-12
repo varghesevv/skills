@@ -17,7 +17,6 @@ const GROUPS: readonly { type: GroupType; title: StringKey }[] = [
   { type: 'skill', title: 'labels.skill' },
   { type: 'language', title: 'labels.language' },
   { type: 'timing', title: 'labels.timing' },
-  { type: 'nativity', title: 'labels.nativity' },
 ]
 
 /** Levels such as "basic", "50%", "80%": words first, then by number. */

@@ -16,7 +16,6 @@ const TYPES: { type: LabelType; title: StringKey }[] = [
   { type: 'skill_level', title: 'adminLabels.skillLevel' },
   { type: 'language', title: 'labels.language' },
   { type: 'timing', title: 'labels.timing' },
-  { type: 'nativity', title: 'labels.nativity' },
 ]
 
 function LabelRow({ item }: { item: LabelOut }) {

@@ -35,7 +35,6 @@ const LABELS = [
   ['lg1', 'English', 'language'],
   ['lg2', 'Arabic', 'language'],
   ['tm1', 'weekends', 'timing'],
-  ['nt1', 'Indian', 'nativity'],
 ].map(([id, label_name, label_type]) => ({ id, label_name, label_type, is_active: true }))
 
 const PROFILE = {
@@ -73,7 +72,6 @@ const RESULTS = Array.from({ length: 6 }, (_, index) => ({
   ],
   languages: ['English', 'Arabic'],
   timings: ['weekends'],
-  nativity: [],
 }))
 
 const REPORTS = [

@@ -820,7 +820,7 @@ REPORTS: list[ReportDef] = [
     ReportDef(
         "providers_by_label",
         "RP-03",
-        "Providers by skill, language, nativity and timing",
+        "Providers by skill, language and timing",
         "How many providers have each label.",
         providers_by_label,
         admin_scoped=True,

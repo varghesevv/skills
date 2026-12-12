@@ -9,12 +9,12 @@ import {
   renderApp,
   signedInAs,
 } from '../../../testUtils'
-import { ALL_LABELS, label } from '../provider/testData'
+import { ALL_LABELS } from '../provider/testData'
 import { PERSON_ID, makePerson, makeResult, page } from './testData'
 
 const ui = () => userEvent.setup({ delay: null })
 const ME_ID = '99999999-9999-9999-9999-999999999999'
-const LABELS = [...ALL_LABELS, label('nt1', 'Indian', 'nativity')]
+const LABELS = ALL_LABELS
 const DEFAULT_SEARCH = 'GET /search/freelancers?page=1&page_size=12'
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
