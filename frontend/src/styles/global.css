@@ -291,6 +291,18 @@ main:focus {
   border-radius: 999px;
 }
 /* The number of unread notifications, on the bell. */
+/* The person's status, after the button groups of the toolbar. */
+.toolbar-status {
+  align-self: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.site-menu .toolbar-status {
+  padding: 0.5rem 0;
+}
+
 /* The number of things waiting in a leader's menu, at the top left corner of its button. */
 .navgroup > button {
   position: relative;

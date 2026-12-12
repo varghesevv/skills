@@ -262,6 +262,12 @@ export default function PersonLayout() {
       {t('app.name')}
     </Link>
   )
+  // Who the person is, after the button groups (on a phone, at the top of the Menu panel).
+  const status = (
+    <p className="toolbar-status">
+      {t('member.yourStatus', { status: t(`status.${person.status}`) })}
+    </p>
+  )
   const sections = sectionsOf(groups).map((section) => (
     <div key={section.id} className={`toolbar-section toolbar-section--${section.id}`}>
       <span className="toolbar-label">{section.label}</span>
@@ -280,6 +286,7 @@ export default function PersonLayout() {
           <header className="toolbar toolbar--single">
             {brand}
             {sections}
+            {status}
             {personal}
           </header>
         </div>
@@ -312,13 +319,19 @@ export default function PersonLayout() {
                   {t('nav.menu.open')}
                 </button>
                 <div id="site-menu" className="site-menu" data-open={menuOpen}>
+                  {status}
                   {groups.map(renderGroup)}
                   {accountMenu}
                 </div>
               </>
             )}
           </header>
-          {toolbar && <div className="toolbar">{sections}</div>}
+          {toolbar && (
+            <div className="toolbar">
+              {sections}
+              {status}
+            </div>
+          )}
         </div>
       )}
       <main id="main" className="public-main" tabIndex={-1}>

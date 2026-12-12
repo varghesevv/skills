@@ -56,7 +56,6 @@ function MemberHome() {
           </Alert>
         )}
         <h1>{t('member.welcome', { name: person.full_name })}</h1>
-        <p>{t('member.yourStatus', { status: t(`status.${person.status}`) })}</p>
         <p>
           {t('member.church', { name: person.church.name })}
           {person.home_group ? `, ${t('member.group', { name: person.home_group.name })}` : ''}
@@ -65,7 +64,7 @@ function MemberHome() {
           {tiles().map((tile) => (
             <li key={tile.to}>
               <Link className="card shortcut" to={tile.to}>
-                <span aria-hidden="true">+ </span>
+                <span aria-hidden="true">+{'\u00a0'}</span>
                 {tile.label}
               </Link>
             </li>
