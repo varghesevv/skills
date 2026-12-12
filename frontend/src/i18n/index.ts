@@ -530,6 +530,8 @@ const en = {
   'admin.groups.none': 'There is no open {homegroup}.',
   'admin.groups.leader': 'Leader: {name}',
   'admin.groups.add': 'Add +',
+  'admin.groups.place': 'Location:',
+  'admin.groups.noPlace': 'not set yet',
   'admin.groups.location': 'Where {group} meets',
   'admin.groups.locationTitle': 'Location',
   'admin.groups.map': 'Map of {group}',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { mapEmbedUrl, mapLink, mapQuery } from './googleMap'
+import { mapEmbedUrl, mapLink, mapQuery, placeName } from './googleMap'
 
 describe('the small Google map of a group', () => {
   it('looks up an address as it is written', () => {
@@ -22,5 +22,14 @@ describe('the small Google map of a group', () => {
     expect(mapLink('https://evil.example/maps')).toBe(
       'https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fevil.example%2Fmaps',
     )
+  })
+  it('names the place when it can', () => {
+    expect(placeName('https://www.google.com/maps/place/Deira,+Dubai/@25.27,55.30,14z')).toBe(
+      'Deira, Dubai',
+    )
+    expect(placeName('https://www.google.com/maps/@25.27,55.30,14z')).toBeNull()
+    expect(placeName('https://www.google.com/maps/place/Deira,+Dubai/data=x')).toBe('Deira, Dubai')
+    expect(placeName('Al Rigga Road, Deira')).toBe('Al Rigga Road, Deira')
+    expect(placeName('https://maps.app.goo.gl/abc123')).toBeNull()
   })
 })

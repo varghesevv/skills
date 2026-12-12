@@ -364,7 +364,8 @@ describe('where a group meets', () => {
       'src',
       'https://maps.google.com/maps?q=Al%20Rigga%20Road%2C%20Deira&z=15&output=embed',
     )
-    expect(screen.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute(
+    const place = screen.getByText('Location:').closest('p') as HTMLElement
+    expect(within(place).getByRole('link', { name: 'Al Rigga Road, Deira' })).toHaveAttribute(
       'href',
       'https://www.google.com/maps/search/?api=1&query=Al%20Rigga%20Road%2C%20Deira',
     )

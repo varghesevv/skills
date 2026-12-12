@@ -15,7 +15,7 @@ import { t } from '../../../i18n'
 import { PERSON_GROUP_REQUESTS } from '../../../portals/config'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
-import { mapEmbedUrl, mapLink } from '../../../shared/googleMap'
+import { mapEmbedUrl, mapLink, placeName } from '../../../shared/googleMap'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
@@ -155,6 +155,7 @@ function GroupRow({
           </svg>
         </button>
       </div>
+      <GroupPlace group={group} />
       <div id={noteId} className="group-note" hidden={!showNote}>
         <h3>{t('admin.groups.noteTitle')}</h3>
         <p>{t('admin.groups.note')}</p>
@@ -264,12 +265,6 @@ function LocationPanel({ group }: { group: HomeGroupSummary }) {
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
-                <p className="group-location-text">
-                  {data.location}{' '}
-                  <a href={mapLink(data.location)} target="_blank" rel="noreferrer noopener">
-                    {t('admin.groups.openMap')}
-                  </a>
-                </p>
               </>
             ) : (
               <p className="muted">{t('admin.groups.noLocation')}</p>
@@ -326,5 +321,27 @@ function LocationPanel({ group }: { group: HomeGroupSummary }) {
         )}
       </QueryBoundary>
     </section>
+  )
+}
+
+/** "Location: Deira" under the group's name, linking to Google Maps. */
+function GroupPlace({ group }: { group: HomeGroupSummary }) {
+  const where = useQuery({
+    queryKey: ['group-location', group.id],
+    queryFn: () => fetchGroupLocation(group.id),
+  })
+  const location = where.data?.location
+  if (!where.isSuccess) return null
+  return (
+    <p className="group-place">
+      {t('admin.groups.place')}{' '}
+      {location ? (
+        <a href={mapLink(location)} target="_blank" rel="noreferrer noopener">
+          {placeName(location) ?? t('admin.groups.openMap')}
+        </a>
+      ) : (
+        <span className="muted">{t('admin.groups.noPlace')}</span>
+      )}
+    </p>
   )
 }

@@ -37,3 +37,20 @@ export function mapLink(location: string): string {
     return text
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery(text))}`
 }
+
+/** A short name for the location: the place out of a Maps link, or the text typed. Coordinates
+ *  and short links say nothing to a reader, so they give null and the caller shows a link. */
+export function placeName(location: string): string | null {
+  const text = location.trim()
+  let url: URL
+  try {
+    url = new URL(text)
+  } catch {
+    return text
+  }
+  const place = url.pathname.match(/\/place\/([^/]+)/)
+  if (place) return decodeURIComponent(place[1].replace(/\+/g, ' '))
+  const asked = url.searchParams.get('q') ?? url.searchParams.get('query')
+  if (asked && !/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(asked)) return asked
+  return null
+}
