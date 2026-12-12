@@ -212,7 +212,6 @@ const en = {
   'leader.nav.members': 'Members',
   'leader.nav.revoked': 'Revoked',
   'leader.nav.moves': 'Moves',
-  'leader.nav.group': 'My {homegroup}',
   'leader.nav.flagged': 'To re-check',
   'invitations.nav': 'Invite to my {homegroup}',
   'invitations.title': 'Invite to my {homegroup}',

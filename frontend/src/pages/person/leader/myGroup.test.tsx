@@ -174,9 +174,12 @@ describe('close my group', () => {
     second.unmount()
     signedInAs(undefined, lead())
     renderApp('/member/leader')
-    expect(await screen.findByRole('button', { name: 'My home group' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
+    expect(await screen.findByRole('button', { name: 'Members' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'My home group' })).toBeNull()
+    // The house and the group's name in the toolbar open the page instead.
+    expect(screen.getByRole('link', { name: 'My home group Riverside' })).toHaveAttribute(
+      'href',
+      '/member/group',
     )
   })
 

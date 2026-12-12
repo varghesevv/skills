@@ -9,7 +9,6 @@ import {
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
   LEADER_FLAGGED,
-  LEADER_GROUP,
   LEADER_INVITATIONS,
   LEADER_MEMBERS,
   LEADER_REVOKED,
@@ -92,7 +91,6 @@ export function navFor(person: PersonMe): NavGroup[] {
     const church: NavLinkItem[] = [
       link(LEADER_APPLICANTS, 'leader.nav.applicants'),
       link(LEADER_MEMBERS, 'leader.nav.members'),
-      link(LEADER_GROUP, 'leader.nav.group'),
     ]
     if (leadsOwnGroup(person)) church.push(link(LEADER_INVITATIONS, 'invitations.nav'))
     church.push(

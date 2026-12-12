@@ -7,6 +7,7 @@ import { useAuth, usePerson } from '../auth/AuthContext'
 import { t } from '../i18n'
 import { NOTIFICATIONS_KEY, NOTIFICATIONS_POLL_MS } from '../pages/person/Notifications'
 import {
+  LEADER_GROUP,
   PERSON_ACCOUNT,
   PERSON_LEAVE,
   PERSON_DOWNLOADS,
@@ -292,25 +293,47 @@ export default function PersonLayout() {
       {person.home_group && (
         <>
           {' · '}
-          <span className="toolbar-group">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 20 20"
-              role="img"
-              aria-label={t('member.yourGroupIcon')}
-            >
-              <path
-                d="M3 9.5 10 3.5l7 6M5 8v8.5h3.75v-4.5h2.5v4.5H15V8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {person.home_group.name}
-          </span>
+          {atLeast(person, 'verifier') ? (
+            <Link className="toolbar-group" to={LEADER_GROUP}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                role="img"
+                aria-label={t('member.yourGroupIcon')}
+              >
+                <path
+                  d="M3 9.5 10 3.5l7 6M5 8v8.5h3.75v-4.5h2.5v4.5H15V8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {person.home_group.name}
+            </Link>
+          ) : (
+            <span className="toolbar-group">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                role="img"
+                aria-label={t('member.yourGroupIcon')}
+              >
+                <path
+                  d="M3 9.5 10 3.5l7 6M5 8v8.5h3.75v-4.5h2.5v4.5H15V8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {person.home_group.name}
+            </span>
+          )}
         </>
       )}
     </p>

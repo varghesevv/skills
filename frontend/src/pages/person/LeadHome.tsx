@@ -8,7 +8,6 @@ import {
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
   LEADER_FLAGGED,
-  LEADER_GROUP,
   LEADER_INVITATIONS,
   LEADER_MEMBERS,
   LEADER_REVOKED,
@@ -28,7 +27,6 @@ import Flagged from './leader/Flagged'
 import GroupInvitations from './leader/GroupInvitations'
 import Groups from './leader/Groups'
 import Members from './leader/Members'
-import MyGroup from './leader/MyGroup'
 import Revoked from './leader/Revoked'
 import Moves from './Moves'
 import AdminHandoverPage from './owner/AdminHandover'
@@ -45,7 +43,6 @@ const SCREENS: Record<string, ComponentType> = {
   [LEADER_MEMBERS]: Members,
   [LEADER_FLAGGED]: Flagged,
   [LEADER_REVOKED]: Revoked,
-  [LEADER_GROUP]: MyGroup,
   [LEADER_INVITATIONS]: GroupInvitations,
   [PERSON_MOVES]: Moves,
   [ADMIN_GROUPS]: Groups,

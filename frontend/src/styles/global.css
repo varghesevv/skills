@@ -1760,4 +1760,9 @@ input[aria-invalid='true'] {
   align-items: center;
   gap: 0.3rem;
   vertical-align: -0.15em;
+  color: inherit;
+}
+a.toolbar-group {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
