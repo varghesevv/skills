@@ -663,7 +663,7 @@ const en = {
   'nav.logOut': 'Log out',
   'nav.home': 'Home',
 
-  'landing.title': 'Find skilled {freelancers}, or offer your skills',
+  'landing.title': 'Find skilled people, or provide your skills',
   'landing.lead':
     '{Freelancers} show their skills and {workhosts} find the right person. The leader of your {homegroup} admits you, and members vouch for the people they know.',
   'landing.toDashboard': 'Go to your dashboard',
