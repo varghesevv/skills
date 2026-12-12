@@ -17,8 +17,9 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		# The built app loads everything from its own origin. style-src allows inline style
 		# attributes (React sets some); scripts are never inline. frame-src lets a home group's small
-		# Google map show (an embed with no key; docs/verification.md, "Home group leaders").
-		Content-Security-Policy "default-src 'self'; frame-src https://maps.google.com https://www.google.com; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# Google map show (an embed with no key); img-src and connect-src let the map of every group
+		# load OpenStreetMap tiles and look addresses up (docs/verification.md, "Home group leaders").
+		Content-Security-Policy "default-src 'self'; frame-src https://maps.google.com https://www.google.com; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
 	}
 
