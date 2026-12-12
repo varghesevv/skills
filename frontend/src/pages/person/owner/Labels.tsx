@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useContext, useState } from 'react'
 
 import { createLabel, listAllLabels, updateLabel } from '../../../api/labels'
 import type { LabelOut, LabelType } from '../../../api/types'
 import { t, type StringKey } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
 import { Alert, Badge, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 import { labelNameSchema, validate } from '../../../shared/validation'
 
 const LABELS_KEY = ['member', 'labels'] as const
@@ -161,13 +161,15 @@ function AddLabel({ type }: { type: LabelType }) {
 
 export default function AdminLabelsPage() {
   usePageTitle(t('adminLabels.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const [type, setType] = useState<LabelType>('skill')
   const query = useQuery({ queryKey: LABELS_KEY, queryFn: listAllLabels })
 
   return (
     <>
       <h1>{t('adminLabels.title')}</h1>
-      <p className="lead">{t('adminLabels.lead')}</p>
+      {!embedded && <p className="lead">{t('adminLabels.lead')}</p>}
       <SelectField
         label={t('adminLabels.kind')}
         name="label_type"

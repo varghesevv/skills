@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 
 import {
   cancelChurchInvitation,
@@ -19,7 +19,7 @@ import { formatDate } from '../../../shared/dates'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, successorOptions, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 
 /** The address an invited ADMIN opens. The token is the last part and travels only there. */
 export function inviteUrl(token: string): string {
@@ -42,11 +42,13 @@ const WORDS: ErrorWords = {
  *  of a church other than their own. */
 export default function Churches() {
   usePageTitle(t('owner.churches.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   return (
     <div className="container">
       <div className="card">
         <h1>{t('owner.churches.title')}</h1>
-        <p className="lead">{t('owner.churches.lead')}</p>
+        {!embedded && <p className="lead">{t('owner.churches.lead')}</p>}
         <InviteForm />
       </div>
       <div className="card">

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 
 import { acceptAdminHandover, declineAdminHandover, fetchAdminHandovers } from '../../../api/person'
 import type { AdminHandover } from '../../../api/types'
@@ -8,7 +8,7 @@ import { Confirm, useReturnFocus } from '../../../shared/Confirm'
 import { formatDateTime } from '../../../shared/dates'
 import { errorMessage } from '../../../shared/errors'
 import { Alert, QueryBoundary } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 import { ADMIN_HANDOVER_WORDS, RequestSummary } from './AdminHandover'
 
 const KEY = ['admin-handover', 'open'] as const
@@ -17,13 +17,15 @@ const KEY = ['admin-handover', 'open'] as const
  *  step) or decline (nothing changes). */
 export default function AdminHandoversPage() {
   usePageTitle(t('adminHandovers.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const list = useQuery({ queryKey: KEY, queryFn: fetchAdminHandovers })
   const [notice, setNotice] = useState<string | null>(null)
   return (
     <div className="container">
       <div className="card">
         <h1>{t('adminHandovers.title')}</h1>
-        <p className="lead">{t('adminHandovers.lead')}</p>
+        {!embedded && <p className="lead">{t('adminHandovers.lead')}</p>}
         {notice && (
           <Alert kind="success" focus>
             {notice}

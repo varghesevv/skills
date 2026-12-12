@@ -1,5 +1,6 @@
 import { useId, useState, type ComponentType } from 'react'
 
+import type { PersonMe } from '../../api/types'
 import { usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import {
@@ -58,9 +59,15 @@ const SCREENS: Record<string, ComponentType> = {
 }
 
 /** A sentence that explains a screen, shown on hovering (or focusing) the info icon by its name. */
-const INFO: Record<string, () => string> = {
+const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_GROUPS]: () => t('admin.groups.note'),
   [PERSON_GROUP_REQUESTS]: () => t('groupRequests.panelLead'),
+  [OWNER_VIEWS]: () => t('views.lead'),
+  [OWNER_LABELS]: () => t('adminLabels.lead'),
+  [OWNER_CHURCHES]: () => t('owner.churches.lead'),
+  [OWNER_ADMIN_HANDOVERS]: () => t('adminHandovers.lead'),
+  [OWNER_HANDOVER]: (person) =>
+    person.status === 'owner' ? t('handover.leadOwner') : t('handover.leadAdmin'),
 }
 
 /** The page of a Leader, Admin or Owner tab: each of its screens is a row with a triangle that
@@ -87,8 +94,9 @@ export default function LeadHome({ id }: { id: NavGroup['id'] }) {
 function Panel({ item }: { item: NavLinkItem }) {
   const [open, setOpen] = useState(false)
   const id = useId()
+  const person = usePerson()
   const Screen = SCREENS[item.to]
-  const info = INFO[item.to]?.()
+  const info = INFO[item.to]?.(person)
   return (
     <section className="card lead-panel">
       <h2 className="lead-panel-heading">
