@@ -288,6 +288,7 @@ class _AskForm extends ConsumerStatefulWidget {
 
 class _AskFormState extends ConsumerState<_AskForm> {
   final _name = TextEditingController();
+  final _location = TextEditingController();
   String _successor = '';
   bool _needsSuccessor = false;
   bool _busy = false;
@@ -297,6 +298,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
   @override
   void dispose() {
     _name.dispose();
+    _location.dispose();
     super.dispose();
   }
 
@@ -313,10 +315,12 @@ class _AskFormState extends ConsumerState<_AskForm> {
           .read(groupRepositoryProvider)
           .ask(
             _name.text.trim(),
+            location: _location.text.trim(),
             successorId: _leads && _successor.isNotEmpty ? _successor : null,
           );
       if (!mounted) return;
       _name.clear();
+      _location.clear();
       setState(() {
         _successor = '';
         _generation++;
@@ -343,6 +347,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
     final group = widget.person.homeGroup;
     final ready =
         _name.text.trim().length >= 2 &&
+        _location.text.trim().isNotEmpty &&
         (!_leads || !_needsSuccessor || _successor.isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,6 +358,18 @@ class _AskFormState extends ConsumerState<_AskForm> {
           controller: _name,
           maxLength: 200,
           decoration: InputDecoration(labelText: text('groupRequests.name')),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          key: const Key('group-location'),
+          controller: _location,
+          maxLength: 500,
+          keyboardType: TextInputType.url,
+          decoration: InputDecoration(
+            labelText: text('groupRequests.location'),
+            helperText: text('groupRequests.locationHint'),
+            helperMaxLines: 4,
+          ),
           onChanged: (_) => setState(() {}),
         ),
         if (_leads && group != null)

@@ -110,6 +110,8 @@ class GroupRequest(UUIDPrimaryKeyMixin, Base):
     requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
     group_name: Mapped[str] = mapped_column(String(200))
+    # Where the group will meet, a Google Maps link or address; it becomes the group's location.
+    location: Mapped[str | None] = mapped_column(String(500))
     state: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
     decided_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     decided_at: Mapped[datetime | None] = mapped_column()

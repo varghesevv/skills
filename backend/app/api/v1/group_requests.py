@@ -34,7 +34,9 @@ def ask(
     """Ask to start a home group. An ADMIN or the OWNER start it at once, and the answer holds
     the group; if they lead a group now, `successor_id` names who leads it from now on (or it
     closes when they are its only member: `409 successor_required` otherwise)."""
-    request, group = group_requests.request_group(db, member, body.group_name, body.successor_id)
+    request, group = group_requests.request_group(
+        db, member, body.group_name, body.successor_id, body.location
+    )
     return GroupRequestCreated(
         request=group_requests.view(db, request), group=_group(group) if group else None
     )

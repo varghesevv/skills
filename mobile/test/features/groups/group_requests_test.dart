@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
 
+const map = 'https://www.google.com/maps/place/Harbour/@25.26,55.29,15z';
+
 const _noNotes = {'items': [], 'total': 0, 'unread_count': 0};
 
 Map<String, Object?> _page(List<Object?> items, [int? total]) => {
@@ -89,6 +91,7 @@ void main() {
     ) async {
       final app = await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), ' Harbour ');
+      await tester.enterText(find.byKey(const Key('group-location')), map);
       await tester.pumpAndSettle();
       app.adapter
         ..setReply(
@@ -106,7 +109,7 @@ void main() {
       final post = app.adapter.seen.firstWhere(
         (r) => r.method == 'POST' && r.path == '/group-requests',
       );
-      expect(post.body, {'group_name': 'Harbour'});
+      expect(post.body, {'group_name': 'Harbour', 'location': map});
       expect(find.text('Harbour'), findsOneWidget);
       expect(find.byKey(const Key('approve-r1')), findsNothing);
     });
@@ -116,6 +119,7 @@ void main() {
     ) async {
       await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), 'H');
+      await tester.enterText(find.byKey(const Key('group-location')), map);
       await tester.pumpAndSettle();
       expect(
         tester.widget<FilledButton>(find.byKey(const Key('ask'))).onPressed,
@@ -136,6 +140,7 @@ void main() {
           FakeReply(c.$2, _refusal(c.$1)),
         );
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
+        await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.pumpAndSettle();
         await tapKey(tester, 'ask');
         expect(find.textContaining(c.$3), findsOneWidget);
@@ -474,6 +479,7 @@ void main() {
         );
         expect(members.query['home_group_id'], 'group-1');
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
+        await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.pumpAndSettle();
         final ask = find.byKey(const Key('ask'));
         await tester.ensureVisible(ask);
@@ -487,7 +493,11 @@ void main() {
         final post = app.adapter.seen.firstWhere(
           (r) => r.path == '/group-requests' && r.method == 'POST',
         );
-        expect(post.body, {'group_name': 'Harbour', 'successor_id': 'm7'});
+        expect(post.body, {
+          'group_name': 'Harbour',
+          'location': map,
+          'successor_id': 'm7',
+        });
         expect(app.adapter.count('GET', '/me'), greaterThan(1));
       },
     );
@@ -510,12 +520,13 @@ void main() {
         expect(find.byKey(const Key('own-successor')), findsNothing);
         expect(app.adapter.count('GET', '/verifier/members'), 0);
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
+        await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.pumpAndSettle();
         await tapKey(tester, 'ask');
         final post = app.adapter.seen.firstWhere(
           (r) => r.path == '/group-requests' && r.method == 'POST',
         );
-        expect(post.body, {'group_name': 'Harbour'});
+        expect(post.body, {'group_name': 'Harbour', 'location': map});
       },
     );
   });

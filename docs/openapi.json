@@ -1841,6 +1841,12 @@
             "title": "Group Name",
             "type": "string"
           },
+          "location": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
           "successor_id": {
             "anyOf": [
               {
@@ -1855,7 +1861,8 @@
           }
         },
         "required": [
-          "group_name"
+          "group_name",
+          "location"
         ],
         "title": "GroupRequestCreate",
         "type": "object"
@@ -1924,6 +1931,17 @@
             "title": "Id",
             "type": "string"
           },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
           "requester": {
             "$ref": "#/components/schemas/IdName"
           },
@@ -1954,6 +1972,7 @@
         "required": [
           "id",
           "group_name",
+          "location",
           "church",
           "requester",
           "state",

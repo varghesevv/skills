@@ -116,7 +116,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 ## Home group leaders
 
 1. **A leader leads only the group they belong to.** A leader is anyone of VERIFIER status or higher, and each person leads at most one group: their own.
-2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name. When the ADMIN approves, in one step:
+2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name and where it will meet (a Google Maps link), which becomes the group's location. When the ADMIN approves, in one step:
    - the group is created, and the member moves into it as its leader. They become a VERIFIER, unless they already hold a higher status;
    - if they led their old group, the ADMIN names a successor from that group's members, as in [Succession](#succession), or the old group closes if they were its only member.
 
@@ -314,6 +314,7 @@ interface GroupRequest {         // a member asking to start a home group
   requesterId: Id;               // SEARCHER or above, in the church
   churchId: Id;
   groupName: string;
+  location: string;              // where it will meet (a Google Maps link); becomes the group's location
   approvedById: Id | null;       // the ADMIN (or OWNER); on approval the group is created with the requester as leader
 }
 
@@ -442,7 +443,7 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can log in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
-| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` approved: group created, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
+| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name and location) approved: group created with that location, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
 | Set group location | Group leader, ADMIN, OWNER | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
 | Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |
 | Join | Anyone | Choose church, group, then searcher or provider (`requestedStatus`); creates PENDING person; notifies the group's leader |

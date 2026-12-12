@@ -523,6 +523,8 @@ const stringsEn = <String, String>{
   'groupRequests.lead': 'Ask to start a new {homegroup} in your {organisation}. The {admin} of your {organisation} decides, and you lead it if they agree.',
   'groupRequests.leadOwn': 'You can start a new {homegroup} at once. If you lead one now, choose who leads it from now on.',
   'groupRequests.name': 'Name of the {homegroup}',
+  'groupRequests.location': 'Google Maps link',
+  'groupRequests.locationHint': 'Where the {homegroup} will meet. Copy the link from Google Maps (Share, then Copy link). Only its members, its leader and the {admin} see it.',
   'groupRequests.successor': 'Leads your current {homegroup} from now on',
   'groupRequests.choose': 'Choose a member…',
   'groupRequests.successorOf': 'Leads the {homegroup} of {name} from now on',

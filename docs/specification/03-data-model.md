@@ -122,7 +122,7 @@ UNIQUE (applicant_id, voucher_id). A vouch is *live* when it is not withdrawn an
 Tokens are long random values; only the hash is stored (length, lifetime and limits: decision D-16).
 
 ### group_requests
-id, requester_id FK people, church_id FK, group_name varchar(200), state text CHECK in (open, approved, declined), decided_by_id FK people null, decided_at null, created_at. At most one open request per requester (partial unique index).
+id, requester_id FK people, church_id FK, group_name varchar(200), location varchar(500) null (where the group will meet, required for new requests and copied to the group on approval; migration 0025), state text CHECK in (open, approved, declined), decided_by_id FK people null, decided_at null, created_at. At most one open request per requester (partial unique index).
 
 ### admin_invitations
 id, email text, church_name varchar(200), invited_by_id FK people (the OWNER), token_hash UNIQUE, expires_at, accepted_at null, created_at. The church is created when the invitation is accepted, so it never exists without an ADMIN. On acceptance the email is cleared.

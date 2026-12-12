@@ -16,6 +16,7 @@ import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
+import { mapLink } from '../../shared/googleMap'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
@@ -79,15 +80,18 @@ function AskForm({ decides }: { decides: boolean }) {
   const { setPerson } = useAuth()
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
+  const [location, setLocation] = useState('')
   const [successor, setSuccessor] = useState('')
   const [done, setDone] = useState<string | null>(null)
   // The group they lead: an ADMIN or the OWNER may belong to a group someone else leads.
   const leads = decides && leadsOwnGroup(person)
   const candidates = useCandidates(leads, person.home_group?.id)
   const ask = useMutation({
-    mutationFn: () => askForGroup(name.trim(), leads && successor ? successor : undefined),
+    mutationFn: () =>
+      askForGroup(name.trim(), location.trim(), leads && successor ? successor : undefined),
     onSuccess: async (result) => {
       setName('')
+      setLocation('')
       setSuccessor('')
       await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
       await queryClient.invalidateQueries({ queryKey: ['members'] })
@@ -113,7 +117,7 @@ function AskForm({ decides }: { decides: boolean }) {
       onSubmit={(event) => {
         event.preventDefault()
         setDone(null)
-        if (name.trim().length >= 2) ask.mutate()
+        if (name.trim().length >= 2 && location.trim()) ask.mutate()
       }}
     >
       {done && (
@@ -132,6 +136,14 @@ function AskForm({ decides }: { decides: boolean }) {
         value={name}
         onChange={setName}
         maxLength={200}
+      />
+      <TextField
+        label={t('groupRequests.location')}
+        name="location"
+        value={location}
+        onChange={setLocation}
+        maxLength={500}
+        hint={t('groupRequests.locationHint')}
       />
       {leads && candidates.isError && (
         <Alert kind="error">
@@ -243,6 +255,14 @@ function Row({
     <div>
       <p>
         <strong>{request.group_name}</strong>
+        {request.location && (
+          <>
+            {' · '}
+            <a href={mapLink(request.location)} target="_blank" rel="noreferrer noopener">
+              {t('groupRequests.where')}
+            </a>
+          </>
+        )}
         {decides && (
           <>
             {' '}

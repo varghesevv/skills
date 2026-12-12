@@ -30,14 +30,22 @@ class GroupRepository {
 
   /// An ADMIN or the OWNER start the group at once. Throws `ApiException` (`group_name_taken`,
   /// `request_open`, `successor_required`, `not_admitted`).
-  Future<GroupAsked> ask(String name, {String? successorId}) async =>
-      parseResponse(
-        await _api.post(
-          '/group-requests',
-          body: {'group_name': name, 'successor_id': ?successorId},
-        ),
-        GroupAsked.fromJson,
-      );
+  /// `location` is where the group will meet: a Google Maps link.
+  Future<GroupAsked> ask(
+    String name, {
+    required String location,
+    String? successorId,
+  }) async => parseResponse(
+    await _api.post(
+      '/group-requests',
+      body: {
+        'group_name': name,
+        'location': location,
+        'successor_id': ?successorId,
+      },
+    ),
+    GroupAsked.fromJson,
+  );
 
   /// Throws `ApiException` (`not_open`, `successor_required`, `successor_not_member`,
   /// `requester_unavailable`, `group_name_taken`).

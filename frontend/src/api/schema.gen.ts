@@ -2771,6 +2771,8 @@ export interface components {
     GroupRequestCreate: {
       /** Group Name */
       group_name: string
+      /** Location */
+      location: string
       /** Successor Id */
       successor_id?: string | null
     }
@@ -2804,6 +2806,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Location */
+      location: string | null
       requester: components['schemas']['IdName']
       requester_group?: components['schemas']['IdName'] | null
       /** Requester Leads A Group */

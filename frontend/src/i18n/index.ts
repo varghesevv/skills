@@ -265,6 +265,10 @@ const en = {
   'groupRequests.leadOwn':
     'You can start a new {homegroup} at once. If you lead one now, choose who leads it from now on.',
   'groupRequests.name': 'Name of the {homegroup}',
+  'groupRequests.location': 'Google Maps link',
+  'groupRequests.locationHint':
+    'Where the {homegroup} will meet. Copy the link from Google Maps (Share, then Copy link). Only its members, its leader and the {admin} see it.',
+  'groupRequests.where': 'Where it meets',
   'groupRequests.successor': 'Leads your current {homegroup} from now on',
   'groupRequests.successorNone': 'Nobody (it closes if you are alone in it)',
   'groupRequests.choose': 'Choose a member…',

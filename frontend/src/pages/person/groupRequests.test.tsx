@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import { apiError, json, makePerson, renderApp, signedInAs } from '../../testUtils'
 
+const MAP = 'https://www.google.com/maps/place/Harbour/@25.26,55.29,15z'
+
 const LIST = 'GET /group-requests?limit=50&offset=0'
 const OWN_MEMBERS = 'GET /verifier/members?limit=50&offset=0&home_group_id=group-1'
 const GROUP_MEMBERS = 'GET /verifier/members?limit=50&offset=0&home_group_id=g1'
@@ -13,6 +15,7 @@ const quiet = { [NOTES]: () => json(200, { items: [], total: 0, unread_count: 0 
 const REQUEST = {
   id: 'r1',
   group_name: 'Harbour',
+  location: MAP,
   church: { id: 'church-1', name: 'Grace Church' },
   requester: { id: 'p9', name: 'Pia Provider' },
   state: 'open',
@@ -41,10 +44,12 @@ describe('a member asks for a home group', () => {
     renderApp('/member/group-requests')
     await screen.findByText('No requests.')
     await user.type(screen.getByLabelText(/^Name of the/), ' Harbour ')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(await screen.findByText(/Your request was sent/)).toBeVisible()
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
       group_name: 'Harbour',
+      location: MAP,
     })
     expect(await screen.findByText('Harbour')).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Approve/ })).toBeNull()
@@ -55,6 +60,7 @@ describe('a member asks for a home group', () => {
     signedInAs(undefined, { ...as('provider'), [LIST]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'H')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
   })
 
@@ -70,6 +76,7 @@ describe('a member asks for a home group', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(words)
   })
@@ -231,6 +238,7 @@ describe('an ADMIN decides', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     await user.click(screen.getByRole('button', { name: 'Create it' }))
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(api.count('GET /me')).toBeGreaterThan(1)
@@ -293,6 +301,7 @@ describe('more refusals and failures', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     await screen.findByRole('option', { name: /Sam Searcher/ })
     expect(screen.queryByRole('option', { name: /Nadia Applicant/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
@@ -303,6 +312,7 @@ describe('more refusals and failures', () => {
     await screen.findByText(/Harbour was started/)
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
       group_name: 'Harbour',
+      location: MAP,
       successor_id: 'p7',
     })
   })
@@ -321,12 +331,14 @@ describe('more refusals and failures', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     expect(screen.queryByLabelText(/Leads your current/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Create it' }))
     await screen.findByText(/Harbour was started/)
     expect(api.count('GET /verifier/members?limit=50&offset=0&home_group_id=group-1')).toBe(0)
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
       group_name: 'Harbour',
+      location: MAP,
     })
   })
 
@@ -382,6 +394,7 @@ describe('more refusals and failures', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
     await user.click(screen.getByRole('button', { name: 'Create it' }))
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(screen.queryByRole('alert')).toBeNull()

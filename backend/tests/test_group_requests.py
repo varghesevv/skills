@@ -27,8 +27,13 @@ def world(session: Session) -> World:
     return World(session)
 
 
+MAP = "https://www.google.com/maps/place/Hilltop/@25.27,55.31,15z"
+
+
 def ask(client: TestClient, who: Member, name: str = "Hilltop") -> Any:
-    return client.post(URL, headers=headers_of(client, who), json={"group_name": name})
+    return client.post(
+        URL, headers=headers_of(client, who), json={"group_name": name, "location": MAP}
+    )
 
 
 def decide(client: TestClient, who: Member, request_id: str, action: str) -> Any:
@@ -89,7 +94,7 @@ def test_only_admitted_people_ask(client: TestClient, world: World, status: str)
     response = ask(client, add_member(world, status, **extra))
     assert response.status_code == 403
     assert response.json()["error"]["code"] in ("not_admitted", "account_revoked")
-    assert client.post(URL, json={"group_name": "Hilltop"}).status_code == 401
+    assert client.post(URL, json={"group_name": "Hilltop", "location": MAP}).status_code == 401
 
 
 def test_one_open_request_at_a_time_and_a_name_that_is_free(
@@ -156,7 +161,7 @@ def test_an_owner_who_leads_a_group_with_members_names_a_successor(
     done = client.post(
         URL,
         headers=headers_of(client, owner),
-        json={"group_name": "Lakeside", "successor_id": str(member.person.id)},
+        json={"group_name": "Lakeside", "location": MAP, "successor_id": str(member.person.id)},
     )
     assert done.status_code == 201
     session.refresh(world.group)
@@ -440,3 +445,32 @@ def test_a_member_is_not_said_to_lead_because_their_leader_also_asks(
     assert by_name[leader.person.full_name]["requester_leads_a_group"] is True
     for row in listed:
         assert row["requester_group"] == {"id": str(group.id), "name": "Quicker"}
+
+
+def test_a_request_gives_where_the_group_will_meet_and_the_group_gets_it(
+    client: TestClient, session: Session, world: World
+) -> None:
+    member = add_member(world, "provider")
+    missing = client.post(URL, headers=headers_of(client, member), json={"group_name": "Hilltop"})
+    assert missing.status_code == 422
+    blank = client.post(
+        URL, headers=headers_of(client, member), json={"group_name": "Hilltop", "location": "  "}
+    )
+    assert blank.status_code == 422
+    asked = ask(client, member)
+    assert asked.json()["request"]["location"] == MAP
+    owner = owner_member(world)
+    approved = decide(client, owner, asked.json()["request"]["id"], "approve")
+    assert approved.status_code == 200, approved.text
+    group = session.scalars(select(HomeGroup).where(HomeGroup.name == "Hilltop")).one()
+    assert group.location == MAP
+
+
+def test_an_admin_who_starts_a_group_at_once_gives_it_its_location(
+    client: TestClient, session: Session, world: World
+) -> None:
+    admin = church_admin(world)
+    response = ask(client, admin, "Riverside")
+    assert response.status_code == 201, response.text
+    group = session.scalars(select(HomeGroup).where(HomeGroup.name == "Riverside")).one()
+    assert group.location == MAP

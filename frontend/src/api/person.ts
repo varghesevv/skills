@@ -227,10 +227,14 @@ export function fetchGroupRequests(page: number) {
 }
 
 /** An ADMIN or the OWNER start the group at once; for anyone else this is a request. */
-export function askForGroup(groupName: string, successorId?: string) {
+export function askForGroup(groupName: string, location: string, successorId?: string) {
   return request<GroupRequestCreated>('/group-requests', {
     method: 'POST',
-    body: { group_name: groupName, ...(successorId ? { successor_id: successorId } : {}) },
+    body: {
+      group_name: groupName,
+      location,
+      ...(successorId ? { successor_id: successorId } : {}),
+    },
   })
 }
 

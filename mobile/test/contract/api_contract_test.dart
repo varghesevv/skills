@@ -562,7 +562,11 @@ void main() {
         'GroupRequestCreated',
       );
       expect(properties('GroupRequestCreated'), {'request', 'group'});
-      expect(properties('GroupRequestCreate'), {'group_name', 'successor_id'});
+      expect(properties('GroupRequestCreate'), {
+        'group_name',
+        'location',
+        'successor_id',
+      });
       expect(properties('GroupRequestApprove'), {'successor_id'});
       expect(
         responseSchema('POST', '/group-requests/{request_id}/approve', '200'),
