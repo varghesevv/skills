@@ -1,7 +1,7 @@
 """Where a home group meets (docs/verification.md, "Home group leaders", step 3).
 
-Its members (SEARCHER or above), its leader, the church's ADMIN and the OWNER see it; the leader,
-the ADMIN and the OWNER change it. Anyone else is told the group does not exist.
+Its members (SEARCHER or above), its leader, the church's ADMIN and the OWNER see it; only its
+leader changes it. Anyone else is told the group does not exist.
 """
 
 import uuid
@@ -21,18 +21,20 @@ def _open_group(db: Session, group_id: uuid.UUID) -> HomeGroup:
 
 
 def can_edit(person: Person, group: HomeGroup) -> bool:
-    return (
-        person.status == "owner"
-        or (person.status == "admin" and person.church_id == group.church_id)
-        or group.leader_id == person.id
-    )
+    """Only the group's leader: where it meets is theirs to say."""
+    return group.leader_id == person.id
 
 
 def can_see(person: Person, group: HomeGroup) -> bool:
-    return can_edit(person, group) or (
-        person.home_group_id == group.id
-        and person.status != "revoked"
-        and STATUS_RANK[person.status] >= STATUS_RANK["searcher"]
+    return (
+        can_edit(person, group)
+        or person.status == "owner"
+        or (person.status == "admin" and person.church_id == group.church_id)
+        or (
+            person.home_group_id == group.id
+            and person.status != "revoked"
+            and STATUS_RANK[person.status] >= STATUS_RANK["searcher"]
+        )
     )
 
 

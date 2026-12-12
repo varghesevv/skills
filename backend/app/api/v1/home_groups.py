@@ -93,7 +93,8 @@ def change_location(
     member: Member,
     db: Annotated[Session, Depends(get_session)],
 ) -> GroupLocation:
-    """Set or clear where a home group meets. The group's leader, the ADMIN of its church or the
-    OWNER; a member who may only see it gets `403 status_not_allowed`, anyone else `404`."""
+    """Set or clear where a home group meets. Only the group's leader; someone who may only see
+    it (a member, the ADMIN of its church, the OWNER) gets `403 status_not_allowed`, anyone else
+    `404`."""
     group = group_location.set_location(db, member, group_id, body.location)
     return GroupLocation(location=group.location, can_edit=True)

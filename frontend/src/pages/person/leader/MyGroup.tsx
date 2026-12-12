@@ -13,6 +13,7 @@ import { Alert, SelectField } from '../../../shared/ui'
 import { PERSON_HOME } from '../../../portals/config'
 import { leadsOwnGroup } from '../leads'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { LocationPanel } from './GroupLocation'
 
 /** Where closing a group needs other words than the shared ones. */
 const WORDS: ErrorWords = {
@@ -74,6 +75,7 @@ export default function MyGroup() {
         {group && leadsOwnGroup(person) && (
           <>
             <p className="lead">{t('myGroup.lead', { group: name })}</p>
+            <LocationPanel group={group} />
             {close.error && (
               <Alert kind="error" focus>
                 {errorMessage(close.error, WORDS)}

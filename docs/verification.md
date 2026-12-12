@@ -121,7 +121,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
    - if they led their old group, the ADMIN names a successor from that group's members, as in [Succession](#succession), or the old group closes if they were its only member.
 
    An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. This means groups grow from the bottom up, and the ADMIN only has to approve them.
-3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. The group's leader, the church's ADMIN and the OWNER can set or change it. Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not.
+3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not.
 4. **Growing a group.** A leader can share an invitation link to their group. People who join through it become PENDING in that group, and are admitted in the usual way.
 5. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
 
@@ -444,7 +444,7 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
 | Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name and location) approved: group created with that location, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
-| Set group location | Group leader, ADMIN, OWNER | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
+| Set group location | Group leader only | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
 | Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |
 | Join | Anyone | Choose church, group, then searcher or provider (`requestedStatus`); creates PENDING person; notifies the group's leader |
 | Change choice | PENDING applicant | Moves to another church or group, or changes `requestedStatus`; vouches kept; notifies new leader |

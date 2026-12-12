@@ -27,6 +27,7 @@ const lead = (
   ...quiet,
   'GET /me': () => json(200, me()),
   [GROUPS]: TWO,
+  'GET /home-groups/group-1/location': () => json(200, { location: null, can_edit: true }),
 })
 const CLOSED = {
   closed_group: { id: 'group-1', name: 'Riverside' },
@@ -196,5 +197,31 @@ describe('close my group', () => {
     renderApp('/member/group')
     expect(await screen.findByText(/do not lead it/)).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Close / })).toBeNull()
+  })
+})
+
+describe('where my group meets', () => {
+  it('lets the leader set it and shows its small map', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'PUT /home-groups/group-1/location': () =>
+        json(200, { location: 'Al Rigga Road, Deira', can_edit: true }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByText('No location yet.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set the location' }))
+    await user.type(
+      screen.getByLabelText(/Address, place or Google Maps link/),
+      'Al Rigga Road, Deira',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByTitle('Map of Riverside')).toHaveAttribute(
+      'src',
+      'https://maps.google.com/maps?q=Al%20Rigga%20Road%2C%20Deira&z=15&output=embed',
+    )
+    expect(api.calls.find((c) => c.key === 'PUT /home-groups/group-1/location')?.body).toEqual({
+      location: 'Al Rigga Road, Deira',
+    })
   })
 })

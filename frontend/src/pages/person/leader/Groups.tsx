@@ -2,22 +2,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import {
-  fetchGroupLocation,
-  fetchHomeGroups,
-  replaceLeader,
-  saveGroupLocation,
-  type FormerLeaderStatus,
-} from '../../../api/person'
+import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
 import type { HomeGroupSummary, MemberRow } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { PERSON_GROUP_REQUESTS } from '../../../portals/config'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
-import { mapEmbedUrl, mapLink, placeName } from '../../../shared/googleMap'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { GroupPlace, LocationPanel } from './GroupLocation'
 
 /** Where a change of leader needs other words than the shared ones. */
 const WORDS: ErrorWords = {
@@ -230,118 +224,5 @@ function GroupRow({
         </form>
       )}
     </section>
-  )
-}
-
-/** Where the group meets, as a small Google map, and a way to change it for those who may. */
-function LocationPanel({ group }: { group: HomeGroupSummary }) {
-  const queryClient = useQueryClient()
-  const key = ['group-location', group.id]
-  const where = useQuery({ queryKey: key, queryFn: () => fetchGroupLocation(group.id) })
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
-  const save = useMutation({
-    mutationFn: () => saveGroupLocation(group.id, draft),
-    onSuccess: (result) => {
-      queryClient.setQueryData(key, result)
-      setEditing(false)
-    },
-  })
-  return (
-    <section
-      className="group-location"
-      aria-label={t('admin.groups.location', { group: group.name })}
-    >
-      <h3>{t('admin.groups.locationTitle')}</h3>
-      <QueryBoundary query={where}>
-        {(data) => (
-          <>
-            {data.location ? (
-              <>
-                <iframe
-                  className="group-map"
-                  title={t('admin.groups.map', { group: group.name })}
-                  src={mapEmbedUrl(data.location)}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </>
-            ) : (
-              <p className="muted">{t('admin.groups.noLocation')}</p>
-            )}
-            {data.can_edit &&
-              (editing ? (
-                <form
-                  className="form-grid group-location-form"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    save.mutate()
-                  }}
-                >
-                  {save.error && (
-                    <Alert kind="error" focus>
-                      {errorMessage(save.error)}
-                    </Alert>
-                  )}
-                  <label className="field span-2">
-                    <span className="field-label">{t('admin.groups.locationLabel')}</span>
-                    <input
-                      value={draft}
-                      maxLength={500}
-                      onChange={(event) => setDraft(event.target.value)}
-                    />
-                    <span className="hint">{t('admin.groups.locationHint')}</span>
-                  </label>
-                  <div className="form-actions span-2">
-                    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
-                      {t('common.save')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-quiet"
-                      onClick={() => setEditing(false)}
-                    >
-                      {t('common.cancel')}
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => {
-                    setDraft(data.location ?? '')
-                    setEditing(true)
-                  }}
-                >
-                  {data.location ? t('admin.groups.changeLocation') : t('admin.groups.setLocation')}
-                </button>
-              ))}
-          </>
-        )}
-      </QueryBoundary>
-    </section>
-  )
-}
-
-/** "Location: Deira" under the group's name, linking to Google Maps. */
-function GroupPlace({ group }: { group: HomeGroupSummary }) {
-  const where = useQuery({
-    queryKey: ['group-location', group.id],
-    queryFn: () => fetchGroupLocation(group.id),
-  })
-  const location = where.data?.location
-  if (!where.isSuccess) return null
-  return (
-    <p className="group-place">
-      {t('admin.groups.place')}{' '}
-      {location ? (
-        <a href={mapLink(location)} target="_blank" rel="noreferrer noopener">
-          {placeName(location) ?? t('admin.groups.openMap')}
-        </a>
-      ) : (
-        <span className="muted">{t('admin.groups.noPlace')}</span>
-      )}
-    </p>
   )
 }

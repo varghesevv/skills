@@ -67,4 +67,4 @@ class LocationChange(BaseModel):
 
 class GroupLocation(BaseModel):
     location: str | None
-    can_edit: bool  # the caller is the group's leader, the church's ADMIN or the OWNER
+    can_edit: bool  # the caller is the group's leader

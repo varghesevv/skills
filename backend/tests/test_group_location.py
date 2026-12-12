@@ -52,15 +52,24 @@ def test_a_member_cannot_change_it(client: TestClient, world: World) -> None:
     assert response.json()["error"]["code"] == "status_not_allowed"
 
 
-def test_the_owner_and_the_admin_set_it_and_an_empty_one_clears_it(
+def test_only_the_leader_changes_it_and_an_empty_one_clears_it(
     client: TestClient, world: World
 ) -> None:
-    _, group = leader(world)
+    lead, group = leader(world)
     owner = owner_member(world)
-    assert put(client, owner, group, "Deira").json()["location"] == "Deira"
-    cleared = put(client, owner, group, "   ")
+    put(client, lead, group, "Deira")
+    refused = put(client, owner, group, "Elsewhere")
+    assert refused.status_code == 403
+    assert refused.json()["error"]["code"] == "status_not_allowed"
+    assert get(client, owner, group).json() == {"location": "Deira", "can_edit": False}
+    cleared = put(client, lead, group, "   ")
     assert cleared.status_code == 200
     assert cleared.json()["location"] is None
+
+
+def test_an_admin_changes_the_location_of_the_group_they_lead(
+    client: TestClient, world: World
+) -> None:
     admin, own_group = second_church_admin(world)
     assert put(client, admin, own_group, "Hope Hall").json() == {
         "location": "Hope Hall",
@@ -69,8 +78,8 @@ def test_the_owner_and_the_admin_set_it_and_an_empty_one_clears_it(
 
 
 def test_nobody_else_sees_it(client: TestClient, world: World) -> None:
-    _, group = leader(world)
-    put(client, owner_member(world), group, "A house")
+    lead, group = leader(world)
+    put(client, lead, group, "A house")
     applicant = add_member(world, "pending", group=group)
     other_lead, _ = leader(world)
     other_admin, _ = second_church_admin(world)

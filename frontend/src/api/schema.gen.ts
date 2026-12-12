@@ -850,8 +850,9 @@ export interface paths {
     get: operations['read_location_api_v1_home_groups__group_id__location_get']
     /**
      * Change Location
-     * @description Set or clear where a home group meets. The group's leader, the ADMIN of its church or the
-     *     OWNER; a member who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     * @description Set or clear where a home group meets. Only the group's leader; someone who may only see
+     *     it (a member, the ADMIN of its church, the OWNER) gets `403 status_not_allowed`, anyone else
+     *     `404`.
      */
     put: operations['change_location_api_v1_home_groups__group_id__location_put']
     post?: never

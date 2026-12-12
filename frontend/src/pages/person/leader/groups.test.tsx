@@ -11,7 +11,7 @@ const quiet = {
 const as = (status: string) => ({
   ...quiet,
   'GET /me': () => json(200, makePerson({ status: status as 'admin' })),
-  'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: true }),
+  'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: false }),
 })
 const row = (id: string, name: string, status: string, group = 'g1') => ({
   id,
@@ -339,28 +339,19 @@ describe('move a member', () => {
 })
 
 describe('where a group meets', () => {
-  it('shows its small map and lets the admin set it', async () => {
+  it('shows the admin its place and small map, with no way to change it', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(undefined, {
+    signedInAs(undefined, {
       ...as('admin'),
       [GROUPS]: TWO_GROUPS,
       'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
         json(200, { items: [row('p1', 'Lena Leader', 'verifier')], total: 1 }),
-      'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: true }),
-      'PUT /home-groups/g1/location': () =>
-        json(200, { location: 'Al Rigga Road, Deira', can_edit: true }),
+      'GET /home-groups/g1/location': () =>
+        json(200, { location: 'Al Rigga Road, Deira', can_edit: false }),
     })
     renderApp('/member/groups')
     await user.click(await screen.findByRole('button', { name: 'Riverside' }))
-    expect(await screen.findByText('No location yet.')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: 'Set the location' }))
-    await user.type(
-      screen.getByLabelText(/Address, place or Google Maps link/),
-      'Al Rigga Road, Deira',
-    )
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    const map = await screen.findByTitle('Map of Riverside')
-    expect(map).toHaveAttribute(
+    expect(await screen.findByTitle('Map of Riverside')).toHaveAttribute(
       'src',
       'https://maps.google.com/maps?q=Al%20Rigga%20Road%2C%20Deira&z=15&output=embed',
     )
@@ -369,9 +360,7 @@ describe('where a group meets', () => {
       'href',
       'https://www.google.com/maps/search/?api=1&query=Al%20Rigga%20Road%2C%20Deira',
     )
-    expect(api.calls.find((c) => c.key === 'PUT /home-groups/g1/location')?.body).toEqual({
-      location: 'Al Rigga Road, Deira',
-    })
+    expect(screen.queryByRole('button', { name: /location/ })).toBeNull()
   })
 
   it('offers no change to someone who may only see it', async () => {
