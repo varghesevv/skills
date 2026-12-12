@@ -295,9 +295,36 @@ main:focus {
 }
 /* The number of unread notifications, on the bell. */
 /* Home groups: the list of groups, and beside it the members of the one chosen. */
+/* The groups and Add + as rows of one bordered grid, 200px wide. */
+.group-grid {
+  width: 200px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.group-grid > .muted {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}
+.group-grid .group-list {
+  gap: 0;
+  margin: 0;
+}
+.group-grid .group-list li,
+.group-grid > .muted {
+  border-block-end: 1px solid var(--line);
+}
+.group-grid .group-list button {
+  border-radius: 0;
+}
+.group-grid .group-add {
+  display: block;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+}
 .groups-split {
   display: grid;
-  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  grid-template-columns: 200px 1fr;
   gap: 1.5rem;
   align-items: start;
 }

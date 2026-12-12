@@ -46,7 +46,7 @@ export default function Groups() {
             const group = data.items.find((g) => g.id === chosen)
             return (
               <div className="groups-split">
-                <div>
+                <div className="group-grid">
                   {data.items.length === 0 ? (
                     <p className="muted">{t('admin.groups.none')}</p>
                   ) : (
