@@ -292,6 +292,7 @@ const en = {
   'groupRequests.panelLead':
     'Any member can ask to lead a new {homegroup}, saying where it will meet. Their request waits here until you approve or deny it. Once approved, the {homegroup} starts with them as its leader, and they invite its members.',
   'groupRequests.col.name': 'Name',
+  'common.aboutThis': 'About {name}',
   'groupRequests.col.location': 'Location',
   'groupRequests.col.decide': 'Approve or deny',
   'groupRequests.approveShort': 'Approve',

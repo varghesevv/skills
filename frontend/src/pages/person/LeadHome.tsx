@@ -1,6 +1,7 @@
 import { useId, useState, type ComponentType } from 'react'
 
 import { usePerson } from '../../auth/AuthContext'
+import { t } from '../../i18n'
 import {
   ADMIN_GROUPS,
   ADMIN_HANDOVER,
@@ -58,6 +59,11 @@ const SCREENS: Record<string, ComponentType> = {
   [OWNER_ADMIN_HANDOVERS]: AdminHandoversPage,
 }
 
+/** A sentence that explains a screen, shown on hovering (or focusing) the info icon by its name. */
+const INFO: Record<string, () => string> = {
+  [PERSON_GROUP_REQUESTS]: () => t('groupRequests.panelLead'),
+}
+
 /** The page of a Leader, Admin or Owner tab: each of its screens is a row with a triangle that
  *  opens the screen in a panel underneath. Several can be open; a closed one loads nothing. */
 export default function LeadHome({ id }: { id: NavGroup['id'] }) {
@@ -81,6 +87,7 @@ function Panel({ item }: { item: NavLinkItem }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const Screen = SCREENS[item.to]
+  const info = INFO[item.to]?.()
   return (
     <section className="card lead-panel">
       <h2 className="lead-panel-heading">
@@ -102,6 +109,7 @@ function Panel({ item }: { item: NavLinkItem }) {
           </svg>
           {item.label}
         </button>
+        {info && <InfoTip text={info} label={item.label} />}
       </h2>
       <div id={id} className="lead-panel-body" hidden={!open}>
         {open && Screen && (
@@ -111,5 +119,29 @@ function Panel({ item }: { item: NavLinkItem }) {
         )}
       </div>
     </section>
+  )
+}
+
+/** An info icon whose sentence shows while the pointer is over it or it has the focus. */
+function InfoTip({ text, label }: { text: string; label: string }) {
+  const id = useId()
+  return (
+    <span className="info-tip">
+      <button
+        type="button"
+        className="info-button"
+        aria-label={t('common.aboutThis', { name: label })}
+        aria-describedby={id}
+      >
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M10 9v5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          <circle cx="10" cy="6.25" r="1.1" fill="currentColor" />
+        </svg>
+      </button>
+      <span id={id} role="tooltip" className="info-tip-text">
+        {text}
+      </span>
+    </span>
   )
 }
