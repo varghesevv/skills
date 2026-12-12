@@ -7,7 +7,7 @@ import { PERSON_HOME, PERSON_SIGN_IN, PERSON_SIGN_UP, PRIVACY } from '../portals
 export default function PublicLayout() {
   const { status, user } = useAuth()
   return (
-    <div className="public">
+    <div className="public public-page">
       <a className="skip-link" href="#main">
         {t('skip.toContent')}
       </a>
@@ -16,9 +16,6 @@ export default function PublicLayout() {
           {t('app.name')}
         </Link>
         <nav className="topbar-user" aria-label={t('nav.main')}>
-          <Link className="btn btn-quiet" to={PRIVACY}>
-            {t('privacy.link')}
-          </Link>
           {user ? (
             <Link className="btn btn-quiet" to={PERSON_HOME}>
               {t('nav.dashboard')}
@@ -40,6 +37,9 @@ export default function PublicLayout() {
       <main id="main" className="public-main" tabIndex={-1}>
         <Outlet />
       </main>
+      <footer className="footer-tray">
+        <Link to={PRIVACY}>{t('privacy.link')}</Link>
+      </footer>
     </div>
   )
 }

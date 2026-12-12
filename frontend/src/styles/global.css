@@ -528,6 +528,35 @@ main:focus {
   font-size: 1.25rem;
 }
 
+/* The public pages: the footer tray sits at the bottom of the window, or below a long page. */
+.public-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.public-page > .public-main {
+  flex: 1;
+}
+/* A thin tray of quiet links (Privacy), 24px high. */
+.footer-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 24px;
+  border-block-start: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.footer-tray a {
+  color: var(--muted);
+}
+.footer-tray a:hover,
+.footer-tray a:focus-visible {
+  color: var(--ink);
+}
+
 /* ---------- Signed-in shell ---------- */
 
 .shell {
