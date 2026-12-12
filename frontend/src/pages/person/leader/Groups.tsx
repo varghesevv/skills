@@ -121,7 +121,7 @@ function GroupRow({
       : ['provider', 'searcher']
   const formerValue = formerOptions.includes(former) ? former : formerOptions[0]
   return (
-    <div>
+    <section className="group-detail" aria-label={group.name}>
       <h2>{group.name}</h2>
       <QueryBoundary query={members.query}>
         {() => (
@@ -192,6 +192,6 @@ function GroupRow({
           )}
         </form>
       )}
-    </div>
+    </section>
   )
 }
