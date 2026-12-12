@@ -62,6 +62,9 @@ describe('who sees the groups', () => {
     const rows = within(list).getAllByRole('listitem')
     expect(rows.map((r) => r.textContent)).toEqual(['Lena LeaderLeader', 'Sam Searcher'])
     expect(rows[0]).toHaveClass('member-leader')
+    expect(screen.getByRole('complementary', { name: 'Closing a home group' })).toHaveTextContent(
+      /An admin cannot close a home group/,
+    )
     await user.click(riverside)
     expect(riverside).toHaveAttribute('aria-pressed', 'false')
     expect(screen.queryByRole('list', { name: 'Members of Riverside' })).toBeNull()

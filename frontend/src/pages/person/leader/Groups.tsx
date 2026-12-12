@@ -68,7 +68,17 @@ export default function Groups() {
                     {t('admin.groups.add')}
                   </Link>
                 </div>
-                <div>{group && <GroupRow key={group.id} group={group} onDone={setDone} />}</div>
+                <div>
+                  {group && (
+                    <div className="group-detail-row">
+                      <GroupRow key={group.id} group={group} onDone={setDone} />
+                      <aside className="group-note" aria-label={t('admin.groups.noteTitle')}>
+                        <h3>{t('admin.groups.noteTitle')}</h3>
+                        <p>{t('admin.groups.note')}</p>
+                      </aside>
+                    </div>
+                  )}
+                </div>
               </div>
             )
           }}

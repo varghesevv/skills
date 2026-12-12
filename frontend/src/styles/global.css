@@ -301,6 +301,29 @@ main:focus {
   padding-inline-start: 1.5rem;
   border-inline-start: 1px solid var(--line);
 }
+/* The details, and to their right a note on closing a group. */
+.group-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: start;
+}
+.group-note {
+  max-width: 22rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-bg);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+.group-note h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.group-note p {
+  margin: 0;
+}
 /* The chosen group's details: a panel 300px wide beside the list. */
 .group-detail {
   width: 300px;
