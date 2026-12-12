@@ -89,6 +89,117 @@
       "title": "HomepageEntry",
       "type": "object"
     },
+    "LabelEntry": {
+      "additionalProperties": false,
+      "description": "A word as the app shows it, for example `{\"one\": \"Church\", \"many\": \"Churches\"}`.",
+      "properties": {
+        "many": {
+          "description": "The plural, as written at the start of a line.",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Many",
+          "type": "string"
+        },
+        "one": {
+          "description": "The singular, as written at the start of a line.",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "One",
+          "type": "string"
+        }
+      },
+      "required": [
+        "one",
+        "many"
+      ],
+      "title": "LabelEntry",
+      "type": "object"
+    },
+    "LabelsEntry": {
+      "additionalProperties": false,
+      "description": "Display words that replace the installation's own, wherever the app shows them.",
+      "properties": {
+        "admin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "freelancer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "homegroup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "verifier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "workhost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "LabelsEntry",
+      "type": "object"
+    },
     "OrganisationEntry": {
       "additionalProperties": false,
       "description": "The church.",
@@ -205,6 +316,18 @@
       ],
       "default": null,
       "description": "The home page's title and blurb. Left out: the apps' own words."
+    },
+    "labels": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LabelsEntry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Words shown instead of the installation's own, for example {\"organisation\": {\"one\": \"Church\", \"many\": \"Churches\"}}. Read at every start."
     },
     "organisation": {
       "$ref": "#/$defs/OrganisationEntry"

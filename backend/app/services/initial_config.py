@@ -136,6 +136,44 @@ class HomepageEntry(_Entry):
     blurb: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
+# The words initial.json may rename, each as a singular and plural pair (the badge follows the
+# singular). Keys are those of the word profiles (app/core/terminology_profiles.json).
+LABEL_KEYS = ("organisation", "homegroup", "workhost", "freelancer", "verifier", "admin", "owner")
+Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+
+
+class LabelEntry(_Entry):
+    """A word as the app shows it, for example `{"one": "Church", "many": "Churches"}`."""
+
+    one: Annotated[Label, Field(description="The singular, as written at the start of a line.")]
+    many: Annotated[Label, Field(description="The plural, as written at the start of a line.")]
+
+
+class LabelsEntry(_Entry):
+    """Display words that replace the installation's own, wherever the app shows them."""
+
+    organisation: LabelEntry | None = None
+    homegroup: LabelEntry | None = None
+    workhost: LabelEntry | None = None
+    freelancer: LabelEntry | None = None
+    verifier: LabelEntry | None = None
+    admin: LabelEntry | None = None
+    owner: LabelEntry | None = None
+
+    def terms(self) -> dict[str, str]:
+        """The term keys these words set, as in the word profiles."""
+        found: dict[str, str] = {}
+        for key in LABEL_KEYS:
+            entry: LabelEntry | None = getattr(self, key)
+            if entry is None:
+                continue
+            found[key] = entry.one
+            found[f"{key}s"] = entry.many
+            if key in ("organisation", "workhost", "freelancer"):
+                found[f"badge_{key}"] = entry.one
+        return found
+
+
 class InitialConfig(_Entry):
     """The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each
     group's leader, with placeholder details, and the default wording of the verification
@@ -159,6 +197,13 @@ class InitialConfig(_Entry):
         ),
     ]
     organisation: OrganisationEntry
+    labels: Annotated[
+        LabelsEntry | None,
+        Field(
+            description="Words shown instead of the installation's own, for example "
+            '{"organisation": {"one": "Church", "many": "Churches"}}. Read at every start.'
+        ),
+    ] = None
     homepage: Annotated[
         HomepageEntry | None,
         Field(description="The home page's title and blurb. Left out: the apps' own words."),
@@ -475,6 +520,7 @@ def _log_code(settings: Settings, code: str) -> None:
 def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -> Outcome:
     """Called when the API starts. Raises InitialConfigError, which stops the start-up."""
     app_config.set_homepage(None)
+    app_config.set_labels({})
     if not settings.initial_config_path:
         return "no_file"
     path = Path(settings.initial_config_path)
@@ -486,6 +532,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
     app_config.set_homepage(
         Homepage(title=homepage.title, blurb=homepage.blurb) if homepage else None
     )
+    app_config.set_labels(config.labels.terms() if config.labels else {})
     with session_factory() as db:
         result = apply_or_check(db, config)
     if result.outcome == "applied":

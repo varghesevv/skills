@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import profiles from './profiles.json'
-import { applyTerms, setProfile, term } from './terms'
+import { applyTerms, setLabels, setProfile, term } from './terms'
 
 afterEach(() => setProfile('default'))
 
@@ -88,5 +88,16 @@ describe('profiles', () => {
     expect(term('organisation')).toBe('Organisation')
     expect(warn).toHaveBeenCalled()
     warn.mockRestore()
+  })
+})
+
+describe('labels from initial.json', () => {
+  it('replace the words wherever they are shown, and ignore what is not a word', () => {
+    setLabels({ organisation: 'Church', organisations: 'Churches', nonsense: 'x', admin: 3 })
+    expect(applyTerms('{Organisation}: Grace, among the {organisations}')).toBe(
+      'Church: Grace, among the churches',
+    )
+    expect(term('admin')).toBe('Admin')
+    expect(() => term('nonsense')).toThrow()
   })
 })

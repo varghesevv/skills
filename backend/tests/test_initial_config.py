@@ -402,6 +402,34 @@ def test_the_home_page_words_come_from_the_file(
         app_config.set_homepage(None)
 
 
+@pytest.mark.db
+def test_labels_in_the_file_replace_the_words(
+    empty: Session, tmp_path: Path, client: TestClient
+) -> None:
+    data = config_data()
+    data["labels"] = {"organisation": {"one": "Church", "many": "Churches"}}
+    path = tmp_path / "initial.json"
+    path.write_text(json.dumps(data))
+    factory = lambda: nullcontext(empty)  # noqa: E731
+    try:
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        terms = client.get("/api/v1/app/config").json()["terminology"]["terms"]
+        assert terms["organisation"] == "Church"
+        assert terms["organisations"] == "Churches"
+        assert terms["badge_organisation"] == "Church"
+        assert terms["homegroup"] == "Home group"  # not named: the profile's word
+    finally:
+        app_config.set_labels({})
+
+
+def test_a_label_needs_both_words() -> None:
+    data = config_data()
+    data["labels"] = {"organisation": {"one": "Church"}}
+    assert "many" in problems(data)
+    data["labels"] = {"church": {"one": "Church", "many": "Churches"}}
+    assert "church" in problems(data)
+
+
 def test_the_file_is_kept_out_of_git_and_out_of_the_image() -> None:
     repo = BACKEND_DIR.parent
     assert "initial.json" in (repo / ".gitignore").read_text().splitlines()

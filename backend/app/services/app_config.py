@@ -20,6 +20,15 @@ def set_homepage(homepage: Homepage | None) -> None:
     _homepage = homepage
 
 
+# Words from `labels` in initial.json, set when the API starts: they replace the profile's.
+_labels: dict[str, str] = {}
+
+
+def set_labels(labels: dict[str, str]) -> None:
+    global _labels
+    _labels = dict(labels)
+
+
 @lru_cache
 def load_profiles() -> dict[str, dict[str, str]]:
     """The word profiles. Same content as frontend/src/terminology/profiles.json (a test checks)."""
@@ -37,7 +46,7 @@ def build_app_config(settings: Settings) -> AppConfig:
         else DEFAULT_PROFILE
     )
     return AppConfig(
-        terminology=Terminology(profile=name, terms=profiles[name]),
+        terminology=Terminology(profile=name, terms={**profiles[name], **_labels}),
         app=AppVersions(
             min_version=settings.app_min_version,
             latest_version=settings.app_latest_version,
