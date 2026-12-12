@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
@@ -95,8 +95,6 @@ function GroupRow({
 }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
-  const [showNote, setShowNote] = useState(false)
-  const noteId = useId()
   const [successor, setSuccessor] = useState('')
   const [former, setFormer] = useState<FormerLeaderStatus>('provider')
   // The leader is not a choice. The public list gives only their name, so a leader is told apart
@@ -134,26 +132,8 @@ function GroupRow({
     <section className="group-detail" aria-label={group.name}>
       <div className="group-detail-heading">
         <h2>{t('admin.groups.name', { name: group.name })}</h2>
-        <button
-          type="button"
-          className="info-button"
-          aria-label={t('admin.groups.noteTitle')}
-          aria-expanded={showNote}
-          aria-controls={noteId}
-          onClick={() => setShowNote(!showNote)}
-        >
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M10 9v5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-            <circle cx="10" cy="6.25" r="1.1" fill="currentColor" />
-          </svg>
-        </button>
       </div>
       <GroupPlace group={group} />
-      <div id={noteId} className="group-note" hidden={!showNote}>
-        <h3>{t('admin.groups.noteTitle')}</h3>
-        <p>{t('admin.groups.note')}</p>
-      </div>
       <QueryBoundary query={members.query}>
         {() => (
           <ul className="member-list" aria-label={t('admin.groups.members', { group: group.name })}>

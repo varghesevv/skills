@@ -448,6 +448,9 @@ describe('the panel on the Admin page', () => {
     const row = await screen.findByRole('button', { name: 'Home group requests' })
     const info = screen.getByRole('button', { name: 'About Home group requests' })
     expect(info).toHaveAccessibleDescription(/Any member can ask to lead a new home group/)
+    expect(screen.getByRole('button', { name: 'About Home groups' })).toHaveAccessibleDescription(
+      /An admin cannot close a home group/,
+    )
     await user.click(row)
     const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
     expect(await within(panel).findByRole('cell', { name: 'Pia Provider' })).toBeVisible()

@@ -61,6 +61,7 @@ const SCREENS: Record<string, ComponentType> = {
 
 /** A sentence that explains a screen, shown on hovering (or focusing) the info icon by its name. */
 const INFO: Record<string, () => string> = {
+  [ADMIN_GROUPS]: () => t('admin.groups.note'),
   [PERSON_GROUP_REQUESTS]: () => t('groupRequests.panelLead'),
 }
 

@@ -356,27 +356,8 @@ main:focus {
   cursor: pointer;
 }
 .info-button:hover,
-.info-button[aria-expanded='true'] {
+.info-button:focus-visible {
   background: var(--accent-bg);
-}
-.group-note {
-  margin-block-end: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-inline-start: 3px solid var(--accent);
-  background: var(--accent-bg);
-  border-radius: 0 0.5rem 0.5rem 0;
-  color: var(--ink);
-  font-size: 0.9375rem;
-}
-.group-note[hidden] {
-  display: none;
-}
-.group-note h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-}
-.group-note p {
-  margin: 0;
 }
 /* The chosen group's details: a panel 300px wide beside the list. */
 .group-detail {
