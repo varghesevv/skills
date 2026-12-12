@@ -144,7 +144,7 @@ const stringsEn = <String, String>{
   'status.owner': '{Owner}',
   'status.revoked': 'No access',
   'member.welcome': 'Welcome, {name}',
-  'member.yourStatus': 'Your status: {status}',
+  'member.yourStatus': 'Status: {status}',
   'member.soon': 'The screens for your status are still being built.',
   'applicant.title': 'Your application',
   'applicant.lead':

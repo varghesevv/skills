@@ -90,7 +90,7 @@ void main() {
         ),
       );
       expect(find.text('Welcome, Pia Provider'), findsOneWidget);
-      expect(find.text('Your status: Provider'), findsOneWidget);
+      expect(find.text('Status: Provider'), findsOneWidget);
     });
 
     testWidgets('logging out returns to the welcome screen', (tester) async {

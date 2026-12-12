@@ -47,7 +47,7 @@ const en = {
   'status.owner': '{Owner}',
   'status.revoked': 'No access',
   'member.welcome': 'Welcome, {name}',
-  'member.yourStatus': 'Your status: {status}',
+  'member.yourStatus': 'Status: {status}',
   'member.church': '{Organisation}: {name}',
   'member.group': '{Homegroup}: {name}',
   'member.soon': 'The screens for your status are still being built.',
