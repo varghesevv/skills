@@ -199,13 +199,13 @@ describe('the top bar', () => {
 
 describe('the tiles of the member home', () => {
   it.each([
-    ['searcher', ['Search skills', 'Vouches I gave']],
-    ['provider', ['Search skills', 'Profile', 'Vouches I gave']],
-  ] as const)('are ordered for a %s, the search first', async (status, first) => {
+    ['searcher', ['Create home group', 'Move to another home group']],
+    ['provider', ['Create home group', 'Move to another home group']],
+  ] as const)('are only what the bars do not have, for a %s', async (status, first) => {
     as(status)
     renderApp('/member')
     await screen.findByRole('heading', { level: 1 })
     const tiles = [...document.querySelectorAll('.tiles a')].map((a) => a.textContent)
-    expect(tiles.slice(0, first.length)).toEqual(first)
+    expect(tiles).toEqual(first)
   })
 })

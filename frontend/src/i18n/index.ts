@@ -257,8 +257,8 @@ const en = {
   'leader.members.all': 'Everyone',
   'leader.members.admittedBy': 'Admitted by {name}',
   'leader.members.flagged': 'To be re-checked',
-  'groupRequests.link': 'Start a {homegroup}',
-  'groupRequests.title': 'Start a {homegroup}',
+  'groupRequests.link': 'Create {homegroup}',
+  'groupRequests.title': 'Create {homegroup}',
   'groupRequests.lead':
     'Ask to start a new {homegroup} in your {organisation}. The {admin} of your {organisation} decides, and you lead it if they agree.',
   'groupRequests.leadOwn':
@@ -269,7 +269,7 @@ const en = {
   'groupRequests.choose': 'Choose a member…',
   'groupRequests.successorOf': 'Leads the {homegroup} of {name} from now on',
   'groupRequests.submit': 'Ask',
-  'groupRequests.submitOwn': 'Start it',
+  'groupRequests.submitOwn': 'Create it',
   'groupRequests.asked': 'Your request was sent. You will be told when it is decided.',
   'groupRequests.started': 'The {homegroup} {name} was started and you lead it.',
   'groupRequests.yours': 'Your requests',

@@ -4,18 +4,10 @@ import { Link } from 'react-router-dom'
 
 import { applyForProvider } from '../../api/person'
 import { useAuth, usePerson } from '../../auth/AuthContext'
-import type { PersonMe } from '../../api/types'
 import { t } from '../../i18n'
-import {
-  PERSON_GROUP_REQUESTS,
-  PERSON_MOVES,
-  PERSON_PROFILE,
-  PERSON_SEARCH,
-  PERSON_VOUCHES,
-} from '../../portals/config'
+import { PERSON_GROUP_REQUESTS, PERSON_MOVES } from '../../portals/config'
 import { errorMessage } from '../../shared/errors'
 import { takeFlash } from '../../shared/flash'
-import { atLeast } from '../../shell/nav'
 import { Alert } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import ApplicantHome from './ApplicantHome'
@@ -42,11 +34,8 @@ function RevokedHome() {
 }
 
 /** The places a person goes most, first the ones of their status (docs/design-system.md, 2.6). */
-function tiles(person: PersonMe): { to: string; label: string }[] {
+function tiles(): { to: string; label: string }[] {
   const all: { to: string; label: string; show: boolean }[] = [
-    { to: PERSON_SEARCH, label: t('nav.search'), show: atLeast(person, 'searcher') },
-    { to: PERSON_PROFILE, label: t('nav.profile'), show: atLeast(person, 'provider') },
-    { to: PERSON_VOUCHES, label: t('vouch.given.link'), show: true },
     { to: PERSON_GROUP_REQUESTS, label: t('groupRequests.link'), show: true },
     { to: PERSON_MOVES, label: t('moves.link'), show: true },
   ]
@@ -74,7 +63,7 @@ function MemberHome() {
           {person.home_group ? `, ${person.home_group.name}` : ''}
         </p>
         <ul className="tiles plain-list">
-          {tiles(person).map((tile) => (
+          {tiles().map((tile) => (
             <li key={tile.to}>
               <Link className="card shortcut" to={tile.to}>
                 {tile.label}

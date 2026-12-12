@@ -519,8 +519,8 @@ const stringsEn = <String, String>{
   'notifications.move_cancelled': 'A move was cancelled by {name}',
   'notifications.member_moved_in': '{name} joined your {homegroup}',
   'notifications.member_moved_out': '{name} left your {homegroup}',
-  'groupRequests.link': 'Start a {homegroup}',
-  'groupRequests.title': 'Start a {homegroup}',
+  'groupRequests.link': 'Create {homegroup}',
+  'groupRequests.title': 'Create {homegroup}',
   'groupRequests.lead': 'Ask to start a new {homegroup} in your {organisation}. The {admin} of your {organisation} decides, and you lead it if they agree.',
   'groupRequests.leadOwn': 'You can start a new {homegroup} at once. If you lead one now, choose who leads it from now on.',
   'groupRequests.name': 'Name of the {homegroup}',
@@ -528,7 +528,7 @@ const stringsEn = <String, String>{
   'groupRequests.choose': 'Choose a member…',
   'groupRequests.successorOf': 'Leads the {homegroup} of {name} from now on',
   'groupRequests.submit': 'Ask',
-  'groupRequests.submitOwn': 'Start it',
+  'groupRequests.submitOwn': 'Create it',
   'groupRequests.asked':
       'Your request was sent. You will be told when it is decided.',
   'groupRequests.started':

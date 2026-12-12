@@ -256,15 +256,13 @@ describe('the vouches I gave', () => {
     expect(screen.queryByRole('button', { name: /Withdraw my vouch/ })).toBeNull()
   })
 
-  it('is reached from the home of an admitted person', async () => {
-    const user = userEvent.setup({ delay: null })
+  it('opens for an admitted person at its address', async () => {
     signedInAs(undefined, {
       [NOTES]: () => json(200, EMPTY_NOTES),
       'GET /me': () => json(200, provider()),
       'GET /me/vouches-given': () => json(200, { items: [] }),
     })
-    renderApp('/member')
-    await user.click(await screen.findByRole('link', { name: 'Vouches I gave' }))
+    renderApp('/member/vouches')
     expect(await screen.findByText('You have not vouched for anyone.')).toBeVisible()
   })
 })

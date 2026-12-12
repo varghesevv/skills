@@ -84,7 +84,7 @@ describe('a member asks for a home group', () => {
   it('is linked from the home of an admitted member', async () => {
     signedInAs(undefined, as('provider'))
     renderApp('/member')
-    expect(await screen.findByRole('link', { name: /^Start a/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Create / })).toHaveAttribute(
       'href',
       '/member/group-requests',
     )
@@ -231,7 +231,7 @@ describe('an ADMIN decides', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
-    await user.click(screen.getByRole('button', { name: 'Start it' }))
+    await user.click(screen.getByRole('button', { name: 'Create it' }))
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(api.count('GET /me')).toBeGreaterThan(1)
   })
@@ -296,7 +296,7 @@ describe('more refusals and failures', () => {
     await screen.findByRole('option', { name: /Sam Searcher/ })
     expect(screen.queryByRole('option', { name: /Nadia Applicant/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
-    const start = screen.getByRole('button', { name: 'Start it' })
+    const start = screen.getByRole('button', { name: 'Create it' })
     expect(start).toBeDisabled()
     await user.selectOptions(screen.getByLabelText(/Leads your current/), 'p7')
     await user.click(start)
@@ -322,7 +322,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     expect(screen.queryByLabelText(/Leads your current/)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Start it' }))
+    await user.click(screen.getByRole('button', { name: 'Create it' }))
     await screen.findByText(/Harbour was started/)
     expect(api.count('GET /verifier/members?limit=50&offset=0&home_group_id=group-1')).toBe(0)
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
@@ -382,7 +382,7 @@ describe('more refusals and failures', () => {
     })
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
-    await user.click(screen.getByRole('button', { name: 'Start it' }))
+    await user.click(screen.getByRole('button', { name: 'Create it' }))
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(screen.queryByRole('alert')).toBeNull()
   })
