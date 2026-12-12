@@ -93,7 +93,7 @@ void main() {
       expect(find.text('Your status: Provider'), findsOneWidget);
     });
 
-    testWidgets('signing out returns to the welcome screen', (tester) async {
+    testWidgets('logging out returns to the welcome screen', (tester) async {
       await pumpApp(
         tester,
         arrange: (adapter, store) {

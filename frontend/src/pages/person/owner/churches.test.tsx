@@ -75,7 +75,7 @@ describe('who sees the churches', () => {
     expect(screen.queryByRole('link', { name: 'Organisations' })).toBeNull()
   })
 
-  it('sends a signed-out visitor to sign in', async () => {
+  it('sends a signed-out visitor to log in', async () => {
     const api = mockApi({ [CHURCHES]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/churches')
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()

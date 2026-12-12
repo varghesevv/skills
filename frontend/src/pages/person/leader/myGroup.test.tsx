@@ -156,7 +156,7 @@ describe('close my group', () => {
     expect(await screen.findByRole('option', { name: 'Harbour' })).toBeVisible()
   })
 
-  it('sends a provider home and a visitor to sign in, and the leader menu links to it', async () => {
+  it('sends a provider home and a visitor to log in, and the leader menu links to it', async () => {
     const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: 'provider' })),

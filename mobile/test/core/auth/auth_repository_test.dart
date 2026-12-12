@@ -212,7 +212,7 @@ void main() {
       }),
       'a page that is not JSON': FakeReply(
         200,
-        '<html>sign in to the wifi</html>',
+        '<html>log in to the wifi</html>',
       ),
       'an answer without an account type': FakeReply(200, {'id': 'u1'}),
     };

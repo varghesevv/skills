@@ -34,7 +34,7 @@ String? _byCode(ApiException e) {
     case 'own_number':
       return 'This is your own number.';
     case 'account_exists':
-      return 'An account with these details already exists. Try signing in instead.';
+      return 'An account with these details already exists. Try logging in instead.';
     case 'invalid_choice':
       return 'That {homegroup} is not available. Please choose another one.';
     case 'account_revoked':

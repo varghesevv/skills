@@ -196,7 +196,7 @@ describe('the page a vouch link opens', () => {
     expect(api.count('POST /vouch-links/lookup')).toBe(0)
   })
 
-  it('sends a visitor to sign in and then back to the link', async () => {
+  it('sends a visitor to log in and then back to the link', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({
       ...routes,
@@ -204,7 +204,7 @@ describe('the page a vouch link opens', () => {
       'GET /me': () => json(200, provider()),
     })
     renderApp(`/vouch/${TOKEN}`)
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeVisible()
     await user.type(screen.getByLabelText('Email'), 'p@example.com')
     await user.type(screen.getByLabelText('Password'), PASSWORD)
     await user.click(screen.getByRole('button', { name: 'Log in' }))

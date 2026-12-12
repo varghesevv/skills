@@ -52,7 +52,7 @@ describe('who sees the groups', () => {
 })
 
 describe('signed out', () => {
-  it('sends a visitor to sign in without asking for the groups', async () => {
+  it('sends a visitor to log in without asking for the groups', async () => {
     const api = mockApi({ [GROUPS]: TWO_GROUPS })
     renderApp('/member/groups')
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()

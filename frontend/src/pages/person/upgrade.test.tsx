@@ -31,7 +31,7 @@ describe('a searcher who wants to offer their skills', () => {
     expect(api.count('POST /me/apply-provider')).toBe(1)
   })
 
-  it('comes back to the request after signing in again', async () => {
+  it('comes back to the request after logging in again', async () => {
     signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, searcher({ requested_status: 'provider', vouch_count: 3 })),

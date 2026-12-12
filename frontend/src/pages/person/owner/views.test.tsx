@@ -52,7 +52,7 @@ describe('who sees the log', () => {
     expect(screen.queryByRole('link', { name: 'Number views' })).toBeNull()
   })
 
-  it('sends a signed-out visitor to sign in', async () => {
+  it('sends a signed-out visitor to log in', async () => {
     const api = mockApi({ [ALL]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/views')
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()

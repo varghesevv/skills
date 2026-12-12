@@ -6,7 +6,7 @@ const en = {
   'app.name': 'Skills',
 
   // The church trust model: sign in, join, and the screens of each status (roadmap S2.7).
-  'member.signIn.title': 'Sign in',
+  'member.signIn.title': 'Log in',
   'member.signIn.text': 'For people who belong to a {homegroup}.',
   'member.signIn.noAccount': 'New here?',
   'member.signUp.title': 'Join',
@@ -38,7 +38,7 @@ const en = {
   'signup.chooseYourself': 'Choose my {homegroup}',
   'signup.done.title': 'Thank you',
   'signup.done.text':
-    'Your application has been sent to the leader of your {homegroup}. Sign in to see how it is going.',
+    'Your application has been sent to the leader of your {homegroup}. Log in to see how it is going.',
   'status.pending': 'Waiting to be admitted',
   'status.searcher': '{Workhost}',
   'status.provider': '{Freelancer}',
@@ -86,7 +86,7 @@ const en = {
     'Notifications, sign-in records and the record of number views are kept for 12 months and then deleted by the operators. Messages are kept while the installation runs, until both people in a conversation have closed their accounts. Notification records that were sent are deleted after 7 days. The rest is kept while the installation runs, or until you close your account (see above).',
   'privacy.more.title': 'Messages and notifications on your phone',
   'privacy.more.text':
-    'The app lets you write to {freelancers} and to people who write to you. If you allow notifications (the app asks once, the first time you open your messages), a notification tells your phone that you have a new message. It never contains the message or a name: it says only "You have a new message" and carries an internal number of the conversation, so that the app can open it. To deliver it, the address of your phone and that notice go through Google\'s Firebase Cloud Messaging service, which handles them under its own terms; nothing else is sent to Google. You can turn notifications off in your phone\'s settings at any time, and signing out of the app removes the address of your phone from Skills. If notifications are not switched on for this installation, nothing is sent to Google at all.',
+    'The app lets you write to {freelancers} and to people who write to you. If you allow notifications (the app asks once, the first time you open your messages), a notification tells your phone that you have a new message. It never contains the message or a name: it says only "You have a new message" and carries an internal number of the conversation, so that the app can open it. To deliver it, the address of your phone and that notice go through Google\'s Firebase Cloud Messaging service, which handles them under its own terms; nothing else is sent to Google. You can turn notifications off in your phone\'s settings at any time, and logging out of the app removes the address of your phone from Skills. If notifications are not switched on for this installation, nothing is sent to Google at all.',
   'privacy.tools.title': 'Tools that watch you',
   'privacy.tools.text':
     'The web site and the app use no advertising and no analytics tools, and nothing about what you do is sent to anyone else. The only exception is the notification described above, if you allow it.',
@@ -112,7 +112,7 @@ const en = {
   'theme.dark': 'Dark theme',
   'account.details': 'Your details',
   'account.email': 'Email address',
-  'account.emailHint': 'The address you sign in with cannot be changed here.',
+  'account.emailHint': 'The address you log in with cannot be changed here.',
   'account.save': 'Save',
   'account.saving': 'Saving…',
   'account.saved': 'Saved.',
@@ -215,7 +215,7 @@ const en = {
   'invitations.nav': 'Invite to my {homegroup}',
   'invitations.title': 'Invite to my {homegroup}',
   'invitations.lead':
-    'Make a link and send it to people who may join your {homegroup}. They sign up through it and wait for you to admit them. A link works for a while, and anyone who has it can use it.',
+    'Make a link and send it to people who may join your {homegroup}. They join through it and wait for you to admit them. A link works for a while, and anyone who has it can use it.',
   'invitations.once': 'This is the link. It is shown only now and cannot be shown again.',
   'invitations.label': 'Invitation link',
   'invitations.copy': 'Copy the link',
@@ -245,7 +245,7 @@ const en = {
   'leader.admit.done': '{name} was admitted.',
   'leader.decline.open': 'Decline {name}',
   'leader.decline.warning':
-    'This closes the application of {name}. Nobody is revoked, and they can sign up again later.',
+    'This closes the application of {name}. Nobody is revoked, and they can join again later.',
   'leader.decline.confirm': 'Yes, decline',
   'leader.decline.done': 'The application of {name} was declined.',
   'leader.error.notEnough': 'Offering skills needs a vouch from someone besides you.',
@@ -352,14 +352,14 @@ const en = {
   'invite.bad':
     'This invitation does not work. It may have been used, cancelled or have expired. Ask the {owner} for a new one.',
   'invite.lead':
-    'You are invited to be the {admin} of {church}. The invitation was sent to an address at {domain}; you sign in with that address.',
+    'You are invited to be the {admin} of {church}. The invitation was sent to an address at {domain}; you log in with that address.',
   'invite.group': 'Name of your first {homegroup}',
   'invite.groupHint': 'You lead it. People can join it once you share its link.',
   'invite.submit': 'Accept the invitation',
   'invite.working': 'Working…',
   'invite.done.title': 'Welcome',
   'invite.done.text':
-    'You are the {admin} of the {organisation}. Sign in with the address you were invited at.',
+    'You are the {admin} of the {organisation}. Log in with the address you were invited at.',
   'invite.error.taken': 'A {homegroup} with this name exists already. Choose another name.',
   'invite.error.churchTaken':
     'A {organisation} with this name exists already. Ask the {owner} for a new invitation.',
@@ -618,7 +618,7 @@ const en = {
   'leader.person.back': 'Back',
   'leader.person.none': 'Nothing yet.',
   'leader.history': '{kind}: {from} to {to}, by {by}',
-  'leader.history.signup': 'Signed up',
+  'leader.history.signup': 'Joined',
   'leader.history.admit': 'Admitted',
   'leader.history.appoint': 'Appointed',
   'leader.history.step-down': 'Stepped down',
@@ -649,19 +649,17 @@ const en = {
   'revoked.title': 'No access',
   'revoked.text':
     'Your account has no access to Skills. If you think this is a mistake, speak to the leader of your {homegroup}.',
-  'error.accountExists': 'An account with these details already exists. Try signing in instead.',
+  'error.accountExists': 'An account with these details already exists. Try logging in instead.',
   'error.invalidChoice': 'That {homegroup} is not available. Please choose another one.',
   'error.accountRevoked': 'This account has no access.',
   'error.notPending': 'Your application has already been decided.',
   'error.invalidPassword': 'The password is not correct.',
   'error.rateLimited': 'Too many requests. Please try again in {minutes} minutes.',
-  'landing.member.title': 'I belong to a {homegroup}',
-  'landing.member.text': 'Join with your {organisation}, or sign in to follow your application.',
   'skip.toContent': 'Skip to content',
   'nav.main': 'Main navigation',
   'nav.dashboard': 'Dashboard',
   'nav.logIn': 'Log in',
-  'nav.register': 'Register',
+  'nav.register': 'Join',
   'nav.logOut': 'Log out',
   'nav.home': 'Home',
 
@@ -717,7 +715,7 @@ const en = {
   // Set-your-password link of a leader, and setting Skills up from the initial config (S100).
   'setPassword.title': 'Choose your password',
   'setPassword.text':
-    'Skills has been set up with you as a leader. Choose your password to sign in; nobody else will know it.',
+    'Skills has been set up with you as a leader. Choose your password to log in; nobody else will know it.',
   'setPassword.done': 'Your password is set. You can now log in.',
   'setup.title': 'Set up Skills',
   'setup.code.lead':

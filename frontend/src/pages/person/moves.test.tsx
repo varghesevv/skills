@@ -95,7 +95,7 @@ describe('asking to move', () => {
     expect(await screen.findByText(/There is no other open .* in your/)).toBeVisible()
   })
 
-  it('sends a pending applicant home and a signed-out visitor to sign in', async () => {
+  it('sends a pending applicant home and a signed-out visitor to log in', async () => {
     const api = signedInAs(undefined, {
       ...as('pending'),
       [LIST]: () => json(200, { items: [], total: 0 }),

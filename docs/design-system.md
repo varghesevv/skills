@@ -12,6 +12,7 @@ These come from the specification and the code. A step that breaks one is wrong,
 
 1. **No field the API lacks.** A search result has the name, nationality, languages, rate, currency, negotiable flag, average rating and count, church and home group (id and name only), skills with levels, timings and nativity. It has **no picture, no leader name, no match score and no number** (FR-P-07, FR-M-06). If a design needs more, change the API and the specification first.
 2. **Words come from `t()` and the terminology profile.** No English in components. Kinds of people and the structure are tokens (`{freelancers}`, `{Organisation}`, `{Homegroup}`, see `src/terminology/`), so an installation can name them differently. The words are the active profile that `GET /api/v1/app/config` serves (FR-C-08; the web app reads the same keys from `profiles.json`, and a test keeps the two equal). A label such as the home-group word is never typed into a component. Keys marked *new* below are added to `i18n/index.ts`.
+   One word for one thing, the same on the web, in the app and in the docs: **Log in** and **Log out** (never sign in, sign out), and **Join** for making an account (never sign up or register). The home page offers them once, in the top bar.
 3. **A higher status includes the lower.** Navigation follows one set of status rules (the ones `PersonLayout` has now), never a role switch.
 4. **Reveal is sacred** (FR-M-05 to FR-M-07). The number is asked for only on a press, lives in component state, is never cached or prefilled, opens the dialler on a phone, and a `429` shows the wait. Every reveal is logged and limited, so no shortcut key and no automatic reveal. A provider's own card has no Reveal, as now.
 5. **State in the URL.** Filters, sort and page stay in `searchParams.ts`, so a refresh, a share and Back work.
@@ -219,7 +220,7 @@ A **slide-over** (a panel over the results, with next and previous) is a later, 
 
 ### 2.6 Rules for every screen
 
-1. **The first screen after sign-in stays the member home** (`/member`), because what it shows depends on status (applicant, searcher, provider, leader). It gains a "Find {freelancers}" tile first for a SEARCHER and above.
+1. **The first screen after log-in stays the member home** (`/member`), because what it shows depends on status (applicant, searcher, provider, leader). It gains a "Find {freelancers}" tile first for a SEARCHER and above.
 2. No full-page reload for filtering or sorting.
 3. Every filter, sort and page is in the URL. The design does not keep the last search in the browser, because a name typed into a search is personal data (the access-log rule, ADR-0011).
 4. **Keyboard.** Every action works with Tab, Enter and Esc. The one shortcut is `/` to focus the name field, active only when no field has focus, and it comes last (step 6). No single-letter shortcut for an action (WCAG 2.1.4), and none for Reveal.

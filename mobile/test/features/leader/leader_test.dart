@@ -682,7 +682,7 @@ void main() {
       expect(find.text('Grace Church'), findsOneWidget);
       expect(
         find.textContaining(
-          'Signed up: — to Waiting to be admitted, by the system',
+          'Joined: — to Waiting to be admitted, by the system',
         ),
         findsOneWidget,
       );

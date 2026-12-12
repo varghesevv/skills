@@ -57,7 +57,7 @@ Future<void> _fillDetails(WidgetTester tester, String password) async {
 }
 
 void main() {
-  group('sign in', () {
+  group('log in', () {
     testWidgets('is offered next to joining on the welcome screen', (
       tester,
     ) async {
@@ -116,7 +116,7 @@ void main() {
     });
   });
 
-  group('sign up', () {
+  group('join', () {
     testWidgets('walks through the four steps and sends one request', (
       tester,
     ) async {
@@ -236,7 +236,7 @@ void main() {
     });
   });
 
-  group('sign up with an invitation link', () {
+  group('join with an invitation link', () {
     final token = fresh('tok');
 
     testWidgets('uses the group of the link and skips two steps', (

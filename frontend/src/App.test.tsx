@@ -16,14 +16,14 @@ const asPerson = (status: string = 'searcher') =>
   })
 
 describe('public pages', () => {
-  it('offers to sign up and to sign in on the landing page', async () => {
+  it('offers to join and to log in on the landing page', async () => {
     mockApi({})
     renderApp('/')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/find skilled/i)
     const signUp = screen.getAllByRole('link', { name: 'Join' }).map((l) => l.getAttribute('href'))
     expect(signUp).toContain('/sign-up')
     const signIn = screen
-      .getAllByRole('link', { name: 'Sign in' })
+      .getAllByRole('link', { name: 'Log in' })
       .map((l) => l.getAttribute('href'))
     expect(signIn).toContain('/sign-in')
   })
@@ -39,7 +39,7 @@ describe('public pages', () => {
     async (path) => {
       mockApi({})
       renderApp(path)
-      const heading = path.startsWith('/register') ? 'Join' : 'Sign in'
+      const heading = path.startsWith('/register') ? 'Join' : 'Log in'
       expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
     },
   )
@@ -58,11 +58,11 @@ describe('the older portals', () => {
 
 describe('protected pages', () => {
   it.each(['/member', '/member/search', '/member/reports', '/member/account'])(
-    'sends a visitor from %s to sign in',
+    'sends a visitor from %s to log in',
     async (path) => {
       mockApi({})
       renderApp(path)
-      expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     },
   )
 
@@ -77,7 +77,7 @@ describe('protected pages', () => {
   it('does not open anything when the answer about who is signed in cannot be read', async () => {
     signedInAs(undefined, { ...quiet, 'GET /me': () => new Response('not json', { status: 200 }) })
     renderApp('/member')
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   })
 
   it('logs out: revokes the token, forgets it and returns to the sign-in page', async () => {
@@ -85,7 +85,7 @@ describe('protected pages', () => {
     const api = asPerson()
     renderApp('/member')
     await user.click(await screen.findByRole('button', { name: 'Log out' }))
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(api.last('POST /auth/logout')?.body).toEqual({
       refresh_token: tokens('2').refresh_token,
     })

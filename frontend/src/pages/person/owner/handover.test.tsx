@@ -112,7 +112,7 @@ describe('who sees the handover', () => {
     expect(screen.queryByRole('link', { name: /handover|Hand over/ })).toBeNull()
   })
 
-  it('sends a signed-out visitor to sign in', async () => {
+  it('sends a signed-out visitor to log in', async () => {
     const api = mockApi({ [CURRENT]: () => json(200, { request: null }) })
     renderApp('/member/handover')
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()

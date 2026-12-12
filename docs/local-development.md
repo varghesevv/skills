@@ -266,7 +266,7 @@ Instead of the command in 5.4, you can describe the structure in a file, and the
 
 1. Copy `backend/initial.example.json` to `backend/initial.json` and edit it. `backend/schema.json` describes every field (editors that read `"$schema"` check the file as you type). Put your own email in `owner.email` and in `organisation.admin.email` (the OWNER is the ADMIN of their own church). The file holds no passwords; the names, emails and mobile numbers of the leaders can be placeholders.
 2. Start the stack on an empty database (`docker compose down -v`, then `docker compose up -d --build`). The API creates the tables and the structure, and writes a one-time setup code to its log: `docker compose logs api | grep "setup code"`. While setup is not done, every start writes a new code and the old one stops working.
-3. Open <http://localhost:5173/setup>, enter the code, then your own details and password, the real details of each leader, and confirm or edit the conditions. You are signed in as the OWNER.
+3. Open <http://localhost:5173/setup>, enter the code, then your own details and password, the real details of each leader, and confirm or edit the conditions. You are logged in as the OWNER.
 4. Each leader's set-your-password link (`/set-password?token=...`, valid 7 days) is in the API log: `docker compose logs api | grep set-password`.
 
 **The file can hold personal details, and the repository is public: never commit it.** Git and the Docker image ignore `initial.json`. Later starts check only the structure (church, groups, who leads them) against the database, and the API **refuses to start** when they differ (the log says what differs). After a change in the app (a new group, a new leader), update the file or delete it. Without a file, the API starts as before.
@@ -277,11 +277,11 @@ Instead of the command in 5.4, you can describe the structure in a file, and the
 docker compose exec api python -m app.cli create-owner --name "Your Name" --email you@example.com --mobile +971500000000 --church "Your church" --group "Your home group"
 ```
 
-It asks for a password twice (you will not see what you type). In `local` the password must be at least 10 characters. It refuses when an OWNER already exists, and the demo data (5.2) makes one. So run it **before** generating the demo data if you want your own OWNER (the demo then adds to your church); otherwise skip it and sign in as the demo OWNER from `demo-logins.csv`.
+It asks for a password twice (you will not see what you type). In `local` the password must be at least 10 characters. It refuses when an OWNER already exists, and the demo data (5.2) makes one. So run it **before** generating the demo data if you want your own OWNER (the demo then adds to your church); otherwise skip it and log in as the demo OWNER from `demo-logins.csv`.
 
 ### 5.5 Log in
 
-1. Open <http://localhost:5173> and choose **Sign in** (`/sign-in`). There is one sign-in page for everyone; **Join** (`/sign-up`) is for a new person.
+1. Open <http://localhost:5173> and choose **Log in** (`/sign-in`). There is one log-in page for everyone; **Join** (`/sign-up`) is for a new person.
 2. Enter the email and password of one of the people from 5.1 or 5.2 (or your own people from 5.3 or 5.4). The page you land on (`/member`) and its menu depend on that person's status.
 3. Try each status to see its pages (a higher status sees what the lower ones see):
    - **Applicant** (`ann.applicant@...`): the application, the vouches received, a vouch link to share, change or leave.

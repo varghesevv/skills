@@ -48,7 +48,7 @@ const VOUCHING_QUIET = {
 
 const next = (user: User) => user.click(screen.getByRole('button', { name: 'Next' }))
 
-describe('sign in', () => {
+describe('log in', () => {
   it('sends no account type and lands on the home of the person', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({
@@ -87,12 +87,14 @@ describe('sign in', () => {
     expect(screen.getAllByText(/required|valid email/i).length).toBeGreaterThan(0)
   })
 
-  it('is offered on the landing page next to joining', async () => {
+  it('is offered in the top bar next to joining, and not again on the landing page', async () => {
     mockApi({})
     renderApp('/')
-    const main = within(await screen.findByRole('main'))
-    expect(main.getByRole('link', { name: 'Join' })).toHaveAttribute('href', '/sign-up')
-    expect(main.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')
+    const banner = within(await screen.findByRole('banner'))
+    expect(await banner.findByRole('link', { name: 'Join' })).toHaveAttribute('href', '/sign-up')
+    expect(banner.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/sign-in')
+    const main = within(screen.getByRole('main'))
+    expect(main.queryByRole('link', { name: 'Log in' })).toBeNull()
   })
 
   it('has a forgot password link that does not ask for an account type', async () => {
@@ -110,7 +112,7 @@ describe('sign in', () => {
   })
 })
 
-describe('sign up', () => {
+describe('join', () => {
   it('walks through details, church, home group and what to do, then sends one request', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({
@@ -224,7 +226,7 @@ describe('sign up', () => {
   })
 })
 
-describe('sign up with an invitation link', () => {
+describe('join with an invitation link', () => {
   it('skips the church and group and joins the group of the link', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({
@@ -305,7 +307,7 @@ describe('the home of a person by status', () => {
   it('needs a login', async () => {
     mockApi({})
     renderApp('/member')
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeVisible()
   })
 })
 

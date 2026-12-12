@@ -222,7 +222,7 @@ describe('applicants', () => {
     renderApp('/member/applicants')
     const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
     await user.click(await within(nadia).findByRole('button', { name: 'Decline Nadia Applicant' }))
-    expect(within(nadia).getByText(/Nobody is revoked, and they can sign up again/)).toBeVisible()
+    expect(within(nadia).getByText(/Nobody is revoked, and they can join again/)).toBeVisible()
     await user.click(within(nadia).getByRole('button', { name: 'Cancel' }))
     expect(api.count('POST /verifier/people/p1/decline')).toBe(0)
     await user.click(within(nadia).getByRole('button', { name: 'Decline Nadia Applicant' }))
@@ -432,7 +432,7 @@ describe('one person', () => {
       'tel:+971500000002',
     )
     expect(screen.getByText(/Each time it is shown is recorded/)).toBeVisible()
-    expect(screen.getByText(/Signed up: — to Waiting to be admitted, by the system/)).toBeVisible()
+    expect(screen.getByText(/Joined: — to Waiting to be admitted, by the system/)).toBeVisible()
     expect(screen.getByText(/Olga Owner/)).toBeVisible()
     expect(screen.getByText(/Vera Voucher, Hope Church/)).toBeVisible()
     expect(api.count('GET /verifier/people/p1')).toBe(1)

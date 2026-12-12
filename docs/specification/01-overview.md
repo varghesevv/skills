@@ -8,7 +8,7 @@ Skills is a closed, high-trust marketplace inside a group of sister churches. It
 
 | Status | Description |
 |---|---|
-| Applicant (PENDING) | Has signed up and chosen a church and a home group. Waits to be admitted. Can collect vouches and change the choice; cannot search. |
+| Applicant (PENDING) | Has joined and chosen a church and a home group. Waits to be admitted. Can collect vouches and change the choice; cannot search. |
 | Searcher | Admitted. Finds providers, rates them, reveals their mobile number, vouches for applicants. |
 | Provider | A searcher who also offers skilled work (for example plumbing, electrical, networking, patient care, assistance) at an hourly rate, with labels and time off, and can be found. |
 | Group leader (VERIFIER) | Leads one home group. Admits or declines applicants, revokes and reinstates members, invites people to the group. |
@@ -20,7 +20,7 @@ A higher status can do what the lower ones can, plus its own pages. The status i
 
 ## Scope
 
-In scope: signing up and joining a home group, one login for everyone, admission by group leaders and vouching, profiles with labels (skills, languages, timing, nativity, skill level) and time off, search, ratings, revealing a mobile number (limited and logged), the church structure and its life cycle (group requests, moves, closing a group or a church, handover of a role), standard and scheduled reports, a REST API, a React web app and an Android app.
+In scope: joining a home group, one login for everyone, admission by group leaders and vouching, profiles with labels (skills, languages, timing, nativity, skill level) and time off, search, ratings, revealing a mobile number (limited and logged), the church structure and its life cycle (group requests, moves, closing a group or a church, handover of a role), standard and scheduled reports, a REST API, a React web app and an Android app.
 
 Out of scope now: payments, in-app messaging, job and booking management (see Q4), contracts and invoicing.
 

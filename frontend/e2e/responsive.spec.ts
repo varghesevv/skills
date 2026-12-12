@@ -34,15 +34,15 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
-    name: 'member sign in',
+    name: 'member log in',
     role: null,
     path: '/sign-in',
     ready: async (page) => {
-      await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
     },
   },
   {
-    name: 'member sign up',
+    name: 'member join',
     role: null,
     path: '/sign-up',
     ready: async (page) => {
