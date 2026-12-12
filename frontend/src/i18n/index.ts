@@ -289,6 +289,8 @@ const en = {
   'groupRequests.leads': '{name} leads a {homegroup} now. Choose who leads it from now on.',
   'groupRequests.approved': 'The {homegroup} {name} was started.',
   'groupRequests.declined': 'The request was declined.',
+  'groupRequests.panelLead':
+    'Any member can ask to lead a new {homegroup}, saying where it will meet. Their request waits here until you approve or deny it. Once approved, the {homegroup} starts with them as its leader, and they invite its members.',
   'groupRequests.col.name': 'Name',
   'groupRequests.col.location': 'Location',
   'groupRequests.col.decide': 'Approve or deny',

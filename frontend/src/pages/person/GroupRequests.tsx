@@ -43,7 +43,12 @@ export default function GroupRequests() {
   const decides = person.status === 'admin' || person.status === 'owner'
   if (decides && embedded) {
     // On the Admin page: just the people who ask to lead a new group, to approve or deny.
-    return <Requests decides />
+    return (
+      <>
+        <p className="lead">{t('groupRequests.panelLead')}</p>
+        <Requests decides />
+      </>
+    )
   }
   return (
     <div className="container">

@@ -450,6 +450,7 @@ describe('the panel on the Admin page', () => {
     const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
     expect(await within(panel).findByRole('cell', { name: 'Pia Provider' })).toBeVisible()
     expect(within(panel).queryByRole('textbox')).toBeNull()
+    expect(within(panel).getByText(/Any member can ask to lead a new home group/)).toBeVisible()
     expect(within(panel).queryByRole('heading')).toBeNull()
   })
 })
