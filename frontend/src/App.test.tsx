@@ -28,6 +28,20 @@ describe('public pages', () => {
     expect(signIn).toContain('/sign-in')
   })
 
+  it('shows the title and blurb of initial.json when the server has them', async () => {
+    mockApi({
+      'GET /app/config': () =>
+        json(200, {
+          terminology: { profile: 'default', terms: {} },
+          app: { min_version: '1.0.0', latest_version: '1.0.0' },
+          homepage: { title: 'Welcome to Grace', blurb: 'Ask the {freelancers} you trust.' },
+        }),
+    })
+    renderApp('/')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Welcome to Grace')
+    expect(screen.getByText('Ask the freelancers you trust.')).toBeVisible()
+  })
+
   it('shows a not-found page', async () => {
     mockApi({})
     renderApp('/nothing-here')

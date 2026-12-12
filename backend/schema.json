@@ -65,6 +65,30 @@
       "title": "HomeGroupEntry",
       "type": "object"
     },
+    "HomepageEntry": {
+      "additionalProperties": false,
+      "description": "The words at the top of the home page, before anyone logs in. Read at every start, so a\nchange here shows after a restart. Term tokens such as {freelancers} may be used.",
+      "properties": {
+        "blurb": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Blurb",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "blurb"
+      ],
+      "title": "HomepageEntry",
+      "type": "object"
+    },
     "OrganisationEntry": {
       "additionalProperties": false,
       "description": "The church.",
@@ -169,6 +193,18 @@
       "minItems": 1,
       "title": "Homegroup-Conditions",
       "type": "array"
+    },
+    "homepage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HomepageEntry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The home page's title and blurb. Left out: the apps' own words."
     },
     "organisation": {
       "$ref": "#/$defs/OrganisationEntry"

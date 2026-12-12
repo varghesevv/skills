@@ -120,6 +120,20 @@ void main() {
       expect(config.terms.term('workhost'), 'Searcher');
     });
 
+    test(
+      'reads the home page words from initial.json, when the server has them',
+      () {
+        expect(config.homepage, isNull);
+        final withWords = AppConfig.fromJson({
+          'terminology': {'profile': 'church', 'terms': _churchWords},
+          'app': {'min_version': '1.2.0', 'latest_version': '1.10.0'},
+          'homepage': {'title': 'Welcome', 'blurb': 'Ask the {freelancers}.'},
+        });
+        expect(withWords.homepage?.title, 'Welcome');
+        expect(withWords.homepage?.blurb, 'Ask the {freelancers}.');
+      },
+    );
+
     test('compares versions as numbers and ignores the build number', () {
       expect(config.requiresUpdate('1.1.9'), isTrue);
       expect(config.requiresUpdate('1.2.0+7'), isFalse);

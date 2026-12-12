@@ -4,7 +4,8 @@ Story S100 (stories/s100-initial-config.md, docs/verification.md "Creating a chu
 names the church ("organisation"), its home groups, and who holds which role: the OWNER (who is
 the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
 placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
-of the verification conditions (`homegroup-conditions`). It holds no passwords. Searchers and
+of the verification conditions (`homegroup-conditions`), and may give the home page's title and
+blurb (`homepage`, served in GET /app/config). It holds no passwords. Searchers and
 providers are never in it: they sign up and are admitted in the app, with their vouches.
 
 What happens at start-up (`run_at_startup`):
@@ -45,7 +46,9 @@ from app.core.security import UNUSABLE_HASH, hash_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
+from app.schemas.app_config import Homepage
 from app.schemas.auth import Email, Mobile, PersonName
+from app.services import app_config
 
 logger = logging.getLogger(__name__)
 
@@ -125,6 +128,14 @@ class OrganisationEntry(_Entry):
     homegroups: Annotated[list[HomeGroupEntry], Field(min_length=1)]
 
 
+class HomepageEntry(_Entry):
+    """The words at the top of the home page, before anyone logs in. Read at every start, so a
+    change here shows after a restart. Term tokens such as {freelancers} may be used."""
+
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    blurb: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
 class InitialConfig(_Entry):
     """The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each
     group's leader, with placeholder details, and the default wording of the verification
@@ -148,6 +159,10 @@ class InitialConfig(_Entry):
         ),
     ]
     organisation: OrganisationEntry
+    homepage: Annotated[
+        HomepageEntry | None,
+        Field(description="The home page's title and blurb. Left out: the apps' own words."),
+    ] = None
 
 
 def json_schema() -> dict[str, Any]:
@@ -459,6 +474,7 @@ def _log_code(settings: Settings, code: str) -> None:
 
 def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -> Outcome:
     """Called when the API starts. Raises InitialConfigError, which stops the start-up."""
+    app_config.set_homepage(None)
     if not settings.initial_config_path:
         return "no_file"
     path = Path(settings.initial_config_path)
@@ -466,6 +482,10 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         logger.info("No initial config at %s: starting without one", path)
         return "no_file"
     config = parse(path.read_text(encoding="utf-8"))
+    homepage = config.homepage
+    app_config.set_homepage(
+        Homepage(title=homepage.title, blurb=homepage.blurb) if homepage else None
+    )
     with session_factory() as db:
         result = apply_or_check(db, config)
     if result.outcome == "applied":

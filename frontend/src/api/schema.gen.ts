@@ -2196,6 +2196,7 @@ export interface components {
     /** AppConfig */
     AppConfig: {
       app: components['schemas']['AppVersions']
+      homepage?: components['schemas']['Homepage'] | null
       terminology: components['schemas']['Terminology']
     }
     /** AppVersions */
@@ -2873,6 +2874,17 @@ export interface components {
       leader_name: string
       /** Name */
       name: string
+    }
+    /**
+     * Homepage
+     * @description The home page's title and blurb, from `homepage` in initial.json. Term tokens such as
+     *     {freelancers} may appear, as in the app's own words.
+     */
+    Homepage: {
+      /** Blurb */
+      blurb: string
+      /** Title */
+      title: string
     }
     /** IdName */
     IdName: {

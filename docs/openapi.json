@@ -439,6 +439,16 @@
           "app": {
             "$ref": "#/components/schemas/AppVersions"
           },
+          "homepage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Homepage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "terminology": {
             "$ref": "#/components/schemas/Terminology"
           }
@@ -2182,6 +2192,25 @@
           "leader_name"
         ],
         "title": "HomeGroupSummary",
+        "type": "object"
+      },
+      "Homepage": {
+        "description": "The home page's title and blurb, from `homepage` in initial.json. Term tokens such as\n{freelancers} may appear, as in the app's own words.",
+        "properties": {
+          "blurb": {
+            "title": "Blurb",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "blurb"
+        ],
+        "title": "Homepage",
         "type": "object"
       },
       "IdName": {

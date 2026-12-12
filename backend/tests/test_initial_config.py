@@ -30,7 +30,7 @@ from app.models import (
     StatusChange,
     VerificationCondition,
 )
-from app.services import initial_config
+from app.services import app_config, initial_config
 from app.services.initial_config import (
     InitialConfigError,
     apply_or_check,
@@ -380,6 +380,26 @@ def test_start_up_creates_the_structure_and_logs_a_new_code_until_setup(
     first, second = logged_codes(caplog)
     assert first != second
     assert "/setup" in caplog.text and second in caplog.text
+
+
+@pytest.mark.db
+def test_the_home_page_words_come_from_the_file(
+    empty: Session, tmp_path: Path, client: TestClient
+) -> None:
+    data = config_data()
+    data["homepage"] = {"title": "Find skilled people", "blurb": "{Freelancers} and more."}
+    path = tmp_path / "initial.json"
+    path.write_text(json.dumps(data))
+    factory = lambda: nullcontext(empty)  # noqa: E731
+    try:
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert client.get("/api/v1/app/config").json()["homepage"] == data["homepage"]
+        data.pop("homepage")
+        path.write_text(json.dumps(data))
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert client.get("/api/v1/app/config").json()["homepage"] is None
+    finally:
+        app_config.set_homepage(None)
 
 
 def test_the_file_is_kept_out_of_git_and_out_of_the_image() -> None:
