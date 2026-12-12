@@ -523,8 +523,6 @@ const en = {
   'owner.error.changed': 'This changed meanwhile. Reload and try again.',
   'admin.nav.groups': '{Homegroups}',
   'admin.groups.title': '{Homegroups}',
-  'admin.groups.lead':
-    'The open {homegroups} of your {organisation} and who leads each. Choose someone to lead a {homegroup} from now on.',
   'admin.groups.none': 'There is no open {homegroup}.',
   'admin.groups.leader': 'Leader: {name}',
   'admin.groups.add': 'Add +',

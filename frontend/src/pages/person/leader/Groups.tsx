@@ -36,7 +36,6 @@ export default function Groups() {
     <div className="container">
       <div className="card">
         <h1>{t('admin.groups.title')}</h1>
-        <p className="lead">{t('admin.groups.lead')}</p>
         {done && (
           <Alert kind="success" focus>
             {done}
