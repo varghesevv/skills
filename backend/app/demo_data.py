@@ -100,12 +100,12 @@ GROUP_WEIGHTS = {
 
 # Skills each group is a little more likely to have (weight added to the base weight of 2).
 SKILL_BIAS = {
-    "philippines": {"patientcare": 6, "assistance": 4},
-    "keralite": {"patientcare": 4, "electrical": 2},
-    "bangla": {"plumbing": 4},
-    "tamil": {"electrical": 3, "networking": 3},
-    "indian": {"networking": 2, "plumbing": 2},
-    "srilankan": {"assistance": 3},
+    "philippines": {"Patientcare": 6, "Assistance": 4},
+    "keralite": {"Patientcare": 4, "Electrical": 2},
+    "bangla": {"Plumbing": 4},
+    "tamil": {"Electrical": 3, "Networking": 3},
+    "indian": {"Networking": 2, "Plumbing": 2},
+    "srilankan": {"Assistance": 3},
 }
 
 RATING_COMMENTS = {

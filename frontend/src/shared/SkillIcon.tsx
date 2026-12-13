@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Line drawings for the skills, by name (any case); any other skill gets a briefcase. */
+/** Line drawings for the skills, by name in lower case (any case matches); others get a briefcase. */
 const SHAPES: Record<string, ReactNode> = {
   plumbing: (
     <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z" />
