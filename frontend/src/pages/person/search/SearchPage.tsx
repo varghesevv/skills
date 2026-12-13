@@ -183,6 +183,8 @@ export default function SearchPage() {
   const currency = useCurrency()
   const [params, setParams] = useSearchParams()
   const [panelOpen, setPanelOpen] = useState(false)
+  // From 1024px the filters are a card that opens and closes; it starts closed.
+  const [expanded, setExpanded] = useState(false)
   const live = useDesktop() // from 1024px the filters apply as they change
   const filterButton = useRef<HTMLButtonElement>(null)
 
@@ -267,10 +269,40 @@ export default function SearchPage() {
             id="filter-panel"
             className="filter-panel"
             data-open={panelOpen}
+            data-expanded={!live || expanded}
             aria-label={t('search.filters')}
           >
             <div className="filter-head">
-              <h2>{t('search.filters')}</h2>
+              {live ? (
+                <h2>
+                  <button
+                    type="button"
+                    className="filter-expand"
+                    aria-expanded={expanded}
+                    aria-controls="filter-body"
+                    onClick={() => setExpanded((open) => !open)}
+                  >
+                    <svg
+                      className="filter-chevron"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                    {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
+                  </button>
+                </h2>
+              ) : (
+                <h2>{t('search.filters')}</h2>
+              )}
               <button
                 type="button"
                 className="icon-btn filter-close"
@@ -280,18 +312,20 @@ export default function SearchPage() {
                 <span className="sr-only">{t('search.closeFilters')}</span>
               </button>
             </div>
-            <QueryBoundary query={labels}>
-              {(available) => (
-                <FilterForm
-                  key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}`}
-                  labels={available}
-                  churches={churches.data?.items ?? []}
-                  initial={applied}
-                  onApply={apply}
-                  live={live}
-                />
-              )}
-            </QueryBoundary>
+            <div id="filter-body" className="filter-body">
+              <QueryBoundary query={labels}>
+                {(available) => (
+                  <FilterForm
+                    key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}`}
+                    labels={available}
+                    churches={churches.data?.items ?? []}
+                    initial={applied}
+                    onApply={apply}
+                    live={live}
+                  />
+                )}
+              </QueryBoundary>
+            </div>
           </aside>
           {/* Below 1024px the filters are a drawer, opened from here. */}
           <div className="search-actions">
