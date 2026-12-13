@@ -10,12 +10,12 @@ from sqlalchemy.orm import Session
 from app.models.church import HomeGroup, Person
 from app.models.enums import STATUS_RANK
 from app.models.trust import AdminHandoverRequest, GroupRequest, HandoverRequest, MoveRequest
-from app.services import verifier_views
+from app.services import step_down, verifier_views
 
 
 class ToDo(BaseModel):
     leader: int  # applicants and provider requests to decide, people to re-check, moves to agree
-    admin: int  # home group requests to decide; for an ADMIN, a handover of the OWNER role
+    admin: int  # home group and step-down requests to decide; for an ADMIN, an OWNER handover
     owner: int  # the ADMINs' requests to hand over
 
 
@@ -60,7 +60,7 @@ def counts(db: Session, person: Person) -> ToDo:
                 HandoverRequest.cancelled_at.is_(None),
             )
             admin += _count(db, offered)
-        admin += _count(db, requests)
+        admin += _count(db, requests) + _count(db, step_down.open_query(person))
     owner = 0
     if person.status == "owner":
         owner = _count(

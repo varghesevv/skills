@@ -303,6 +303,13 @@ const stringsEn = <String, String>{
   'myGroup.notLeader':
       'You do not lead a {homegroup} now, so there is nothing to close.',
   'myGroup.close.title': 'Close {group}',
+  'stepDown.title': 'Step down',
+  'stepDown.explain': 'To stop leading this {homegroup}, ask the {admin} to appoint who leads it next. You keep leading it until they do, and then stay in it as a member. To start a new {homegroup}, step down from this one first.',
+  'stepDown.reason': 'Reason (optional)',
+  'stepDown.ask': 'Ask to step down',
+  'stepDown.waiting': 'You asked to step down on {date}. The {admin} will appoint who leads this {homegroup} next; until then you lead it.',
+  'stepDown.withdraw': 'Withdraw the request',
+  'stepDown.error.open': 'You have already asked to step down.',
   'myGroup.close.to': 'Join',
   'myGroup.close.choose': 'Choose…',
   'myGroup.close.former': 'Afterwards I am',
@@ -547,8 +554,10 @@ const stringsEn = <String, String>{
   'groupRequests.state.declined': 'Declined',
   'groupRequests.approve': 'Approve {group}',
   'groupRequests.decline': 'Decline {group}',
-  'groupRequests.leads':
-      '{name} leads a {homegroup} now. Choose who leads it from now on.',
+  'groupRequests.leads': '{name} leads a {homegroup} now, so this cannot be approved until they step down from it.',
+  'groupRequests.stepDownFirst': 'You lead {group}. To start a new {homegroup}, first ask to step down from {group} on My {homegroup}. Once the {admin} appoints who leads it next, you can ask here.',
+  'groupRequests.error.leads':
+      'They lead a {homegroup}: they ask to step down from it first.',
   'groupRequests.approved': 'The {homegroup} {name} was started.',
   'groupRequests.declined': 'The request was declined.',
   'groupRequests.error.taken': 'A {homegroup} with this name already exists.',

@@ -20,6 +20,7 @@ from app.api.v1 import (
     reports,
     search,
     setup,
+    step_down,
     verifier,
     vouching,
     workhosts,
@@ -47,6 +48,7 @@ ROUTERS = (
     search,
     reports,
     setup,
+    step_down,
     verifier,
     vouching,
 )

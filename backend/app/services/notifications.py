@@ -42,6 +42,11 @@ from app.services.ownership import OWNER_APPOINTED, OWNER_HANDED_OVER
 from app.services.provider_upgrade import PROVIDER_APPLICATION, PROVIDER_DECLINED
 from app.services.revocation import REINSTATED, REVOKED
 from app.services.signup import NEW_APPLICANT
+from app.services.step_down import (
+    STEP_DOWN_DECLINED,
+    STEP_DOWN_REQUESTED,
+    STEP_DOWN_WITHDRAWN,
+)
 from app.services.succession import (
     ADMIN_APPOINTED,
     ADMIN_STEPPED_DOWN,
@@ -80,6 +85,9 @@ KINDS = (
     ADMIN_HANDOVER_REQUESTED,
     ADMIN_HANDOVER_DECLINED,
     ADMIN_HANDOVER_WITHDRAWN,
+    STEP_DOWN_REQUESTED,
+    STEP_DOWN_DECLINED,
+    STEP_DOWN_WITHDRAWN,
     OWNER_APPOINTED,
     OWNER_HANDED_OVER,
 )

@@ -1864,24 +1864,6 @@
         "title": "GroupLocation",
         "type": "object"
       },
-      "GroupRequestApprove": {
-        "properties": {
-          "successor_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Successor Id"
-          }
-        },
-        "title": "GroupRequestApprove",
-        "type": "object"
-      },
       "GroupRequestCreate": {
         "properties": {
           "capacity": {
@@ -4578,6 +4560,130 @@
         "title": "StatusResult",
         "type": "object"
       },
+      "StepDownAppoint": {
+        "description": "The ADMIN (or the OWNER) appoints the successor: a member of the group, or a member of\nanother group of the church who moves in to lead it.",
+        "properties": {
+          "former_leader_status": {
+            "default": "provider",
+            "enum": [
+              "provider",
+              "searcher"
+            ],
+            "title": "Former Leader Status",
+            "type": "string"
+          },
+          "successor_id": {
+            "format": "uuid",
+            "title": "Successor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "successor_id"
+        ],
+        "title": "StepDownAppoint",
+        "type": "object"
+      },
+      "StepDownAsk": {
+        "description": "A VERIFIER asks the ADMIN of their church to appoint who leads their group from now on.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "StepDownAsk",
+        "type": "object"
+      },
+      "StepDownCurrent": {
+        "description": "The leader's open request, if there is one.",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StepDownOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "StepDownCurrent",
+        "type": "object"
+      },
+      "StepDownList": {
+        "description": "The open requests the ADMIN (or the OWNER) decides, oldest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StepDownOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StepDownList",
+        "type": "object"
+      },
+      "StepDownOut": {
+        "properties": {
+          "church": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "leader": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "leader",
+          "group",
+          "church",
+          "reason",
+          "created_at"
+        ],
+        "title": "StepDownOut",
+        "type": "object"
+      },
       "Terminology": {
         "properties": {
           "profile": {
@@ -7006,7 +7112,7 @@
         ]
       },
       "post": {
-        "description": "Ask to start a home group. An ADMIN or the OWNER start it at once, and the answer holds\nthe group; if they lead a group now, `successor_id` names who leads it from now on (or it\ncloses when they are its only member: `409 successor_required` otherwise).",
+        "description": "Ask to start a home group. A VERIFIER who leads a group asks to step down first\n(`409 leads_a_group`). An ADMIN or the OWNER start it at once, and the answer holds the group;\nif they lead a group now, `successor_id` names who leads it from now on (or it closes when they\nare its only member: `409 successor_required` otherwise).",
         "operationId": "ask_api_v1_group_requests_post",
         "requestBody": {
           "content": {
@@ -7053,7 +7159,7 @@
     },
     "/api/v1/group-requests/{request_id}/approve": {
       "post": {
-        "description": "Create the group and move the requester in as its leader (a VERIFIER unless higher). If the\nrequester leads a group now, `successor_id` names who leads it from now on, or the old group\ncloses when the requester is its only member (`409 successor_required` otherwise).",
+        "description": "Create the group and move the requester in as its leader (a VERIFIER unless higher).\nRefused while the requester leads a group (`409 leads_a_group`): they step down first.",
         "operationId": "approve_api_v1_group_requests__request_id__approve_post",
         "parameters": [
           {
@@ -7067,23 +7173,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/GroupRequestApprove"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "Body"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "content": {
@@ -10006,6 +10095,241 @@
         "summary": "Lookup",
         "tags": [
           "setup"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests": {
+      "get": {
+        "description": "The open requests an ADMIN decides (their church's; the OWNER's: every church's), oldest\nfirst.",
+        "operationId": "open_requests_api_v1_step_down_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepDownList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Requests",
+        "tags": [
+          "step-down-requests"
+        ]
+      },
+      "post": {
+        "description": "A VERIFIER asks the ADMIN of their church to appoint who leads their home group from now\non, with an optional reason (up to 500 characters). They keep leading until it is decided;\none request is open at a time (`409 step_down_open`). The ADMIN is told. An ADMIN or the OWNER\nhand on their own group instead (`403 status_not_allowed`).",
+        "operationId": "ask_api_v1_step_down_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepDownAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepDownOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/mine": {
+      "get": {
+        "description": "Your open request, if any.",
+        "operationId": "mine_api_v1_step_down_requests_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepDownCurrent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mine",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/{request_id}/appoint": {
+      "post": {
+        "description": "Appoint who leads the group from now on: a member of it, or a member of another group of\nthe church (SEARCHER or PROVIDER) who moves in to lead it (`409 group_full` when it has no\nroom). In one transaction they become its leader (a VERIFIER unless higher) and the leader\nstepping down stays in the group as `former_leader_status`. `409 successor_not_member` for\nanyone else; `409 request_stale` when the leader no longer leads that group (decline it).",
+        "operationId": "appoint_api_v1_step_down_requests__request_id__appoint_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepDownAppoint"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Appoint",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/{request_id}/decline": {
+      "post": {
+        "description": "Decline; the leader keeps leading and is told.",
+        "operationId": "decline_api_v1_step_down_requests__request_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/{request_id}/withdraw": {
+      "post": {
+        "description": "Withdraw your open request; the ADMIN is told.",
+        "operationId": "withdraw_api_v1_step_down_requests__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw",
+        "tags": [
+          "step-down-requests"
         ]
       }
     },

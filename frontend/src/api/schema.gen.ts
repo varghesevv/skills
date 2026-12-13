@@ -736,9 +736,10 @@ export interface paths {
     put?: never
     /**
      * Ask
-     * @description Ask to start a home group. An ADMIN or the OWNER start it at once, and the answer holds
-     *     the group; if they lead a group now, `successor_id` names who leads it from now on (or it
-     *     closes when they are its only member: `409 successor_required` otherwise).
+     * @description Ask to start a home group. A VERIFIER who leads a group asks to step down first
+     *     (`409 leads_a_group`). An ADMIN or the OWNER start it at once, and the answer holds the group;
+     *     if they lead a group now, `successor_id` names who leads it from now on (or it closes when they
+     *     are its only member: `409 successor_required` otherwise).
      */
     post: operations['ask_api_v1_group_requests_post']
     delete?: never
@@ -758,9 +759,8 @@ export interface paths {
     put?: never
     /**
      * Approve
-     * @description Create the group and move the requester in as its leader (a VERIFIER unless higher). If the
-     *     requester leads a group now, `successor_id` names who leads it from now on, or the old group
-     *     closes when the requester is its only member (`409 successor_required` otherwise).
+     * @description Create the group and move the requester in as its leader (a VERIFIER unless higher).
+     *     Refused while the requester leads a group (`409 leads_a_group`): they step down first.
      */
     post: operations['approve_api_v1_group_requests__request_id__approve_post']
     delete?: never
@@ -1664,6 +1664,118 @@ export interface paths {
      *     invalid_setup_code`. Rate limited per IP.
      */
     post: operations['lookup_api_v1_setup_lookup_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Open Requests
+     * @description The open requests an ADMIN decides (their church's; the OWNER's: every church's), oldest
+     *     first.
+     */
+    get: operations['open_requests_api_v1_step_down_requests_get']
+    put?: never
+    /**
+     * Ask
+     * @description A VERIFIER asks the ADMIN of their church to appoint who leads their home group from now
+     *     on, with an optional reason (up to 500 characters). They keep leading until it is decided;
+     *     one request is open at a time (`409 step_down_open`). The ADMIN is told. An ADMIN or the OWNER
+     *     hand on their own group instead (`403 status_not_allowed`).
+     */
+    post: operations['ask_api_v1_step_down_requests_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/mine': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mine
+     * @description Your open request, if any.
+     */
+    get: operations['mine_api_v1_step_down_requests_mine_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/{request_id}/appoint': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Appoint
+     * @description Appoint who leads the group from now on: a member of it, or a member of another group of
+     *     the church (SEARCHER or PROVIDER) who moves in to lead it (`409 group_full` when it has no
+     *     room). In one transaction they become its leader (a VERIFIER unless higher) and the leader
+     *     stepping down stays in the group as `former_leader_status`. `409 successor_not_member` for
+     *     anyone else; `409 request_stale` when the leader no longer leads that group (decline it).
+     */
+    post: operations['appoint_api_v1_step_down_requests__request_id__appoint_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/{request_id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Decline
+     * @description Decline; the leader keeps leading and is told.
+     */
+    post: operations['decline_api_v1_step_down_requests__request_id__decline_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/{request_id}/withdraw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Withdraw
+     * @description Withdraw your open request; the ADMIN is told.
+     */
+    post: operations['withdraw_api_v1_step_down_requests__request_id__withdraw_post']
     delete?: never
     options?: never
     head?: never
@@ -2808,11 +2920,6 @@ export interface components {
       /** Places Left */
       places_left?: number | null
     }
-    /** GroupRequestApprove */
-    GroupRequestApprove: {
-      /** Successor Id */
-      successor_id?: string | null
-    }
     /** GroupRequestCreate */
     GroupRequestCreate: {
       /**
@@ -3860,6 +3967,65 @@ export interface components {
       id: string
       /** Status */
       status: string
+    }
+    /**
+     * StepDownAppoint
+     * @description The ADMIN (or the OWNER) appoints the successor: a member of the group, or a member of
+     *     another group of the church who moves in to lead it.
+     */
+    StepDownAppoint: {
+      /**
+       * Former Leader Status
+       * @default provider
+       * @enum {string}
+       */
+      former_leader_status: 'provider' | 'searcher'
+      /**
+       * Successor Id
+       * Format: uuid
+       */
+      successor_id: string
+    }
+    /**
+     * StepDownAsk
+     * @description A VERIFIER asks the ADMIN of their church to appoint who leads their group from now on.
+     */
+    StepDownAsk: {
+      /** Reason */
+      reason?: string | null
+    }
+    /**
+     * StepDownCurrent
+     * @description The leader's open request, if there is one.
+     */
+    StepDownCurrent: {
+      request: components['schemas']['StepDownOut'] | null
+    }
+    /**
+     * StepDownList
+     * @description The open requests the ADMIN (or the OWNER) decides, oldest first.
+     */
+    StepDownList: {
+      /** Items */
+      items: components['schemas']['StepDownOut'][]
+    }
+    /** StepDownOut */
+    StepDownOut: {
+      church: components['schemas']['IdName']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      group: components['schemas']['IdName']
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      leader: components['schemas']['IdName']
+      /** Reason */
+      reason: string | null
     }
     /** Terminology */
     Terminology: {
@@ -5450,11 +5616,7 @@ export interface operations {
       }
       cookie?: never
     }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['GroupRequestApprove'] | null
-      }
-    }
+    requestBody?: never
     responses: {
       /** @description Successful Response */
       200: {
@@ -7005,6 +7167,170 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SetupView']
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  open_requests_api_v1_step_down_requests_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StepDownList']
+        }
+      }
+    }
+  }
+  ask_api_v1_step_down_requests_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StepDownAsk']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StepDownOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  mine_api_v1_step_down_requests_mine_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StepDownCurrent']
+        }
+      }
+    }
+  }
+  appoint_api_v1_step_down_requests__request_id__appoint_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StepDownAppoint']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decline_api_v1_step_down_requests__request_id__decline_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_api_v1_step_down_requests__request_id__withdraw_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {

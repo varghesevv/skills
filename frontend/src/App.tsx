@@ -37,6 +37,7 @@ import AdminHandoversPage from './pages/person/owner/AdminHandovers'
 import HandoverPage from './pages/person/owner/Handover'
 import Views from './pages/person/owner/Views'
 import Churches from './pages/person/owner/Churches'
+import StepDownRequests from './pages/person/leader/StepDown'
 import Groups from './pages/person/leader/Groups'
 import LeadHome from './pages/person/LeadHome'
 import Flagged from './pages/person/leader/Flagged'
@@ -57,6 +58,7 @@ import Setup from './pages/Setup'
 import {
   LEADER_APPLICANTS,
   ADMIN_GROUPS,
+  ADMIN_STEP_DOWNS,
   ADMIN_HOME,
   LEADER_HOME,
   OWNER_HOME,
@@ -164,6 +166,9 @@ export default function App() {
               <Route path={LEADER_MEMBERS.slice(1)} element={<Members />} />
               <Route path={ADMIN_GROUPS.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<Groups />} />
+              </Route>
+              <Route path={ADMIN_STEP_DOWNS.slice(1)} element={<RequireAdmin />}>
+                <Route index element={<StepDownRequests />} />
               </Route>
               <Route path={OWNER_HANDOVER.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<HandoverPage />} />

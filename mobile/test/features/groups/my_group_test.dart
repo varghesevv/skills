@@ -10,6 +10,17 @@ import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
 
 const _noNotes = {'items': [], 'total': 0, 'unread_count': 0};
+const _noRequest = {'request': null};
+const _stepDown = {
+  'request': {
+    'id': 's1',
+    'leader': {'id': 'lena', 'name': 'Lena Leader'},
+    'group': {'id': 'group-1', 'name': 'Riverside'},
+    'church': {'id': 'church-1', 'name': 'Grace Church'},
+    'reason': null,
+    'created_at': '2026-12-13T08:00:00Z',
+  },
+};
 
 const _groups = {
   'items': [
@@ -42,6 +53,7 @@ Future<TestApp> _open(
       signedInAsPerson(adapter, store, me ?? _leader());
       adapter
         ..reply('GET', '/me/notifications', FakeReply(200, _noNotes))
+        ..reply('GET', '/step-down-requests/mine', FakeReply(200, _noRequest))
         ..reply(
           'GET',
           '/churches/church-1/home-groups',
@@ -322,5 +334,51 @@ void main() {
         expect(tester.widget<OutlinedButton>(open).onPressed, isNull);
       },
     );
+  });
+
+  group('step down', () {
+    testWidgets('a leader asks with a reason, and can withdraw', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        arrange: (a) => a
+          ..reply(
+            'POST',
+            '/step-down-requests',
+            FakeReply(201, _stepDown['request']),
+          )
+          ..reply('POST', '/step-down-requests/s1/withdraw', FakeReply(204)),
+      );
+      expect(find.textContaining('To stop leading this'), findsOneWidget);
+      app.adapter.setReply(
+        'GET',
+        '/step-down-requests/mine',
+        FakeReply(200, _stepDown),
+      );
+      await tester.enterText(
+        find.byKey(const Key('step-down-reason')),
+        'Moving away',
+      );
+      await tapKey(tester, 'step-down-ask');
+      final post = app.adapter.seen.firstWhere(
+        (r) => r.path == '/step-down-requests',
+      );
+      expect(post.body, {'reason': 'Moving away'});
+      expect(find.textContaining('You asked to step down on'), findsOneWidget);
+      app.adapter.setReply(
+        'GET',
+        '/step-down-requests/mine',
+        FakeReply(200, _noRequest),
+      );
+      await tapKey(tester, 'step-down-withdraw');
+      expect(app.adapter.count('POST', '/step-down-requests/s1/withdraw'), 1);
+      expect(find.byKey(const Key('step-down-ask')), findsOneWidget);
+    });
+
+    testWidgets('an admin who leads a group is not offered it', (tester) async {
+      await _open(tester, me: _leader('admin'));
+      expect(find.byKey(const Key('step-down-ask')), findsNothing);
+    });
   });
 }

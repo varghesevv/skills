@@ -330,6 +330,13 @@ const en = {
   'groupRequests.error.taken': 'A {homegroup} with this name already exists.',
   'groupRequests.error.open': 'You already have a request waiting.',
   'groupRequests.error.successor': 'Choose who leads the {homegroup} you lead now.',
+  'groupRequests.error.leads':
+    'They lead a {homegroup}: they ask to step down from it first, on My {homegroup}.',
+  'groupRequests.stepDownFirst':
+    'You lead {group}. To start a new {homegroup}, first ask to step down from {group}. Once the {admin} appoints who leads it next, you can ask here.',
+  'groupRequests.toMyGroup': 'Go to My {homegroup}',
+  'groupRequests.leadsNow':
+    '{name} leads {group} now, so this cannot be approved until they step down from it.',
   'groupRequests.error.decided': 'This request was decided already. Reload.',
   'groupRequests.error.gone': 'The member is no longer in the {organisation}.',
   'notifications.group_request_new': '{name} asks to start a {homegroup}',
@@ -499,6 +506,41 @@ const en = {
   'notifications.admin_handover_requested': '{name} asks to hand over the {admin} role',
   'notifications.admin_handover_declined': '{name} declined your request to hand over',
   'notifications.admin_handover_withdrawn': '{name} withdrew their request to hand over',
+  'notifications.step_down_requested': '{name} asks to step down as leader of their {homegroup}',
+  'notifications.step_down_declined': '{name} declined your request to step down',
+  'notifications.step_down_withdrawn': '{name} withdrew their request to step down',
+  'stepDown.title': 'Step down',
+  'stepDown.explain':
+    'To stop leading this {homegroup}, ask the {admin} to appoint who leads it next. You keep leading it until they do, and then stay in it as a member. To start a new {homegroup}, step down from this one first.',
+  'stepDown.start': 'Ask to step down',
+  'stepDown.reason': 'Reason (optional)',
+  'stepDown.reasonHint': 'Only the {admin} sees it.',
+  'stepDown.ask': 'Send to the {admin}',
+  'stepDown.waiting':
+    'You asked to step down on {date}. The {admin} will appoint who leads this {homegroup} next; until then you lead it.',
+  'stepDown.withdraw': 'Withdraw the request',
+  'stepDown.error.open': 'You have already asked to step down.',
+  'stepDown.error.decided': 'This request has already been decided. Reload the page.',
+  'stepDown.error.stale':
+    'This leader no longer leads that {homegroup}, so there is nothing to appoint. Decline the request.',
+  'stepDown.error.successor':
+    'Choose a member of that {homegroup}, or a {workhost} or {freelancer} of another one.',
+  'stepDowns.nav': 'Step-down requests',
+  'stepDowns.title': 'Step-down requests',
+  'stepDowns.lead':
+    'A {homegroup} leader asks here to stop leading. Appoint who leads the {homegroup} next: one of its members, or someone from another {homegroup}, who moves in. The leader stays in the {homegroup} as a member. The request can wait until the right person is there.',
+  'stepDowns.none': 'No leader is asking to step down.',
+  'stepDowns.item': '{name} asks to step down from {group}',
+  'stepDowns.choose': 'Choose a member…',
+  'stepDowns.successor': 'Leads {group} next',
+  'stepDowns.former': '{name} stays in it as',
+  'stepDowns.hint':
+    'Someone from another {homegroup} moves into this one to lead it, if it has room.',
+  'stepDowns.more': 'Only the first {count} of {total} members are listed.',
+  'stepDowns.appoint': 'Appoint',
+  'stepDowns.decline': 'Decline',
+  'stepDowns.appointed': '{name} leads {group} now.',
+  'stepDowns.declined': 'You declined the request of {name}. They are told, and keep leading.',
   'owner.nav.views': 'Number views',
   'views.title': 'Who looked at phone numbers',
   'views.lead':

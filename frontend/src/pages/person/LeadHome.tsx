@@ -5,6 +5,7 @@ import { usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import {
   ADMIN_GROUPS,
+  ADMIN_STEP_DOWNS,
   ADMIN_HANDOVER,
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
@@ -24,6 +25,7 @@ import { navFor, type NavGroup, type NavLinkItem } from '../../shell/nav'
 import Applicants from './leader/Applicants'
 import Flagged from './leader/Flagged'
 import GroupInvitations from './leader/GroupInvitations'
+import StepDownRequests from './leader/StepDown'
 import Groups from './leader/Groups'
 import Members from './leader/Members'
 import Revoked from './leader/Revoked'
@@ -46,6 +48,7 @@ const SCREENS: Record<string, ComponentType> = {
   [LEADER_INVITATIONS]: GroupInvitations,
   [PERSON_MOVES]: Moves,
   [ADMIN_GROUPS]: Groups,
+  [ADMIN_STEP_DOWNS]: StepDownRequests,
   [ADMIN_REPORTS]: Reports,
   [ADMIN_HANDOVER]: AdminHandoverPage,
   [OWNER_HANDOVER]: HandoverPage,
@@ -58,6 +61,7 @@ const SCREENS: Record<string, ComponentType> = {
 /** A sentence that explains a screen, shown on hovering (or focusing) the info icon by its name. */
 const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_GROUPS]: () => t('admin.groups.note'),
+  [ADMIN_STEP_DOWNS]: () => t('stepDowns.lead'),
   [LEADER_APPLICANTS]: () => t('leader.applicants.lead'),
   [LEADER_FLAGGED]: () => t('leader.flagged.lead'),
   [LEADER_REVOKED]: () => t('leader.revoked.lead'),

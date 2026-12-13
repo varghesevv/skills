@@ -1894,3 +1894,8 @@ a.toolbar-group {
   padding-block-start: 1.5rem;
   border-block-start: 1px solid var(--line);
 }
+
+/* A leader asks to step down, under how many the group holds. */
+.group-step-down {
+  margin-block-start: 1.5rem;
+}

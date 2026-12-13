@@ -52,6 +52,9 @@ export function notificationText(item: NotificationItem): string {
     case 'admin_handover_requested':
     case 'admin_handover_declined':
     case 'admin_handover_withdrawn':
+    case 'step_down_requested':
+    case 'step_down_declined':
+    case 'step_down_withdrawn':
       return t(`notifications.${item.kind}`, { name })
     case 'admitted':
       return t('notifications.admitted', { name })

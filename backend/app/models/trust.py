@@ -310,3 +310,41 @@ class ContactView(UUIDPrimaryKeyMixin, Base):
         Index(None, "person_id"),
         Index(None, "viewed_at"),
     )
+
+
+class StepDownRequest(UUIDPrimaryKeyMixin, Base):
+    """A VERIFIER asks the ADMIN of their church to appoint who leads their group from now on; the
+    ADMIN (or the OWNER) appoints a successor or declines, and the VERIFIER can withdraw it while
+    it is open (docs/verification.md, "Succession", point 5)."""
+
+    __tablename__ = "step_down_requests"
+
+    leader_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    home_group_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("home_groups.id"))
+    church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
+    decided_at: Mapped[datetime | None] = mapped_column()
+    outcome: Mapped[str | None] = mapped_column(String(20))  # NULL while open
+    successor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
+
+    __table_args__ = (
+        CheckConstraint(
+            "outcome IS NULL OR outcome IN ('appointed', 'declined', 'withdrawn')",
+            name="outcome_valid",
+        ),
+        CheckConstraint("(outcome IS NULL) = (decided_at IS NULL)", name="decided_with_outcome"),
+        CheckConstraint(
+            "(outcome = 'appointed') = (successor_id IS NOT NULL)", name="successor_when_appointed"
+        ),
+        CheckConstraint("reason IS NULL OR char_length(reason) <= 500", name="reason_length"),
+        Index(
+            "uq_step_down_requests_one_open",
+            "leader_id",
+            unique=True,
+            postgresql_where=text("outcome IS NULL"),
+        ),
+        Index(None, "church_id"),
+        Index(None, "home_group_id"),
+    )

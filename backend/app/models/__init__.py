@@ -26,6 +26,7 @@ from app.models.trust import (
     MoveRequest,
     Notification,
     StatusChange,
+    StepDownRequest,
     Vouch,
     VouchLink,
 )
@@ -44,6 +45,7 @@ __all__ = [
     "GroupRequest",
     "AdminHandoverRequest",
     "HandoverRequest",
+    "StepDownRequest",
     "HomeGroup",
     "InitialSetup",
     "MoveRequest",

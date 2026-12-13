@@ -574,7 +574,10 @@ void main() {
         'capacity',
         'successor_id',
       });
-      expect(properties('GroupRequestApprove'), {'successor_id'});
+      expect(schemas.keys, isNot(contains('GroupRequestApprove')));
+      expect(properties('StepDownAsk'), {'reason'});
+      expect(properties('StepDownCurrent'), {'request'});
+      expect(properties('StepDownOut'), containsAll(['id', 'created_at']));
       expect(
         responseSchema('POST', '/group-requests/{request_id}/approve', '200'),
         'GroupStarted',

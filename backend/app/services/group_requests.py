@@ -3,8 +3,9 @@
 Any admitted member can ask to start a home group. The church's ADMIN (or the OWNER) approves, and
 in one step the group is created and the member moves into it as its leader (a VERIFIER, unless
 they already hold a higher status). An ADMIN or the OWNER starts a group for themselves without
-approval. Someone who leads a group now needs a successor for it from its members, named when the
-group is started (or the old group closes, if they were its only member).
+approval; if they lead a group then, they hand it on to a member of it in the same step (or it
+closes, if they were its only member). A VERIFIER who leads a group asks to step down first
+(`step_down.py`): asking, and approving, are refused while they lead one.
 """
 
 import uuid
@@ -120,6 +121,9 @@ def request_group(
     if _name_taken(db, person.church_id, group_name):
         db.rollback()
         raise ApiError(409, "group_name_taken", "A home group with this name already exists")
+    if not own and _leads_a_group(db, person):
+        db.rollback()
+        raise ApiError(409, "leads_a_group", "You lead a home group: ask to step down first")
     if successor_id is not None and not (own and _leads_a_group(db, person)):
         db.rollback()
         raise ApiError(422, "invalid_choice", "There is no group to hand on")
@@ -267,12 +271,8 @@ def _decidable(
     return request, requester
 
 
-def approve(
-    db: Session, actor: Person, request_id: uuid.UUID, successor_id: uuid.UUID | None = None
-) -> HomeGroup:
-    request, requester = _decidable(
-        db, actor, request_id, also=[successor_id] if successor_id else []
-    )
+def approve(db: Session, actor: Person, request_id: uuid.UUID) -> HomeGroup:
+    request, requester = _decidable(db, actor, request_id)
     _open_church(db, request.church_id)
     if requester.closed_at is not None or requester.status in ("revoked", "pending"):
         raise ApiError(409, "requester_unavailable", "The member is no longer in the church")
@@ -280,7 +280,11 @@ def approve(
         raise ApiError(409, "requester_unavailable", "The member is no longer in the church")
     if _name_taken(db, request.church_id, request.group_name):
         raise ApiError(409, "group_name_taken", "A home group with this name already exists")
-    _leave_old_group(db, requester, actor, successor_id)
+    if _leads_a_group(db, requester):
+        # They came to lead a group after asking: they step down from it first.
+        raise ApiError(
+            409, "leads_a_group", "The member leads a home group: they ask to step down first"
+        )
     group = _start(db, requester, request.group_name, actor, request.location, request.capacity)
     request.state = "approved"
     request.decided_by_id = actor.id

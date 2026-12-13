@@ -49,16 +49,12 @@ class GroupRepository {
     GroupAsked.fromJson,
   );
 
-  /// Throws `ApiException` (`not_open`, `successor_required`, `successor_not_member`,
-  /// `requester_unavailable`, `group_name_taken`).
-  Future<String> approve(String id, {String? successorId}) async =>
-      parseResponse(
-        await _api.post(
-          '/group-requests/$id/approve',
-          body: {'successor_id': ?successorId},
-        ),
-        (json) => (json['group'] as Map)['name'] as String,
-      );
+  /// Throws `ApiException` (`not_open`, `leads_a_group`, `requester_unavailable`,
+  /// `group_name_taken`).
+  Future<String> approve(String id) async => parseResponse(
+    await _api.post('/group-requests/$id/approve'),
+    (json) => (json['group'] as Map)['name'] as String,
+  );
 
   Future<void> decline(String id) async {
     await _api.post('/group-requests/$id/decline');
@@ -115,6 +111,30 @@ class GroupRepository {
       (json['leader'] as Map)['name'] as String,
     ),
   );
+
+  /// The leader's open request to step down, if any: its id and when it was asked.
+  Future<(String id, DateTime asked)?> myStepDown() async =>
+      parseResponse(await _api.get('/step-down-requests/mine'), (json) {
+        final request = json['request'];
+        if (request is! Map) return null;
+        return (
+          request['id'] as String,
+          DateTime.parse(request['created_at'] as String),
+        );
+      });
+
+  /// A VERIFIER asks the ADMIN to appoint who leads their group from now on. Throws
+  /// `ApiException` (`step_down_open`, `status_not_allowed`).
+  Future<void> askToStepDown(String reason) async {
+    await _api.post(
+      '/step-down-requests',
+      body: {'reason': reason.trim().isEmpty ? null : reason.trim()},
+    );
+  }
+
+  Future<void> withdrawStepDown(String id) async {
+    await _api.post('/step-down-requests/$id/withdraw');
+  }
 
   /// The links to the leader's group that still work, without tokens. Throws `ApiException`
   /// (`no_home_group` for an ADMIN or the OWNER who has handed their group on).

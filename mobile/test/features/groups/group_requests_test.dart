@@ -154,6 +154,21 @@ void main() {
       });
     }
 
+    testWidgets('a leader is told to step down first, with no form', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        personJson(
+          status: 'verifier',
+          name: 'Lena Leader',
+          leader: 'Lena Leader',
+        ),
+      );
+      expect(find.byKey(const Key('step-down-first')), findsOneWidget);
+      expect(find.byKey(const Key('group-name')), findsNothing);
+    });
+
     testWidgets('is linked from the home of an admitted member', (
       tester,
     ) async {
@@ -216,7 +231,7 @@ void main() {
       final post = app.adapter.seen.firstWhere(
         (r) => r.path == '/group-requests/r1/approve',
       );
-      expect(post.body, {});
+      expect(post.body, anyOf(isNull, isEmpty));
       expect(find.byKey(const Key('approve-r1')), findsNothing);
     });
 
@@ -269,9 +284,9 @@ void main() {
     });
 
     testWidgets(
-      "asks who leads the requester's group from its members, and needs a choice",
+      'keeps Approve off for a requester who leads a group now, and says why',
       (tester) async {
-        final app = await _open(
+        await _open(
           tester,
           _admin(leads: false),
           arrange: (a) => a
@@ -279,112 +294,22 @@ void main() {
               'GET',
               '/group-requests',
               FakeReply(200, _page([_request(leads: true)])),
-            )
-            ..reply(
-              'GET',
-              '/verifier/members',
-              FakeReply(
-                200,
-                _page([
-                  _member('p9', 'Pia Provider', 'verifier'),
-                  _member('m7', 'Sam Searcher', 'searcher'),
-                ]),
-              ),
-            )
-            ..reply(
-              'POST',
-              '/group-requests/r1/approve',
-              FakeReply(200, {
-                'group': {'id': 'g2', 'name': 'Harbour'},
-              }),
             ),
         );
-        expect(find.textContaining('Pia Provider leads a'), findsOneWidget);
-        final members = app.adapter.seen.firstWhere(
-          (r) => r.path == '/verifier/members',
-        );
-        expect(members.query['home_group_id'], 'g1');
-        final approve = find.byKey(const Key('approve-r1'));
-        await tester.ensureVisible(approve);
-        expect(tester.widget<FilledButton>(approve).onPressed, isNull);
-        await _choose(tester, 'successor-r1', 'Sam Searcher · Work host');
-        await tapKey(tester, 'approve-r1');
-        final post = app.adapter.seen.firstWhere(
-          (r) => r.path == '/group-requests/r1/approve',
-        );
-        expect(post.body, {'successor_id': 'm7'});
-      },
-    );
-
-    testWidgets('lets the requester\'s group close when they are alone in it', (
-      tester,
-    ) async {
-      final app = await _open(
-        tester,
-        _admin(leads: false),
-        arrange: (a) => a
-          ..setReply(
-            'GET',
-            '/group-requests',
-            FakeReply(200, _page([_request(leads: true)])),
-          )
-          ..reply(
-            'GET',
-            '/verifier/members',
-            FakeReply(200, _page([_member('p9', 'Pia Provider', 'verifier')])),
-          )
-          ..reply(
-            'POST',
-            '/group-requests/r1/approve',
-            FakeReply(200, {
-              'group': {'id': 'g2', 'name': 'Harbour'},
-            }),
-          ),
-      );
-      final approve = find.byKey(const Key('approve-r1'));
-      await tester.ensureVisible(approve);
-      expect(tester.widget<FilledButton>(approve).onPressed, isNotNull);
-      await tapKey(tester, 'approve-r1');
-      final post = app.adapter.seen.firstWhere(
-        (r) => r.path == '/group-requests/r1/approve',
-      );
-      expect(post.body, {});
-    });
-
-    testWidgets(
-      'keeps Approve off and offers a retry when the members cannot be loaded',
-      (tester) async {
-        final app = await _open(
-          tester,
-          _admin(leads: false),
-          arrange: (a) => a
-            ..setReply(
-              'GET',
-              '/group-requests',
-              FakeReply(200, _page([_request(leads: true)])),
-            )
-            ..reply(
-              'GET',
-              '/verifier/members',
-              FakeReply(500, _refusal('server_error')),
-            ),
+        expect(
+          find.textContaining('until they step down from it'),
+          findsOneWidget,
         );
         final approve = find.byKey(const Key('approve-r1'));
         await tester.ensureVisible(approve);
         expect(tester.widget<FilledButton>(approve).onPressed, isNull);
-        app.adapter.setReply(
-          'GET',
-          '/verifier/members',
-          FakeReply(200, _page([_member('m7', 'Sam Searcher', 'searcher')])),
-        );
-        await tapKey(tester, 'retry-members');
-        expect(find.byKey(const Key('successor-r1')), findsOneWidget);
+        expect(find.byKey(const Key('successor-r1')), findsNothing);
       },
     );
 
     for (final c in [
       ('not_open', 'decided already'),
-      ('successor_required', 'Choose who leads the'),
+      ('leads_a_group', 'step down from it first'),
       ('requester_unavailable', 'no longer in the'),
       ('successor_not_member', 'Choose a member of that'),
     ]) {

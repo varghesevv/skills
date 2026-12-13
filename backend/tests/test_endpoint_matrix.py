@@ -132,6 +132,12 @@ MATRIX: dict[tuple[str, str], str] = {
     ("POST", "/admin-handover"): "admin",
     ("GET", "/admin-handover/mine"): "admin",
     ("POST", "/admin-handover/{request_id}/withdraw"): "admin",
+    ("POST", "/step-down-requests"): "verifier",
+    ("GET", "/step-down-requests/mine"): "verifier",
+    ("POST", "/step-down-requests/{request_id}/withdraw"): "verifier",
+    ("GET", "/step-down-requests"): "admin",
+    ("POST", "/step-down-requests/{request_id}/appoint"): "admin",
+    ("POST", "/step-down-requests/{request_id}/decline"): "admin",
     # ---- the OWNER -----------------------------------------------------------------------------
     ("PUT", "/churches/{church_id}/admin"): "owner",
     ("GET", "/owner/churches"): "owner",

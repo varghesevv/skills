@@ -68,6 +68,7 @@ const MESSAGES = {
   move_not_agreed: 'error.generic',
   handover_open: 'error.generic',
   admin_handover_open: 'error.generic',
+  step_down_open: 'stepDown.error.open',
 
   // Providers, labels, ratings and reveals.
   reveal_limit_reached: 'error.revealLimit',

@@ -22,6 +22,8 @@ String _problem(AppText text, Object error) {
         return text('groupRequests.error.open');
       case 'successor_required':
         return text('groupRequests.error.successor');
+      case 'leads_a_group':
+        return text('groupRequests.error.leads');
       case 'not_open':
         return text('groupRequests.error.decided');
       case 'requester_unavailable':
@@ -107,7 +109,14 @@ class _GroupRequestsScreenState extends ConsumerState<GroupRequestsScreen> {
                     : text('groupRequests.lead'),
               ),
               const SizedBox(height: 8),
-              if (person != null)
+              if (person != null && !decides && leadsOwnGroup(person))
+                Text(
+                  text('groupRequests.stepDownFirst', {
+                    'group': person.homeGroup?.name ?? '',
+                  }),
+                  key: const Key('step-down-first'),
+                )
+              else if (person != null)
                 _AskForm(
                   person: person,
                   decides: decides,
@@ -444,8 +453,6 @@ class _RequestTile extends ConsumerStatefulWidget {
 }
 
 class _RequestTileState extends ConsumerState<_RequestTile> {
-  String _successor = '';
-  bool _needsChoice = false;
   bool _busy = false;
   String? _error;
 
@@ -471,11 +478,6 @@ class _RequestTileState extends ConsumerState<_RequestTile> {
     final text = ref.watch(appTextProvider);
     final row = widget.row;
     final open = row.state == 'open';
-    final needsMembers =
-        widget.decides &&
-        open &&
-        row.requesterLeadsAGroup &&
-        row.requesterGroup != null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -498,37 +500,15 @@ class _RequestTileState extends ConsumerState<_RequestTile> {
           if (widget.decides && open) ...[
             if (row.requesterLeadsAGroup)
               Text(text('groupRequests.leads', {'name': row.requesterName})),
-            if (needsMembers)
-              _Members(
-                groupId: row.requesterGroup!.id,
-                exclude: row.requesterId,
-                label: text('groupRequests.successorOf', {
-                  'name': row.requesterName,
-                }),
-                noneLabel: text('groupRequests.choose'),
-                dropdownKey: Key('successor-${row.id}'),
-                onChanged: (id) => setState(() => _successor = id),
-                onState: (needs) {
-                  if (_needsChoice != needs) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) setState(() => _needsChoice = needs);
-                    });
-                  }
-                },
-              ),
             const SizedBox(height: 8),
             FilledButton(
               key: Key('approve-${row.id}'),
-              onPressed:
-                  _busy || (needsMembers && _needsChoice && _successor.isEmpty)
+              onPressed: _busy || row.requesterLeadsAGroup
                   ? null
                   : () => _run((t) async {
                       final name = await ref
                           .read(groupRepositoryProvider)
-                          .approve(
-                            row.id,
-                            successorId: _successor.isEmpty ? null : _successor,
-                          );
+                          .approve(row.id);
                       return t('groupRequests.approved', {'name': name});
                     }),
               child: Text(

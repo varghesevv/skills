@@ -3,6 +3,7 @@ import { t, type StringKey } from '../i18n'
 import { leadsOwnGroup } from '../pages/person/leads'
 import {
   ADMIN_GROUPS,
+  ADMIN_STEP_DOWNS,
   ADMIN_HOME,
   LEADER_HOME,
   OWNER_HOME,
@@ -112,6 +113,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       home: ADMIN_HOME,
       links: [
         link(ADMIN_GROUPS, 'admin.nav.groups'),
+        link(ADMIN_STEP_DOWNS, 'stepDowns.nav'),
         // The same lists as the Leader tab's, for every group of the church.
         link(LEADER_APPLICANTS, 'leader.nav.applicants'),
         link(LEADER_MEMBERS, 'leader.nav.members'),

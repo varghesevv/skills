@@ -26,12 +26,6 @@ class GroupRequestCreate(BaseModel):
     successor_id: uuid.UUID | None = None
 
 
-class GroupRequestApprove(BaseModel):
-    # The requester leads a group now: the member who leads it from now on (without one the old
-    # group closes if the requester is its only member, and approving is refused otherwise).
-    successor_id: uuid.UUID | None = None
-
-
 class GroupRequestOut(BaseModel):
     id: uuid.UUID
     group_name: str
@@ -41,7 +35,8 @@ class GroupRequestOut(BaseModel):
     requester: IdName
     state: Literal["open", "approved", "declined"]
     created_at: datetime
-    # The requester leads a home group now: approving needs a successor for it (roadmap 4.3).
+    # The requester leads a home group now (they came to lead one after asking): approving is
+    # refused until they have stepped down from it.
     requester_leads_a_group: bool
     # The open group the requester belongs to now: whose members may lead it if they leave it.
     requester_group: IdName | None = None

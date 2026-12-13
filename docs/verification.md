@@ -118,9 +118,10 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 1. **A leader leads only the group they belong to.** A leader is anyone of VERIFIER status or higher, and each person leads at most one group: their own.
 2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name, where it will meet (a Google Maps link), which becomes the group's location, and how many people it can hold, which becomes its [capacity](#home-group-leaders). When the ADMIN approves, in one step:
    - the group is created, and the member moves into it as its leader. They become a VERIFIER, unless they already hold a higher status;
-   - if they led their old group, the ADMIN names a successor from that group's members, as in [Succession](#succession), or the old group closes if they were its only member.
 
-   An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. This means groups grow from the bottom up, and the ADMIN only has to approve them.
+   A VERIFIER who leads a group cannot ask while they lead it: they first send a [step-down request](#succession), and ask for the new group once a successor leads their old one. The successor of a group may be someone who has not joined the church yet, so the two are kept apart: the step-down request waits for the right successor, and approving a new group never has to name one.
+
+   An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. If they lead a group then, they hand it on in the same step to a member of it, as in [Succession](#succession), or it closes if they were its only member. This means groups grow from the bottom up, and the ADMIN only has to approve them.
 3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not.
 4. **Growing a group.** A leader can share an invitation link to their group. People who join through it become PENDING in that group, and are admitted in the usual way.
 5. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
@@ -314,7 +315,7 @@ interface AdminInvitation {      // the only invitation that creates a leader; t
 
 interface GroupRequest {         // a member asking to start a home group
   id: Id;
-  requesterId: Id;               // SEARCHER or above, in the church
+  requesterId: Id;               // SEARCHER or above, in the church, leading no group (a VERIFIER steps down first)
   churchId: Id;
   groupName: string;
   location: string;              // where it will meet (a Google Maps link); becomes the group's location
@@ -448,7 +449,7 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can log in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
-| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name, location and capacity) approved: group created with that location and capacity, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
+| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name, location and capacity) approved: group created with that location and capacity, requester moves in as leader (→ VERIFIER unless higher). A VERIFIER who leads a group cannot ask until they have stepped down; an ADMIN or the OWNER starting their own group hands on the one they lead (successor, or it closes if they are its only member) |
 | Set group location | Group leader only | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
 | Set group capacity | Group leader only | Sets `capacity` (1 to 1000) on an open group; may be below the people already in it, who stay. Places left are shown to anyone choosing a group |
 | Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |

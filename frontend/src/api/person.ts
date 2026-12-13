@@ -19,6 +19,7 @@ import type {
   GroupRequestCreated,
   GroupStarted,
   AdminHandover,
+  StepDown,
   Handover,
   HandoverAccepted,
   InvitationInfo,
@@ -247,11 +248,8 @@ export function askForGroup(
   })
 }
 
-export function approveGroupRequest(id: string, successorId?: string) {
-  return request<GroupStarted>(`/group-requests/${id}/approve`, {
-    method: 'POST',
-    body: successorId ? { successor_id: successorId } : {},
-  })
+export function approveGroupRequest(id: string) {
+  return request<GroupStarted>(`/group-requests/${id}/approve`, { method: 'POST' })
 }
 
 export function declineGroupRequest(id: string) {
@@ -459,4 +457,36 @@ export function saveGroupLocation(groupId: string, location: string | null) {
     method: 'PUT',
     body: { location },
   })
+}
+
+// ---- a group leader asks to step down; the ADMIN appoints who leads next ----
+
+export function fetchMyStepDown() {
+  return request<components['schemas']['StepDownCurrent']>('/step-down-requests/mine')
+}
+
+export function askToStepDown(reason: string) {
+  return request<StepDown>('/step-down-requests', {
+    method: 'POST',
+    body: { reason: reason.trim() || null },
+  })
+}
+
+export function withdrawStepDown(id: string) {
+  return request<void>(`/step-down-requests/${id}/withdraw`, { method: 'POST' })
+}
+
+export function fetchStepDowns() {
+  return request<components['schemas']['StepDownList']>('/step-down-requests')
+}
+
+export function appointSuccessor(id: string, successorId: string, former: 'provider' | 'searcher') {
+  return request<void>(`/step-down-requests/${id}/appoint`, {
+    method: 'POST',
+    body: { successor_id: successorId, former_leader_status: former },
+  })
+}
+
+export function declineStepDown(id: string) {
+  return request<void>(`/step-down-requests/${id}/decline`, { method: 'POST' })
 }

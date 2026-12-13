@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
 import {
@@ -14,7 +14,7 @@ import {
 import type { GroupRequest, MemberRow } from '../../api/types'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
-import { PERSON_HOME } from '../../portals/config'
+import { LEADER_GROUP, PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
 import { mapLink, placeName } from '../../shared/googleMap'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
@@ -30,12 +30,14 @@ const WORDS: ErrorWords = {
   group_name_taken: 'groupRequests.error.taken',
   request_open: 'groupRequests.error.open',
   successor_required: 'groupRequests.error.successor',
+  leads_a_group: 'groupRequests.error.leads',
   not_open: 'groupRequests.error.decided',
   requester_unavailable: 'groupRequests.error.gone',
 }
 
 /** Start a home group: a member asks, and the ADMIN of the church (or the OWNER) decides. An ADMIN
- *  or the OWNER start one at once. Whoever leads a group now says who leads it from now on. */
+ *  or the OWNER start one at once, and say who leads the group they lead now. A VERIFIER who leads
+ *  a group steps down from it first (docs/verification.md, "Home group leaders", step 2). */
 export default function GroupRequests() {
   const person = usePerson()
   usePageTitle(t('groupRequests.title'))
@@ -48,7 +50,14 @@ export default function GroupRequests() {
       <div className="card">
         <h1>{t('groupRequests.title')}</h1>
         <p className="lead">{decides ? t('groupRequests.leadOwn') : t('groupRequests.lead')}</p>
-        <AskForm decides={decides} />
+        {!decides && leadsOwnGroup(person) ? (
+          <Alert kind="info">
+            <p>{t('groupRequests.stepDownFirst', { group: person.home_group?.name ?? '' })}</p>
+            <Link to={LEADER_GROUP}>{t('groupRequests.toMyGroup')}</Link>
+          </Alert>
+        ) : (
+          <AskForm decides={decides} />
+        )}
       </div>
       <div className="card">
         <h2>{decides ? t('groupRequests.open') : t('groupRequests.yours')}</h2>
@@ -278,8 +287,8 @@ function Row({ request }: { request: GroupRequest; onDone: (message: string) => 
   )
 }
 
-/** One person who asks to lead a new group: their name, where it will meet, Approve and Deny. When
- *  they lead a group now, someone must take it over first (docs/verification.md). */
+/** One person who asks to lead a new group: their name, where it will meet, Approve and Deny. One
+ *  who came to lead a group after asking steps down from it first (docs/verification.md). */
 function DecideRow({
   request,
   onDone,
@@ -288,20 +297,14 @@ function DecideRow({
   onDone: (message: string) => void
 }) {
   const queryClient = useQueryClient()
-  const [successor, setSuccessor] = useState('')
-  const candidates = useCandidates(request.requester_leads_a_group, request.requester_group?.id)
-  // Someone must take over the group the requester leaves, unless they are its only member.
-  const others = (candidates.data ?? []).filter((m) => m.id !== request.requester.id)
-  const needsChoice =
-    request.requester_leads_a_group &&
-    (candidates.isPending || candidates.isError || others.length > 0)
+  const leads = request.requester_leads_a_group
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
     await queryClient.invalidateQueries({ queryKey: ['members'] })
     await queryClient.invalidateQueries({ queryKey: ['church-groups'] })
   }
   const approve = useMutation({
-    mutationFn: () => approveGroupRequest(request.id, successor || undefined),
+    mutationFn: () => approveGroupRequest(request.id),
     onSuccess: async (result) => {
       await refresh()
       onDone(t('groupRequests.approved', { name: result.group.name }))
@@ -335,7 +338,7 @@ function DecideRow({
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy || (needsChoice && !successor)}
+            disabled={busy || leads}
             aria-label={t('groupRequests.approveName', { name })}
             onClick={() => approve.mutate()}
           >
@@ -352,7 +355,7 @@ function DecideRow({
           </button>
         </td>
       </tr>
-      {(request.requester_leads_a_group || failure) && (
+      {(leads || failure) && (
         <tr className="request-more">
           <td colSpan={4}>
             {failure && (
@@ -360,26 +363,10 @@ function DecideRow({
                 {errorMessage(failure, WORDS)}
               </Alert>
             )}
-            {request.requester_leads_a_group && candidates.isError && (
-              <Alert kind="error">
-                <p>{errorMessage(candidates.error)}</p>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => void candidates.refetch()}
-                >
-                  {t('common.retry')}
-                </button>
-              </Alert>
-            )}
-            {request.requester_leads_a_group && (
-              <SelectField
-                label={t('groupRequests.successorOf', { name })}
-                name={`successor-${request.id}`}
-                value={successor}
-                onChange={setSuccessor}
-                options={candidateOptions(others, candidates.isSuccess && others.length === 0)}
-              />
+            {leads && (
+              <p className="muted">
+                {t('groupRequests.leadsNow', { name, group: request.requester_group?.name ?? '' })}
+              </p>
             )}
           </td>
         </tr>

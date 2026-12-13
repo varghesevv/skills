@@ -140,6 +140,7 @@ export type VerificationConditionList = Schemas['VerificationConditionList']
 export type Handover = Schemas['HandoverOut']
 export type HandoverAccepted = Schemas['HandoverAccepted']
 export type AdminHandover = Schemas['AdminHandoverOut']
+export type StepDown = Schemas['StepDownOut']
 export type ContactView = Schemas['ContactViewOut']
 /** The envelope of the leader's lists (the contract names one per item type, e.g. MemberList). */
 export type Paged<T> = { items: T[]; total: number }

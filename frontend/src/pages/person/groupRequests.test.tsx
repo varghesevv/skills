@@ -8,7 +8,6 @@ const MAP = 'https://www.google.com/maps/place/Harbour/@25.26,55.29,15z'
 
 const LIST = 'GET /group-requests?limit=50&offset=0'
 const OWN_MEMBERS = 'GET /verifier/members?limit=50&offset=0&home_group_id=group-1'
-const GROUP_MEMBERS = 'GET /verifier/members?limit=50&offset=0&home_group_id=g1'
 const NOTES = 'GET /me/notifications?limit=50'
 const quiet = { [NOTES]: () => json(200, { items: [], total: 0, unread_count: 0 }) }
 
@@ -126,7 +125,7 @@ describe('an ADMIN decides', () => {
     const row = (await screen.findByRole('cell', { name: 'Pia Provider' })).closest('tr')!
     await user.click(within(row).getByRole('button', { name: 'Approve Pia Provider' }))
     expect(await screen.findByText(/Harbour was started/)).toBeVisible()
-    expect(api.calls.find((c) => c.key === 'POST /group-requests/r1/approve')?.body).toEqual({})
+    expect(api.count('POST /group-requests/r1/approve')).toBe(1)
     await waitFor(() => expect(screen.queryByText(/Pia Provider asks/)).toBeNull())
   })
 
@@ -143,60 +142,22 @@ describe('an ADMIN decides', () => {
   })
 
   const LEADING = { ...REQUEST, requester_leads_a_group: true }
-  const member = (id: string, name: string, status: string) => ({
-    id,
-    full_name: name,
-    status,
-    home_group: { id: 'g1', name: 'Riverside' },
-    status_set_by: null,
-    flagged_for_recheck: false,
-  })
 
-  it('asks who leads the requester’s group from that group’s members, and needs a choice', async () => {
-    const user = userEvent.setup({ delay: null })
-    const api = signedInAs(undefined, {
+  it('keeps Approve off for a requester who leads a group now, and says why', async () => {
+    signedInAs(undefined, {
       ...as('admin'),
-      [LIST]: () => json(200, { items: [LEADING], total: 1 }),
-      [GROUP_MEMBERS]: () =>
+      [LIST]: () =>
         json(200, {
-          items: [
-            member('p9', 'Pia Provider', 'verifier'),
-            member('p7', 'Sam Searcher', 'searcher'),
-          ],
-          total: 2,
+          items: [{ ...LEADING, requester_group: { id: 'g1', name: 'Riverside' } }],
+          total: 1,
         }),
-      'POST /group-requests/r1/approve': () => json(200, { group: { id: 'g2', name: 'Harbour' } }),
     })
     renderApp('/member/group-requests')
-    expect(await screen.findByRole('combobox', { name: /Pia Provider/ })).toBeVisible()
-    await screen.findByRole('option', { name: 'Sam Searcher · Riverside' })
-    expect(screen.queryByRole('option', { name: /^Pia Provider/ })).toBeNull()
-    expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
-    const approve = screen.getByRole('button', { name: 'Approve Pia Provider' })
-    expect(approve).toBeDisabled()
-    await user.selectOptions(screen.getByLabelText(/Leads the .* of Pia Provider/), 'p7')
-    await user.click(approve)
-    await screen.findByText(/Harbour was started/)
-    expect(api.calls.find((c) => c.key === 'POST /group-requests/r1/approve')?.body).toEqual({
-      successor_id: 'p7',
-    })
-  })
-
-  it('lets the requester’s group close when they are alone in it', async () => {
-    const user = userEvent.setup({ delay: null })
-    const api = signedInAs(undefined, {
-      ...as('admin'),
-      [LIST]: () => json(200, { items: [LEADING], total: 1 }),
-      [GROUP_MEMBERS]: () =>
-        json(200, { items: [member('p9', 'Pia Provider', 'verifier')], total: 1 }),
-      'POST /group-requests/r1/approve': () => json(200, { group: { id: 'g2', name: 'Harbour' } }),
-    })
-    renderApp('/member/group-requests')
-    const approve = await screen.findByRole('button', { name: 'Approve Pia Provider' })
-    await waitFor(() => expect(approve).toBeEnabled())
-    await user.click(approve)
-    await screen.findByText(/Harbour was started/)
-    expect(api.calls.find((c) => c.key === 'POST /group-requests/r1/approve')?.body).toEqual({})
+    expect(
+      await screen.findByText(/Pia Provider leads Riverside now, so this cannot be approved/),
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Approve Pia Provider' })).toBeDisabled()
+    expect(screen.queryByRole('combobox')).toBeNull()
   })
 
   it('lists each person who asks with where the group will meet, and Approve and Deny', async () => {
@@ -374,37 +335,6 @@ describe('more refusals and failures', () => {
       location: MAP,
       capacity: 12,
     })
-  })
-
-  it('keeps Approve off and offers a retry when the group’s members cannot be loaded', async () => {
-    const user = userEvent.setup({ delay: null })
-    let attempts = 0
-    signedInAs(undefined, {
-      ...as('admin'),
-      [LIST]: () => json(200, { items: [{ ...REQUEST, requester_leads_a_group: true }], total: 1 }),
-      [GROUP_MEMBERS]: () =>
-        ++attempts === 1
-          ? apiError(503, 'service_unavailable')
-          : json(200, {
-              items: [
-                {
-                  id: 'p7',
-                  full_name: 'Sam Searcher',
-                  status: 'searcher',
-                  home_group: { id: 'g1', name: 'Riverside' },
-                  status_set_by: null,
-                  flagged_for_recheck: false,
-                },
-              ],
-              total: 1,
-            }),
-    })
-    renderApp('/member/group-requests')
-    const retry = await screen.findByRole('button', { name: 'Try again' })
-    expect(screen.getByRole('button', { name: 'Approve Pia Provider' })).toBeDisabled()
-    expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
-    await user.click(retry)
-    expect(await screen.findByRole('option', { name: 'Sam Searcher · Riverside' })).toBeVisible()
   })
 
   it('still says the group was started when refreshing who they are fails', async () => {

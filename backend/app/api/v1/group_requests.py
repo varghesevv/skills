@@ -9,7 +9,6 @@ from app.core.db import get_session
 from app.models.church import HomeGroup, Person
 from app.schemas.church import IdName
 from app.schemas.group_requests import (
-    GroupRequestApprove,
     GroupRequestCreate,
     GroupRequestCreated,
     GroupRequestList,
@@ -31,9 +30,10 @@ def _group(group: HomeGroup) -> IdName:
 def ask(
     body: GroupRequestCreate, member: Member, db: Annotated[Session, Depends(get_session)]
 ) -> GroupRequestCreated:
-    """Ask to start a home group. An ADMIN or the OWNER start it at once, and the answer holds
-    the group; if they lead a group now, `successor_id` names who leads it from now on (or it
-    closes when they are its only member: `409 successor_required` otherwise)."""
+    """Ask to start a home group. A VERIFIER who leads a group asks to step down first
+    (`409 leads_a_group`). An ADMIN or the OWNER start it at once, and the answer holds the group;
+    if they lead a group now, `successor_id` names who leads it from now on (or it closes when they
+    are its only member: `409 successor_required` otherwise)."""
     request, group = group_requests.request_group(
         db, member, body.group_name, body.successor_id, body.location, body.capacity
     )
@@ -60,13 +60,10 @@ def approve(
     request_id: uuid.UUID,
     admin: Admin,
     db: Annotated[Session, Depends(get_session)],
-    body: GroupRequestApprove | None = None,
 ) -> GroupStarted:
-    """Create the group and move the requester in as its leader (a VERIFIER unless higher). If the
-    requester leads a group now, `successor_id` names who leads it from now on, or the old group
-    closes when the requester is its only member (`409 successor_required` otherwise)."""
-    successor_id = body.successor_id if body else None
-    return GroupStarted(group=_group(group_requests.approve(db, admin, request_id, successor_id)))
+    """Create the group and move the requester in as its leader (a VERIFIER unless higher).
+    Refused while the requester leads a group (`409 leads_a_group`): they step down first."""
+    return GroupStarted(group=_group(group_requests.approve(db, admin, request_id)))
 
 
 @router.post("/{request_id}/decline", status_code=status.HTTP_204_NO_CONTENT)
