@@ -1902,7 +1902,7 @@ a.toolbar-group {
 
 /* The Trust model panel: opened from the toolbar, under the bars and above the page. */
 .trust-model {
-  border-block-end: 1px solid var(--line);
+  flex: 1;
   background: var(--bg);
 }
 .trust-model-inner {

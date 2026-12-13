@@ -166,6 +166,8 @@ export default function PersonLayout() {
 
   // A page change closes the phone's menu.
   useEffect(() => setMenuOpen(false), [location.pathname])
+  // Going to another screen puts the Trust model away.
+  useEffect(() => setTrustOpen(false), [location.key])
 
   const accountLinks = [
     ...(open ? [{ to: PERSON_ACCOUNT, label: t('account.link') }] : []),
@@ -291,7 +293,7 @@ export default function PersonLayout() {
       ref={trustButton}
       className="btn btn-quiet trust-model-link"
       aria-expanded={trustOpen}
-      aria-controls="trust-model"
+      aria-controls="main"
       onClick={() => {
         if (trustOpen) return closeTrust()
         setTrustOpen(true)
@@ -434,10 +436,14 @@ export default function PersonLayout() {
           )}
         </div>
       )}
-      {trustOpen && <TrustModel onClose={closeTrust} />}
-      <main id="main" className="public-main" tabIndex={-1}>
-        <Outlet />
-      </main>
+      {/* While the Trust model is open it is the page: the screen under it comes back on Close. */}
+      {trustOpen ? (
+        <TrustModel onClose={closeTrust} />
+      ) : (
+        <main id="main" className="public-main" tabIndex={-1}>
+          <Outlet />
+        </main>
+      )}
     </div>
   )
 }

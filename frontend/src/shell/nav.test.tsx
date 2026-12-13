@@ -121,14 +121,17 @@ describe('the top bar', () => {
     expect(link).toHaveAttribute('aria-expanded', 'false')
     await user.click(link)
     expect(link).toHaveAttribute('aria-expanded', 'true')
-    const panel = screen.getByRole('region', { name: 'Trust model' })
+    const panel = screen.getByRole('main')
+    expect(
+      within(panel).getByRole('heading', { name: 'Trust model', level: 2 }),
+    ).toBeInTheDocument()
     expect(await within(panel).findByText('Attends a home group')).toBeInTheDocument()
     for (const role of ['Everyone', 'Work hosts', 'Freelancers', 'Verifiers', 'Admins', 'Owner']) {
       expect(within(panel).getByRole('heading', { name: role, level: 4 })).toBeInTheDocument()
     }
     expect(within(panel).getByRole('heading', { name: 'Trust model' })).toHaveFocus()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('region', { name: 'Trust model' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Trust model', level: 2 })).toBeNull()
     expect(link).toHaveFocus()
   })
 

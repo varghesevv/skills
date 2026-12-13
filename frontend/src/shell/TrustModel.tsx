@@ -56,8 +56,9 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
   useEffect(() => heading.current?.focus(), [])
 
   return (
-    <section
-      id="trust-model"
+    <main
+      id="main"
+      tabIndex={-1}
       className="trust-model"
       aria-labelledby="trust-model-title"
       onKeyDown={(event) => {
@@ -107,6 +108,6 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </div>
-    </section>
+    </main>
   )
 }
