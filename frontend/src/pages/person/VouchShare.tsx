@@ -39,7 +39,6 @@ export default function VouchShare() {
   return (
     <section className="card" aria-labelledby="vouch-share-title">
       <h2 id="vouch-share-title">{t('vouch.share.title')}</h2>
-      <p>{t('vouch.share.text')}</p>
       <QueryBoundary query={link}>
         {(data) => {
           const url = vouchLinkUrl(data.token)
@@ -49,6 +48,7 @@ export default function VouchShare() {
                 <span className="field-label">{t('vouch.share.label')}</span>
                 <input ref={field} readOnly value={url} onFocus={(e) => e.target.select()} />
               </label>
+              <p className="span-2">{t('vouch.share.text')}</p>
               <div className="form-actions span-2">
                 <button type="button" className="btn btn-primary" onClick={() => void copy(url)}>
                   {copied ? t('vouch.share.copied') : t('vouch.share.copy')}

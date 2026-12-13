@@ -49,8 +49,6 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
           ),
         ),
         const SizedBox(height: 8),
-        Text(text('vouch.share.text')),
-        const SizedBox(height: 8),
         InlineAsyncView<VouchLink>(
           value: ref.watch(vouchLinkProvider),
           onRetry: () => ref.invalidate(vouchLinkProvider),
@@ -63,6 +61,8 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
                   label: text('vouch.share.label'),
                   child: SelectableText(url, key: const Key('vouch-link')),
                 ),
+                const SizedBox(height: 8),
+                Text(text('vouch.share.text')),
                 const SizedBox(height: 8),
                 FilledButton.icon(
                   key: const Key('copy-vouch-link'),
