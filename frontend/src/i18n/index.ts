@@ -45,8 +45,7 @@ const en = {
   'signup.apply.title': 'I would like to',
   'signup.apply.searcher': 'find {freelancers} for work I need done',
   'signup.apply.provider': 'offer my skills as {a_freelancer}',
-  'signup.apply.hint':
-    'Offering skills needs one more vouch than finding {freelancers}, because others rely on you.',
+  'signup.apply.hint': 'Requires higher level verification.',
   'signup.next': 'Next',
   'signup.back': 'Back',
   'signup.submit': 'Request to join',
