@@ -1400,9 +1400,22 @@ input[aria-invalid='true'] {
   .check-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  .search-layout {
-    grid-template-columns: 18rem minmax(0, 1fr);
+  /* The filters sit in the main panel, under the skills: their fields side by side. */
+  .filter-panel {
+    margin-bottom: 1rem;
+  }
+  .filter-panel > form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.75rem 1.5rem;
     align-items: start;
+  }
+  .filter-panel > form > * {
+    margin: 0;
+  }
+  .filter-panel .filter-actions-top {
+    grid-column: 1 / -1;
+    position: static;
   }
   .detail-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

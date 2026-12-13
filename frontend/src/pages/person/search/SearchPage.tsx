@@ -154,36 +154,6 @@ export default function SearchPage() {
       <p className="lead">{t('search.lead')}</p>
 
       <div className="search-layout">
-        <aside
-          id="filter-panel"
-          className="filter-panel"
-          data-open={panelOpen}
-          aria-label={t('search.filters')}
-        >
-          <div className="filter-head">
-            <h2>{t('search.filters')}</h2>
-            <button
-              type="button"
-              className="icon-btn filter-close"
-              onClick={() => setPanelOpen(false)}
-            >
-              <span aria-hidden="true">✕</span>
-              <span className="sr-only">{t('search.closeFilters')}</span>
-            </button>
-          </div>
-          <QueryBoundary query={labels}>
-            {(available) => (
-              <FilterForm
-                key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}`}
-                labels={available}
-                churches={churches.data?.items ?? []}
-                initial={applied}
-                onApply={apply}
-                live={live}
-              />
-            )}
-          </QueryBoundary>
-        </aside>
         {panelOpen && (
           <div className="backdrop" aria-hidden="true" onClick={() => setPanelOpen(false)} />
         )}
@@ -198,6 +168,37 @@ export default function SearchPage() {
               onApply={apply}
             />
           )}
+          {/* From 1024px the filters are a card here, in the main panel; below, a drawer. */}
+          <aside
+            id="filter-panel"
+            className="filter-panel"
+            data-open={panelOpen}
+            aria-label={t('search.filters')}
+          >
+            <div className="filter-head">
+              <h2>{t('search.filters')}</h2>
+              <button
+                type="button"
+                className="icon-btn filter-close"
+                onClick={() => setPanelOpen(false)}
+              >
+                <span aria-hidden="true">✕</span>
+                <span className="sr-only">{t('search.closeFilters')}</span>
+              </button>
+            </div>
+            <QueryBoundary query={labels}>
+              {(available) => (
+                <FilterForm
+                  key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}`}
+                  labels={available}
+                  churches={churches.data?.items ?? []}
+                  initial={applied}
+                  onApply={apply}
+                  live={live}
+                />
+              )}
+            </QueryBoundary>
+          </aside>
           {/* Below 1024px the filters are a drawer, opened from here. */}
           <div className="search-actions">
             <button

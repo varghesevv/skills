@@ -179,7 +179,7 @@ Mobile
 
 ### 2.3 Search and filters
 
-What exists: a filter panel (a right-hand drawer to 1023px, a column from 1024px), the skills as ticks at the top of the main panel (2026-12-13: moved out of the filter panel, and the name search removed; a tick searches at once, Clear filters keeps them and the Filters count leaves them out), removable chips (`activeFilters.ts`), no sort select (removed 2026-12-13: newest first; the API still takes `sort`), pages of 12 and a result count. The filters are a form with a **Show results** button.
+What exists: a filter panel (a right-hand drawer to 1023px; from 1024px a card in the main panel under the skills, its fields side by side, since 2026-12-13), the skills as ticks at the top of the main panel (2026-12-13: moved out of the filter panel, and the name search removed; a tick searches at once, Clear filters keeps them and the Filters count leaves them out), removable chips (`activeFilters.ts`), no sort select (removed 2026-12-13: newest first; the API still takes `sort`), pages of 12 and a result count. The filters are a form with a **Show results** button.
 
 Changes:
 
