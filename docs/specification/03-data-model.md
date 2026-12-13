@@ -222,7 +222,7 @@ The service layer decides who may do what (the permission module of S2.2); the c
 
 | Type | Values |
 |---|---|
-| skill | Plumbing, Electrical, Networking, Patientcare, Assistance; AC servicing, Cleaning, Childcare, Tutoring, Driving, Accounting, Moving (migration 0031); Real estate: Off-plan, Real estate: Renting, Real estate: Buying (migration 0032); Visas, Beauty, Teaching, Car maintenance (migration 0034). Each starts with a capital (migration 0033). A name "group: part" is shown under its group, each part with its own tick |
+| skill | Plumbing, Electrical, Networking, Patientcare, Assistance; AC servicing, Cleaning, Childcare, Tutoring, Driving, Accounting, Moving (migration 0031); Real estate: Off-plan, Real estate: Renting, Real estate: Buying (migration 0032); Visas, Beauty, Teaching, Car maintenance (migration 0034); Legal, Interior design (migration 0035). Each starts with a capital (migration 0033). A name "group: part" is shown under its group, each part with its own tick |
 | timing | Mornings, Office hours, Evenings, Weekends, Any time (migration 0028; first seeded as 06-12, 08-06, 20-24, 24h) |
 | language | English, Hindi, Tamil |
 | skill_level | Standard, High, Expert (basic, 50% and 80% until migration 0030) |
