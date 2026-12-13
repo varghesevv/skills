@@ -218,11 +218,11 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   value: '',
                   child: Text(text('search.anyRating')),
                 ),
-                // Averages are out of 5.0.
-                for (final r in const ['2.0', '3.0', '3.5', '4.0', '4.5'])
+                // Averages are out of 5: at least this many stars.
+                for (final stars in const ['1', '2', '3', '4'])
                   DropdownMenuItem(
-                    value: r,
-                    child: Text(text('search.ratingAtLeast', {'rating': r})),
+                    value: stars,
+                    child: Text(text('search.stars.$stars')),
                   ),
               ],
               onChanged: (v) => setState(

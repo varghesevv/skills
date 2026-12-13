@@ -89,7 +89,12 @@ export function activeChips(
   if (values.minRating) {
     chips.push({
       key: 'rating',
-      label: t('search.ratingAtLeast', { rating: values.minRating }),
+      label: t('search.ratingAtLeast', {
+        // "3 stars or more"; an older link may hold another number, shown as it is.
+        rating: ['1', '2', '3', '4'].includes(values.minRating)
+          ? t(`search.stars.${values.minRating as '1' | '2' | '3' | '4'}`)
+          : values.minRating,
+      }),
       without: (current) => ({ ...current, minRating: '' }),
     })
   }

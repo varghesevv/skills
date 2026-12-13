@@ -69,10 +69,10 @@ function CheckGroup({
 
 const RATING_OPTIONS = [
   { value: '', label: t('search.anyRating') },
-  // Averages are out of 5.0.
-  ...[2, 3, 3.5, 4, 4.5].map((rating) => ({
-    value: rating.toFixed(1),
-    label: t('search.ratingAtLeast', { rating: rating.toFixed(1) }),
+  // Averages are out of 5: a choice finds providers rated at least that many stars.
+  ...([1, 2, 3, 4] as const).map((stars) => ({
+    value: String(stars),
+    label: t(`search.stars.${stars}`),
   })),
 ]
 
