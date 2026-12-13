@@ -218,6 +218,9 @@ def test_the_trust_journey(client: TestClient, session: Session) -> None:
     members = olive.get("/verifier/members", status="provider").json()["items"]
     assert {m["full_name"] for m in members} == {ann.name, ben.name}
     assert "+9715" not in olive.get("/verifier/members").text
+    found = olive.get("/verifier/members", name=" ANN P ").json()["items"]
+    assert [m["full_name"] for m in found] == [ann.name]
+    assert olive.get("/verifier/members", name="%").json()["items"] == []
     before = session.scalar(select(func.count()).select_from(ContactView)) or 0
     page = olive.get(f"/verifier/people/{ann.id}").json()
     assert page["mobile_number"].startswith("+9715") and page["can_admit_as_provider"] is False

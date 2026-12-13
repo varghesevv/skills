@@ -166,9 +166,10 @@ export function fetchMembers(
   status?: Exclude<PersonStatus, 'pending' | 'revoked'>,
   homeGroupId?: string,
   churchId?: string,
+  name?: string,
 ) {
   return request<Paged<MemberRow>>(
-    `/verifier/members?${paging(page)}${status ? `&status=${status}` : ''}${homeGroupId ? `&home_group_id=${homeGroupId}` : ''}${churchId ? `&church_id=${churchId}` : ''}`,
+    `/verifier/members?${paging(page)}${status ? `&status=${status}` : ''}${homeGroupId ? `&home_group_id=${homeGroupId}` : ''}${churchId ? `&church_id=${churchId}` : ''}${name ? `&name=${encodeURIComponent(name)}` : ''}`,
   )
 }
 

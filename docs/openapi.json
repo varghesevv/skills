@@ -10154,7 +10154,7 @@
     },
     "/api/v1/verifier/members": {
       "get": {
-        "description": "Admitted people in scope, by name. Filter by `status`, `home_group_id` or `church_id`.",
+        "description": "Admitted people in scope, by name. Filter by `status`, `home_group_id`, `church_id`\nor `name` (a part of the name, any case).",
         "operationId": "members_api_v1_verifier_members_get",
         "parameters": [
           {
@@ -10236,6 +10236,23 @@
                 }
               ],
               "title": "Church Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Name"
             }
           }
         ],

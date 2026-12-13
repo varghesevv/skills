@@ -1760,7 +1760,8 @@ export interface paths {
     }
     /**
      * Members
-     * @description Admitted people in scope, by name. Filter by `status`, `home_group_id` or `church_id`.
+     * @description Admitted people in scope, by name. Filter by `status`, `home_group_id`, `church_id`
+     *     or `name` (a part of the name, any case).
      */
     get: operations['members_api_v1_verifier_members_get']
     put?: never
@@ -7098,6 +7099,7 @@ export interface operations {
         status?: ('searcher' | 'provider' | 'verifier' | 'admin' | 'owner') | null
         home_group_id?: string | null
         church_id?: string | null
+        name?: string | null
       }
       header?: never
       path?: never

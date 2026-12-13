@@ -221,8 +221,14 @@ def members(
     status: str | None,
     home_group_id: uuid.UUID | None,
     church_id: uuid.UUID | None = None,
+    name: str | None = None,
 ) -> MemberList:
     query = _in_scope_people(actor).where(Person.status.in_(ADMITTED_STATUSES))
+    text = name.strip() if name else ""
+    if text:
+        # A part of the name, any case; % and _ in the text are matched literally.
+        escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Person.full_name.ilike(f"%{escaped}%", escape="\\"))
     if status is not None:
         query = query.where(Person.status == status)
     if home_group_id is not None:

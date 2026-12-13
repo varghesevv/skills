@@ -97,8 +97,10 @@ def members(
     ] = None,
     home_group_id: uuid.UUID | None = None,
     church_id: uuid.UUID | None = None,
+    name: Annotated[str | None, Query(max_length=100)] = None,
 ) -> MemberList:
-    """Admitted people in scope, by name. Filter by `status`, `home_group_id` or `church_id`."""
+    """Admitted people in scope, by name. Filter by `status`, `home_group_id`, `church_id`
+    or `name` (a part of the name, any case)."""
     return verifier_views.members(
         db,
         verifier,
@@ -107,6 +109,7 @@ def members(
         status=status_filter,
         home_group_id=home_group_id,
         church_id=church_id,
+        name=name,
     )
 
 

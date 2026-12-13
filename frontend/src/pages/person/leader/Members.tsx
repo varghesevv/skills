@@ -1,29 +1,46 @@
 import { useQuery } from '@tanstack/react-query'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { fetchMembers, LEADER_PAGE_SIZE } from '../../../api/person'
 import { t } from '../../../i18n'
 import { LEADER_PERSON } from '../../../portals/config'
 import { usePerson } from '../../../auth/AuthContext'
-import { Pager, QueryBoundary } from '../../../shared/ui'
+import { Pager, QueryBoundary, TextField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { ListScopeContext, useListGroupId } from './scope'
 
 const FILTERS = ['searcher', 'provider', 'verifier', 'admin', 'owner'] as const
 type Filter = (typeof FILTERS)[number]
 
-/** The admitted people in the leader's scope, by name; no numbers in the list. */
+/** How long typing pauses before the name is searched. */
+const SEARCH_DELAY_MS = 300
+
+/**
+ * The admitted people in the leader's scope, by name; no numbers in the list. A church can have
+ * thousands, so nothing is listed until a name is typed or a status is chosen.
+ */
 export default function Members() {
   usePageTitle(t('leader.members.title'))
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState<Filter | ''>('')
+  const [typed, setTyped] = useState('')
+  const [name, setName] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setName(typed.trim())
+      setPage(1)
+    }, SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [typed])
+  const asked = name !== '' || status !== ''
   const groupId = useListGroupId()
   const person = usePerson()
   const leaderTab = useContext(ListScopeContext) === 'group'
   const list = useQuery({
-    queryKey: ['members', page, status, groupId ?? ''],
-    queryFn: () => fetchMembers(page, status || undefined, groupId),
+    queryKey: ['members', page, status, groupId ?? '', name],
+    queryFn: () => fetchMembers(page, status || undefined, groupId, undefined, name || undefined),
+    enabled: asked,
   })
   // On the Leader tab everyone is in the leader's own group, so the group says nothing.
   const showGroup = !groupId && !(leaderTab || person.status === 'verifier')
@@ -31,71 +48,86 @@ export default function Members() {
     <div className="container">
       <div className="card">
         <h1>{t('leader.members.title')}</h1>
+        <TextField
+          className="members-search"
+          label={t('leader.members.search')}
+          name="name"
+          value={typed}
+          maxLength={100}
+          onChange={setTyped}
+        />
         <div className="segmented" role="group" aria-label={t('leader.members.filter')}>
-          {(['', ...FILTERS] as const).map((value) => (
+          {FILTERS.map((value) => (
             <button
-              key={value || 'all'}
+              key={value}
               type="button"
               aria-pressed={status === value}
               onClick={() => {
-                setStatus(value)
+                // Pressing the chosen status again lets it go.
+                setStatus(status === value ? '' : value)
                 setPage(1)
               }}
             >
-              {value ? t(`leader.members.show.${value}`) : t('leader.members.all')}
+              {t(`leader.members.show.${value}`)}
             </button>
           ))}
         </div>
-        <QueryBoundary query={list}>
-          {(data) =>
-            data.items.length === 0 ? (
-              <p className="muted">{t('leader.members.none')}</p>
-            ) : (
-              <>
-                <table className="data-table members-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('leader.members.col.name')}</th>
-                      <th scope="col">{t('leader.members.col.status')}</th>
-                      {showGroup && <th scope="col">{t('leader.members.col.group')}</th>}
-                      <th scope="col">{t('leader.members.col.admittedBy')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.items.map((row) => (
-                      <tr key={row.id}>
-                        <td>
-                          <Link to={`${LEADER_PERSON}/${row.id}`}>{row.full_name}</Link>
-                          {row.flagged_for_recheck && (
-                            <>
-                              {' '}
-                              <span className="status-tag status-tag--recheck">
-                                {t('leader.members.flagged')}
-                              </span>
-                            </>
-                          )}
-                        </td>
-                        <td>
-                          <span className={`status-tag status-tag--${row.status}`}>
-                            {t(`status.${row.status}`)}
-                          </span>
-                        </td>
-                        {showGroup && <td>{row.home_group?.name ?? '—'}</td>}
-                        <td className="muted">{row.status_set_by?.name ?? '—'}</td>
+        {!asked ? (
+          <p className="muted">{t('leader.members.ask')}</p>
+        ) : (
+          <QueryBoundary query={list}>
+            {(data) =>
+              data.items.length === 0 ? (
+                <p className="muted">
+                  {name ? t('leader.members.noMatch', { name }) : t('leader.members.none')}
+                </p>
+              ) : (
+                <>
+                  <table className="data-table members-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('leader.members.col.name')}</th>
+                        <th scope="col">{t('leader.members.col.status')}</th>
+                        {showGroup && <th scope="col">{t('leader.members.col.group')}</th>}
+                        <th scope="col">{t('leader.members.col.admittedBy')}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <Pager
-                  page={page}
-                  pageSize={LEADER_PAGE_SIZE}
-                  total={data.total}
-                  onChange={setPage}
-                />
-              </>
-            )
-          }
-        </QueryBoundary>
+                    </thead>
+                    <tbody>
+                      {data.items.map((row) => (
+                        <tr key={row.id}>
+                          <td>
+                            <Link to={`${LEADER_PERSON}/${row.id}`}>{row.full_name}</Link>
+                            {row.flagged_for_recheck && (
+                              <>
+                                {' '}
+                                <span className="status-tag status-tag--recheck">
+                                  {t('leader.members.flagged')}
+                                </span>
+                              </>
+                            )}
+                          </td>
+                          <td>
+                            <span className={`status-tag status-tag--${row.status}`}>
+                              {t(`status.${row.status}`)}
+                            </span>
+                          </td>
+                          {showGroup && <td>{row.home_group?.name ?? '—'}</td>}
+                          <td className="muted">{row.status_set_by?.name ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <Pager
+                    page={page}
+                    pageSize={LEADER_PAGE_SIZE}
+                    total={data.total}
+                    onChange={setPage}
+                  />
+                </>
+              )
+            }
+          </QueryBoundary>
+        )}
       </div>
     </div>
   )
