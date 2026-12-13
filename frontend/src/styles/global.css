@@ -1964,7 +1964,7 @@ a.toolbar-group {
 .skill-picker-list {
   /* Columns of equal width, so the ticks of every row line up. */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
   gap: 0.25rem 1.5rem;
   margin-block: 0.25rem 0.5rem;
 }
