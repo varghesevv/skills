@@ -27,7 +27,7 @@ const en = {
   'signup.none.group': 'This {organisation} has no {homegroup} to join yet.',
   'signup.introduce.label': 'Introduce yourself to {leader}',
   'signup.introduce.hint':
-    'Say who you are, which {organisation} you attend and how you know the {homegroup}, and why you would like to join. Only the leader of the {homegroup}, the {admin} and the {owner} read this.',
+    'Say who you are, if you are new or know anyone, which {organisation} you attend and why you would like to join. The leaders of the {homegroups}, the {admin} and the {owner} read this to best allocate you.',
   'signup.introduce.required': 'Please introduce yourself to the leader.',
   'signup.introduce.leaders': 'Introduce yourself to the leaders',
   'signup.group.noArea': 'Area not set yet',
