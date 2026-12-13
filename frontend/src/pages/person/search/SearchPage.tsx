@@ -106,7 +106,8 @@ function SkillPicker({
     : skills
   return (
     <fieldset className="plain-fieldset skill-picker">
-      <legend className="field-label">{t('labels.skill')}</legend>
+      {/* No visible heading: the name is kept for screen readers. */}
+      <legend className="sr-only">{t('labels.skill')}</legend>
       <div className="skill-search">
         <svg
           className="skill-search-icon"
