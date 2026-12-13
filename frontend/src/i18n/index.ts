@@ -159,7 +159,7 @@ const en = {
   // Vouching and notifications (roadmap S3.4).
   'vouch.share.title': 'Ask people who know you to vouch',
   'vouch.share.text':
-    'Send this link to {freelancers} and others you know who already belong. Each of them can vouch for you once.',
+    'Send your link to people who have joined and know you. Each of them can vouch for you once.',
   'vouch.share.copy': 'Copy the link',
   'vouch.share.copied': 'Copied',
   'vouch.share.send': 'Share',
