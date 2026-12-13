@@ -322,7 +322,16 @@ export default function SignUp() {
                 rows={6}
                 maxLength={2000}
                 value={introduction}
-                onChange={setIntroduction}
+                onChange={(value) => {
+                  setIntroduction(value)
+                  if (errors.introduction) {
+                    setErrors((current) => {
+                      const rest = { ...current }
+                      delete rest.introduction
+                      return rest
+                    })
+                  }
+                }}
                 error={errors.introduction}
               />
               <p className="hint">{t('signup.introduce.hint')}</p>
@@ -335,11 +344,13 @@ export default function SignUp() {
               </button>
             )}
             {step === 'status' ? (
-              <button type="submit" className="btn btn-primary" disabled={busy}>
+              // Its own key: reusing the Next button's element would turn the click on Next
+              // into a submit, sending the application as soon as the last step opens.
+              <button key="submit" type="submit" className="btn btn-primary" disabled={busy}>
                 {busy ? t('signup.working') : t('signup.submit')}
               </button>
             ) : (
-              <button type="button" className="btn btn-primary" onClick={next}>
+              <button key="next" type="button" className="btn btn-primary" onClick={next}>
                 {t('signup.next')}
               </button>
             )}
