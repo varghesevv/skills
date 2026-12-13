@@ -44,6 +44,12 @@ Future<void> _reveal(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
+/// The applicant's home points to My account, where the choice is changed.
+Future<void> _openAccount(WidgetTester tester) async {
+  await _reveal(tester, 'change-choice');
+  await tapKey(tester, 'change-choice');
+}
+
 void main() {
   group('the home of a person by status', () {
     testWidgets('shows an applicant where they applied and the vouches', (
@@ -127,6 +133,7 @@ void main() {
           );
         },
       );
+      await _openAccount(tester);
       await _reveal(tester, 'change-church');
       await tester.tap(find.byKey(const Key('change-group-church-1')));
       await tester.pumpAndSettle();
@@ -139,7 +146,10 @@ void main() {
         'home_group_id': 'group-2',
         'requested_status': 'searcher',
       });
-      await tester.drag(find.byType(ListView), const Offset(0, 1500));
+      // Back home, the new group's leader is shown.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
       await tester.pumpAndSettle();
       expect(find.text('Hari Host'), findsOneWidget);
     });
@@ -157,6 +167,7 @@ void main() {
           );
         },
       );
+      await _openAccount(tester);
       await _reveal(tester, 'change-save');
       final save = find.byKey(const Key('change-save'));
       expect(tester.widget<FilledButton>(save).onPressed, isNull);
@@ -182,6 +193,7 @@ void main() {
           );
         },
       );
+      await _openAccount(tester);
       await tapKey(tester, 'change-apply-provider');
       await tapKey(tester, 'change-save');
       expect(
@@ -208,6 +220,7 @@ void main() {
           signedInAsPerson(adapter, store);
         },
       );
+      await _openAccount(tester);
       await _reveal(tester, 'change-church');
       expect(find.textContaining('temporarily unavailable'), findsOneWidget);
       final save = find.byKey(const Key('change-save'));

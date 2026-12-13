@@ -77,7 +77,8 @@ bool personMayVisit(PersonMe person, String path) {
   final isAdminPage = path == adminGroups;
   return switch (person.status) {
     PersonStatus.revoked => false,
-    PersonStatus.pending => path == personNotifications,
+    PersonStatus.pending =>
+      path == personNotifications || path == personAccount,
     _ =>
       (path.startsWith('$personHome/') || path == vouchLinkPath) &&
           (!isLeaderPage || person.status.isLeader) &&

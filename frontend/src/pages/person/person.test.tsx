@@ -423,7 +423,7 @@ describe('change of choice and leaving', () => {
     'GET /churches/church-2/home-groups': () => json(200, OTHER_GROUPS),
   }
 
-  it('moves an applicant to another group and shows the new leader', async () => {
+  it('moves an applicant to another group, on My account', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(undefined, {
       ...routes,
@@ -437,8 +437,8 @@ describe('change of choice and leaving', () => {
           }),
         ),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/account')
+    await screen.findByRole('heading', { name: 'Change your choice' })
     await user.selectOptions(
       await screen.findByLabelText('Home group'),
       'Hilltop (Led by Hari Host · Al Barsha · Thursdays, 19:30 to 21:30)',
@@ -449,7 +449,20 @@ describe('change of choice and leaving', () => {
       home_group_id: 'group-2',
       requested_status: 'searcher',
     })
-    expect(await screen.findByText('Hari Host')).toBeVisible()
+    // Hilltop is now their group, so it is no longer offered as another.
+    expect(screen.queryByRole('option', { name: /^Hilltop/ })).toBeNull()
+  })
+
+  it('points the applicant from their home to My account to change their choice', async () => {
+    signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
+    renderApp('/member')
+    await screen.findByRole('heading', { name: 'Your application' })
+    expect(screen.queryByRole('heading', { name: 'Change your choice' })).toBeNull()
+    expect(
+      screen.getByRole('link', {
+        name: 'Change your home group or what you applied for, under My account',
+      }),
+    ).toHaveAttribute('href', '/member/account')
   })
 
   it('changes only what they apply for', async () => {
@@ -459,8 +472,8 @@ describe('change of choice and leaving', () => {
       'GET /me': () => json(200, makePerson()),
       'PUT /me/application': () => json(200, makePerson({ requested_status: 'provider' })),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/account')
+    await screen.findByRole('heading', { name: 'Change your choice' })
     expect(screen.getByRole('button', { name: 'Save my choice' })).toBeDisabled()
     await user.click(screen.getByLabelText(/offer my skills/))
     await user.click(screen.getByRole('button', { name: 'Save my choice' }))
@@ -471,8 +484,8 @@ describe('change of choice and leaving', () => {
   it('does not let them save a new church without choosing one of its groups', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/account')
+    await screen.findByRole('heading', { name: 'Change your choice' })
     await user.selectOptions(await screen.findByLabelText('Another organisation'), 'church-2')
     expect(screen.getByRole('button', { name: 'Save my choice' })).toBeDisabled()
     await user.selectOptions(
@@ -489,8 +502,8 @@ describe('change of choice and leaving', () => {
       'GET /me': () => json(200, makePerson()),
       'PUT /me/application': () => apiError(409, 'not_pending'),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/account')
+    await screen.findByRole('heading', { name: 'Change your choice' })
     await user.click(screen.getByLabelText(/offer my skills/))
     await user.click(screen.getByRole('button', { name: 'Save my choice' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/already been decided/i)
@@ -561,8 +574,8 @@ describe('change of choice: loading, empty and error states', () => {
         ++attempts === 1 ? apiError(503, 'service_unavailable') : json(200, CHURCHES),
       'GET /churches/church-1/home-groups': () => json(200, GROUPS),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/account')
+    await screen.findByRole('heading', { name: 'Change your choice' })
     expect(await screen.findByRole('alert')).toHaveTextContent(/unavailable|try again/i)
     expect(screen.getByRole('button', { name: 'Save my choice' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
@@ -578,8 +591,8 @@ describe('change of choice: loading, empty and error states', () => {
       'GET /churches/church-1/home-groups': () => json(200, GROUPS),
       'GET /churches/church-2/home-groups': () => json(200, { items: [] }),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/account')
+    await screen.findByRole('heading', { name: 'Change your choice' })
     await user.selectOptions(await screen.findByLabelText('Another organisation'), 'church-2')
     expect(await screen.findByText(/no home group to join yet/i)).toBeVisible()
     expect(screen.getByRole('button', { name: 'Save my choice' })).toBeDisabled()

@@ -44,21 +44,29 @@ Future<TestApp> _open(
 );
 
 void main() {
-  test('the ratings given need a searcher; the account too (an applicant edits on their own page)', () {
-    PersonMe of(String s) => PersonMe.fromJson(personJson(status: s));
-    for (final s in ['searcher', 'provider', 'verifier', 'admin', 'owner']) {
-      expect(personMayVisit(of(s), '/member/ratings-given'), isTrue, reason: s);
-    }
-    for (final s in ['pending', 'revoked']) {
-      expect(personMayVisit(of(s), '/member/ratings-given'), isFalse);
-    }
-    for (final s in ['searcher', 'provider', 'owner']) {
-      expect(personMayVisit(of(s), '/member/account'), isTrue, reason: s);
-    }
-    for (final s in ['pending', 'revoked']) {
-      expect(personMayVisit(of(s), '/member/account'), isFalse);
-    }
-  });
+  test(
+    'the ratings given need a searcher; the account is for anyone not revoked',
+    () {
+      PersonMe of(String s) => PersonMe.fromJson(personJson(status: s));
+      for (final s in ['searcher', 'provider', 'verifier', 'admin', 'owner']) {
+        expect(
+          personMayVisit(of(s), '/member/ratings-given'),
+          isTrue,
+          reason: s,
+        );
+      }
+      for (final s in ['pending', 'revoked']) {
+        expect(personMayVisit(of(s), '/member/ratings-given'), isFalse);
+      }
+      // An applicant changes their choice there.
+      for (final s in ['pending', 'searcher', 'provider', 'owner']) {
+        expect(personMayVisit(of(s), '/member/account'), isTrue, reason: s);
+      }
+      for (final s in ['revoked']) {
+        expect(personMayVisit(of(s), '/member/account'), isFalse);
+      }
+    },
+  );
 
   testWidgets('the ratings given are shown ten at a time', (tester) async {
     final app = await _open(

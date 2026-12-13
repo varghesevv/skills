@@ -213,6 +213,8 @@ const stringsEn = <String, String>{
   'applicant.vouchCount': '{count} vouches',
   'applicant.vouchCount.one': '1 vouch',
   'applicant.vouchesHelp': 'People who know you can vouch for you. Make a link below and send it to them.',
+  'applicant.change.where':
+      'Change your {homegroup} or what you applied for, under My account',
   'applicant.change.title': 'Change your choice',
   'applicant.change.save': 'Save my choice',
   'applicant.change.saved': 'Your choice was saved.',

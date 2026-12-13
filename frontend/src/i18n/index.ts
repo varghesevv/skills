@@ -85,6 +85,7 @@ const en = {
   'applicant.vouchesHelp':
     'People who know you can vouch for you. Your own vouch link will appear here once vouching is available.',
   'applicant.change.title': 'Change your choice',
+  'applicant.change.where': 'Change your {homegroup} or what you applied for, under My account',
   'applicant.change.save': 'Save my choice',
   'applicant.change.saved': 'Your choice was saved.',
   'applicant.change.church': 'Another {organisation}',

@@ -206,7 +206,7 @@ void main() {
       // Each failed section offers its own retry, and the form below still works.
       expect(find.text('Try again'), findsNWidgets(2));
       expect(
-        find.text('Change your choice', skipOffstage: false),
+        find.byKey(const Key('change-choice'), skipOffstage: false),
         findsOneWidget,
       );
       app.adapter
