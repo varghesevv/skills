@@ -52,21 +52,24 @@ Future<void> _openAccount(WidgetTester tester) async {
 
 void main() {
   group('the home of a person by status', () {
-    testWidgets('shows an applicant where they applied and the vouches', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        arrange: (adapter, store) {
-          _lists(adapter);
-          signedInAsPerson(adapter, store, personJson(vouches: 1));
-        },
-      );
-      expect(find.text('Grace Church'), findsWidgets);
-      expect(find.text('Riverside'), findsWidgets);
-      expect(find.text('Lena Leader'), findsOneWidget);
-      expect(find.text('1 vouch'), findsOneWidget);
-    });
+    testWidgets(
+      'shows an applicant, on My account, where they applied and the vouches',
+      (tester) async {
+        await pumpApp(
+          tester,
+          arrange: (adapter, store) {
+            _lists(adapter);
+            signedInAsPerson(adapter, store, personJson(vouches: 1));
+          },
+        );
+        expect(find.text('Lena Leader'), findsNothing);
+        await _openAccount(tester);
+        expect(find.text('Grace Church'), findsWidgets);
+        expect(find.text('Riverside'), findsWidgets);
+        expect(find.text('Lena Leader'), findsOneWidget);
+        expect(find.text('1 vouch'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows a revoked person that they have no access', (
       tester,
@@ -146,9 +149,7 @@ void main() {
         'home_group_id': 'group-2',
         'requested_status': 'searcher',
       });
-      // Back home, the new group's leader is shown.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      // The new group's leader is shown above.
       await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
       await tester.pumpAndSettle();
       expect(find.text('Hari Host'), findsOneWidget);

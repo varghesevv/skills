@@ -11,8 +11,8 @@ import 'places.dart';
 
 const _keep = '';
 
-/// While pending, on My account: another home group (even in another church), or the other
-/// status to apply for.
+/// While pending, on My account: where they applied and the vouches so far, then another home
+/// group (even in another church) or the other status to apply for.
 class ApplicationChoice extends ConsumerStatefulWidget {
   const ApplicationChoice({super.key, required this.person});
 
@@ -27,17 +27,62 @@ class _ApplicationChoiceState extends ConsumerState<ApplicationChoice> {
 
   @override
   Widget build(BuildContext context) {
+    final text = ref.watch(appTextProvider);
     final person = widget.person;
-    return _ChangeChoice(
-      key: ValueKey('${person.homeGroup?.id}-${person.requestedStatus}'),
-      person: person,
-      saved: _saved,
-      onStart: () => setState(() => _saved = false),
-      onSaved: (updated) {
-        if (!mounted) return;
-        ref.read(sessionProvider.notifier).setPerson(updated);
-        setState(() => _saved = true);
-      },
+    final appliedFor = person.requestedStatus ?? 'searcher';
+    Widget fact(String label, String? value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Semantics(
+        container: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.labelMedium),
+            Text(value ?? '', style: Theme.of(context).textTheme.bodyLarge),
+          ],
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            text('applicant.title'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        fact(text('applicant.church'), person.church.name),
+        fact(
+          text('applicant.group'),
+          person.homeGroup?.name ?? text('applicant.group.waiting'),
+        ),
+        if (person.leaderName != null)
+          fact(text('applicant.leader'), person.leaderName),
+        fact(
+          text('applicant.applyingFor'),
+          text('applicant.applyingFor.$appliedFor'),
+        ),
+        fact(
+          text('applicant.vouches'),
+          person.vouchCount == 1
+              ? text('applicant.vouchCount.one')
+              : text('applicant.vouchCount', {'count': '${person.vouchCount}'}),
+        ),
+        const Divider(height: 32),
+        _ChangeChoice(
+          key: ValueKey('${person.homeGroup?.id}-${person.requestedStatus}'),
+          person: person,
+          saved: _saved,
+          onStart: () => setState(() => _saved = false),
+          onSaved: (updated) {
+            if (!mounted) return;
+            ref.read(sessionProvider.notifier).setPerson(updated);
+            setState(() => _saved = true);
+          },
+        ),
+      ],
     );
   }
 }

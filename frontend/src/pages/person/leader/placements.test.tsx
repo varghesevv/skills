@@ -82,6 +82,7 @@ describe('an applicant waiting to be placed', () => {
     renderApp('/member')
     expect(await screen.findByText(/You asked to be placed in a home group/)).toBeVisible()
     expect(screen.getByText(/\(Jumeirah 1, near Mercato\)/)).toBeVisible()
-    expect(screen.getByText('Waiting to be placed')).toBeVisible()
+    renderApp('/member/account')
+    expect(await screen.findByText('Waiting to be placed')).toBeVisible()
   })
 })

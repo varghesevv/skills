@@ -372,11 +372,15 @@ describe('join with an invitation link', () => {
 })
 
 describe('the home of a person by status', () => {
-  it('shows an applicant where they applied and the vouches so far', async () => {
-    signedInAs(undefined, { 'GET /me': () => json(200, makePerson({ vouch_count: 1 })) })
-    renderApp('/member')
+  it('shows an applicant, on My account, where they applied and the vouches so far', async () => {
+    signedInAs(undefined, {
+      'GET /me': () => json(200, makePerson({ vouch_count: 1 })),
+      'GET /churches': () => json(200, CHURCHES),
+      'GET /churches/church-1/home-groups': () => json(200, GROUPS),
+    })
+    renderApp('/member/account')
     expect(await screen.findByRole('heading', { name: 'Your application' })).toBeVisible()
-    expect(screen.getByText('Grace Church')).toBeVisible()
+    expect(screen.getAllByText('Grace Church')[0]).toBeVisible()
     expect(screen.getByText('Riverside')).toBeVisible()
     expect(screen.getByText('Lena Leader')).toBeVisible()
     expect(screen.getByText('1 vouch')).toBeVisible()
@@ -460,7 +464,7 @@ describe('change of choice and leaving', () => {
     expect(screen.queryByRole('heading', { name: 'Change your choice' })).toBeNull()
     expect(
       screen.getByRole('link', {
-        name: 'Change your home group or what you applied for, under My account',
+        name: 'See where you applied and your vouches, or change your choice, under My account',
       }),
     ).toHaveAttribute('href', '/member/account')
   })

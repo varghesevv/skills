@@ -167,7 +167,7 @@ const stringsEn = <String, String>{
   'placements.take': 'Take {name} into my {homegroup}',
   'placements.taken': '{name} is now an applicant in your {homegroup}.',
   'notifications.placement_new': '{name} asks to be placed in a {homegroup}',
-  'applicant.waiting': 'You asked to be placed in a {homegroup}. The leaders can see the area you gave ({area}), and one of them will take you into their {homegroup}. You can also choose a {homegroup} yourself below.',
+  'applicant.waiting': 'You asked to be placed in a {homegroup}. The leaders can see the area you gave ({area}), and one of them will take you into their {homegroup}. You can also choose a {homegroup} yourself, under My account.',
   'applicant.group.waiting': 'Waiting to be placed',
   'applicant.change.keepWaiting': 'Keep waiting to be placed',
   'vouch.page.textNoGroup':
@@ -213,8 +213,7 @@ const stringsEn = <String, String>{
   'applicant.vouchCount': '{count} vouches',
   'applicant.vouchCount.one': '1 vouch',
   'applicant.vouchesHelp': 'People who know you can vouch for you. Make a link below and send it to them.',
-  'applicant.change.where':
-      'Change your {homegroup} or what you applied for, under My account',
+  'applicant.change.where': 'See where you applied and your vouches, or change your choice, under My account',
   'applicant.change.title': 'Change your choice',
   'applicant.change.save': 'Save my choice',
   'applicant.change.saved': 'Your choice was saved.',

@@ -13,21 +13,48 @@ import { Alert, LoadingScreen, SelectField } from '../../shared/ui'
 const APPLIED: readonly AppliedStatus[] = ['searcher', 'provider']
 const KEEP = ''
 
-/** While pending, on Account: another home group (even in another church), or the other status. */
+/** While pending, on My account: where they applied and the vouches so far, then another home
+ * group (even in another church) or the other status. */
 export default function ApplicationChoice() {
   const person = usePerson()
   const { setPerson } = useAuth()
   const [saved, setSaved] = useState(false)
+  const appliedFor = person.requested_status ?? 'searcher'
   return (
-    <ChangeChoice
-      key={`${person.home_group?.id}-${person.requested_status}`}
-      saved={saved}
-      onStart={() => setSaved(false)}
-      onSaved={(updated) => {
-        setPerson(updated)
-        setSaved(true)
-      }}
-    />
+    <>
+      <section className="card">
+        <h2>{t('applicant.title')}</h2>
+        <dl className="facts">
+          <dt>{t('applicant.church')}</dt>
+          <dd>{person.church.name}</dd>
+          <dt>{t('applicant.group')}</dt>
+          <dd>{person.home_group?.name ?? t('applicant.group.waiting')}</dd>
+          {person.leader && (
+            <>
+              <dt>{t('applicant.leader')}</dt>
+              <dd>{person.leader.name}</dd>
+            </>
+          )}
+          <dt>{t('applicant.applyingFor')}</dt>
+          <dd>{t(`applicant.applyingFor.${appliedFor}`)}</dd>
+          <dt>{t('applicant.vouches')}</dt>
+          <dd>
+            {person.vouch_count === 1
+              ? t('applicant.vouchCount.one')
+              : t('applicant.vouchCount', { count: person.vouch_count })}
+          </dd>
+        </dl>
+      </section>
+      <ChangeChoice
+        key={`${person.home_group?.id}-${person.requested_status}`}
+        saved={saved}
+        onStart={() => setSaved(false)}
+        onSaved={(updated) => {
+          setPerson(updated)
+          setSaved(true)
+        }}
+      />
+    </>
   )
 }
 
