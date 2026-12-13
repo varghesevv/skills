@@ -1404,21 +1404,12 @@ input[aria-invalid='true'] {
   .check-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  /* The filters sit in the main panel, under the skills: their fields side by side. */
-  .filter-panel {
-    margin-bottom: 1rem;
-  }
-  .filter-body > form {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 0.75rem 1.5rem;
+  /* The filters are a column to the left of the main panel, their fields one under another. */
+  .search-layout {
+    grid-template-columns: 17rem minmax(0, 1fr);
     align-items: start;
   }
-  .filter-body > form > * {
-    margin: 0;
-  }
   .filter-panel .filter-actions-top {
-    grid-column: 1 / -1;
     position: static;
   }
   .detail-layout {

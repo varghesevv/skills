@@ -189,8 +189,8 @@ export default function SearchPage() {
   const currency = useCurrency()
   const [params, setParams] = useSearchParams()
   const [panelOpen, setPanelOpen] = useState(false)
-  // From 1024px the filters are a card that opens and closes; it starts closed.
-  const [expanded, setExpanded] = useState(false)
+  // From 1024px the filters are a column that opens and closes from its heading; it starts open.
+  const [expanded, setExpanded] = useState(true)
   // Bumped by Clear filters, so the form starts again from the cleared values.
   const [resets, setResets] = useState(0)
   const live = useDesktop() // from 1024px the filters apply as they change
@@ -262,6 +262,102 @@ export default function SearchPage() {
           <div className="backdrop" aria-hidden="true" onClick={() => setPanelOpen(false)} />
         )}
 
+        {/* From 1024px the filters are a column left of the main panel; below, a drawer. */}
+        <aside
+          id="filter-panel"
+          className="filter-panel"
+          data-open={panelOpen}
+          data-expanded={!live || expanded}
+          aria-label={t('search.filters')}
+        >
+          <div className="filter-head">
+            {live ? (
+              <h2>
+                <button
+                  type="button"
+                  className="filter-expand"
+                  aria-expanded={expanded}
+                  aria-controls="filter-body"
+                  onClick={() => setExpanded((open) => !open)}
+                >
+                  <svg
+                    className="filter-chevron"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                  {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
+                </button>
+              </h2>
+            ) : (
+              <h2>{t('search.filters')}</h2>
+            )}
+            <button
+              type="button"
+              className="icon-btn filter-clear"
+              aria-label={t('search.clear')}
+              title={t('search.clear')}
+              onClick={() => {
+                // The skills are chosen above the filters, so clearing the filters keeps them.
+                apply({
+                  ...EMPTY_FILTERS,
+                  sort: applied.sort,
+                  skills: applied.skills,
+                  skillMatch: applied.skillMatch,
+                })
+                setResets((n) => n + 1)
+              }}
+            >
+              {/* A funnel struck through: clear the filters. */}
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
+                <path d="M3 3l18 18" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="icon-btn filter-close"
+              onClick={() => setPanelOpen(false)}
+            >
+              <span aria-hidden="true">✕</span>
+              <span className="sr-only">{t('search.closeFilters')}</span>
+            </button>
+          </div>
+          <div id="filter-body" className="filter-body">
+            <QueryBoundary query={labels}>
+              {(available) => (
+                <FilterForm
+                  key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}-${resets}`}
+                  labels={available}
+                  churches={churches.data?.items ?? []}
+                  initial={applied}
+                  onApply={apply}
+                  live={live}
+                />
+              )}
+            </QueryBoundary>
+          </div>
+        </aside>
         <section aria-label={t('search.title')}>
           {labels.data && (
             <SkillPicker
@@ -272,102 +368,6 @@ export default function SearchPage() {
               onApply={apply}
             />
           )}
-          {/* From 1024px the filters are a card here, in the main panel; below, a drawer. */}
-          <aside
-            id="filter-panel"
-            className="filter-panel"
-            data-open={panelOpen}
-            data-expanded={!live || expanded}
-            aria-label={t('search.filters')}
-          >
-            <div className="filter-head">
-              {live ? (
-                <h2>
-                  <button
-                    type="button"
-                    className="filter-expand"
-                    aria-expanded={expanded}
-                    aria-controls="filter-body"
-                    onClick={() => setExpanded((open) => !open)}
-                  >
-                    <svg
-                      className="filter-chevron"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
-                    {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
-                  </button>
-                </h2>
-              ) : (
-                <h2>{t('search.filters')}</h2>
-              )}
-              <button
-                type="button"
-                className="icon-btn filter-clear"
-                aria-label={t('search.clear')}
-                title={t('search.clear')}
-                onClick={() => {
-                  // The skills are chosen above the filters, so clearing the filters keeps them.
-                  apply({
-                    ...EMPTY_FILTERS,
-                    sort: applied.sort,
-                    skills: applied.skills,
-                    skillMatch: applied.skillMatch,
-                  })
-                  setResets((n) => n + 1)
-                }}
-              >
-                {/* A funnel struck through: clear the filters. */}
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
-                  <path d="M3 3l18 18" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="icon-btn filter-close"
-                onClick={() => setPanelOpen(false)}
-              >
-                <span aria-hidden="true">✕</span>
-                <span className="sr-only">{t('search.closeFilters')}</span>
-              </button>
-            </div>
-            <div id="filter-body" className="filter-body">
-              <QueryBoundary query={labels}>
-                {(available) => (
-                  <FilterForm
-                    key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}-${resets}`}
-                    labels={available}
-                    churches={churches.data?.items ?? []}
-                    initial={applied}
-                    onApply={apply}
-                    live={live}
-                  />
-                )}
-              </QueryBoundary>
-            </div>
-          </aside>
           {/* Below 1024px the filters are a drawer, opened from here. */}
           <div className="search-actions">
             <button
