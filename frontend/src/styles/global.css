@@ -2079,3 +2079,8 @@ a.toolbar-group {
 .check-grid .skill-group-list {
   align-items: start;
 }
+
+/* "Skills is for people who attend one of our home groups." under the home page's blurb. */
+.for-groups {
+  font-weight: 600;
+}

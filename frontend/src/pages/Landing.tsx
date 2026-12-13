@@ -24,6 +24,7 @@ export default function Landing() {
           <>
             <h1>{homepage ? applyTerms(homepage.title) : t('landing.title')}</h1>
             <p className="lead">{homepage ? applyTerms(homepage.blurb) : t('landing.lead')}</p>
+            <p className="for-groups">{t('app.forGroups')}</p>
           </>
         )}
         {user && (

@@ -164,6 +164,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return AuthPage(
       title: text('member.signUp.title'),
       children: [
+        Text(
+          text('app.forGroups'),
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         Text(text('member.signUp.lead')),
         if (invited && invitation!.requireValue.placesLeft == 0)
           MessageBanner(text('signup.invitationFull')),

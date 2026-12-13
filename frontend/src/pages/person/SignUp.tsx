@@ -153,7 +153,8 @@ export default function SignUp() {
     <div className="container">
       <div className="card auth-card">
         <h1>{t('member.signUp.title')}</h1>
-        <p className="lead">{t('member.signUp.lead')}</p>
+        <p className="lead">{t('app.forGroups')}</p>
+        <p>{t('member.signUp.lead')}</p>
         {invitation.state === 'ok' && invitation.info.places_left === 0 && (
           <Alert kind="error">{t('signup.invitationFull')}</Alert>
         )}

@@ -26,6 +26,10 @@ class WelcomeScreen extends ConsumerWidget {
       children: [
         Text(title, style: Theme.of(context).textTheme.headlineSmall),
         Text(blurb),
+        Text(
+          text('app.forGroups'),
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
