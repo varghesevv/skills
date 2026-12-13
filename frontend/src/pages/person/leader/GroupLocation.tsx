@@ -6,10 +6,18 @@ import {
   saveGroupArea,
   saveGroupCapacity,
   saveGroupLocation,
+  saveGroupMeeting,
 } from '../../../api/person'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
 import { mapEmbedUrl, mapLink, placeName } from '../../../shared/googleMap'
+import {
+  checkMeeting,
+  draftOf,
+  formatMeeting,
+  type MeetingDraft,
+  MeetingFields,
+} from '../../../shared/meeting'
 import { placesLeft } from '../../../shared/places'
 import { Alert, QueryBoundary } from '../../../shared/ui'
 
@@ -284,6 +292,85 @@ export function AreaPanel({ group }: { group: GroupRef }) {
                   }}
                 >
                   {data.area ? t('area.change') : t('area.set')}
+                </button>
+              ))}
+          </>
+        )}
+      </QueryBoundary>
+    </section>
+  )
+}
+
+/** When the group meets, which people choosing a group see; its leader sets it. */
+export function MeetingPanel({ group }: { group: GroupRef }) {
+  const queryClient = useQueryClient()
+  const key = ['group-location', group.id]
+  const where = useQuery({ queryKey: key, queryFn: () => fetchGroupLocation(group.id) })
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState<MeetingDraft>(draftOf(null))
+  const [error, setError] = useState<string | undefined>()
+  const save = useMutation({
+    mutationFn: (meeting: Parameters<typeof saveGroupMeeting>[1]) =>
+      saveGroupMeeting(group.id, meeting),
+    onSuccess: (result) => {
+      queryClient.setQueryData(key, result)
+      void queryClient.invalidateQueries({ queryKey: ['church-groups'] })
+      setEditing(false)
+    },
+  })
+  return (
+    <section className="group-meeting" aria-labelledby={`meeting-${group.id}`}>
+      <h3 id={`meeting-${group.id}`}>{t('meeting.title')}</h3>
+      <QueryBoundary query={where}>
+        {(data) => (
+          <>
+            {data.meeting ? (
+              <p>{formatMeeting(data.meeting)}</p>
+            ) : (
+              <p className="muted">{t('meeting.none')}</p>
+            )}
+            {data.can_edit &&
+              (editing ? (
+                <form
+                  className="form-grid"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    const checked = checkMeeting(draft)
+                    if ('error' in checked) return setError(checked.error)
+                    setError(undefined)
+                    save.mutate(checked.meeting)
+                  }}
+                >
+                  {save.error && (
+                    <Alert kind="error" focus>
+                      {errorMessage(save.error)}
+                    </Alert>
+                  )}
+                  <MeetingFields value={draft} onChange={setDraft} error={error} />
+                  <div className="form-actions span-2">
+                    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+                      {t('common.save')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => setEditing(false)}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setDraft(draftOf(data.meeting))
+                    setError(undefined)
+                    setEditing(true)
+                  }}
+                >
+                  {data.meeting ? t('meeting.change') : t('meeting.set')}
                 </button>
               ))}
           </>

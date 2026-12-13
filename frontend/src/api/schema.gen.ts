@@ -906,6 +906,28 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/home-groups/{group_id}/meeting': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change Meeting
+     * @description Set the day of the week the group meets, and when it starts and finishes (the finish after
+     *     the start, the same day). Public: anyone choosing a group sees it. Only the group's leader;
+     *     someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     */
+    put: operations['change_meeting_api_v1_home_groups__group_id__meeting_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/labels': {
     parameters: {
       query?: never
@@ -2939,6 +2961,7 @@ export interface components {
       home_group_name: string
       /** Leader Name */
       leader_name: string
+      meeting?: components['schemas']['Meeting'] | null
       /** Places Left */
       places_left?: number | null
     }
@@ -2980,6 +3003,7 @@ export interface components {
       capacity?: number | null
       /** Location */
       location: string | null
+      meeting?: components['schemas']['Meeting'] | null
       /** Places Left */
       places_left?: number | null
     }
@@ -2994,6 +3018,7 @@ export interface components {
       group_name: string
       /** Location */
       location: string
+      meeting: components['schemas']['Meeting']
       /** Successor Id */
       successor_id?: string | null
     }
@@ -3031,6 +3056,7 @@ export interface components {
       id: string
       /** Location */
       location: string | null
+      meeting?: components['schemas']['Meeting'] | null
       requester: components['schemas']['IdName']
       requester_group?: components['schemas']['IdName'] | null
       /** Requester Leads A Group */
@@ -3135,6 +3161,7 @@ export interface components {
       id: string
       /** Leader Name */
       leader_name: string
+      meeting?: components['schemas']['Meeting'] | null
       /** Name */
       name: string
       /** Places Left */
@@ -3254,6 +3281,29 @@ export interface components {
        * Format: password
        */
       password: string
+    }
+    /**
+     * Meeting
+     * @description One day of the week, from `starts` to `ends` ("19:30" to "21:30"), the same day.
+     */
+    Meeting: {
+      /**
+       * Day
+       * @enum {string}
+       */
+      day: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+      /**
+       * Ends
+       * Format: time
+       * @description When it finishes, after it starts, the same day
+       */
+      ends: string
+      /**
+       * Starts
+       * Format: time
+       * @description When it starts, 24-hour clock, such as 19:30
+       */
+      starts: string
     }
     /** MemberList */
     MemberList: {
@@ -5919,6 +5969,41 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['LocationChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_meeting_api_v1_home_groups__group_id__meeting_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Meeting']
       }
     }
     responses: {

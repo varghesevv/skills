@@ -18,6 +18,7 @@ from app.core.errors import ApiError
 from app.core.security import hash_password, hash_token, new_opaque_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.trust import GroupInvitation, Notification, StatusChange
+from app.schemas.meeting import meeting_of
 from app.schemas.signup import GroupInvitationInfo
 from app.services.capacity import ensure_room, group_places_left
 
@@ -245,5 +246,6 @@ def invitation_info(db: Session, token: str) -> GroupInvitationInfo | None:
         home_group_name=group.name,
         leader_name=(leader.full_name if leader else "") or "",
         area=group.area,
+        meeting=meeting_of(group),
         places_left=group_places_left(db, group),
     )

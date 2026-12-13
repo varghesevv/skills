@@ -41,6 +41,7 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     assert response.json() == {
         "location": "Al Rigga Road, Deira",
         "area": None,
+        "meeting": None,
         "can_edit": True,
         "capacity": None,
         "places_left": None,
@@ -50,6 +51,7 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     assert seen.json() == {
         "location": "Al Rigga Road, Deira",
         "area": None,
+        "meeting": None,
         "can_edit": False,
         "capacity": None,
         "places_left": None,
@@ -76,6 +78,7 @@ def test_only_the_leader_changes_it_and_an_empty_one_clears_it(
     assert get(client, owner, group).json() == {
         "location": "Deira",
         "area": None,
+        "meeting": None,
         "can_edit": False,
         "capacity": None,
         "places_left": None,
@@ -92,6 +95,7 @@ def test_an_admin_changes_the_location_of_the_group_they_lead(
     assert put(client, admin, own_group, "Hope Hall").json() == {
         "location": "Hope Hall",
         "area": None,
+        "meeting": None,
         "can_edit": True,
         "capacity": None,
         "places_left": None,
@@ -153,3 +157,36 @@ def test_only_the_leader_changes_the_area_and_an_empty_one_clears_it(
     cleared = put_area(client, lead, group, "  ")
     assert cleared.status_code == 200
     assert cleared.json()["area"] is None
+
+
+def put_meeting(client: TestClient, who: Member, group: HomeGroup, meeting: dict[str, str]) -> Any:
+    return client.put(
+        f"{API}/home-groups/{group.id}/meeting", headers=headers_of(client, who), json=meeting
+    )
+
+
+def test_the_leader_sets_when_the_group_meets_and_choosers_see_it(
+    client: TestClient, world: World
+) -> None:
+    lead, group = leader(world)
+    member = add_member(world, "provider", group=group)
+    meeting = {"day": "thursday", "starts": "19:30", "ends": "21:30"}
+    refused = put_meeting(client, member, group, meeting)
+    assert refused.status_code == 403
+    for wrong in (
+        {**meeting, "ends": "19:00"},  # finishes before it starts
+        {**meeting, "ends": "19:30"},  # finishes as it starts
+        {**meeting, "day": "someday"},
+        {"day": "thursday", "starts": "19:30"},
+    ):
+        assert put_meeting(client, lead, group, wrong).status_code == 422
+    response = put_meeting(client, lead, group, meeting)
+    assert response.status_code == 200, response.text
+    assert response.json()["meeting"] == {
+        "day": "thursday",
+        "starts": "19:30:00",
+        "ends": "21:30:00",
+    }
+    listed = client.get(f"{API}/churches/{world.church.id}/home-groups").json()["items"]
+    mine = next(item for item in listed if item["id"] == str(group.id))
+    assert mine["meeting"] == response.json()["meeting"]

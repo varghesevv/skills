@@ -18,6 +18,7 @@ from app.schemas.home_groups import (
     LeaderChanged,
     LocationChange,
 )
+from app.schemas.meeting import Meeting, meeting_of
 from app.services import closing, group_location, succession
 from app.services.capacity import group_places_left
 from app.services.succession import end_commit
@@ -117,6 +118,20 @@ def change_area(
     return _details(db, group, can_edit=True)
 
 
+@router.put("/{group_id}/meeting")
+def change_meeting(
+    group_id: uuid.UUID,
+    body: Meeting,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set the day of the week the group meets, and when it starts and finishes (the finish after
+    the start, the same day). Public: anyone choosing a group sees it. Only the group's leader;
+    someone who may only see it gets `403 status_not_allowed`, anyone else `404`."""
+    group = group_location.set_meeting(db, member, group_id, body)
+    return _details(db, group, can_edit=True)
+
+
 @router.put("/{group_id}/capacity")
 def change_capacity(
     group_id: uuid.UUID,
@@ -135,6 +150,7 @@ def _details(db: Session, group: HomeGroup, *, can_edit: bool) -> GroupLocation:
     return GroupLocation(
         location=group.location,
         area=group.area,
+        meeting=meeting_of(group),
         can_edit=can_edit,
         capacity=group.capacity,
         places_left=group_places_left(db, group),

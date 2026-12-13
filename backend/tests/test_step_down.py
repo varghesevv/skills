@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import HomeGroup, Notification, Person
-from tests.api_helpers import API
+from tests.api_helpers import API, MEETING
 from tests.test_admission import headers_of, leader, owner_member
 from tests.test_person_auth import Member, add_member
 from tests.trust_helpers import World, check_rules
@@ -147,7 +147,7 @@ def test_a_leader_asks_to_step_down_before_asking_for_a_new_group(
     admin = owner_member(world)
     lena, group = leader(world)
     priya = add_member(world, "provider", group=group)
-    body = {"group_name": "Jumeirah", "location": "https://maps.google.com/x"}
+    body = {"group_name": "Jumeirah", "location": "https://maps.google.com/x", "meeting": MEETING}
     refused = client.post(f"{API}/group-requests", headers=headers_of(client, lena), json=body)
     assert refused.json()["error"]["code"] == "leads_a_group"
     request_id = ask(client, lena).json()["id"]

@@ -76,6 +76,23 @@ Map<String, Object?> _admin({bool leads = true}) => personJson(
   leader: leads ? 'Ada Admin' : 'Lena Leader',
 );
 
+/// The list sits below the form, which is longer than a phone screen: scroll down to it.
+Future<void> _scrollTo(WidgetTester tester, Finder finder) => tester
+    .scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+
+/// The new group meets on Thursdays, 19:30 to 21:30.
+Future<void> _meets(WidgetTester tester) async {
+  await _choose(tester, 'group-meeting-day-0', 'Thursday');
+  await tester.enterText(
+    find.byKey(const Key('group-meeting-starts')),
+    '19:30',
+  );
+  await tester.enterText(find.byKey(const Key('group-meeting-ends')), '21:30');
+  await tester.pumpAndSettle();
+}
+
+const _meeting = {'day': 'thursday', 'starts': '19:30', 'ends': '21:30'};
+
 Future<void> _choose(WidgetTester tester, String key, String label) async {
   await tester.ensureVisible(find.byKey(Key(key)));
   await tester.tap(find.byKey(Key(key)));
@@ -93,6 +110,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('group-name')), ' Harbour ');
       await tester.enterText(find.byKey(const Key('group-location')), map);
       await tester.enterText(find.byKey(const Key('group-capacity')), '12');
+      await _meets(tester);
       await tester.pumpAndSettle();
       app.adapter
         ..setReply(
@@ -114,9 +132,51 @@ void main() {
         'group_name': 'Harbour',
         'location': map,
         'capacity': 12,
+        'meeting': _meeting,
       });
+      await _scrollTo(tester, find.text('Harbour'));
       expect(find.text('Harbour'), findsOneWidget);
       expect(find.byKey(const Key('approve-r1')), findsNothing);
+    });
+
+    testWidgets('asks when it will meet, finishing after it starts', (
+      tester,
+    ) async {
+      final app = await _open(tester, _provider());
+      await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
+      await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'ask');
+      expect(
+        find.text('Choose the day, and when it starts and finishes.'),
+        findsOneWidget,
+      );
+      await _choose(tester, 'group-meeting-day-0', 'Thursday');
+      await tester.enterText(
+        find.byKey(const Key('group-meeting-starts')),
+        '21:30',
+      );
+      await tester.enterText(
+        find.byKey(const Key('group-meeting-ends')),
+        '19:30',
+      );
+      await tapKey(tester, 'ask');
+      expect(find.text('It must finish after it starts.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('group-meeting-ends')),
+        '9pm',
+      );
+      await tapKey(tester, 'ask');
+      expect(
+        find.text('Give the times on the 24-hour clock, such as 19:30.'),
+        findsOneWidget,
+      );
+      expect(
+        app.adapter.seen.where(
+          (r) => r.method == 'POST' && r.path == '/group-requests',
+        ),
+        isEmpty,
+      );
     });
 
     testWidgets('keeps the button off for a name that is too short', (
@@ -126,6 +186,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('group-name')), 'H');
       await tester.enterText(find.byKey(const Key('group-location')), map);
       await tester.enterText(find.byKey(const Key('group-capacity')), '12');
+      await _meets(tester);
       await tester.pumpAndSettle();
       expect(
         tester.widget<FilledButton>(find.byKey(const Key('ask'))).onPressed,
@@ -148,6 +209,8 @@ void main() {
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.enterText(find.byKey(const Key('group-capacity')), '12');
+        await _meets(tester);
+        await _meets(tester);
         await tester.pumpAndSettle();
         await tapKey(tester, 'ask');
         expect(find.textContaining(c.$3), findsOneWidget);
@@ -194,9 +257,11 @@ void main() {
           FakeReply(500, _refusal('server_error')),
         ),
       );
+      await _scrollTo(tester, find.byKey(const Key('retry')));
       expect(find.byKey(const Key('retry')), findsOneWidget);
       app.adapter.setReply('GET', '/group-requests', FakeReply(200, _page([])));
       await tapKey(tester, 'retry');
+      await _scrollTo(tester, find.text('No requests.'));
       expect(find.text('No requests.'), findsOneWidget);
     });
   });
@@ -413,6 +478,8 @@ void main() {
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.enterText(find.byKey(const Key('group-capacity')), '12');
+        await _meets(tester);
+        await _meets(tester);
         await tester.pumpAndSettle();
         final ask = find.byKey(const Key('ask'));
         await tester.ensureVisible(ask);
@@ -430,6 +497,7 @@ void main() {
           'group_name': 'Harbour',
           'location': map,
           'capacity': 12,
+          'meeting': _meeting,
           'successor_id': 'm7',
         });
         expect(app.adapter.count('GET', '/me'), greaterThan(1));
@@ -456,6 +524,8 @@ void main() {
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.enterText(find.byKey(const Key('group-capacity')), '12');
+        await _meets(tester);
+        await _meets(tester);
         await tester.pumpAndSettle();
         await tapKey(tester, 'ask');
         final post = app.adapter.seen.firstWhere(
@@ -465,6 +535,7 @@ void main() {
           'group_name': 'Harbour',
           'location': map,
           'capacity': 12,
+          'meeting': _meeting,
         });
       },
     );

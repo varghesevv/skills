@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.church import IdName
+from app.schemas.meeting import Meeting
 
 GroupName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
 # Where the group will meet: a Google Maps link (or an address or place name).
@@ -22,6 +23,7 @@ class GroupRequestCreate(BaseModel):
     group_name: GroupName
     location: GroupLocation
     capacity: Capacity = DEFAULT_CAPACITY  # becomes the group's capacity
+    meeting: Meeting  # when it will meet; becomes the group's
     # An ADMIN or the OWNER who lead a group now and start another at once: who leads the old one.
     successor_id: uuid.UUID | None = None
 
@@ -31,6 +33,7 @@ class GroupRequestOut(BaseModel):
     group_name: str
     location: str | None  # where the group will meet; older requests have none
     capacity: int | None = None  # how many it will hold; older requests have none
+    meeting: Meeting | None = None  # when it will meet; older requests have none
     church: IdName
     requester: IdName
     state: Literal["open", "approved", "declined"]

@@ -426,6 +426,7 @@ class Run:
             group_name=f"Group {secrets.token_hex(3)}",
             location="https://www.google.com/maps/@25.27,55.31,15z",
             capacity=self.rng.randint(1, 6),  # small, so groups fill up and refuse people
+            meeting={"day": "thursday", "starts": "19:30", "ends": "21:30"},
             successor_id=self.maybe_id(successors),
         )
         if ok and self.rng.random() < 0.8:

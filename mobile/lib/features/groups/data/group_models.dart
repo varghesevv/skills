@@ -1,4 +1,5 @@
 import '../../../core/auth/person_me.dart';
+import '../../../core/meeting.dart';
 
 /// A request to start a home group, as the app shows it.
 class GroupRequestRow {
@@ -12,6 +13,7 @@ class GroupRequestRow {
     required this.createdAt,
     required this.requesterLeadsAGroup,
     required this.requesterGroup,
+    this.meeting,
   });
 
   factory GroupRequestRow.fromJson(Map<String, Object?> json) {
@@ -32,6 +34,7 @@ class GroupRequestRow {
       requesterGroup: group is Map
           ? NamedRef.fromJson(Map<String, Object?>.from(group))
           : null,
+      meeting: Meeting.maybe(json['meeting']),
     );
   }
 
@@ -40,6 +43,9 @@ class GroupRequestRow {
   final String churchName;
   final String requesterId;
   final String requesterName;
+
+  /// When the group will meet; older requests have none.
+  final Meeting? meeting;
 
   /// `open`, `approved` or `declined`.
   final String state;

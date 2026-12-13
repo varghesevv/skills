@@ -222,6 +222,7 @@ class _ChangeChoiceState extends ConsumerState<_ChangeChoice> {
                   '${groupLabel(text, group)} (${[
                     text('signup.group.leader', {'name': group.leaderName}),
                     ?group.area,
+                    ?group.meeting?.describe(text),
                   ].join(' · ')})',
                   overflow: TextOverflow.ellipsis,
                 ),

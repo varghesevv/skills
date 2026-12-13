@@ -17,6 +17,14 @@ import { t } from '../../i18n'
 import { LEADER_GROUP, PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
 import { mapLink, placeName } from '../../shared/googleMap'
+import {
+  checkMeeting,
+  EMPTY_MEETING,
+  formatMeeting,
+  type Meeting,
+  type MeetingDraft,
+  MeetingFields,
+} from '../../shared/meeting'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
@@ -101,23 +109,27 @@ function AskForm({ decides }: { decides: boolean }) {
   const [location, setLocation] = useState('')
   const [capacity, setCapacity] = useState(DEFAULT_CAPACITY)
   const [capacityError, setCapacityError] = useState<string | undefined>()
+  const [meeting, setMeeting] = useState<MeetingDraft>(EMPTY_MEETING)
+  const [meetingError, setMeetingError] = useState<string | undefined>()
   const [successor, setSuccessor] = useState('')
   const [done, setDone] = useState<string | null>(null)
   // The group they lead: an ADMIN or the OWNER may belong to a group someone else leads.
   const leads = decides && leadsOwnGroup(person)
   const candidates = useCandidates(leads, person.home_group?.id)
   const ask = useMutation({
-    mutationFn: () =>
+    mutationFn: (when: Meeting) =>
       askForGroup(
         name.trim(),
         location.trim(),
         Number(capacity),
+        when,
         leads && successor ? successor : undefined,
       ),
     onSuccess: async (result) => {
       setName('')
       setLocation('')
       setCapacity(DEFAULT_CAPACITY)
+      setMeeting(EMPTY_MEETING)
       setSuccessor('')
       await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
       await queryClient.invalidateQueries({ queryKey: ['members'] })
@@ -146,7 +158,11 @@ function AskForm({ decides }: { decides: boolean }) {
         const holds = Number(capacity)
         const valid = /^\d+$/.test(capacity.trim()) && holds >= 1 && holds <= 1000
         setCapacityError(valid ? undefined : t('groupRequests.capacityError'))
-        if (name.trim().length >= 2 && location.trim() && valid) ask.mutate()
+        const when = checkMeeting(meeting)
+        setMeetingError('error' in when ? when.error : undefined)
+        if (name.trim().length >= 2 && location.trim() && valid && 'meeting' in when) {
+          ask.mutate(when.meeting)
+        }
       }}
     >
       {done && (
@@ -174,6 +190,7 @@ function AskForm({ decides }: { decides: boolean }) {
         maxLength={500}
         hint={t('groupRequests.locationHint')}
       />
+      <MeetingFields value={meeting} onChange={setMeeting} error={meetingError} />
       <TextField
         label={t('groupRequests.capacity')}
         name="capacity"
@@ -271,6 +288,7 @@ function Row({ request }: { request: GroupRequest; onDone: (message: string) => 
   return (
     <p>
       <strong>{request.group_name}</strong>
+      {request.meeting && <> · {formatMeeting(request.meeting)}</>}
       {request.location && (
         <>
           {' · '}
@@ -331,6 +349,12 @@ function DecideRow({
             </a>
           ) : (
             '—'
+          )}
+          {request.meeting && (
+            <>
+              <br />
+              <small>{formatMeeting(request.meeting)}</small>
+            </>
           )}
         </td>
         <td>{request.capacity ?? '—'}</td>

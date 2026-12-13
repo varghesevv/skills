@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
 import '../../../core/auth/person_me.dart';
+import '../../../core/meeting.dart';
 import 'vouching_models.dart';
 
 class ChurchSummary {
@@ -19,6 +20,7 @@ class HomeGroupSummary {
     required this.name,
     required this.leaderName,
     this.area,
+    this.meeting,
     this.placesLeft,
   });
 
@@ -28,6 +30,7 @@ class HomeGroupSummary {
         name: json['name'] as String,
         leaderName: json['leader_name'] as String,
         area: json['area'] as String?,
+        meeting: Meeting.maybe(json['meeting']),
         placesLeft: json['places_left'] as int?,
       );
 
@@ -37,6 +40,9 @@ class HomeGroupSummary {
 
   /// The public area it meets in ("Al Barsha, Thursday evenings"); never the exact location.
   final String? area;
+
+  /// When it meets; public. Null for a group that has not said yet.
+  final Meeting? meeting;
 
   /// How many more people it can take; null: no limit. A full group (0) cannot be chosen.
   final int? placesLeft;
@@ -50,6 +56,7 @@ class InvitationInfo {
     required this.homeGroupName,
     required this.leaderName,
     this.area,
+    this.meeting,
     this.placesLeft,
   });
 
@@ -58,6 +65,7 @@ class InvitationInfo {
     homeGroupName: json['home_group_name'] as String,
     leaderName: json['leader_name'] as String,
     area: json['area'] as String?,
+    meeting: Meeting.maybe(json['meeting']),
     placesLeft: json['places_left'] as int?,
   );
 
@@ -65,6 +73,7 @@ class InvitationInfo {
   final String homeGroupName;
   final String leaderName;
   final String? area; // the public area it meets in
+  final Meeting? meeting; // when it meets
   final int?
   placesLeft; // 0: the group is full, and nobody can join through the link
 }

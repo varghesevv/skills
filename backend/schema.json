@@ -76,6 +76,18 @@
           "title": "Location",
           "type": "string"
         },
+        "meeting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meeting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the group meets: the day of the week (\"thursday\") and when it starts and finishes, 24-hour clock (\"19:30\", \"21:30\"). Public: anyone choosing a group sees it. Optional. Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app."
+        },
         "name": {
           "maxLength": 200,
           "minLength": 1,
@@ -229,6 +241,43 @@
         }
       },
       "title": "LabelsEntry",
+      "type": "object"
+    },
+    "Meeting": {
+      "description": "One day of the week, from `starts` to `ends` (\"19:30\" to \"21:30\"), the same day.",
+      "properties": {
+        "day": {
+          "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ],
+          "title": "Day",
+          "type": "string"
+        },
+        "ends": {
+          "description": "When it finishes, after it starts, the same day",
+          "format": "time",
+          "title": "Ends",
+          "type": "string"
+        },
+        "starts": {
+          "description": "When it starts, 24-hour clock, such as 19:30",
+          "format": "time",
+          "title": "Starts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "day",
+        "starts",
+        "ends"
+      ],
+      "title": "Meeting",
       "type": "object"
     },
     "OrganisationEntry": {

@@ -19,6 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPrimaryKeyMixin
 from app.models.enums import GROUP_REQUEST_STATES, STATUS_CHANGE_KINDS, STATUSES, sql_in
+from app.models.meeting import MeetingColumns, meeting_constraint
 
 
 class StatusChange(UUIDPrimaryKeyMixin, Base):
@@ -103,7 +104,7 @@ class GroupInvitation(UUIDPrimaryKeyMixin, Base):
     __table_args__ = (Index(None, "home_group_id"), Index(None, "created_by_id"))
 
 
-class GroupRequest(UUIDPrimaryKeyMixin, Base):
+class GroupRequest(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     """A member asking to start a home group."""
 
     __tablename__ = "group_requests"
@@ -123,6 +124,7 @@ class GroupRequest(UUIDPrimaryKeyMixin, Base):
     __table_args__ = (
         CheckConstraint(sql_in("state", GROUP_REQUEST_STATES), name="state_valid"),
         CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
+        meeting_constraint(),
         CheckConstraint(
             "(state = 'open') = (decided_at IS NULL AND decided_by_id IS NULL)",
             name="decision_matches_state",

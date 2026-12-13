@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/person_me.dart';
 import '../../core/format.dart';
+import '../../core/meeting.dart';
 import '../../core/providers.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/strings/app_text.dart';
@@ -300,6 +301,11 @@ class _AskFormState extends ConsumerState<_AskForm> {
   final _location = TextEditingController();
   // 10 is offered; the requester may change it (1 to 1000).
   final _capacity = TextEditingController(text: '10');
+  // When the group will meet: a day, and a start and finish on the 24-hour clock.
+  String? _day;
+  final _starts = TextEditingController();
+  final _ends = TextEditingController();
+  String? _meetingProblem;
   String _successor = '';
   bool _needsSuccessor = false;
   bool _busy = false;
@@ -311,6 +317,8 @@ class _AskFormState extends ConsumerState<_AskForm> {
     _name.dispose();
     _location.dispose();
     _capacity.dispose();
+    _starts.dispose();
+    _ends.dispose();
     super.dispose();
   }
 
@@ -322,6 +330,10 @@ class _AskFormState extends ConsumerState<_AskForm> {
   }
 
   Future<void> _ask() async {
+    final when = checkMeeting(_day, _starts.text, _ends.text);
+    setState(() => _meetingProblem = when.problem);
+    final meeting = when.meeting;
+    if (meeting == null) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -334,13 +346,17 @@ class _AskFormState extends ConsumerState<_AskForm> {
             _name.text.trim(),
             location: _location.text.trim(),
             capacity: int.parse(_capacity.text.trim()),
+            meeting: meeting,
             successorId: _leads && _successor.isNotEmpty ? _successor : null,
           );
       if (!mounted) return;
       _name.clear();
       _location.clear();
       _capacity.text = '10';
+      _starts.clear();
+      _ends.clear();
       setState(() {
+        _day = null;
         _successor = '';
         _generation++;
       });
@@ -389,6 +405,49 @@ class _AskFormState extends ConsumerState<_AskForm> {
             labelText: text('groupRequests.location'),
             helperText: text('groupRequests.locationHint'),
             helperMaxLines: 4,
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        Text(
+          text('meeting.legend'),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        DropdownButtonFormField<String>(
+          // A new generation clears the day after an answer.
+          key: Key('group-meeting-day-$_generation'),
+          initialValue: _day,
+          decoration: InputDecoration(labelText: text('meeting.day')),
+          hint: Text(text('meeting.chooseDay')),
+          items: [
+            for (final day in Meeting.days)
+              DropdownMenuItem(
+                value: day,
+                child: Text(text('meeting.day.$day')),
+              ),
+          ],
+          onChanged: (day) => setState(() => _day = day),
+        ),
+        TextField(
+          key: const Key('group-meeting-starts'),
+          controller: _starts,
+          maxLength: 5,
+          keyboardType: TextInputType.datetime,
+          decoration: InputDecoration(
+            labelText: text('meeting.starts'),
+            helperText: text('meeting.clockHint'),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          key: const Key('group-meeting-ends'),
+          controller: _ends,
+          maxLength: 5,
+          keyboardType: TextInputType.datetime,
+          decoration: InputDecoration(
+            labelText: text('meeting.ends'),
+            helperText: text('meeting.clockHint'),
+            errorText: _meetingProblem == null ? null : text(_meetingProblem!),
+            errorMaxLines: 3,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -492,6 +551,7 @@ class _RequestTileState extends ConsumerState<_RequestTile> {
                   'group': row.groupName,
                 }),
               if (widget.decides) row.churchName,
+              ?row.meeting?.describe(text),
               text('groupRequests.state.${row.state}'),
               formatDay(row.createdAt),
             ].join(' · '),

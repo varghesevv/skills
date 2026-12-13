@@ -5,6 +5,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.auth import Email, Mobile, NewPassword, PersonName
+from app.schemas.meeting import Meeting
 
 AppliedStatus = Literal["searcher", "provider"]
 
@@ -63,6 +64,7 @@ class GroupInvitationInfo(BaseModel):
     home_group_name: str
     leader_name: str
     area: str | None = None  # the public area it meets in; never the exact location
+    meeting: Meeting | None = None  # the day and times it meets; public
     places_left: int | None = None  # 0: the group is full, and nobody can join through the link
 
 

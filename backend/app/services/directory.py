@@ -15,6 +15,7 @@ from app.schemas.church import (
     PersonMeResponse,
 )
 from app.schemas.church_invitations import ChurchSummaryOwner
+from app.schemas.meeting import meeting_of
 from app.services.capacity import people_in, places_left
 from app.services.permissions import live_vouches
 
@@ -40,7 +41,16 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
     if church is None or church.closed_at is not None:
         return None
     rows = db.execute(
-        select(HomeGroup.id, HomeGroup.name, HomeGroup.area, HomeGroup.capacity, Person.full_name)
+        select(
+            HomeGroup.id,
+            HomeGroup.name,
+            HomeGroup.area,
+            HomeGroup.meeting_day,
+            HomeGroup.meeting_starts,
+            HomeGroup.meeting_ends,
+            HomeGroup.capacity,
+            Person.full_name,
+        )
         .join(Person, Person.id == HomeGroup.leader_id)
         .where(HomeGroup.church_id == church_id, HomeGroup.closed_at.is_(None))
         .order_by(func.lower(HomeGroup.name))
@@ -53,6 +63,7 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
             name=row.name,
             leader_name=row.full_name or "",
             area=row.area,
+            meeting=meeting_of(row),
             places_left=places_left(row.capacity, counts.get(row.id, 0)),
         )
         for row in rows

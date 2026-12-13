@@ -1,6 +1,7 @@
 """Starting a home group: the request, the approval, and a group started at once."""
 
 import secrets
+import uuid
 from typing import Any
 
 import pytest
@@ -12,7 +13,7 @@ from app.core.errors import ApiError
 from app.core.security import hash_password
 from app.models import GroupRequest, HomeGroup, Notification, StatusChange
 from app.services import group_requests, notifications
-from tests.api_helpers import API
+from tests.api_helpers import API, MEETING
 from tests.test_admission import headers_of, leader, owner_member
 from tests.test_person_auth import Member, add_member
 from tests.trust_helpers import World, check_rules, make_person
@@ -34,7 +35,7 @@ def ask(client: TestClient, who: Member, name: str = "Hilltop") -> Any:
     return client.post(
         URL,
         headers=headers_of(client, who),
-        json={"group_name": name, "location": MAP, "capacity": 12},
+        json={"group_name": name, "location": MAP, "meeting": MEETING, "capacity": 12},
     )
 
 
@@ -98,7 +99,7 @@ def test_only_admitted_people_ask(client: TestClient, world: World, status: str)
     assert response.json()["error"]["code"] in ("not_admitted", "account_revoked")
     assert (
         client.post(
-            URL, json={"group_name": "Hilltop", "location": MAP, "capacity": 12}
+            URL, json={"group_name": "Hilltop", "location": MAP, "meeting": MEETING, "capacity": 12}
         ).status_code
         == 401
     )
@@ -171,6 +172,7 @@ def test_an_owner_who_leads_a_group_with_members_names_a_successor(
         json={
             "group_name": "Lakeside",
             "location": MAP,
+            "meeting": MEETING,
             "capacity": 12,
             "successor_id": str(member.person.id),
         },
@@ -399,7 +401,9 @@ def test_a_request_gives_where_the_group_will_meet_and_the_group_gets_it(
     missing = client.post(URL, headers=headers_of(client, member), json={"group_name": "Hilltop"})
     assert missing.status_code == 422
     blank = client.post(
-        URL, headers=headers_of(client, member), json={"group_name": "Hilltop", "location": "  "}
+        URL,
+        headers=headers_of(client, member),
+        json={"group_name": "Hilltop", "location": "  ", "meeting": MEETING},
     )
     assert blank.status_code == 422
     asked = ask(client, member)
@@ -419,3 +423,28 @@ def test_an_admin_who_starts_a_group_at_once_gives_it_its_location(
     assert response.status_code == 201, response.text
     group = session.scalars(select(HomeGroup).where(HomeGroup.name == "Riverside")).one()
     assert group.location == MAP
+
+
+def test_a_request_says_when_the_group_will_meet_and_the_group_gets_it(
+    client: TestClient, world: World
+) -> None:
+    member = add_member(world, "provider")
+    missing = client.post(
+        URL, headers=headers_of(client, member), json={"group_name": "Hilltop", "location": MAP}
+    )
+    assert missing.status_code == 422
+    asked = ask(client, member)
+    assert asked.status_code == 201, asked.text
+    when = {"day": "thursday", "starts": "19:30:00", "ends": "21:30:00"}
+    assert asked.json()["request"]["meeting"] == when
+    owner = owner_member(world)
+    approved = decide(client, owner, asked.json()["request"]["id"], "approve")
+    assert approved.status_code == 200, approved.text
+    group = world.session.get(HomeGroup, uuid.UUID(approved.json()["group"]["id"]))
+    assert group is not None
+    world.session.refresh(group)
+    assert (group.meeting_day, str(group.meeting_starts), str(group.meeting_ends)) == (
+        "thursday",
+        "19:30:00",
+        "21:30:00",
+    )

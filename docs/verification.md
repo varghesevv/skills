@@ -122,7 +122,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
    A VERIFIER who leads a group cannot ask while they lead it: they first send a [step-down request](#succession), and ask for the new group once a successor leads their old one. The successor of a group may be someone who has not joined the church yet, so the two are kept apart: the step-down request waits for the right successor, and approving a new group never has to name one.
 
    An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. If they lead a group then, they hand it on in the same step to a member of it, as in [Succession](#succession), or it closes if they were its only member. This means groups grow from the bottom up, and the ADMIN only has to approve them.
-3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not. So that people choosing a group can still tell where it meets, a group can also have a public **area**: a few words such as "Al Barsha, Thursday evenings" (up to 120 characters), never the address. Everyone choosing a group sees it. Only the group's leader sets or changes it, like the location.
+3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not. So that people choosing a group can still tell where it meets, a group can also have a public **area**: a few words such as "Al Barsha, Thursday evenings" (up to 120 characters), never the address. Everyone choosing a group sees it. Only the group's leader sets or changes it, like the location. Every group also says **when it meets**: a day of the week and the time it starts and finishes (for example Thursdays, 19:30 to 21:30). Everyone choosing a group sees it. The member asking to start a group gives it, and it becomes the group's; after that only the group's leader changes it. A group from before this has none until its leader sets it.
 4. **Growing a group.** A leader can share an invitation link to their group. People who join through it become PENDING in that group, and are admitted in the usual way.
 5. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
 6. **How many a group holds.** A home group has a **capacity**: the most people it can hold, counting everyone in it, its leader and its PENDING applicants included. The member asking to start a group gives it (10 is offered, and they may change it); after that only the group's leader changes it, like the location. A group with no capacity (one started before capacity existed) has no limit. Everyone choosing a group sees how many **places are left** (capacity minus the people in it). When none are left, the group is **full**: nobody new can be added to it, whichever way they would come in (joining or changing their choice, an invitation link, a move by agreement or by the ADMIN, a leader closing their group into it, or a reinstatement). Nobody is ever removed because a group is full: a leader who lowers the capacity below the number already in it just closes it to newcomers until people leave.
@@ -178,7 +178,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 
 1. **Joining.** Anyone can join. As part of joining, the applicant:
    1. is shown the list of churches and selects one;
-   2. is then shown the home groups in that church, each with its name, its leader's name, its area (if it has one) and how many places are left, and selects one that is not full;
+   2. is then shown the home groups in that church, each with its name, its leader's name, its area (if it has one), when it meets and how many places are left, and selects one that is not full;
    3. chooses whether they are applying to be a searcher or a provider, so the leader knows which vouches they need;
    4. introduces themselves to the group's leader: who they are and why they would like to join (up to 2000 characters). Only those who may admit them (the group's leader, the church's ADMIN and the OWNER) see it.
 
@@ -251,6 +251,8 @@ A compact, typed restatement of the rules above, for quick reading by people and
 enum Status { REVOKED = 0, PENDING = 1, SEARCHER = 2, PROVIDER = 3, VERIFIER = 4, ADMIN = 5, OWNER = 6 }
 
 type Id = string;
+type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+type Time = string;                // 24-hour clock, such as "19:30"
 
 interface Church {
   id: Id;
@@ -268,6 +270,9 @@ interface HomeGroup {
                                  // seen only by its members (SEARCHER+), its leader, the ADMIN and the OWNER
   area: string | null;           // a few public words on where it meets (≤120 chars), never the address;
                                  // seen by everyone choosing a group. Set by its leader only
+  meeting: { day: Weekday; starts: Time; ends: Time } | null;
+                                 // when it meets, the finish after the start on the same day; public.
+                                 // Given when the group is asked for; then set by its leader only
   capacity: number | null;       // the most people it holds (1 to 1000), PENDING applicants and the leader
                                  // included; null: no limit. Set by its leader only
   closedAt: Date | null;         // set when the group is closed; kept for history
@@ -323,6 +328,7 @@ interface GroupRequest {         // a member asking to start a home group
   churchId: Id;
   groupName: string;
   location: string;              // where it will meet (a Google Maps link); becomes the group's location
+  meeting: { day: Weekday; starts: Time; ends: Time }; // when it will meet; becomes the group's
   capacity: number;              // how many it can hold (1 to 1000, 10 unless changed); becomes the group's capacity
   approvedById: Id | null;       // the ADMIN (or OWNER); on approval the group is created with the requester as leader
 }
@@ -453,8 +459,9 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can log in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
-| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name, location and capacity) approved: group created with that location and capacity, requester moves in as leader (→ VERIFIER unless higher). A VERIFIER who leads a group cannot ask until they have stepped down; an ADMIN or the OWNER starting their own group hands on the one they lead (successor, or it closes if they are its only member) |
+| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name, location, capacity and when it meets) approved: group created with that location and capacity, requester moves in as leader (→ VERIFIER unless higher). A VERIFIER who leads a group cannot ask until they have stepped down; an ADMIN or the OWNER starting their own group hands on the one they lead (successor, or it closes if they are its only member) |
 | Set group location | Group leader only | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
+| Set group meeting | Group leader only | Sets the day of the week and the start and finish times of an open group; public |
 | Set group area | Group leader only | Sets or clears `area` on an open group; public, shown to everyone choosing a group |
 | Set group capacity | Group leader only | Sets `capacity` (1 to 1000) on an open group; may be below the people already in it, who stay. Places left are shown to anyone choosing a group |
 | Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |

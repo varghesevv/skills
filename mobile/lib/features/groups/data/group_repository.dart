@@ -1,5 +1,6 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
+import '../../../core/meeting.dart';
 import '../../leader/data/leader_models.dart';
 import 'group_models.dart';
 
@@ -35,6 +36,7 @@ class GroupRepository {
     String name, {
     required String location,
     required int capacity,
+    required Meeting meeting,
     String? successorId,
   }) async => parseResponse(
     await _api.post(
@@ -43,6 +45,7 @@ class GroupRepository {
         'group_name': name,
         'location': location,
         'capacity': capacity,
+        'meeting': meeting.toJson(),
         'successor_id': ?successorId,
       },
     ),

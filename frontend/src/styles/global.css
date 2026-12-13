@@ -2092,3 +2092,21 @@ a.toolbar-group {
   border-inline-start: 3px solid var(--line-strong);
   white-space: pre-wrap;
 }
+
+/* The day and the start and finish times of a home group, side by side when there is room. */
+.meeting-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.meeting-fields legend {
+  font-weight: 600;
+  padding: 0;
+  margin-block-end: 0.25rem;
+}
+.meeting-row {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: start;
+}

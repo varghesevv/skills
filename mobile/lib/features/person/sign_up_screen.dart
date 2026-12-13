@@ -198,6 +198,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               }),
               if (invitation.requireValue.area case final area?)
                 text('signup.invitedArea', {'area': area}),
+              if (invitation.requireValue.meeting case final meeting?)
+                text('signup.invitedMeeting', {'when': meeting.describe(text)}),
             ].join(' '),
             kind: BannerKind.info,
           ),
@@ -386,6 +388,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             'name': group.leaderName,
                           }),
                           ?group.area,
+                          ?group.meeting?.describe(text),
                         ].join(' · '),
                       ),
                     ),

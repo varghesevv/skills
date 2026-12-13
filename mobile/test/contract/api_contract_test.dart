@@ -265,6 +265,7 @@ void main() {
         'name',
         'leader_name',
         'area',
+        'meeting',
         'places_left',
       });
       expect(properties('GroupInvitationInfo'), {
@@ -272,6 +273,7 @@ void main() {
         'home_group_name',
         'leader_name',
         'area',
+        'meeting',
         'places_left',
       });
     });
@@ -563,6 +565,7 @@ void main() {
           'created_at',
           'requester_leads_a_group',
           'requester_group',
+          'meeting',
         ]),
       );
       expect(
@@ -574,8 +577,10 @@ void main() {
         'group_name',
         'location',
         'capacity',
+        'meeting',
         'successor_id',
       });
+      expect(properties('Meeting'), {'day', 'starts', 'ends'});
       expect(schemas.keys, isNot(contains('GroupRequestApprove')));
       expect(properties('StepDownAsk'), {'reason'});
       expect(properties('StepDownCurrent'), {'request'});

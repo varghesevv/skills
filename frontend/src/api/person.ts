@@ -235,6 +235,7 @@ export function askForGroup(
   groupName: string,
   location: string,
   capacity: number,
+  meeting: Meeting,
   successorId?: string,
 ) {
   return request<GroupRequestCreated>('/group-requests', {
@@ -243,6 +244,7 @@ export function askForGroup(
       group_name: groupName,
       location,
       capacity,
+      meeting,
       ...(successorId ? { successor_id: successorId } : {}),
     },
   })
@@ -438,6 +440,7 @@ export function endGroupInvitation(id: string) {
 }
 
 export type GroupLocation = components['schemas']['GroupLocation']
+type Meeting = components['schemas']['Meeting']
 
 /** Where a home group meets; only its members, its leader, the ADMIN and the OWNER may read it. */
 export function fetchGroupLocation(groupId: string) {
@@ -449,6 +452,13 @@ export function saveGroupCapacity(groupId: string, capacity: number) {
   return request<GroupLocation>(`/home-groups/${groupId}/capacity`, {
     method: 'PUT',
     body: { capacity },
+  })
+}
+
+export function saveGroupMeeting(groupId: string, meeting: Meeting) {
+  return request<GroupLocation>(`/home-groups/${groupId}/meeting`, {
+    method: 'PUT',
+    body: meeting,
   })
 }
 

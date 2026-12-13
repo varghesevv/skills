@@ -96,6 +96,7 @@ MATRIX: dict[tuple[str, str], str] = {
     ("GET", "/home-groups/{group_id}/location"): "searcher",
     ("PUT", "/home-groups/{group_id}/location"): "searcher",
     ("PUT", "/home-groups/{group_id}/area"): "searcher",
+    ("PUT", "/home-groups/{group_id}/meeting"): "searcher",
     ("PUT", "/home-groups/{group_id}/capacity"): "searcher",
     # ---- a PROVIDER or above -------------------------------------------------------------------
     ("GET", "/freelancers/me"): "provider",

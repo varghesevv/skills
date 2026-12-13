@@ -14,7 +14,7 @@ import { PERSON_HOME } from '../../../portals/config'
 import { leadsOwnGroup } from '../leads'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { groupOption } from '../../../shared/places'
-import { AreaPanel, CapacityPanel, LocationPanel } from './GroupLocation'
+import { AreaPanel, CapacityPanel, LocationPanel, MeetingPanel } from './GroupLocation'
 import { StepDownPanel } from './StepDown'
 
 /** Where closing a group needs other words than the shared ones. */
@@ -79,6 +79,7 @@ export default function MyGroup() {
             <p className="lead">{t('myGroup.lead', { group: name })}</p>
             <LocationPanel group={group} />
             <AreaPanel group={group} />
+            <MeetingPanel group={group} />
             <CapacityPanel group={group} />
             {person.status === 'verifier' && <StepDownPanel />}
             {close.error && (

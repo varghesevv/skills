@@ -1786,6 +1786,16 @@
             "title": "Leader Name",
             "type": "string"
           },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "places_left": {
             "anyOf": [
               {
@@ -1902,6 +1912,16 @@
             ],
             "title": "Location"
           },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "places_left": {
             "anyOf": [
               {
@@ -1942,6 +1962,9 @@
             "title": "Location",
             "type": "string"
           },
+          "meeting": {
+            "$ref": "#/components/schemas/Meeting"
+          },
           "successor_id": {
             "anyOf": [
               {
@@ -1957,7 +1980,8 @@
         },
         "required": [
           "group_name",
-          "location"
+          "location",
+          "meeting"
         ],
         "title": "GroupRequestCreate",
         "type": "object"
@@ -2047,6 +2071,16 @@
               }
             ],
             "title": "Location"
+          },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "requester": {
             "$ref": "#/components/schemas/IdName"
@@ -2342,6 +2376,16 @@
             "title": "Leader Name",
             "type": "string"
           },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2611,6 +2655,43 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "Meeting": {
+        "description": "One day of the week, from `starts` to `ends` (\"19:30\" to \"21:30\"), the same day.",
+        "properties": {
+          "day": {
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
+          "ends": {
+            "description": "When it finishes, after it starts, the same day",
+            "format": "time",
+            "title": "Ends",
+            "type": "string"
+          },
+          "starts": {
+            "description": "When it starts, 24-hour clock, such as 19:30",
+            "format": "time",
+            "title": "Starts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "starts",
+          "ends"
+        ],
+        "title": "Meeting",
         "type": "object"
       },
       "MemberList": {
@@ -7675,6 +7756,65 @@
           }
         ],
         "summary": "Change Location",
+        "tags": [
+          "home-groups"
+        ]
+      }
+    },
+    "/api/v1/home-groups/{group_id}/meeting": {
+      "put": {
+        "description": "Set the day of the week the group meets, and when it starts and finishes (the finish after\nthe start, the same day). Public: anyone choosing a group sees it. Only the group's leader;\nsomeone who may only see it gets `403 status_not_allowed`, anyone else `404`.",
+        "operationId": "change_meeting_api_v1_home_groups__group_id__meeting_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Meeting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Meeting",
         "tags": [
           "home-groups"
         ]

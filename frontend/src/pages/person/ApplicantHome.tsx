@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { fetchChurches, fetchHomeGroups, updateApplication } from '../../api/person'
 import type { AppliedStatus } from '../../api/types'
 import { useAuth, usePerson } from '../../auth/AuthContext'
+import { formatMeeting } from '../../shared/meeting'
 import { t } from '../../i18n'
 import { errorMessage } from '../../shared/errors'
 import { groupOption } from '../../shared/places'
@@ -160,7 +161,7 @@ function ChangeChoice({
               const option = groupOption(g)
               return {
                 ...option,
-                label: `${option.label} (${t('signup.group.leader', { name: g.leader_name })}${g.area ? ` · ${g.area}` : ''})`,
+                label: `${option.label} (${t('signup.group.leader', { name: g.leader_name })}${g.area ? ` · ${g.area}` : ''}${g.meeting ? ` · ${formatMeeting(g.meeting)}` : ''})`,
               }
             }),
           ]}

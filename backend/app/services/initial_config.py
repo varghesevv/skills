@@ -48,6 +48,7 @@ from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
 from app.schemas.app_config import Homepage
 from app.schemas.auth import Email, Mobile, PersonName
+from app.schemas.meeting import Meeting, set_meeting
 from app.services import app_config
 
 logger = logging.getLogger(__name__)
@@ -131,6 +132,15 @@ class HomeGroupEntry(_Entry):
             'Thursday evenings". Public: anyone choosing a group sees it, unlike the location. '
             "Optional. Set when the group is created; a group already in the database gets it if "
             "it has none. After that only its leader changes it, in the app."
+        ),
+    ] = None
+    meeting: Annotated[
+        Meeting | None,
+        Field(
+            description='When the group meets: the day of the week ("thursday") and when it '
+            'starts and finishes, 24-hour clock ("19:30", "21:30"). Public: anyone choosing a '
+            "group sees it. Optional. Set when the group is created; a group already in the "
+            "database gets it if it has none. After that only its leader changes it, in the app."
         ),
     ] = None
     capacity: Annotated[
@@ -289,6 +299,7 @@ class Plan:
     leaders: dict[str, str] = field(default_factory=dict)  # group name -> leader email
     locations: dict[str, str] = field(default_factory=dict)  # group name -> where it meets
     areas: dict[str, str] = field(default_factory=dict)  # group name -> its public area
+    meetings: dict[str, Meeting] = field(default_factory=dict)  # group name -> when it meets
     capacities: dict[str, int] = field(default_factory=dict)  # group name -> how many it holds
     people: list[PlannedPerson] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
@@ -333,6 +344,8 @@ def plan(config: InitialConfig) -> Plan:
         planned.locations[group.name.strip()] = group.location
         if group.area is not None:
             planned.areas[group.name.strip()] = group.area
+        if group.meeting is not None:
+            planned.meetings[group.name.strip()] = group.meeting
         planned.capacities[group.name.strip()] = group.capacity
         where = f"organisation.homegroups[{j}].verifier"
         mentions.setdefault(group.verifier.email, []).append((where, group.verifier))
@@ -428,17 +441,17 @@ def apply(db: Session, planned: Plan) -> str:
         db.add(Church(id=church_id, name=planned.church, admin_id=owner_id))
         db.flush()
         for name in planned.groups:
-            db.add(
-                HomeGroup(
-                    id=group_ids[name],
-                    church_id=church_id,
-                    name=name,
-                    leader_id=person_ids[planned.leaders[name]],
-                    location=planned.locations.get(name),
-                    area=planned.areas.get(name),
-                    capacity=planned.capacities.get(name),
-                )
+            created = HomeGroup(
+                id=group_ids[name],
+                church_id=church_id,
+                name=name,
+                leader_id=person_ids[planned.leaders[name]],
+                location=planned.locations.get(name),
+                area=planned.areas.get(name),
+                capacity=planned.capacities.get(name),
             )
+            set_meeting(created, planned.meetings.get(name))
+            db.add(created)
         db.flush()
         for person in planned.people:
             db.add(
@@ -511,7 +524,7 @@ def differences(db: Session, planned: Plan) -> list[str]:
 
 
 def fill_locations(db: Session, planned: Plan) -> int:
-    """Give each of the file's groups that has no location, area or capacity the one in the file.
+    """Give each of the file's groups that has no location, area, meeting or capacity the file's.
     What was set in the app is kept: the file never overwrites it. Returns how many groups got
     something."""
     church = db.scalar(
@@ -539,6 +552,10 @@ def fill_locations(db: Session, planned: Plan) -> int:
         area = planned.areas.get(name)
         if group.area is None and area is not None:
             group.area = area
+            changed = True
+        meeting = planned.meetings.get(name)
+        if group.meeting_day is None and meeting is not None:
+            set_meeting(group, meeting)
             changed = True
         capacity = planned.capacities.get(name)
         if group.capacity is None and capacity is not None:

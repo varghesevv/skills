@@ -208,7 +208,7 @@ def test_closed_churches_are_not_listed(client: TestClient, world: World) -> Non
     assert "Closing" not in names and admin is not None
 
 
-def test_home_groups_show_their_names_leaders_and_areas_and_nothing_else(
+def test_home_groups_show_names_leaders_areas_and_meetings_and_nothing_else(
     client: TestClient, world: World
 ) -> None:
     leader = world.add_person("provider")
@@ -224,6 +224,7 @@ def test_home_groups_show_their_names_leaders_and_areas_and_nothing_else(
             "name",
             "leader_name",
             "area",
+            "meeting",
             "places_left",
         }  # never the location
     assert leader.email not in response.text and leader.mobile_number not in response.text

@@ -269,6 +269,41 @@ describe('the area of my group', () => {
   })
 })
 
+describe('when my group meets', () => {
+  it('lets the leader set the day and times people choosing a group see', async () => {
+    const user = userEvent.setup({ delay: null })
+    const none = {
+      location: null,
+      area: null,
+      meeting: null,
+      can_edit: true,
+      capacity: null,
+      places_left: null,
+    }
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': () => json(200, none),
+      'PUT /home-groups/group-1/meeting': () =>
+        json(200, { ...none, meeting: { day: 'thursday', starts: '19:30:00', ends: '21:30:00' } }),
+    })
+    renderApp('/member/group')
+    expect(
+      await screen.findByText('Not set yet, so people choosing a group do not know when it meets.'),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set when it meets' }))
+    await user.selectOptions(screen.getByLabelText('Day'), 'thursday')
+    await user.type(screen.getByLabelText('Starts'), '19:30')
+    await user.type(screen.getByLabelText('Finishes'), '21:30')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Thursdays, 19:30 to 21:30')).toBeVisible()
+    expect(api.last('PUT /home-groups/group-1/meeting')?.body).toEqual({
+      day: 'thursday',
+      starts: '19:30',
+      ends: '21:30',
+    })
+  })
+})
+
 describe('the capacity of my group', () => {
   it('lets the leader set it and shows the places left', async () => {
     const user = userEvent.setup({ delay: null })

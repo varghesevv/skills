@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.church import IdName
+from app.schemas.meeting import Meeting
 
 
 class LeaderChange(BaseModel):
@@ -80,6 +81,7 @@ class AreaChange(BaseModel):
 class GroupLocation(BaseModel):
     location: str | None
     area: str | None = None  # public: shown to anyone choosing a group
+    meeting: Meeting | None = None  # when it meets; public. None: not set yet
     can_edit: bool  # the caller is the group's leader
     capacity: int | None = None  # the most it holds, leader and applicants included; null: no limit
     places_left: int | None = None  # how many more it can take; null: no limit

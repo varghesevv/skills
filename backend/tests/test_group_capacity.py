@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import HomeGroup, Person
-from tests.api_helpers import API
+from tests.api_helpers import API, MEETING
 from tests.test_admission import headers_of, leader, owner_member
 from tests.test_person_auth import Member, add_member
 from tests.test_signup import details
@@ -115,7 +115,12 @@ def test_a_requested_group_starts_with_its_capacity(client: TestClient, world: W
     asked = client.post(
         f"{API}/group-requests",
         headers=headers_of(client, member),
-        json={"group_name": "Hilltop", "location": "https://maps.google.com/x", "capacity": 8},
+        json={
+            "group_name": "Hilltop",
+            "location": "https://maps.google.com/x",
+            "meeting": MEETING,
+            "capacity": 8,
+        },
     )
     assert asked.status_code == 201, asked.text
     assert asked.json()["request"]["capacity"] == 8
@@ -138,13 +143,18 @@ def test_asking_for_a_group_offers_10_and_allows_at_most_1000(
     too_many = client.post(
         f"{API}/group-requests",
         headers=headers_of(client, member),
-        json={"group_name": "Hilltop", "location": "https://maps.google.com/x", "capacity": 1001},
+        json={
+            "group_name": "Hilltop",
+            "location": "https://maps.google.com/x",
+            "meeting": MEETING,
+            "capacity": 1001,
+        },
     )
     assert too_many.status_code == 422
     asked = client.post(
         f"{API}/group-requests",
         headers=headers_of(client, member),
-        json={"group_name": "Hilltop", "location": "https://maps.google.com/x"},
+        json={"group_name": "Hilltop", "location": "https://maps.google.com/x", "meeting": MEETING},
     )
     assert asked.status_code == 201, asked.text
     assert asked.json()["request"]["capacity"] == 10

@@ -75,6 +75,7 @@ def config_data() -> dict[str, Any]:
                     "name": "Harbour",
                     "location": "Port Rashid, Dubai",
                     "area": "Port Rashid",
+                    "meeting": {"day": "sunday", "starts": "18:00", "ends": "20:00"},
                     "capacity": 20,
                     "verifier": {
                         "name": "Hal Leader",
@@ -640,20 +641,24 @@ def test_a_later_start_fills_a_missing_location_but_keeps_one_set_in_the_app(
 
 
 @pytest.mark.db
-def test_the_area_is_optional_and_a_later_start_fills_a_missing_one(empty: Session) -> None:
+def test_the_area_and_meeting_are_optional_and_a_later_start_fills_them(empty: Session) -> None:
     _, people = applied(empty)
     riverside = empty.get(HomeGroup, people["owner@example.com"].home_group_id)
     harbour = empty.get(HomeGroup, people["hal@example.com"].home_group_id)
     assert riverside is not None and harbour is not None
     assert (riverside.area, harbour.area) == (None, "Port Rashid")
+    assert (riverside.meeting_day, harbour.meeting_day) == (None, "sunday")
+    assert str(harbour.meeting_starts) == "18:00:00"
     setup = empty.get(InitialSetup, 1)
     assert setup is not None
     setup.code_hash, setup.completed_at = None, setup.created_at
     harbour.area = None
+    harbour.meeting_day = harbour.meeting_starts = harbour.meeting_ends = None
     empty.commit()
     assert apply_or_check(empty, parse(json.dumps(config_data()))).outcome == "matches"
     empty.refresh(harbour)
     assert harbour.area == "Port Rashid"
+    assert (harbour.meeting_day, str(harbour.meeting_ends)) == ("sunday", "20:00:00")
 
 
 def test_a_home_group_needs_a_capacity_of_1_to_1000() -> None:

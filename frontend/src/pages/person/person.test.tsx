@@ -28,7 +28,13 @@ const CHURCHES = {
 const GROUPS = {
   items: [
     { id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader' },
-    { id: 'group-2', name: 'Hilltop', leader_name: 'Hari Host', area: 'Al Barsha, Thursdays' },
+    {
+      id: 'group-2',
+      name: 'Hilltop',
+      leader_name: 'Hari Host',
+      area: 'Al Barsha',
+      meeting: { day: 'thursday', starts: '19:30:00', ends: '21:30:00' },
+    },
   ],
 }
 const INTRO = 'I have been coming to Hilltop since the summer.'
@@ -134,7 +140,9 @@ describe('join', () => {
     expect(screen.getByText(/Step 3 of 4/)).toBeVisible()
     expect(await screen.findByText(/Led by Hari Host/)).toBeVisible()
     // The public area, never the location.
-    expect(screen.getByText(/Led by Hari Host · Al Barsha, Thursdays/)).toBeVisible()
+    expect(
+      screen.getByText(/Led by Hari Host · Al Barsha · Thursdays, 19:30 to 21:30/),
+    ).toBeVisible()
     await user.click(screen.getByLabelText(/Hilltop/))
     await next(user)
 
@@ -401,7 +409,7 @@ describe('change of choice and leaving', () => {
     await screen.findByRole('heading', { name: 'Your application' })
     await user.selectOptions(
       await screen.findByLabelText('Home group'),
-      'Hilltop (Led by Hari Host · Al Barsha, Thursdays)',
+      'Hilltop (Led by Hari Host · Al Barsha · Thursdays, 19:30 to 21:30)',
     )
     await user.click(screen.getByRole('button', { name: 'Save my choice' }))
     expect(await screen.findByText('Your choice was saved.')).toBeVisible()

@@ -17,7 +17,8 @@ const _groups = {
       'id': 'group-2',
       'name': 'Hilltop',
       'leader_name': 'Hari Host',
-      'area': 'Al Barsha, Thursdays',
+      'area': 'Al Barsha',
+      'meeting': {'day': 'thursday', 'starts': '19:30:00', 'ends': '21:30:00'},
     },
   ],
 };
@@ -155,7 +156,7 @@ void main() {
       await tapKey(tester, 'signup-next');
       // The public area, never the location.
       expect(
-        find.text('Led by Hari Host · Al Barsha, Thursdays'),
+        find.text('Led by Hari Host · Al Barsha · Thursdays, 19:30 to 21:30'),
         findsOneWidget,
       );
       await tapKey(tester, 'group-group-2');

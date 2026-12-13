@@ -30,6 +30,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from app.models.enums import REQUESTED_STATUSES, STATUSES, sql_in
+from app.models.meeting import MeetingColumns, meeting_constraint
 
 
 class Church(UUIDPrimaryKeyMixin, Base):
@@ -53,7 +54,7 @@ class Church(UUIDPrimaryKeyMixin, Base):
     )
 
 
-class HomeGroup(UUIDPrimaryKeyMixin, Base):
+class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     __tablename__ = "home_groups"
 
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
@@ -77,6 +78,7 @@ class HomeGroup(UUIDPrimaryKeyMixin, Base):
     __table_args__ = (
         UniqueConstraint("id", "church_id"),  # target of the composite key on people
         CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
+        meeting_constraint(),
         Index(
             "uq_home_groups_open_name",
             "church_id",

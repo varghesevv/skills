@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.core.errors import ApiError
 from app.models.church import HomeGroup, Person
 from app.models.enums import STATUS_RANK
+from app.schemas.meeting import Meeting
+from app.schemas.meeting import set_meeting as set_meeting_of
 
 
 def _open_group(db: Session, group_id: uuid.UUID) -> HomeGroup:
@@ -62,6 +64,16 @@ def set_area(db: Session, person: Person, group_id: uuid.UUID, area: str | None)
     if not can_edit(person, group):
         raise ApiError(403, "status_not_allowed", "You may not make this change")
     group.area = area
+    db.commit()
+    return group
+
+
+def set_meeting(db: Session, person: Person, group_id: uuid.UUID, meeting: Meeting) -> HomeGroup:
+    """Only the leader, like the location. When the group meets is public."""
+    group = read(db, person, group_id)
+    if not can_edit(person, group):
+        raise ApiError(403, "status_not_allowed", "You may not make this change")
+    set_meeting_of(group, meeting)
     db.commit()
     return group
 

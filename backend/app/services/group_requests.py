@@ -21,6 +21,7 @@ from app.models.enums import STATUS_RANK
 from app.models.trust import GroupRequest, Notification, StatusChange
 from app.schemas.church import IdName
 from app.schemas.group_requests import GroupRequestOut
+from app.schemas.meeting import Meeting, meeting_of, set_meeting
 from app.services import succession
 from app.services.locks import lock_people
 
@@ -61,6 +62,7 @@ def _start(
     decided_by: Person | None,
     location: str | None = None,
     capacity: int | None = None,
+    meeting: Meeting | None = None,
 ) -> HomeGroup:
     """Create the group and move the person in as its leader. The caller commits."""
     group = HomeGroup(
@@ -70,6 +72,7 @@ def _start(
         location=location,
         capacity=capacity,
     )
+    set_meeting(group, meeting)
     db.add(group)
     try:
         db.flush()
@@ -106,6 +109,7 @@ def request_group(
     successor_id: uuid.UUID | None = None,
     location: str | None = None,
     capacity: int | None = None,
+    meeting: Meeting | None = None,
 ) -> tuple[GroupRequest, HomeGroup | None]:
     """Ask to start a home group. An ADMIN or the OWNER start it at once, and if they lead a group
     now it passes to `successor_id` (or closes, if they are its only member)."""
@@ -142,10 +146,11 @@ def request_group(
         location=location,
         capacity=capacity,
     )
+    set_meeting(request, meeting)
     group: HomeGroup | None = None
     if own:
         _leave_old_group(db, person, person, successor_id)
-        group = _start(db, person, group_name, None, location, capacity)
+        group = _start(db, person, group_name, None, location, capacity, meeting)
         request.state = "approved"
         request.decided_by_id = person.id
         request.decided_at = datetime.now(UTC)
@@ -204,6 +209,7 @@ def _views(db: Session, requests: list[GroupRequest]) -> list[GroupRequestOut]:
                 group_name=r.group_name,
                 location=r.location,
                 capacity=r.capacity,
+                meeting=meeting_of(r),
                 church=IdName(id=r.church_id, name=churches[r.church_id].name),
                 requester=IdName(id=r.requester_id, name=requester.full_name or ""),
                 state=r.state,
@@ -285,7 +291,15 @@ def approve(db: Session, actor: Person, request_id: uuid.UUID) -> HomeGroup:
         raise ApiError(
             409, "leads_a_group", "The member leads a home group: they ask to step down first"
         )
-    group = _start(db, requester, request.group_name, actor, request.location, request.capacity)
+    group = _start(
+        db,
+        requester,
+        request.group_name,
+        actor,
+        request.location,
+        request.capacity,
+        meeting_of(request),
+    )
     request.state = "approved"
     request.decided_by_id = actor.id
     request.decided_at = datetime.now(UTC)

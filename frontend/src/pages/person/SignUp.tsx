@@ -8,6 +8,7 @@ import { t } from '../../i18n'
 import { PERSON_SIGN_IN, PERSON_SIGN_UP } from '../../portals/config'
 import { errorMessage, serverFieldErrors } from '../../shared/errors'
 import { isFull, placesLeft } from '../../shared/places'
+import { formatMeeting } from '../../shared/meeting'
 import { Alert, LoadingScreen, PasswordField, TextAreaField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { signupDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
@@ -175,6 +176,8 @@ export default function SignUp() {
               leader: invitation.info.leader_name,
             })}
             {invitation.info.area && ` ${t('signup.invitedArea', { area: invitation.info.area })}`}
+            {invitation.info.meeting &&
+              ` ${t('signup.invitedMeeting', { when: formatMeeting(invitation.info.meeting) })}`}
           </Alert>
         )}
         {invitation.state === 'bad' && (
@@ -285,6 +288,7 @@ export default function SignUp() {
                       {' '}
                       {t('signup.group.leader', { name: group.leader_name })}
                       {group.area && ` · ${group.area}`}
+                      {group.meeting && ` · ${formatMeeting(group.meeting)}`}
                       {group.places_left !== null &&
                         group.places_left !== undefined &&
                         ` · ${placesLeft(group.places_left)}`}
