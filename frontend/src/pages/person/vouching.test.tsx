@@ -117,6 +117,12 @@ describe('sharing my vouch link', () => {
         }),
     })
     renderApp('/member')
+    // The home no longer lists them: the Vouches icon in the bar, with the count, opens them.
+    await screen.findByRole('heading', { name: 'Your application' })
+    expect(screen.queryByRole('heading', { name: 'Vouches received' })).toBeNull()
+    const icon = screen.getByRole('link', { name: 'Vouches received: 1' })
+    expect(icon).toHaveTextContent('1')
+    await userEvent.setup({ delay: null }).click(icon)
     const section = (await screen.findByRole('heading', { name: 'Vouches received' })).closest(
       'section',
     )!

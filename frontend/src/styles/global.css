@@ -293,6 +293,27 @@ main:focus {
   border-color: transparent; /* the bell alone; a background shows on hover */
   border-radius: 999px;
 }
+/* The Vouches icon, with the number of vouches that count beside it. */
+.icon-btn.topbar-vouches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+/* On a phone the Vouches icon sits by the bell, at the end of the bar. */
+.topbar-vouches {
+  margin-inline-start: auto;
+}
+.topbar-vouches + .topbar-notifications {
+  margin-inline-start: 0;
+}
+.topbar-vouches-count {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
 /* The number of unread notifications, on the bell. */
 /* Home groups: the list of groups, and beside it the members of the one chosen. */
 /* A vertical divider between the list of groups and the details. */

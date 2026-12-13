@@ -19,6 +19,7 @@ import Applicants from './pages/person/leader/Applicants'
 import Placements from './pages/person/leader/Placements'
 import MyGroup from './pages/person/leader/MyGroup'
 import Account from './pages/person/Account'
+import VouchesReceived from './pages/person/VouchesReceived'
 import Leave from './pages/person/Leave'
 import Downloads from './pages/person/Downloads'
 import AdminLabelsPage from './pages/person/owner/Labels'
@@ -98,6 +99,7 @@ import {
   PERSON_SIGN_UP,
   PRIVACY,
   PERSON_VOUCHES,
+  PERSON_VOUCHES_RECEIVED,
 } from './portals/config'
 import PersonLayout from './shell/PersonLayout'
 import PublicLayout from './shell/PublicLayout'
@@ -131,6 +133,7 @@ export default function App() {
             <Route path="vouch/:token" element={<VouchPage />} />
             <Route element={<RequireOpenAccount />}>
               <Route path={PERSON_ACCOUNT.slice(1)} element={<Account />} />
+              <Route path={PERSON_VOUCHES_RECEIVED.slice(1)} element={<VouchesReceived />} />
               <Route path={PERSON_DOWNLOADS.slice(1)} element={<Downloads />} />
               <Route path={PERSON_LEAVE.slice(1)} element={<Leave />} />
             </Route>

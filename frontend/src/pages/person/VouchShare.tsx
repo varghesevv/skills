@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 
-import { fetchVouchesReceived, fetchVouchLinkState, makeVouchLink } from '../../api/person'
+import { fetchVouchLinkState, makeVouchLink } from '../../api/person'
 import type { VouchLinkCreated } from '../../api/types'
 import { t } from '../../i18n'
 import { VOUCH_LINK_PREFIX } from '../../portals/config'
-import { formatDate, formatDateTime } from '../../shared/dates'
+import { formatDate } from '../../shared/dates'
 import { errorMessage } from '../../shared/errors'
 import { Alert, QueryBoundary } from '../../shared/ui'
 
@@ -14,17 +14,9 @@ export function vouchLinkUrl(token: string): string {
   return `${window.location.origin}${VOUCH_LINK_PREFIX}${token}`
 }
 
-/** For an applicant: make a link to share, and see the vouches received so far. */
+/** Make a link to share with people who know you. The vouches received are on their own page,
+ * behind the Vouches icon in the top bar. */
 export default function VouchShare() {
-  return (
-    <>
-      <ShareLink />
-      <Received />
-    </>
-  )
-}
-
-function ShareLink() {
   const queryClient = useQueryClient()
   const state = useQuery({ queryKey: ['vouch-link'], queryFn: fetchVouchLinkState })
   const [created, setCreated] = useState<VouchLinkCreated | null>(null)
@@ -113,40 +105,6 @@ function ShareLink() {
             </button>
           </>
         )}
-      </QueryBoundary>
-    </section>
-  )
-}
-
-function Received() {
-  const received = useQuery({
-    queryKey: ['vouches-received'],
-    queryFn: fetchVouchesReceived,
-    refetchInterval: 60_000,
-  })
-  return (
-    <section className="card" aria-labelledby="vouch-received-title">
-      <h2 id="vouch-received-title">{t('vouch.received.title')}</h2>
-      <QueryBoundary query={received}>
-        {(data) =>
-          data.items.length === 0 ? (
-            <p className="muted">{t('vouch.received.none')}</p>
-          ) : (
-            <ul className="plain-list">
-              {data.items.map((vouch) => (
-                <li key={vouch.id}>
-                  {t('vouch.received.from', {
-                    name: vouch.voucher_name,
-                    church: vouch.church_name,
-                  })}
-                  {' · '}
-                  <time dateTime={vouch.created_at}>{formatDateTime(vouch.created_at)}</time>
-                  {!vouch.live && <> · {t('vouch.received.notCounting')}</>}
-                </li>
-              ))}
-            </ul>
-          )
-        }
       </QueryBoundary>
     </section>
   )

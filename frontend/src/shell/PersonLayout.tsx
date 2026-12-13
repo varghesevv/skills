@@ -9,6 +9,7 @@ import { NOTIFICATIONS_KEY, NOTIFICATIONS_POLL_MS } from '../pages/person/Notifi
 import {
   LEADER_GROUP,
   PERSON_ACCOUNT,
+  PERSON_VOUCHES_RECEIVED,
   PERSON_LEAVE,
   PERSON_DOWNLOADS,
   PERSON_HOME,
@@ -94,6 +95,27 @@ function BellIcon() {
     >
       <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" />
       <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" />
+    </svg>
+  )
+}
+
+/** A shield with a tick: the vouches received. */
+function VouchIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6L12 3Z" />
+      <path d="m8.75 12 2.25 2.25 4.25-4.5" />
     </svg>
   )
 }
@@ -207,6 +229,22 @@ export default function PersonLayout() {
           {unread > 99 ? '99+' : unread}
         </span>
       )}
+    </Link>
+  )
+
+  // The vouches received, with how many count now; the icon opens who gave them.
+  const vouchesLabel = t('vouch.received.icon', { count: person.vouch_count })
+  const vouchesLink = open && (
+    <Link
+      className="icon-btn topbar-vouches"
+      to={PERSON_VOUCHES_RECEIVED}
+      aria-label={vouchesLabel}
+      title={vouchesLabel}
+    >
+      <VouchIcon />
+      <span className="topbar-vouches-count" aria-hidden="true">
+        {person.vouch_count}
+      </span>
     </Link>
   )
 
@@ -331,6 +369,7 @@ export default function PersonLayout() {
     <div className="topbar-end">
       {trustLink}
       <ThemeToggle />
+      {vouchesLink}
       {notificationsLink}
       {accountMenu}
     </div>
@@ -436,6 +475,7 @@ export default function PersonLayout() {
             ) : (
               <>
                 <ThemeToggle />
+                {vouchesLink}
                 {notificationsLink}
                 <button
                   type="button"

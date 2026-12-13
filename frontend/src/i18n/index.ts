@@ -172,6 +172,7 @@ const en = {
   'vouch.share.send': 'Share',
   'vouch.share.label': 'Your vouch link',
   'vouch.received.title': 'Vouches received',
+  'vouch.received.icon': 'Vouches received: {count}',
   'vouch.received.none': 'Nobody has vouched for you yet.',
   'vouch.received.from': '{name}, {church}',
   'vouch.received.notCounting': 'does not count now',
