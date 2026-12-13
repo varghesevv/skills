@@ -34,15 +34,20 @@ class _ApplicantHomeState extends ConsumerState<ApplicantHome> {
             text('applicant.waiting', {'area': area}),
             kind: BannerKind.info,
           ),
-        Text(text('applicant.vouchesHelp')),
-        TextButton(
-          key: const Key('change-choice'),
-          onPressed: () => context.push(personAccount),
-          child: Text(text('applicant.change.where')),
-        ),
         const Divider(height: 32),
-        // The vouch link is the last part of the page.
-        const VouchShare(inline: true),
+        // The vouch link is the last part of the page; what it is for sits above Copy.
+        VouchShare(
+          inline: true,
+          between: [
+            Text(text('applicant.vouchesHelp')),
+            TextButton(
+              key: const Key('change-choice'),
+              onPressed: () => context.push(personAccount),
+              child: Text(text('applicant.change.where')),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ],
     );
   }

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 import { fetchVouchLink } from '../../api/person'
 import { t } from '../../i18n'
@@ -13,7 +13,14 @@ export function vouchLinkUrl(token: string): string {
 
 /** The applicant's one vouch link, always shown, to copy or share. The vouches received are on
  * their own page, behind the Vouches icon in the top bar. */
-export default function VouchShare({ inline = false }: { inline?: boolean }) {
+export default function VouchShare({
+  inline = false,
+  between,
+}: {
+  inline?: boolean
+  /** Shown between the link and the Copy button. */
+  between?: ReactNode
+}) {
   const link = useQuery({ queryKey: ['vouch-link'], queryFn: fetchVouchLink })
   const [copied, setCopied] = useState(false)
   const field = useRef<HTMLInputElement>(null)
@@ -46,6 +53,7 @@ export default function VouchShare({ inline = false }: { inline?: boolean }) {
               <span className="field-label">{t('vouch.share.label')}</span>
               <input ref={field} readOnly value={url} onFocus={(e) => e.target.select()} />
             </label>
+            {between && <div className="span-2">{between}</div>}
             <div className="form-actions span-2">
               <button type="button" className="btn btn-primary" onClick={() => void copy(url)}>
                 {copied ? t('vouch.share.copied') : t('vouch.share.copy')}

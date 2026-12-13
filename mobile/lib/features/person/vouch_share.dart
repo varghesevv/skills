@@ -11,14 +11,17 @@ import 'person_providers.dart';
 
 /// For an applicant: their one vouch link to copy, and the vouches received so far.
 class VouchShare extends ConsumerWidget {
-  const VouchShare({super.key, this.inline = false});
+  const VouchShare({super.key, this.inline = false, this.between = const []});
 
   /// On an applicant's home: just the link, as the last lines of the page.
   final bool inline;
 
+  /// Shown between the link and the Copy button.
+  final List<Widget> between;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => inline
-      ? const _ShareLink(showTitle: false)
+      ? _ShareLink(showTitle: false, between: between)
       : const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [_ShareLink(), Divider(height: 32), _Received()],
@@ -26,9 +29,10 @@ class VouchShare extends ConsumerWidget {
 }
 
 class _ShareLink extends ConsumerStatefulWidget {
-  const _ShareLink({this.showTitle = true});
+  const _ShareLink({this.showTitle = true, this.between = const []});
 
   final bool showTitle;
+  final List<Widget> between;
 
   @override
   ConsumerState<_ShareLink> createState() => _ShareLinkState();
@@ -71,6 +75,7 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
                   child: SelectableText(url, key: const Key('vouch-link')),
                 ),
                 const SizedBox(height: 8),
+                ...widget.between,
                 FilledButton.icon(
                   key: const Key('copy-vouch-link'),
                   onPressed: () => _copy(url),

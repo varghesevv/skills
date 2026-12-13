@@ -21,11 +21,17 @@ export default function ApplicantHome() {
         {person.placement_area && (
           <Alert kind="info">{t('applicant.waiting', { area: person.placement_area })}</Alert>
         )}
-        <p className="hint">{t('applicant.vouchesHelp')}</p>
-        <p className="hint">
-          <Link to={PERSON_ACCOUNT}>{t('applicant.change.where')}</Link>
-        </p>
-        <VouchShare inline />
+        <VouchShare
+          inline
+          between={
+            <>
+              <p className="hint">{t('applicant.vouchesHelp')}</p>
+              <p className="hint">
+                <Link to={PERSON_ACCOUNT}>{t('applicant.change.where')}</Link>
+              </p>
+            </>
+          }
+        />
       </div>
     </div>
   )
