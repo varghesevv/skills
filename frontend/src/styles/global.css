@@ -1766,3 +1766,85 @@ a.toolbar-group {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* A row of toggle buttons, one pressed: the Members filter. */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-block-end: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.segmented button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.segmented button:last-child {
+  border-inline-end: 0;
+}
+.segmented button:hover {
+  background: var(--bg);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent-bg-ink);
+  font-weight: 600;
+}
+
+/* A plain table of people: a line under each row. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th,
+.data-table td {
+  padding: 0.625rem 1rem 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+}
+.data-table th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* A status as a small coloured tag. */
+.status-tag {
+  display: inline-block;
+  padding: 0.0625rem 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-tag--searcher {
+  color: var(--muted);
+}
+.status-tag--provider {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.status-tag--verifier,
+.status-tag--admin {
+  color: var(--accent-bg-ink);
+  background: var(--accent-bg);
+}
+.status-tag--owner {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.status-tag--recheck {
+  color: var(--ink);
+  background: var(--leader-bg);
+  border-color: var(--line-strong);
+  margin-inline-start: 0.375rem;
+}

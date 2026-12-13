@@ -353,23 +353,38 @@ describe('members', () => {
     total: 2,
   }
 
-  it('lists them with status and group, marks the flagged, and shows no number', async () => {
+  it('lists them in a table with status, marks the flagged, and shows no number', async () => {
     signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       [MEMBERS]: () => json(200, MEMBER_LIST),
     })
     renderApp('/member/members')
-    const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('li')!
+    const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('tr')!
     expect(pia).toHaveTextContent('Freelancer')
-    expect(pia).toHaveTextContent('Riverside')
-    expect(pia).toHaveTextContent('Admitted by Lena Leader')
-    expect(within(pia).getByText('To be re-checked')).toBeVisible()
+    expect(pia).toHaveTextContent('Lena Leader')
+    expect(within(pia).getByText('To re-check')).toBeVisible()
+    // A leader's members are all in their own group, so there is no group column.
+    expect(screen.queryByRole('columnheader', { name: 'Home group' })).not.toBeInTheDocument()
+    expect(pia).not.toHaveTextContent('Riverside')
     expect(screen.getByRole('link', { name: 'Pia Provider' })).toHaveAttribute(
       'href',
       '/member/people/m1',
     )
     expect(document.body.textContent).not.toMatch(/\+971/)
+  })
+
+  it("shows an admin each person's home group", async () => {
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () =>
+        json(200, makePerson({ status: 'admin', leader: { name: 'Nadia Applicant' } })),
+      [MEMBERS]: () => json(200, MEMBER_LIST),
+    })
+    renderApp('/member/members')
+    const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('tr')!
+    expect(screen.getByRole('columnheader', { name: 'Home group' })).toBeInTheDocument()
+    expect(pia).toHaveTextContent('Riverside')
   })
 
   it('filters by status and starts again from the first page', async () => {
@@ -383,7 +398,7 @@ describe('members', () => {
     })
     renderApp('/member/members')
     await screen.findByRole('link', { name: 'Sam Searcher' })
-    await user.selectOptions(screen.getByLabelText('Show'), 'provider')
+    await user.click(screen.getByRole('button', { name: 'Freelancers' }))
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Sam Searcher' })).toBeNull())
     expect(api.count('GET /verifier/members?limit=50&offset=0&status=provider')).toBe(1)
   })
@@ -403,7 +418,7 @@ describe('members', () => {
     await screen.findByRole('link', { name: 'Pia Provider' })
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await screen.findByRole('link', { name: 'Sam Searcher' })
-    await user.selectOptions(screen.getByLabelText('Show'), 'provider')
+    await user.click(screen.getByRole('button', { name: 'Freelancers' }))
     expect(await screen.findByRole('link', { name: 'Pia Provider' })).toBeVisible()
     expect(api.count('GET /verifier/members?limit=50&offset=0&status=provider')).toBe(1)
     expect(api.calls.some((c) => c.key.includes('offset=50&status='))).toBe(false)
