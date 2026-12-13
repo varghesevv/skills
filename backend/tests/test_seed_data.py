@@ -8,7 +8,7 @@ pytestmark = pytest.mark.db
 
 EXPECTED_LABEL_COUNTS = {
     "skill": 5,
-    "timing": 4,
+    "timing": 5,  # Mornings, Office hours, Evenings, Weekends, Any time (migration 0028)
     "language": 3,
     "skill_level": 3,
 }

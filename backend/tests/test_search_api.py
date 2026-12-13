@@ -182,14 +182,14 @@ def test_skill_filters_any_all_and_level(client: TestClient, world: World) -> No
 
 def test_language_and_timing_filters(client: TestClient, world: World) -> None:
     headers = viewer(client, world)
-    a = provider(world, labels=(("language", "English"), ("timing", "24h")))
-    b = provider(world, labels=(("language", "Hindi"), ("timing", "06-12")))
+    a = provider(world, labels=(("language", "English"), ("timing", "Any time")))
+    b = provider(world, labels=(("language", "Hindi"), ("timing", "Mornings")))
     c = provider(world)
 
     assert set(found(client, headers, "language=English")) == ids(a)
     assert set(found(client, headers, "language=English&language=Hindi")) == ids(a, b)
-    assert set(found(client, headers, "timing=24h")) == ids(a)
-    assert set(found(client, headers, "language=Hindi&timing=24h")) == set()
+    assert set(found(client, headers, "timing=Any%20time")) == ids(a)
+    assert set(found(client, headers, "language=Hindi&timing=Any%20time")) == set()
     assert set(found(client, headers)) == ids(a, b, c)
 
 
@@ -338,13 +338,13 @@ def test_results_show_labels_the_church_and_group_and_never_contact_details(
     member = provider(
         world,
         skills=(("plumbing", "80%"),),
-        labels=(("language", "English"), ("timing", "24h")),
+        labels=(("language", "English"), ("timing", "Any time")),
     )
     response = client.get(SEARCH, headers=headers)
     item = response.json()["items"][0]
     assert item["skills"] == [{"name": "plumbing", "level": "80%"}]
     assert item["languages"] == ["English"]
-    assert item["timings"] == ["24h"]
+    assert item["timings"] == ["Any time"]
     assert "nativity" not in item
     assert item["church"] == {"id": str(world.church.id), "name": world.church.name}
     assert item["home_group"]["id"] == str(member.person.home_group_id)
