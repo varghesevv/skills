@@ -445,8 +445,8 @@ describe('the panel on the Admin page', () => {
       [LIST]: () => json(200, { items: [REQUEST], total: 1 }),
     })
     renderApp('/member/admin')
-    const row = await screen.findByRole('button', { name: 'Home group requests' })
-    const info = screen.getByRole('button', { name: 'About Home group requests' })
+    const row = await screen.findByRole('button', { name: 'New home group requests' })
+    const info = screen.getByRole('button', { name: 'About New home group requests' })
     expect(info).toHaveAccessibleDescription(/Any member can ask to lead a new home group/)
     expect(screen.getByRole('button', { name: 'About Home groups' })).toHaveAccessibleDescription(
       /An admin cannot close a home group/,

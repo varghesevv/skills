@@ -196,7 +196,7 @@ const en = {
   'nav.admin': 'Admin',
   'nav.owner': 'Owner',
   'nav.toDo': '({count} waiting)',
-  'admin.nav.groupRequests': '{Homegroup} requests',
+  'admin.nav.groupRequests': 'New {homegroup} requests',
   'nav.account': 'Account',
   'nav.menu.open': 'Menu',
   'nav.section.use': 'Use',
