@@ -93,6 +93,7 @@ Auth behaviour:
 | Method | Path | Notes |
 |---|---|---|
 | GET | /verifier/conditions | The verification conditions a verifier ticks before Admit (`items`: `position`, `wording`), in order. Empty when Skills was set up without them. |
+| GET | /trust-model/conditions | The same conditions, for anyone who has joined (PENDING or above): the Trust model panel lists them. |
 | GET | /verifier/applicants | PENDING applicants in scope, most-vouched first (then oldest first), each with `requested_status`, group, live vouch count, every voucher (name, church, whether it counts) and `can_admit_as_provider` (true when the caller may admit the person as a provider now, so a screen shows the button only when it will work). No numbers. Paged: `limit` (1 to 100, default 50) and `offset`; the answer has `items` and `total`, as the next three do. A SEARCHER who applies to provide is listed too (`status` is `searcher` and `requested_status` `provider`; `applied_at` is then the date of sign-up). |
 | GET | /verifier/members | People in scope that are admitted, by name. Filter `status` (`searcher` to `owner`), `home_group_id` and `church_id` (a group or church outside the caller's scope gives an empty list; `422` for a value that is not an id). No numbers. |
 | GET | /verifier/revoked | The revoked list for the scope: the group they were removed from, who revoked them and when. |

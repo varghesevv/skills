@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Person, StatusChange, VerificationCondition
-from tests.test_admission import get, leader, post
+from tests.test_admission import get, headers_of, leader, post
 from tests.test_endpoint_matrix import code_of
 from tests.test_person_auth import add_member
 from tests.trust_helpers import World
@@ -38,6 +38,18 @@ def test_leaders_read_the_conditions_in_order(client: TestClient, world: World) 
     ]
     searcher = add_member(world, "searcher")
     assert get(client, searcher, "/conditions").status_code == 403
+
+
+def test_anyone_who_has_joined_reads_them_in_the_trust_model(
+    client: TestClient, world: World
+) -> None:
+    applicant = add_member(world, "pending")
+    response = client.get("/api/v1/trust-model/conditions", headers=headers_of(client, applicant))
+    assert response.json()["items"] == [
+        {"position": 1, "wording": CONDITIONS[0]},
+        {"position": 2, "wording": CONDITIONS[1]},
+    ]
+    assert client.get("/api/v1/trust-model/conditions").status_code == 401
 
 
 @pytest.mark.parametrize(

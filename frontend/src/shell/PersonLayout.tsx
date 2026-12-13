@@ -18,6 +18,7 @@ import {
 } from '../portals/config'
 import ThemeToggle from '../shared/ThemeToggle'
 import GroupMenu, { Count, CountWords } from './GroupMenu'
+import TrustModel from './TrustModel'
 import { atLeast, navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
 
@@ -132,6 +133,8 @@ export default function PersonLayout() {
   const wide = useWide()
   const desktop = useDesktop()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [trustOpen, setTrustOpen] = useState(false)
+  const trustButton = useRef<HTMLButtonElement>(null)
   const location = useLocation()
   const menuButton = useRef<HTMLButtonElement>(null)
   // A revoked person has no access to the list; everyone else is told what is new.
@@ -276,8 +279,31 @@ export default function PersonLayout() {
   // two icons; with no groups at all (an applicant, a revoked person) there is only the top bar.
   const toolbar = wide && groups.length > 0
   const iconsInToolbar = toolbar && desktop
+  // The Trust model link opens its panel under the bars; a second press, Close or Escape puts
+  // it away and gives the focus back to the link.
+  const closeTrust = () => {
+    setTrustOpen(false)
+    trustButton.current?.focus()
+  }
+  const trustLink = open && (
+    <button
+      type="button"
+      ref={trustButton}
+      className="btn btn-quiet trust-model-link"
+      aria-expanded={trustOpen}
+      aria-controls="trust-model"
+      onClick={() => {
+        if (trustOpen) return closeTrust()
+        setTrustOpen(true)
+        setMenuOpen(false)
+      }}
+    >
+      {t('trustModel.link')}
+    </button>
+  )
   const personal = (
     <div className="topbar-end">
+      {trustLink}
       <ThemeToggle />
       {notificationsLink}
       {accountMenu}
@@ -393,6 +419,7 @@ export default function PersonLayout() {
                 </button>
                 <div id="site-menu" className="site-menu" data-open={menuOpen}>
                   {status}
+                  {trustLink}
                   {groups.map(renderGroup)}
                   {accountMenu}
                 </div>
@@ -407,6 +434,7 @@ export default function PersonLayout() {
           )}
         </div>
       )}
+      {trustOpen && <TrustModel onClose={closeTrust} />}
       <main id="main" className="public-main" tabIndex={-1}>
         <Outlet />
       </main>

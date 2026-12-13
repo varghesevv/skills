@@ -526,6 +526,54 @@ const en = {
   'stepDown.error.successor':
     'Choose a member of that {homegroup}, or a {workhost} or {freelancer} of another one.',
   'stepDowns.nav': 'Step-down requests',
+  'trustModel.link': 'Trust model',
+  'trustModel.title': 'Trust model',
+  'trustModel.close': 'Close',
+  'trustModel.lead':
+    'Skills is a closed group. Nobody gets in unless someone who knows them admits them, and everyone is held to the rules below.',
+  'trustModel.conditions.title': 'Conditions set by the {owner}',
+  'trustModel.conditions.lead':
+    'Whoever admits someone first confirms each of these from their own knowledge. Vouches show that others know them, but do not replace this.',
+  'trustModel.conditions.none': 'No conditions were set when Skills was set up.',
+  'trustModel.roles.title': 'How it works',
+  'trustModel.everyone.title': 'Everyone',
+  'trustModel.everyone.1':
+    'Everyone belongs to exactly one {homegroup}, and so to one {organisation}. One account per person: an email or phone number cannot be used twice.',
+  'trustModel.everyone.2': 'Nobody can change their own status.',
+  'trustModel.everyone.5':
+    'An admitted member moves to another {homegroup} of their {organisation} when both {verifiers} agree.',
+  'trustModel.everyone.3':
+    'Every change of status is recorded for good: who made it, from what, to what, and when.',
+  'trustModel.everyone.4':
+    'Someone who breaks trust can be revoked. They lose access, and cannot join again with the same email or phone number.',
+  'trustModel.searcher.title': '{Workhosts}',
+  'trustModel.searcher.1':
+    'Admitted by the {verifier} of their {homegroup}, whose own sign-off is the one vouch they need.',
+  'trustModel.searcher.2': 'Can find {freelancers} in every {organisation}.',
+  'trustModel.searcher.3':
+    'Can vouch for people who are joining, and can ask to become {a_freelancer} with the vouches a new {freelancer} needs.',
+  'trustModel.provider.title': '{Freelancers}',
+  'trustModel.provider.1':
+    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from anyone else admitted, in any {organisation}. Others rely on {freelancers} for work, so the check is stricter than for {workhosts}.',
+  'trustModel.provider.2': 'List their skills and services, and can also search.',
+  'trustModel.leader.title': '{Verifiers}',
+  'trustModel.leader.1': 'Every {homegroup} has exactly one {verifier}, who belongs to it.',
+  'trustModel.leader.2':
+    'Admits or declines the people who ask to join their {homegroup}, and can change or revoke the status of its members.',
+  'trustModel.leader.3':
+    'Cannot undo a revocation or appointment made by the {admin} or the {owner}.',
+  'trustModel.leader.4':
+    'To stop leading, asks the {admin} to appoint who leads next, so a {homegroup} is never without a {verifier}.',
+  'trustModel.admin.title': '{Admins}',
+  'trustModel.admin.1': 'Every {organisation} has exactly one {admin}, appointed by the {owner}.',
+  'trustModel.admin.2': 'Approves new {homegroups} and appoints their {verifiers}.',
+  'trustModel.admin.3':
+    'Can admit, move and change the status of anyone in their {organisation} below {admin}.',
+  'trustModel.owner.title': '{Owner}',
+  'trustModel.owner.1':
+    'There is exactly one {owner}, who set Skills up with the conditions above, creates {organisations} and appoints their {admins}.',
+  'trustModel.owner.2':
+    'Can change the status of anyone else. A new {owner} is only made by a handover.',
   'stepDowns.title': 'Step-down requests',
   'stepDowns.lead':
     'A {homegroup} leader asks here to stop leading. Appoint who leads the {homegroup} next: one of its members, or someone from another {homegroup}, who moves in. The leader stays in the {homegroup} as a member. The request can wait until the right person is there.',

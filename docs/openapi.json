@@ -10333,6 +10333,33 @@
         ]
       }
     },
+    "/api/v1/trust-model/conditions": {
+      "get": {
+        "description": "The conditions the OWNER set when Skills was set up, in order (docs/verification.md, \"What\nverified means\"). Every verifier confirms each of them before admitting anyone, so anyone who\nhas joined may read them. Empty when Skills was set up without them.",
+        "operationId": "conditions_api_v1_trust_model_conditions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationConditionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conditions",
+        "tags": [
+          "trust-model"
+        ]
+      }
+    },
     "/api/v1/verifier/applicants": {
       "get": {
         "description": "PENDING applicants in scope, the most vouched first. No phone numbers. Filter by\n`home_group_id`.",

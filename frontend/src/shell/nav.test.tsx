@@ -108,6 +108,37 @@ describe('the top bar', () => {
     expect(button).toHaveFocus()
   })
 
+  it('opens the Trust model under the bars: the conditions, then the rules of each role', async () => {
+    const user = userEvent.setup()
+    signedInAs(undefined, {
+      ...quiet,
+      'GET /me': () => json(200, makePerson({ status: 'searcher' })),
+      'GET /trust-model/conditions': () =>
+        json(200, { items: [{ position: 1, wording: 'Attends a home group' }] }),
+    })
+    renderApp('/member')
+    const link = await screen.findByRole('button', { name: 'Trust model' })
+    expect(link).toHaveAttribute('aria-expanded', 'false')
+    await user.click(link)
+    expect(link).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('region', { name: 'Trust model' })
+    expect(await within(panel).findByText('Attends a home group')).toBeInTheDocument()
+    for (const role of ['Everyone', 'Work hosts', 'Freelancers', 'Verifiers', 'Admins', 'Owner']) {
+      expect(within(panel).getByRole('heading', { name: role, level: 4 })).toBeInTheDocument()
+    }
+    expect(within(panel).getByRole('heading', { name: 'Trust model' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Trust model' })).toBeNull()
+    expect(link).toHaveFocus()
+  })
+
+  it('gives a revoked person no Trust model', async () => {
+    as('revoked')
+    renderApp('/member')
+    await screen.findByRole('button', { name: 'Log out' })
+    expect(screen.queryByRole('button', { name: 'Trust model' })).toBeNull()
+  })
+
   it('has no My services for a searcher and no Leader menu for a provider', async () => {
     as('searcher')
     renderApp('/member')

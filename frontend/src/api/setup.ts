@@ -14,3 +14,8 @@ export function completeSetup(body: SetupRequest) {
 export function fetchVerificationConditions() {
   return request<VerificationConditionList>('/verifier/conditions')
 }
+
+/** The same conditions for anyone who has joined: the Trust model panel lists them. */
+export function fetchTrustConditions() {
+  return request<VerificationConditionList>('/trust-model/conditions')
+}
