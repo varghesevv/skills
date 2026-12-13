@@ -1424,6 +1424,9 @@ input[aria-invalid='true'] {
   }
   .filter-panel {
     position: static;
+    /* A grid item honours z-index even when static: the drawer's 40 would lift the column over
+       the sticky top bars as the page scrolls. */
+    z-index: auto;
     width: auto;
     padding: 1rem;
     transform: none;
