@@ -2010,3 +2010,25 @@ a.toolbar-group {
   width: 100%;
   padding-left: 2.4rem;
 }
+
+/* Skills named "group: part" sit together under the group's name, each with its own tick. */
+.skill-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+}
+.skill-group-name {
+  font-weight: 600;
+}
+.skill-group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.skill-group-list .field {
+  margin: 0;
+}

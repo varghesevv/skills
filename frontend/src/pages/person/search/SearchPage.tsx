@@ -36,6 +36,57 @@ function ResultsSkeleton() {
 }
 
 /** The skills to search for, in the main panel: each one ticked applies at once. */
+/**
+ * Skills named "group: part", such as "real estate: renting", sit together under their group's
+ * name, each with its own tick; every other skill stands alone. The order of the list is kept.
+ */
+function groupSkills(names: string[]): { group: string | null; names: string[] }[] {
+  const entries: { group: string | null; names: string[] }[] = []
+  for (const name of names) {
+    const colon = name.indexOf(':')
+    const group = colon > 0 ? name.slice(0, colon).trim() : null
+    const same = group === null ? undefined : entries.find((entry) => entry.group === group)
+    if (same) same.names.push(name)
+    else entries.push({ group, names: [name] })
+  }
+  return entries
+}
+
+function SkillTick({
+  name,
+  label,
+  values,
+  onApply,
+}: {
+  name: string
+  label?: string
+  values: FilterValues
+  onApply: (values: FilterValues) => void
+}) {
+  const id = `skill-${name}`
+  return (
+    <li className="field field-check">
+      <input
+        id={id}
+        type="checkbox"
+        checked={values.skills.includes(name)}
+        onChange={(event) =>
+          onApply({
+            ...values,
+            skills: event.target.checked
+              ? [...values.skills, name]
+              : values.skills.filter((item) => item !== name),
+          })
+        }
+      />
+      <label htmlFor={id} className="skill-option">
+        {label === undefined && <SkillIcon name={name} />}
+        {label ?? name}
+      </label>
+    </li>
+  )
+}
+
 function SkillPicker({
   skills,
   values,
@@ -81,31 +132,34 @@ function SkillPicker({
       </div>
       {shown.length === 0 && <p className="muted">{t('search.noSkillMatch')}</p>}
       <ul className="plain-list skill-picker-list">
-        {shown.map((name) => {
-          const id = `skill-${name}`
-          const checked = values.skills.includes(name)
-          return (
-            <li key={name} className="field field-check">
-              <input
-                id={id}
-                type="checkbox"
-                checked={checked}
-                onChange={(event) =>
-                  onApply({
-                    ...values,
-                    skills: event.target.checked
-                      ? [...values.skills, name]
-                      : values.skills.filter((item) => item !== name),
-                  })
-                }
-              />
-              <label htmlFor={id} className="skill-option">
-                <SkillIcon name={name} />
-                {name}
-              </label>
+        {groupSkills(shown).map((entry) =>
+          entry.group === null ? (
+            <SkillTick
+              key={entry.names[0]}
+              name={entry.names[0]}
+              values={values}
+              onApply={onApply}
+            />
+          ) : (
+            <li key={entry.group} className="skill-group">
+              <span className="skill-option skill-group-name">
+                <SkillIcon name={entry.group} />
+                {entry.group}
+              </span>
+              <ul className="plain-list skill-group-list">
+                {entry.names.map((name) => (
+                  <SkillTick
+                    key={name}
+                    name={name}
+                    label={name.slice(name.indexOf(':') + 1).trim()}
+                    values={values}
+                    onApply={onApply}
+                  />
+                ))}
+              </ul>
             </li>
-          )
-        })}
+          ),
+        )}
       </ul>
       {values.skills.length > 1 && (
         <SelectField

@@ -68,6 +68,13 @@ const SHAPES: Record<string, ReactNode> = {
       <path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" />
     </>
   ),
+  'real estate': (
+    <>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9v12h14V9" />
+      <path d="M10 21v-6h4v6" />
+    </>
+  ),
   moving: (
     <>
       <path d="M1 4h14v12H1Z" />
