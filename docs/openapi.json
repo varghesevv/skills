@@ -601,6 +601,25 @@
         "title": "ApplicationUpdate",
         "type": "object"
       },
+      "AreaChange": {
+        "description": "The area the group meets in, in a few words; public, unlike the location. Empty clears it.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          }
+        },
+        "title": "AreaChange",
+        "type": "object"
+      },
       "CapacityChange": {
         "description": "How many the group holds, its leader and applicants included. Lowering it below the people\nalready in it removes nobody: the group just takes nobody new until people leave.",
         "properties": {
@@ -1733,6 +1752,17 @@
       "GroupInvitationInfo": {
         "description": "What the sign-up screen shows for an invitation link.",
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "church_name": {
             "title": "Church Name",
             "type": "string"
@@ -1824,6 +1854,17 @@
       },
       "GroupLocation": {
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "can_edit": {
             "title": "Can Edit",
             "type": "boolean"
@@ -2270,6 +2311,17 @@
       },
       "HomeGroupSummary": {
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -7249,6 +7301,65 @@
         "summary": "Decline",
         "tags": [
           "group-requests"
+        ]
+      }
+    },
+    "/api/v1/home-groups/{group_id}/area": {
+      "put": {
+        "description": "Set or clear the area a home group meets in, in a few words (up to 120 characters). It is\npublic: anyone choosing a group sees it, unlike the location. Only the group's leader; someone\nwho may only see it gets `403 status_not_allowed`, anyone else `404`.",
+        "operationId": "change_area_api_v1_home_groups__group_id__area_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Area",
+        "tags": [
+          "home-groups"
         ]
       }
     },

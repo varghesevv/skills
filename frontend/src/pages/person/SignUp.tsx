@@ -164,6 +164,7 @@ export default function SignUp() {
               church: invitation.info.church_name,
               leader: invitation.info.leader_name,
             })}
+            {invitation.info.area && ` ${t('signup.invitedArea', { area: invitation.info.area })}`}
           </Alert>
         )}
         {invitation.state === 'bad' && (
@@ -273,6 +274,7 @@ export default function SignUp() {
                     <small>
                       {' '}
                       {t('signup.group.leader', { name: group.leader_name })}
+                      {group.area && ` · ${group.area}`}
                       {group.places_left !== null &&
                         group.places_left !== undefined &&
                         ` · ${placesLeft(group.places_left)}`}

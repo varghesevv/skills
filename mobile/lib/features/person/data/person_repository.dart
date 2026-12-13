@@ -18,6 +18,7 @@ class HomeGroupSummary {
     required this.id,
     required this.name,
     required this.leaderName,
+    this.area,
     this.placesLeft,
   });
 
@@ -26,12 +27,16 @@ class HomeGroupSummary {
         id: json['id'] as String,
         name: json['name'] as String,
         leaderName: json['leader_name'] as String,
+        area: json['area'] as String?,
         placesLeft: json['places_left'] as int?,
       );
 
   final String id;
   final String name;
   final String leaderName;
+
+  /// The public area it meets in ("Al Barsha, Thursday evenings"); never the exact location.
+  final String? area;
 
   /// How many more people it can take; null: no limit. A full group (0) cannot be chosen.
   final int? placesLeft;
@@ -44,6 +49,7 @@ class InvitationInfo {
     required this.churchName,
     required this.homeGroupName,
     required this.leaderName,
+    this.area,
     this.placesLeft,
   });
 
@@ -51,12 +57,14 @@ class InvitationInfo {
     churchName: json['church_name'] as String,
     homeGroupName: json['home_group_name'] as String,
     leaderName: json['leader_name'] as String,
+    area: json['area'] as String?,
     placesLeft: json['places_left'] as int?,
   );
 
   final String churchName;
   final String homeGroupName;
   final String leaderName;
+  final String? area; // the public area it meets in
   final int?
   placesLeft; // 0: the group is full, and nobody can join through the link
 }

@@ -169,11 +169,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           MessageBanner(text('signup.invitationFull')),
         if (invited && invitation!.requireValue.placesLeft != 0)
           MessageBanner(
-            text('signup.invited', {
-              'group': invitation.requireValue.homeGroupName,
-              'church': invitation.requireValue.churchName,
-              'leader': invitation.requireValue.leaderName,
-            }),
+            [
+              text('signup.invited', {
+                'group': invitation.requireValue.homeGroupName,
+                'church': invitation.requireValue.churchName,
+                'leader': invitation.requireValue.leaderName,
+              }),
+              if (invitation.requireValue.area case final area?)
+                text('signup.invitedArea', {'area': area}),
+            ].join(' '),
             kind: BannerKind.info,
           ),
         if (bad) ...[
@@ -334,7 +338,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       enabled: !group.isFull,
                       title: Text(groupLabel(text, group)),
                       subtitle: Text(
-                        text('signup.group.leader', {'name': group.leaderName}),
+                        [
+                          text('signup.group.leader', {
+                            'name': group.leaderName,
+                          }),
+                          ?group.area,
+                        ].join(' · '),
                       ),
                     ),
                 ],

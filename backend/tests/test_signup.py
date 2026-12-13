@@ -363,6 +363,7 @@ def test_a_link_leads_to_its_group_and_signing_up_through_it_chooses_the_group(
         "church_name": "First church",
         "home_group_name": "Linked group",
         "leader_name": leader.person.full_name,
+        "area": None,
         "places_left": None,
     }
     response = client.post(

@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { fetchGroupLocation, saveGroupCapacity, saveGroupLocation } from '../../../api/person'
+import {
+  fetchGroupLocation,
+  saveGroupArea,
+  saveGroupCapacity,
+  saveGroupLocation,
+} from '../../../api/person'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
 import { mapEmbedUrl, mapLink, placeName } from '../../../shared/googleMap'
@@ -202,6 +207,83 @@ export function CapacityPanel({ group }: { group: GroupRef }) {
                   }}
                 >
                   {data.capacity ? t('capacity.change') : t('capacity.set')}
+                </button>
+              ))}
+          </>
+        )}
+      </QueryBoundary>
+    </section>
+  )
+}
+
+/** The public area the group meets in, which people choosing a group see; its leader sets it. */
+export function AreaPanel({ group }: { group: GroupRef }) {
+  const queryClient = useQueryClient()
+  const key = ['group-location', group.id]
+  const where = useQuery({ queryKey: key, queryFn: () => fetchGroupLocation(group.id) })
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const save = useMutation({
+    mutationFn: () => saveGroupArea(group.id, draft),
+    onSuccess: (result) => {
+      queryClient.setQueryData(key, result)
+      void queryClient.invalidateQueries({ queryKey: ['church-groups'] })
+      setEditing(false)
+    },
+  })
+  return (
+    <section className="group-area" aria-labelledby={`area-${group.id}`}>
+      <h3 id={`area-${group.id}`}>{t('area.title')}</h3>
+      <QueryBoundary query={where}>
+        {(data) => (
+          <>
+            {data.area ? <p>{data.area}</p> : <p className="muted">{t('area.none')}</p>}
+            {data.can_edit &&
+              (editing ? (
+                <form
+                  className="form-grid"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    save.mutate()
+                  }}
+                >
+                  {save.error && (
+                    <Alert kind="error" focus>
+                      {errorMessage(save.error)}
+                    </Alert>
+                  )}
+                  <label className="field span-2">
+                    <span className="field-label">{t('area.label')}</span>
+                    <input
+                      value={draft}
+                      maxLength={120}
+                      onChange={(event) => setDraft(event.target.value)}
+                    />
+                    <span className="hint">{t('area.hint')}</span>
+                  </label>
+                  <div className="form-actions span-2">
+                    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+                      {t('common.save')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => setEditing(false)}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setDraft(data.area ?? '')
+                    setEditing(true)
+                  }}
+                >
+                  {data.area ? t('area.change') : t('area.set')}
                 </button>
               ))}
           </>

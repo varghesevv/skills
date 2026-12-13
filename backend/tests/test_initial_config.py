@@ -74,6 +74,7 @@ def config_data() -> dict[str, Any]:
                 {
                     "name": "Harbour",
                     "location": "Port Rashid, Dubai",
+                    "area": "Port Rashid",
                     "capacity": 20,
                     "verifier": {
                         "name": "Hal Leader",
@@ -636,6 +637,23 @@ def test_a_later_start_fills_a_missing_location_but_keeps_one_set_in_the_app(
     empty.refresh(harbour)
     assert riverside.location == "https://www.google.com/maps/@25.27,55.31,15z"
     assert harbour.location == "Changed in the app"
+
+
+@pytest.mark.db
+def test_the_area_is_optional_and_a_later_start_fills_a_missing_one(empty: Session) -> None:
+    _, people = applied(empty)
+    riverside = empty.get(HomeGroup, people["owner@example.com"].home_group_id)
+    harbour = empty.get(HomeGroup, people["hal@example.com"].home_group_id)
+    assert riverside is not None and harbour is not None
+    assert (riverside.area, harbour.area) == (None, "Port Rashid")
+    setup = empty.get(InitialSetup, 1)
+    assert setup is not None
+    setup.code_hash, setup.completed_at = None, setup.created_at
+    harbour.area = None
+    empty.commit()
+    assert apply_or_check(empty, parse(json.dumps(config_data()))).outcome == "matches"
+    empty.refresh(harbour)
+    assert harbour.area == "Port Rashid"
 
 
 def test_a_home_group_needs_a_capacity_of_1_to_1000() -> None:

@@ -33,6 +33,7 @@ const en = {
   'signup.submit': 'Send my application',
   'signup.working': 'Sending…',
   'signup.invited': 'You were invited to {group} in {church}, led by {leader}.',
+  'signup.invitedArea': 'It meets in {area}.',
   'signup.invitationBad':
     'This invitation link is not valid. Ask your leader for a new one, or choose your {homegroup} yourself.',
   'signup.chooseYourself': 'Choose my {homegroup}',
@@ -257,6 +258,13 @@ const en = {
   'groups.placeLeft': '1 place left',
   'groups.noLimit': 'No limit',
   'error.groupFull': 'This {homegroup} is full.',
+  'area.title': 'Area',
+  'area.label': 'The area your group meets in, in a few words',
+  'area.hint':
+    'People choosing a group see this, for example "Al Barsha, Thursday evenings". Never give an address: the location above is for members only.',
+  'area.none': 'No area is set, so people choosing a group see only its name.',
+  'area.set': 'Set area',
+  'area.change': 'Change area',
   'capacity.title': 'Capacity',
   'capacity.label': 'How many people it holds, including you and people waiting to join',
   'capacity.hint': 'When no places are left, nobody new can join or move in. Nobody is removed.',

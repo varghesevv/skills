@@ -786,6 +786,28 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/home-groups/{group_id}/area': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change Area
+     * @description Set or clear the area a home group meets in, in a few words (up to 120 characters). It is
+     *     public: anyone choosing a group sees it, unlike the location. Only the group's leader; someone
+     *     who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     */
+    put: operations['change_area_api_v1_home_groups__group_id__area_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/home-groups/{group_id}/capacity': {
     parameters: {
       query?: never
@@ -2444,6 +2466,14 @@ export interface components {
       requested_status?: ('searcher' | 'provider') | null
     }
     /**
+     * AreaChange
+     * @description The area the group meets in, in a few words; public, unlike the location. Empty clears it.
+     */
+    AreaChange: {
+      /** Area */
+      area?: string | null
+    }
+    /**
      * CapacityChange
      * @description How many the group holds, its leader and applicants included. Lowering it below the people
      *     already in it removes nobody: the group just takes nobody new until people leave.
@@ -2899,6 +2929,8 @@ export interface components {
      * @description What the sign-up screen shows for an invitation link.
      */
     GroupInvitationInfo: {
+      /** Area */
+      area?: string | null
       /** Church Name */
       church_name: string
       /** Home Group Name */
@@ -2938,6 +2970,8 @@ export interface components {
     }
     /** GroupLocation */
     GroupLocation: {
+      /** Area */
+      area?: string | null
       /** Can Edit */
       can_edit: boolean
       /** Capacity */
@@ -3090,6 +3124,8 @@ export interface components {
     }
     /** HomeGroupSummary */
     HomeGroupSummary: {
+      /** Area */
+      area?: string | null
       /**
        * Id
        * Format: uuid
@@ -5682,6 +5718,41 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_area_api_v1_home_groups__group_id__area_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AreaChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
       }
       /** @description Validation Error */
       422: {

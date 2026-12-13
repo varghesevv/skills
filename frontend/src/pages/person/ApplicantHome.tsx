@@ -160,7 +160,7 @@ function ChangeChoice({
               const option = groupOption(g)
               return {
                 ...option,
-                label: `${option.label} (${t('signup.group.leader', { name: g.leader_name })})`,
+                label: `${option.label} (${t('signup.group.leader', { name: g.leader_name })}${g.area ? ` · ${g.area}` : ''})`,
               }
             }),
           ]}

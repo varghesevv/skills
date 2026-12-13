@@ -13,7 +13,12 @@ const _churches = {
 const _groups = {
   'items': [
     {'id': 'group-1', 'name': 'Riverside', 'leader_name': 'Lena Leader'},
-    {'id': 'group-2', 'name': 'Hilltop', 'leader_name': 'Hari Host'},
+    {
+      'id': 'group-2',
+      'name': 'Hilltop',
+      'leader_name': 'Hari Host',
+      'area': 'Al Barsha, Thursdays',
+    },
   ],
 };
 const _otherGroups = {
@@ -138,7 +143,11 @@ void main() {
       await tapKey(tester, 'signup-next');
       await tapKey(tester, 'church-church-1');
       await tapKey(tester, 'signup-next');
-      expect(find.textContaining('Led by Hari Host'), findsOneWidget);
+      // The public area, never the location.
+      expect(
+        find.text('Led by Hari Host · Al Barsha, Thursdays'),
+        findsOneWidget,
+      );
       await tapKey(tester, 'group-group-2');
       await tapKey(tester, 'signup-next');
       await tapKey(tester, 'apply-provider');

@@ -9,6 +9,7 @@ from app.core.db import get_session
 from app.models.church import HomeGroup, Person
 from app.schemas.church import IdName
 from app.schemas.home_groups import (
+    AreaChange,
     CapacityChange,
     GroupClose,
     GroupClosed,
@@ -102,6 +103,20 @@ def change_location(
     return _details(db, group, can_edit=True)
 
 
+@router.put("/{group_id}/area")
+def change_area(
+    group_id: uuid.UUID,
+    body: AreaChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set or clear the area a home group meets in, in a few words (up to 120 characters). It is
+    public: anyone choosing a group sees it, unlike the location. Only the group's leader; someone
+    who may only see it gets `403 status_not_allowed`, anyone else `404`."""
+    group = group_location.set_area(db, member, group_id, body.area)
+    return _details(db, group, can_edit=True)
+
+
 @router.put("/{group_id}/capacity")
 def change_capacity(
     group_id: uuid.UUID,
@@ -119,6 +134,7 @@ def change_capacity(
 def _details(db: Session, group: HomeGroup, *, can_edit: bool) -> GroupLocation:
     return GroupLocation(
         location=group.location,
+        area=group.area,
         can_edit=can_edit,
         capacity=group.capacity,
         places_left=group_places_left(db, group),

@@ -219,7 +219,10 @@ class _ChangeChoiceState extends ConsumerState<_ChangeChoice> {
                 value: group.id,
                 enabled: !group.isFull,
                 child: Text(
-                  '${groupLabel(text, group)} (${text('signup.group.leader', {'name': group.leaderName})})',
+                  '${groupLabel(text, group)} (${[
+                    text('signup.group.leader', {'name': group.leaderName}),
+                    ?group.area,
+                  ].join(' · ')})',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

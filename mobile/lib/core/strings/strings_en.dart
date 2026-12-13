@@ -130,6 +130,7 @@ const stringsEn = <String, String>{
   'signup.submit': 'Send my application',
   'signup.working': 'Sending…',
   'signup.invited': 'You were invited to {group} in {church}, led by {leader}.',
+  'signup.invitedArea': 'It meets in {area}.',
   'signup.invitationBad': 'This invitation link is not valid. Ask your leader for a new one, or choose your {homegroup} yourself.',
   'signup.chooseYourself': 'Choose my {homegroup}',
   'signup.done.title': 'Thank you',

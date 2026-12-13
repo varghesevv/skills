@@ -230,6 +230,45 @@ describe('where my group meets', () => {
   })
 })
 
+describe('the area of my group', () => {
+  it('lets the leader set the public area people choosing a group see', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': () =>
+        json(200, {
+          location: null,
+          area: null,
+          can_edit: true,
+          capacity: null,
+          places_left: null,
+        }),
+      'PUT /home-groups/group-1/area': () =>
+        json(200, {
+          location: null,
+          area: 'Al Barsha, Thursday evenings',
+          can_edit: true,
+          capacity: null,
+          places_left: null,
+        }),
+    })
+    renderApp('/member/group')
+    expect(
+      await screen.findByText('No area is set, so people choosing a group see only its name.'),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set area' }))
+    await user.type(
+      screen.getByLabelText(/The area your group meets in/),
+      'Al Barsha, Thursday evenings',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Al Barsha, Thursday evenings')).toBeVisible()
+    expect(api.last('PUT /home-groups/group-1/area')?.body).toEqual({
+      area: 'Al Barsha, Thursday evenings',
+    })
+  })
+})
+
 describe('the capacity of my group', () => {
   it('lets the leader set it and shows the places left', async () => {
     const user = userEvent.setup({ delay: null })

@@ -40,7 +40,7 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
     if church is None or church.closed_at is not None:
         return None
     rows = db.execute(
-        select(HomeGroup.id, HomeGroup.name, HomeGroup.capacity, Person.full_name)
+        select(HomeGroup.id, HomeGroup.name, HomeGroup.area, HomeGroup.capacity, Person.full_name)
         .join(Person, Person.id == HomeGroup.leader_id)
         .where(HomeGroup.church_id == church_id, HomeGroup.closed_at.is_(None))
         .order_by(func.lower(HomeGroup.name))
@@ -52,6 +52,7 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
             id=row.id,
             name=row.name,
             leader_name=row.full_name or "",
+            area=row.area,
             places_left=places_left(row.capacity, counts.get(row.id, 0)),
         )
         for row in rows

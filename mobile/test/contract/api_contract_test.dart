@@ -264,12 +264,14 @@ void main() {
         'id',
         'name',
         'leader_name',
+        'area',
         'places_left',
       });
       expect(properties('GroupInvitationInfo'), {
         'church_name',
         'home_group_name',
         'leader_name',
+        'area',
         'places_left',
       });
     });

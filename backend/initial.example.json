@@ -21,6 +21,7 @@
       {
         "name": "Deira",
         "location": "https://www.google.com/maps/place/Deira,+Dubai/@25.2711,55.3075,14z",
+        "area": "Deira, Thursday evenings",
         "capacity": 15,
         "verifier": {
           "name": "Lena Leader",

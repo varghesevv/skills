@@ -40,6 +40,7 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     assert response.status_code == 200, response.text
     assert response.json() == {
         "location": "Al Rigga Road, Deira",
+        "area": None,
         "can_edit": True,
         "capacity": None,
         "places_left": None,
@@ -48,6 +49,7 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     assert seen.status_code == 200
     assert seen.json() == {
         "location": "Al Rigga Road, Deira",
+        "area": None,
         "can_edit": False,
         "capacity": None,
         "places_left": None,
@@ -73,6 +75,7 @@ def test_only_the_leader_changes_it_and_an_empty_one_clears_it(
     assert refused.json()["error"]["code"] == "status_not_allowed"
     assert get(client, owner, group).json() == {
         "location": "Deira",
+        "area": None,
         "can_edit": False,
         "capacity": None,
         "places_left": None,
@@ -88,6 +91,7 @@ def test_an_admin_changes_the_location_of_the_group_they_lead(
     admin, own_group = second_church_admin(world)
     assert put(client, admin, own_group, "Hope Hall").json() == {
         "location": "Hope Hall",
+        "area": None,
         "can_edit": True,
         "capacity": None,
         "places_left": None,
@@ -109,3 +113,43 @@ def test_nobody_else_sees_it(client: TestClient, world: World) -> None:
 def test_it_is_at_most_500_characters(client: TestClient, world: World) -> None:
     lead, group = leader(world)
     assert put(client, lead, group, "x" * 501).status_code == 422
+
+
+def put_area(client: TestClient, who: Member, group: HomeGroup, area: str | None) -> Any:
+    return client.put(
+        f"{API}/home-groups/{group.id}/area",
+        headers=headers_of(client, who),
+        json={"area": area},
+    )
+
+
+def test_the_area_is_set_by_the_leader_and_seen_by_anyone_choosing_a_group(
+    client: TestClient, world: World
+) -> None:
+    lead, group = leader(world)
+    put(client, lead, group, "Villa 12, Street 4, Al Barsha 1")
+    response = put_area(client, lead, group, "  Al Barsha, Thursday evenings  ")
+    assert response.status_code == 200, response.text
+    assert response.json()["area"] == "Al Barsha, Thursday evenings"
+    # Public: the list for choosing a group shows the area, never the location.
+    listed = client.get(f"{API}/churches/{world.church.id}/home-groups").json()["items"]
+    mine = next(item for item in listed if item["id"] == str(group.id))
+    assert mine["area"] == "Al Barsha, Thursday evenings"
+    assert "location" not in mine
+    assert "Villa 12" not in str(listed)
+
+
+def test_only_the_leader_changes_the_area_and_an_empty_one_clears_it(
+    client: TestClient, world: World
+) -> None:
+    lead, group = leader(world)
+    member = add_member(world, "provider", group=group)
+    put_area(client, lead, group, "Deira")
+    refused = put_area(client, member, group, "Elsewhere")
+    assert refused.status_code == 403
+    assert refused.json()["error"]["code"] == "status_not_allowed"
+    too_long = put_area(client, lead, group, "x" * 121)
+    assert too_long.status_code == 422
+    cleared = put_area(client, lead, group, "  ")
+    assert cleared.status_code == 200
+    assert cleared.json()["area"] is None

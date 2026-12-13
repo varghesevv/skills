@@ -65,8 +65,21 @@ class LocationChange(BaseModel):
         return value or None
 
 
+class AreaChange(BaseModel):
+    """The area the group meets in, in a few words; public, unlike the location. Empty clears it."""
+
+    area: str | None = Field(default=None, max_length=120)
+
+    @field_validator("area")
+    @classmethod
+    def _trim(cls, value: str | None) -> str | None:
+        value = (value or "").strip()
+        return value or None
+
+
 class GroupLocation(BaseModel):
     location: str | None
+    area: str | None = None  # public: shown to anyone choosing a group
     can_edit: bool  # the caller is the group's leader
     capacity: int | None = None  # the most it holds, leader and applicants included; null: no limit
     places_left: int | None = None  # how many more it can take; null: no limit

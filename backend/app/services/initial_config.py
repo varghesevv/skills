@@ -123,6 +123,16 @@ class HomeGroupEntry(_Entry):
             "a group already in the database gets it if it has none."
         ),
     ]
+    area: Annotated[
+        str | None,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=120),
+        Field(
+            description='The area the group meets in, in a few words, such as "Al Barsha, '
+            'Thursday evenings". Public: anyone choosing a group sees it, unlike the location. '
+            "Optional. Set when the group is created; a group already in the database gets it if "
+            "it has none. After that only its leader changes it, in the app."
+        ),
+    ] = None
     capacity: Annotated[
         int,
         Field(
@@ -278,6 +288,7 @@ class Plan:
     groups: dict[str, bool] = field(default_factory=dict)  # group name -> led by the OWNER
     leaders: dict[str, str] = field(default_factory=dict)  # group name -> leader email
     locations: dict[str, str] = field(default_factory=dict)  # group name -> where it meets
+    areas: dict[str, str] = field(default_factory=dict)  # group name -> its public area
     capacities: dict[str, int] = field(default_factory=dict)  # group name -> how many it holds
     people: list[PlannedPerson] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
@@ -320,6 +331,8 @@ def plan(config: InitialConfig) -> Plan:
         planned.groups[group.name.strip()] = group.verifier.email == admin.email
         planned.leaders[group.name.strip()] = group.verifier.email
         planned.locations[group.name.strip()] = group.location
+        if group.area is not None:
+            planned.areas[group.name.strip()] = group.area
         planned.capacities[group.name.strip()] = group.capacity
         where = f"organisation.homegroups[{j}].verifier"
         mentions.setdefault(group.verifier.email, []).append((where, group.verifier))
@@ -422,6 +435,7 @@ def apply(db: Session, planned: Plan) -> str:
                     name=name,
                     leader_id=person_ids[planned.leaders[name]],
                     location=planned.locations.get(name),
+                    area=planned.areas.get(name),
                     capacity=planned.capacities.get(name),
                 )
             )
@@ -497,7 +511,7 @@ def differences(db: Session, planned: Plan) -> list[str]:
 
 
 def fill_locations(db: Session, planned: Plan) -> int:
-    """Give each of the file's groups that has no location, or no capacity, the one in the file.
+    """Give each of the file's groups that has no location, area or capacity the one in the file.
     What was set in the app is kept: the file never overwrites it. Returns how many groups got
     something."""
     church = db.scalar(
@@ -521,6 +535,10 @@ def fill_locations(db: Session, planned: Plan) -> int:
         changed = False
         if group.location is None:
             group.location = location
+            changed = True
+        area = planned.areas.get(name)
+        if group.area is None and area is not None:
+            group.area = area
             changed = True
         capacity = planned.capacities.get(name)
         if group.capacity is None and capacity is not None:

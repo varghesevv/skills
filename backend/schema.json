@@ -47,6 +47,21 @@
     "HomeGroupEntry": {
       "additionalProperties": false,
       "properties": {
+        "area": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The area the group meets in, in a few words, such as \"Al Barsha, Thursday evenings\". Public: anyone choosing a group sees it, unlike the location. Optional. Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
+          "title": "Area"
+        },
         "capacity": {
           "description": "How many people the group holds (1 to 1000), its leader and applicants included (docs/verification.md, \"Home group leaders\", step 6). Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
           "maximum": 1000,

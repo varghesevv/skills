@@ -53,6 +53,7 @@ class GroupInvitationInfo(BaseModel):
     church_name: str
     home_group_name: str
     leader_name: str
+    area: str | None = None  # the public area it meets in; never the exact location
     places_left: int | None = None  # 0: the group is full, and nobody can join through the link
 
 

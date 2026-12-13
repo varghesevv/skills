@@ -242,5 +242,6 @@ def invitation_info(db: Session, token: str) -> GroupInvitationInfo | None:
         church_name=church.name,
         home_group_name=group.name,
         leader_name=(leader.full_name if leader else "") or "",
+        area=group.area,
         places_left=group_places_left(db, group),
     )

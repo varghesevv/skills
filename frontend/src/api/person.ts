@@ -452,6 +452,13 @@ export function saveGroupCapacity(groupId: string, capacity: number) {
   })
 }
 
+export function saveGroupArea(groupId: string, area: string | null) {
+  return request<GroupLocation>(`/home-groups/${groupId}/area`, {
+    method: 'PUT',
+    body: { area },
+  })
+}
+
 export function saveGroupLocation(groupId: string, location: string | null) {
   return request<GroupLocation>(`/home-groups/${groupId}/location`, {
     method: 'PUT',

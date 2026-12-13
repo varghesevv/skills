@@ -65,6 +65,9 @@ class HomeGroup(UUIDPrimaryKeyMixin, Base):
     # Where the group meets: an address, place name or Google Maps link. Only its members, its
     # leader, the church's ADMIN and the OWNER see it (docs/verification.md, "Home group leaders").
     location: Mapped[str | None] = mapped_column(String(500))
+    # The area it meets in, in a few words ("Al Barsha, Thursday evenings"). Public: anyone
+    # choosing a group sees it, unlike the location. Only its leader changes it.
+    area: Mapped[str | None] = mapped_column(String(120))
     # The most people it holds, its leader and applicants included; None: no limit. Only its
     # leader changes it (docs/verification.md, "Home group leaders", step 6).
     capacity: Mapped[int | None] = mapped_column(Integer)
