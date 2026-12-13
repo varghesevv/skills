@@ -364,10 +364,9 @@ describe('members', () => {
       [MEMBERS]: () => json(200, MEMBER_LIST),
     })
     renderApp('/member/members')
-    expect(
-      await screen.findByText('Search by name, or choose a status to list everyone with it.'),
-    ).toBeVisible()
+    expect(await screen.findByLabelText('Search by name')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Everyone' })).toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
     expect(api.count(MEMBERS)).toBe(0)
   })
 

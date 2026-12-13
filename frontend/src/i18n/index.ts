@@ -256,7 +256,6 @@ const en = {
   'leader.members.none': 'Nobody has been admitted yet.',
   'leader.members.filter': 'Show',
   'leader.members.search': 'Search by name',
-  'leader.members.ask': 'Search by name, or choose a status to list everyone with it.',
   'leader.members.noMatch': 'Nobody matches “{name}”.',
   'leader.members.flagged': 'To re-check',
   'leader.members.show.searcher': '{Workhosts}',

@@ -91,9 +91,7 @@ export default function Members() {
             </button>
           ))}
         </div>
-        {!asked ? (
-          <p className="muted">{t('leader.members.ask')}</p>
-        ) : (
+        {asked && (
           <QueryBoundary query={list}>
             {(data) =>
               data.items.length === 0 ? (
