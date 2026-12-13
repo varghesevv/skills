@@ -75,26 +75,28 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
         </div>
         <p className="lead">{t('trustModel.lead')}</p>
 
-        <h3>{t('trustModel.conditions.title')}</h3>
-        <p>{t('trustModel.conditions.lead')}</p>
-        <QueryBoundary query={conditions}>
-          {(data) =>
-            data.items.length === 0 ? (
-              <p className="muted">{t('trustModel.conditions.none')}</p>
-            ) : (
-              <ol className="trust-model-conditions">
-                {data.items.map((c) => (
-                  <li key={c.position}>{c.wording}</li>
-                ))}
-              </ol>
-            )
-          }
-        </QueryBoundary>
+        <section className="card trust-model-card" aria-labelledby="trust-model-conditions">
+          <h3 id="trust-model-conditions">{t('trustModel.conditions.title')}</h3>
+          <p>{t('trustModel.conditions.lead')}</p>
+          <QueryBoundary query={conditions}>
+            {(data) =>
+              data.items.length === 0 ? (
+                <p className="muted">{t('trustModel.conditions.none')}</p>
+              ) : (
+                <ol className="trust-model-conditions">
+                  {data.items.map((c) => (
+                    <li key={c.position}>{c.wording}</li>
+                  ))}
+                </ol>
+              )
+            }
+          </QueryBoundary>
+        </section>
 
         <h3>{t('trustModel.roles.title')}</h3>
         <div className="trust-model-roles">
           {ROLES.map((role) => (
-            <section key={role.title} aria-label={t(role.title)}>
+            <section key={role.title} className="card trust-model-card" aria-label={t(role.title)}>
               <h4>{t(role.title)}</h4>
               <ul>
                 {role.rules.map((rule) => (

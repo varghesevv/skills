@@ -1903,7 +1903,7 @@ a.toolbar-group {
 /* The Trust model panel: opened from the toolbar, under the bars and above the page. */
 .trust-model {
   border-block-end: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--bg);
 }
 .trust-model-inner {
   max-width: 75rem;
@@ -1920,7 +1920,13 @@ a.toolbar-group {
   margin: 0;
 }
 .trust-model h3 {
-  margin-block: 1.5rem 0.5rem;
+  margin-block: 1.5rem 0.75rem;
+}
+.trust-model-card h3 {
+  margin-block-start: 0;
+}
+.trust-model-card > :last-child {
+  margin-block-end: 0;
 }
 .trust-model-conditions li + li {
   margin-block-start: 0.25rem;
@@ -1928,10 +1934,10 @@ a.toolbar-group {
 .trust-model-roles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem 2rem;
+  gap: 1rem;
 }
 .trust-model-roles h4 {
-  margin-block: 0 0.25rem;
+  margin-block: 0 0.5rem;
 }
 .trust-model-roles ul {
   margin: 0;
