@@ -34,6 +34,60 @@ function ResultsSkeleton() {
   )
 }
 
+/** The skills to search for, in the main panel: each one ticked applies at once. */
+function SkillPicker({
+  skills,
+  values,
+  onApply,
+}: {
+  skills: string[]
+  values: FilterValues
+  onApply: (values: FilterValues) => void
+}) {
+  if (skills.length === 0) return null
+  return (
+    <fieldset className="plain-fieldset skill-picker">
+      <legend className="field-label">{t('labels.skill')}</legend>
+      <ul className="plain-list skill-picker-list">
+        {skills.map((name) => {
+          const id = `skill-${name}`
+          const checked = values.skills.includes(name)
+          return (
+            <li key={name} className="field field-check">
+              <input
+                id={id}
+                type="checkbox"
+                checked={checked}
+                onChange={(event) =>
+                  onApply({
+                    ...values,
+                    skills: event.target.checked
+                      ? [...values.skills, name]
+                      : values.skills.filter((item) => item !== name),
+                  })
+                }
+              />
+              <label htmlFor={id}>{name}</label>
+            </li>
+          )
+        })}
+      </ul>
+      {values.skills.length > 1 && (
+        <SelectField
+          label={t('search.skillMatch')}
+          name="skill_match"
+          value={values.skillMatch}
+          onChange={(value) => onApply({ ...values, skillMatch: value === 'all' ? 'all' : 'any' })}
+          options={[
+            { value: 'any', label: t('search.matchAny') },
+            { value: 'all', label: t('search.matchAll') },
+          ]}
+        />
+      )}
+    </fieldset>
+  )
+}
+
 /** The provider search: for a SEARCHER and everyone above, over every church. */
 export default function SearchPage() {
   const me = usePerson()
@@ -168,6 +222,15 @@ export default function SearchPage() {
               {t('search.nameGo')}
             </button>
           </form>
+          {labels.data && (
+            <SkillPicker
+              skills={labels.data
+                .filter((label) => label.label_type === 'skill')
+                .map((label) => label.label_name)}
+              values={applied}
+              onApply={apply}
+            />
+          )}
           <div className="toolbar">
             <button
               ref={filterButton}

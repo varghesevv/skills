@@ -58,17 +58,22 @@ describe('search', () => {
     const api = asMember({
       [DEFAULT_SEARCH]: () =>
         json(200, page([makeResult(), makeResult({ id: 'x', full_name: 'B' })])),
+      // A skill ticked in the main panel searches at once.
+      'GET /search/freelancers?skill=plumbing&page=1&page_size=12': () =>
+        json(200, page([makeResult(), makeResult({ id: 'x', full_name: 'B' })])),
       [filtered]: () => json(200, page([makeResult()])),
     })
     renderApp('/member/search')
     await user.click(await screen.findByLabelText('plumbing'))
+    await screen.findByRole('button', { name: 'Remove filter: plumbing' })
     await user.type(screen.getByLabelText('Highest rate per hour'), '60')
     await user.type(screen.getByLabelText('Currency'), 'aed')
     await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
 
     expect(await screen.findByText('1 freelancer(s) found')).toBeVisible()
     expect(api.count(filtered)).toBe(1)
-    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeVisible()
+    // The skills are not under Filters, so only the rate counts there.
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
   })
 
   it('searches by name and shows the name as a removable filter', async () => {
@@ -147,22 +152,25 @@ describe('search', () => {
     expect(api.calls.filter((call) => call.key.includes('max_rate'))).toHaveLength(0)
   })
 
-  it('starts from the filters in the address, and clears them', async () => {
+  it('starts from the filters in the address, and clears them but keeps the skills', async () => {
     const user = ui()
-    const key = 'GET /search/freelancers?skill=plumbing&sort=rate&page=1&page_size=12'
-    const cleared = 'GET /search/freelancers?sort=rate&page=1&page_size=12'
+    const key =
+      'GET /search/freelancers?skill=plumbing&language=English&sort=rate&page=1&page_size=12'
+    const cleared = 'GET /search/freelancers?skill=plumbing&sort=rate&page=1&page_size=12'
     const api = asMember({
       [key]: () => json(200, page([makeResult()])),
       [cleared]: () => json(200, page([makeResult()])),
     })
-    renderApp('/member/search?skill=plumbing&sort=rate')
+    renderApp('/member/search?skill=plumbing&language=English&sort=rate')
     expect(await screen.findByLabelText('plumbing')).toBeChecked()
+    expect(screen.getByLabelText('English')).toBeChecked()
     expect(screen.getByLabelText('Sort by')).toHaveValue('rate')
     expect(api.count(key)).toBe(1)
 
     await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
     await waitFor(() => expect(api.count(cleared)).toBe(1))
-    expect(screen.getByLabelText('plumbing')).not.toBeChecked()
+    expect(screen.getByLabelText('English')).not.toBeChecked()
+    expect(screen.getByLabelText('plumbing')).toBeChecked()
   })
 
   it('changes the sort order', async () => {

@@ -76,6 +76,6 @@ describe('search parameters', () => {
     expect(query.get('skill')).toBe('x')
     expect(pageFromParams(new URLSearchParams('page=0'))).toBe(1)
     expect(pageFromParams(new URLSearchParams('page=4'))).toBe(4)
-    expect(activeFilterCount({ ...EMPTY_FILTERS, skills: ['a', 'b'], negotiable: true })).toBe(3)
+    expect(activeFilterCount({ ...EMPTY_FILTERS, skills: ['a', 'b'], negotiable: true })).toBe(1)
   })
 })

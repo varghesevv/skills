@@ -135,5 +135,6 @@ export function activeFilterCount(values: FilterValues): number {
     values.name.trim(),
     values.maxRate ? '' : values.currency.trim(),
   ].filter(Boolean).length
-  return values.skills.length + values.languages.length + values.timings.length + singles
+  // The skills are chosen in the main panel, not under Filters, so they are not counted here.
+  return values.languages.length + values.timings.length + singles
 }

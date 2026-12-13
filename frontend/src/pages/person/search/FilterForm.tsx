@@ -170,7 +170,13 @@ export default function FilterForm({
         onClick={() => {
           clearTimeout(timer.current)
           setErrors({})
-          const cleared = { ...EMPTY_FILTERS, sort: values.sort }
+          // The skills are chosen in the main panel, so clearing the filters keeps them.
+          const cleared = {
+            ...EMPTY_FILTERS,
+            sort: values.sort,
+            skills: values.skills,
+            skillMatch: values.skillMatch,
+          }
           latest.current = cleared
           setValues(cleared)
           applied.current = paramsFromValues(cleared).toString()
@@ -185,25 +191,6 @@ export default function FilterForm({
   return (
     <form onSubmit={onSubmit} noValidate className="stack">
       <div className="filter-actions-top">{actions}</div>
-      <CheckGroup
-        legend={t('labels.skill')}
-        options={names('skill')}
-        selected={values.skills}
-        startOpen
-        onChange={(next) => set('skills', next)}
-      />
-      {values.skills.length > 1 && (
-        <SelectField
-          label={t('search.skillMatch')}
-          name="skill_match"
-          value={values.skillMatch}
-          onChange={(value) => set('skillMatch', value === 'all' ? 'all' : 'any')}
-          options={[
-            { value: 'any', label: t('search.matchAny') },
-            { value: 'all', label: t('search.matchAll') },
-          ]}
-        />
-      )}
       <SelectField
         label={t('search.skillLevel')}
         name="skill_level"
