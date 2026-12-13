@@ -48,12 +48,14 @@ class LabelSelection {
   };
 }
 
-/// Skill levels such as "basic", "50%", "80%": words first, then by number. Port of `sortLevels`
-/// in the web app, so both show the same order.
+const _levelOrder = ['standard', 'high', 'expert'];
+
+/// Standard, High, Expert first, in that order; any other level after them, by name. Port of
+/// `sortLevels` in the web app, so both show the same order.
 List<Label> sortLevels(List<Label> levels) {
   int rank(Label label) {
-    final match = RegExp(r'^\s*[-+]?\d+').firstMatch(label.name);
-    return match == null ? -1 : int.parse(match.group(0)!.trim());
+    final known = _levelOrder.indexOf(label.name.toLowerCase());
+    return known == -1 ? _levelOrder.length : known;
   }
 
   final sorted = [...levels];

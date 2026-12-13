@@ -19,11 +19,13 @@ const GROUPS: readonly { type: GroupType; title: StringKey }[] = [
   { type: 'timing', title: 'labels.timing' },
 ]
 
-/** Levels such as "basic", "50%", "80%": words first, then by number. */
+/** Standard, High, Expert first, in that order; any other level after them, by name. */
+const LEVEL_ORDER = ['standard', 'high', 'expert']
+
 export function sortLevels(levels: LabelOut[]): LabelOut[] {
   const rank = (label: LabelOut) => {
-    const number = Number.parseInt(label.label_name, 10)
-    return Number.isNaN(number) ? -1 : number
+    const known = LEVEL_ORDER.indexOf(label.label_name.toLowerCase())
+    return known === -1 ? LEVEL_ORDER.length : known
   }
   return [...levels].sort((a, b) => rank(a) - rank(b) || a.label_name.localeCompare(b.label_name))
 }

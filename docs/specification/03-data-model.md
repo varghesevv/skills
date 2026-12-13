@@ -225,6 +225,6 @@ The service layer decides who may do what (the permission module of S2.2); the c
 | skill | plumbing, electrical, networking, patientcare, assistance |
 | timing | Mornings, Office hours, Evenings, Weekends, Any time (migration 0028; first seeded as 06-12, 08-06, 20-24, 24h) |
 | language | English, Hindi, Tamil |
-| skill_level | basic, 50%, 80% |
+| skill_level | Standard, High, Expert (basic, 50% and 80% until migration 0030) |
 
 Seeding is done by a migration so every environment has the same base labels. The report schedules are seeded in the same way (timezone Asia/Dubai); the set follows the redefined reports of S5.3. The first church, home group and OWNER are not seeded: the operator command `create-owner` (S2.4) creates them.

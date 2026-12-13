@@ -203,7 +203,7 @@ def generate(
     password_hash = hash_password(password)  # hashed once; every demo account shares it
     labels = _labels(db)
     skills = sorted(name for kind, name in labels if kind == "skill")
-    levels = [labels[("skill_level", name)] for name in ("basic", "50%", "80%")]
+    levels = [labels[("skill_level", name)] for name in ("Standard", "High", "Expert")]
     timings = sorted(name for kind, name in labels if kind == "timing")
     taken_emails: set[str] = set()
     counter = itertools.count(1)
