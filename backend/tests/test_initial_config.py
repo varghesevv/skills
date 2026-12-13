@@ -63,6 +63,7 @@ def config_data() -> dict[str, Any]:
                 {
                     "name": "Riverside",
                     "location": "https://www.google.com/maps/@25.27,55.31,15z",
+                    "capacity": 12,
                     "verifier": {
                         "name": "Olive Owner",
                         "email": "owner@example.com",
@@ -72,6 +73,7 @@ def config_data() -> dict[str, Any]:
                 {
                     "name": "Harbour",
                     "location": "Port Rashid, Dubai",
+                    "capacity": 20,
                     "verifier": {
                         "name": "Hal Leader",
                         "email": "hal@example.com",
@@ -611,3 +613,43 @@ def test_a_later_start_fills_a_missing_location_but_keeps_one_set_in_the_app(
     empty.refresh(harbour)
     assert riverside.location == "https://www.google.com/maps/@25.27,55.31,15z"
     assert harbour.location == "Changed in the app"
+
+
+def test_a_home_group_needs_a_capacity_of_1_to_1000() -> None:
+    data = config_data()
+    del data["organisation"]["homegroups"][0]["capacity"]
+    with pytest.raises(InitialConfigError):
+        parse(json.dumps(data))
+    for wrong in (0, 1001, "a dozen"):
+        data["organisation"]["homegroups"][0]["capacity"] = wrong
+        with pytest.raises(InitialConfigError):
+            parse(json.dumps(data))
+
+
+@pytest.mark.db
+def test_the_groups_get_their_capacity(empty: Session) -> None:
+    _, people = applied(empty)
+    riverside = empty.get(HomeGroup, people["owner@example.com"].home_group_id)
+    harbour = empty.get(HomeGroup, people["hal@example.com"].home_group_id)
+    assert riverside is not None and harbour is not None
+    assert (riverside.capacity, harbour.capacity) == (12, 20)
+
+
+@pytest.mark.db
+def test_a_later_start_fills_a_missing_capacity_but_keeps_one_set_in_the_app(
+    empty: Session,
+) -> None:
+    _, people = applied(empty)
+    setup = empty.get(InitialSetup, 1)
+    assert setup is not None
+    setup.code_hash, setup.completed_at = None, setup.created_at
+    riverside = empty.get(HomeGroup, people["owner@example.com"].home_group_id)
+    harbour = empty.get(HomeGroup, people["hal@example.com"].home_group_id)
+    assert riverside is not None and harbour is not None
+    riverside.capacity = None
+    harbour.capacity = 8
+    empty.commit()
+    assert apply_or_check(empty, parse(json.dumps(config_data()))).outcome == "matches"
+    empty.refresh(riverside)
+    empty.refresh(harbour)
+    assert (riverside.capacity, harbour.capacity) == (12, 8)

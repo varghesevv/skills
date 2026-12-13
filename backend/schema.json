@@ -47,6 +47,13 @@
     "HomeGroupEntry": {
       "additionalProperties": false,
       "properties": {
+        "capacity": {
+          "description": "How many people the group holds, its leader and applicants included (docs/verification.md, \"Home group leaders\", step 6). Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Capacity",
+          "type": "integer"
+        },
         "location": {
           "description": "Where the group meets: a Google Maps link (or an address). Only its members, its leader, the ADMIN and the OWNER see it. Set when the group is created; a group already in the database gets it if it has none.",
           "maxLength": 500,
@@ -68,6 +75,7 @@
       "required": [
         "name",
         "location",
+        "capacity",
         "verifier"
       ],
       "title": "HomeGroupEntry",

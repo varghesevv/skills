@@ -123,6 +123,17 @@ class HomeGroupEntry(_Entry):
             "a group already in the database gets it if it has none."
         ),
     ]
+    capacity: Annotated[
+        int,
+        Field(
+            ge=1,
+            le=1000,
+            description="How many people the group holds, its leader and applicants included "
+            '(docs/verification.md, "Home group leaders", step 6). Set when the group is '
+            "created; a group already in the database gets it if it has none. After that only "
+            "its leader changes it, in the app.",
+        ),
+    ]
     verifier: Annotated[
         PersonEntry,
         Field(description="The group's leader. May be the organisation's ADMIN (same email)."),
@@ -259,6 +270,7 @@ class Plan:
     groups: dict[str, bool] = field(default_factory=dict)  # group name -> led by the OWNER
     leaders: dict[str, str] = field(default_factory=dict)  # group name -> leader email
     locations: dict[str, str] = field(default_factory=dict)  # group name -> where it meets
+    capacities: dict[str, int] = field(default_factory=dict)  # group name -> how many it holds
     people: list[PlannedPerson] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
 
@@ -300,6 +312,7 @@ def plan(config: InitialConfig) -> Plan:
         planned.groups[group.name.strip()] = group.verifier.email == admin.email
         planned.leaders[group.name.strip()] = group.verifier.email
         planned.locations[group.name.strip()] = group.location
+        planned.capacities[group.name.strip()] = group.capacity
         where = f"organisation.homegroups[{j}].verifier"
         mentions.setdefault(group.verifier.email, []).append((where, group.verifier))
 
@@ -401,6 +414,7 @@ def apply(db: Session, planned: Plan) -> str:
                     name=name,
                     leader_id=person_ids[planned.leaders[name]],
                     location=planned.locations.get(name),
+                    capacity=planned.capacities.get(name),
                 )
             )
         db.flush()
@@ -475,8 +489,9 @@ def differences(db: Session, planned: Plan) -> list[str]:
 
 
 def fill_locations(db: Session, planned: Plan) -> int:
-    """Give each of the file's groups that has no location the one in the file. A location set
-    in the app is kept: the file never overwrites it. Returns how many groups got one."""
+    """Give each of the file's groups that has no location, or no capacity, the one in the file.
+    What was set in the app is kept: the file never overwrites it. Returns how many groups got
+    something."""
     church = db.scalar(
         select(Church).where(
             func.lower(Church.name) == _key(planned.church), Church.closed_at.is_(None)
@@ -493,9 +508,17 @@ def fill_locations(db: Session, planned: Plan) -> int:
                 HomeGroup.closed_at.is_(None),
             )
         )
-        if group is not None and group.location is None:
+        if group is None:
+            continue
+        changed = False
+        if group.location is None:
             group.location = location
-            filled += 1
+            changed = True
+        capacity = planned.capacities.get(name)
+        if group.capacity is None and capacity is not None:
+            group.capacity = capacity
+            changed = True
+        filled += changed
     return filled
 
 
