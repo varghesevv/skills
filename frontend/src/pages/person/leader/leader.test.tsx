@@ -381,6 +381,7 @@ describe('members', () => {
     renderApp('/member/members')
     await user.type(await screen.findByLabelText('Search by name'), ' pi ')
     const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('tr')!
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toBeInTheDocument()
     expect(pia).toHaveTextContent('Freelancer')
     expect(pia).toHaveTextContent('Lena Leader')
     expect(within(pia).getByText('To re-check')).toBeVisible()
@@ -419,6 +420,8 @@ describe('members', () => {
     const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('tr')!
     expect(screen.getByRole('columnheader', { name: 'Home group' })).toBeInTheDocument()
     expect(pia).toHaveTextContent('Riverside')
+    // Everyone listed is a provider, so there is no status column.
+    expect(screen.queryByRole('columnheader', { name: 'Status' })).toBeNull()
   })
 
   it('lists one status, and pressing it again lets it go', async () => {

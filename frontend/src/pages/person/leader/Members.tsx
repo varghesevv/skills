@@ -87,7 +87,7 @@ export default function Members() {
                     <thead>
                       <tr>
                         <th scope="col">{t('leader.members.col.name')}</th>
-                        <th scope="col">{t('leader.members.col.status')}</th>
+                        {!status && <th scope="col">{t('leader.members.col.status')}</th>}
                         {showGroup && <th scope="col">{t('leader.members.col.group')}</th>}
                         <th scope="col">{t('leader.members.col.admittedBy')}</th>
                       </tr>
@@ -106,11 +106,14 @@ export default function Members() {
                               </>
                             )}
                           </td>
-                          <td>
-                            <span className={`status-tag status-tag--${row.status}`}>
-                              {t(`status.${row.status}`)}
-                            </span>
-                          </td>
+                          {/* With one status chosen, every row has it: the column says nothing. */}
+                          {!status && (
+                            <td>
+                              <span className={`status-tag status-tag--${row.status}`}>
+                                {t(`status.${row.status}`)}
+                              </span>
+                            </td>
+                          )}
                           {showGroup && <td>{row.home_group?.name ?? '—'}</td>}
                           <td className="muted">{row.status_set_by?.name ?? '—'}</td>
                         </tr>
