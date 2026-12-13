@@ -615,10 +615,11 @@ def test_a_later_start_fills_a_missing_location_but_keeps_one_set_in_the_app(
     assert harbour.location == "Changed in the app"
 
 
-def test_a_home_group_capacity_is_1_to_1000_and_10_when_left_out() -> None:
+def test_a_home_group_needs_a_capacity_of_1_to_1000() -> None:
     data = config_data()
     del data["organisation"]["homegroups"][0]["capacity"]
-    assert parse(json.dumps(data)).organisation.homegroups[0].capacity == 10
+    with pytest.raises(InitialConfigError):
+        parse(json.dumps(data))
     for wrong in (0, 1001, "a dozen"):
         data["organisation"]["homegroups"][0]["capacity"] = wrong
         with pytest.raises(InitialConfigError):
