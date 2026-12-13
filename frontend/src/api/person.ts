@@ -41,9 +41,8 @@ import type {
   StatusResult,
   TokenResponse,
   VouchCreated,
-  VouchLinkCreated,
+  VouchLinkCurrent,
   VouchLinkInfo,
-  VouchLinkState,
 } from './types'
 
 /** One login for every person: no account type is sent (the server's default is the person). */
@@ -108,13 +107,9 @@ export function closeAccount(password: string) {
   return request<void>('/me', { method: 'DELETE', body: { password } })
 }
 
-export function fetchVouchLinkState() {
-  return request<VouchLinkState>('/me/vouch-link')
-}
-
-/** The link is shown once: only a hash is kept, and a new link ends the one before it. */
-export function makeVouchLink() {
-  return request<VouchLinkCreated>('/me/vouch-link', { method: 'POST' })
+/** The applicant's one vouch link, made the first time it is asked for; it does not expire. */
+export function fetchVouchLink() {
+  return request<VouchLinkCurrent>('/me/vouch-link')
 }
 
 export function fetchVouchesReceived() {

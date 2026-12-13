@@ -1,15 +1,17 @@
 """Vouch links and vouches (docs/verification.md, "Vouching").
 
 An applicant (PENDING, or a SEARCHER who applies to provide) shares a link with people who know
-them. An admitted person who opens it can vouch. Link tokens are long, random and stored hashed,
-so a link is shown once when it is made. Every failure to resolve a link is the same `404`.
+them. An admitted person who opens it can vouch. Each application has one link, made for the
+applicant the first time it is asked for and shown on their home from then on; it does not expire
+and cannot be replaced. It ends when they are admitted, declined or leave. Tokens are long and
+random. Every failure to resolve a link is the same `404`.
 """
 
 import math
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import ColumnElement, and_, select, update
+from sqlalchemy import ColumnElement, and_, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -53,26 +55,26 @@ def _active(person_id: uuid.UUID, now: datetime) -> ColumnElement[bool]:
     return and_(
         VouchLink.person_id == person_id,
         VouchLink.revoked_at.is_(None),
-        VouchLink.expires_at > now,
+        or_(VouchLink.expires_at.is_(None), VouchLink.expires_at > now),
     )
 
 
-def active_link(db: Session, person: Person) -> VouchLink | None:
-    _require_applicant(person)
-    return db.scalar(
-        select(VouchLink)
-        .where(_active(person.id, datetime.now(UTC)))
-        .order_by(VouchLink.created_at.desc())
-        .limit(1)
-    )
-
-
-def create_link(db: Session, settings: Settings, person: Person) -> tuple[VouchLink, str]:
-    """A new link; the one before it stops working. The token is returned once."""
+def current_link(db: Session, person: Person) -> str:
+    """The applicant's one vouch link, made the first time it is asked for. A link from before
+    links were kept readable is ended and replaced, once."""
     # Lock the row so a leader admitting the person at the same moment is seen here.
     db.refresh(person, with_for_update=True)
     _require_applicant(person)
     now = datetime.now(UTC)
+    link = db.scalar(
+        select(VouchLink)
+        .where(_active(person.id, now), VouchLink.token.is_not(None))
+        .order_by(VouchLink.created_at.desc())
+        .limit(1)
+    )
+    if link is not None and link.token is not None:
+        db.commit()
+        return link.token
     db.execute(
         update(VouchLink)
         .where(_active(person.id, now))
@@ -80,21 +82,19 @@ def create_link(db: Session, settings: Settings, person: Person) -> tuple[VouchL
         .execution_options(synchronize_session=False)
     )
     token = new_opaque_token()
-    link = VouchLink(
-        person_id=person.id,
-        token_hash=hash_token(token),
-        expires_at=now + timedelta(days=settings.vouch_link_days),
-    )
-    db.add(link)
+    db.add(VouchLink(person_id=person.id, token_hash=hash_token(token), token=token))
     db.commit()
-    return link, token
+    return token
 
 
 def _resolve(db: Session, token: str) -> Person | None:
     """The applicant a link leads to, or None for every kind of failure alike: no such link,
     expired, revoked, or the person no longer asks for vouches."""
     link = db.scalar(select(VouchLink).where(VouchLink.token_hash == hash_token(token)))
-    if link is None or link.revoked_at is not None or link.expires_at <= datetime.now(UTC):
+    expired = (
+        link is not None and link.expires_at is not None and link.expires_at <= datetime.now(UTC)
+    )
+    if link is None or link.revoked_at is not None or expired:
         return None
     applicant = db.get(Person, link.person_id)
     if applicant is None or not seeks_vouches(applicant):

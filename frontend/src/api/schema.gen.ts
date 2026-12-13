@@ -1128,18 +1128,14 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Vouch Link State
-     * @description Whether you have a vouch link that still works. The link itself is shown only when it is
-     *     made, because only a hash is kept; make a new one to share it again.
+     * Vouch Link
+     * @description Your one vouch link, made the first time you ask; it does not expire and is not replaced.
+     *     For a PENDING applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).
+     *     It ends when you are admitted, declined or leave.
      */
-    get: operations['vouch_link_state_api_v1_me_vouch_link_get']
+    get: operations['vouch_link_api_v1_me_vouch_link_get']
     put?: never
-    /**
-     * Make Vouch Link
-     * @description A new vouch link; the one before it stops working. The token is shown once. For a PENDING
-     *     applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).
-     */
-    post: operations['make_vouch_link_api_v1_me_vouch_link_post']
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -4383,13 +4379,11 @@ export interface components {
       /** Items */
       items: components['schemas']['VouchGiven'][]
     }
-    /** VouchLinkCreated */
-    VouchLinkCreated: {
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      expires_at: string
+    /**
+     * VouchLinkCurrent
+     * @description The applicant's one vouch link; they share `FRONTEND_BASE_URL/vouch/<token>`.
+     */
+    VouchLinkCurrent: {
       /** Token */
       token: string
     }
@@ -4411,16 +4405,6 @@ export interface components {
        * @enum {string}
        */
       requested_status: 'searcher' | 'provider'
-    }
-    /**
-     * VouchLinkState
-     * @description Whether the caller has a vouch link that still works. The token is never shown again.
-     */
-    VouchLinkState: {
-      /** Active */
-      active: boolean
-      /** Expires At */
-      expires_at: string | null
     }
     /** VouchLinkToken */
     VouchLinkToken: {
@@ -6471,7 +6455,7 @@ export interface operations {
       }
     }
   }
-  vouch_link_state_api_v1_me_vouch_link_get: {
+  vouch_link_api_v1_me_vouch_link_get: {
     parameters: {
       query?: never
       header?: never
@@ -6486,27 +6470,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['VouchLinkState']
-        }
-      }
-    }
-  }
-  make_vouch_link_api_v1_me_vouch_link_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['VouchLinkCreated']
+          'application/json': components['schemas']['VouchLinkCurrent']
         }
       }
     }

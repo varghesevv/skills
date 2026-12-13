@@ -120,7 +120,7 @@ Status column: "at least X" means that status or higher.
 | GET, PUT `/me`; PUT `/me/application` | any, PENDING | Session, applicant home | S2.8 | GET `/me` (both shapes) and `PUT /me/application` done; `PUT /me` (name, mobile) done with the account page (S5.10) |
 | DELETE `/me` | any | Close account | S2.8 (applicant), S4.10 (others) | done: the applicant and every admitted member close the account from the home screen (password asked again; a leader or ADMIN is told to hand the role on first) |
 | POST `/me/apply-provider` | SEARCHER | Apply to provide | S3.9 | done (not yet run on a phone, S6.1); a notice for the leader (`provider_application`) and for the person when the leader declines (`provider_declined`) are in the notification list |
-| GET `/me/vouch-link`, POST `/me/vouch-link` (makes a new link and ends the one before; there is no `rotate` any more, decision D-25); GET `/me/vouches`, `/me/vouches-given` | PENDING, SEARCHER, any admitted | Share link (shown once), who vouched | S3.6 | done |
+| GET `/me/vouch-link` (the one link of the application, always shown; decision D-54); GET `/me/vouches`, `/me/vouches-given` | PENDING, SEARCHER, any admitted | Share link (shown once), who vouched | S3.6 | done |
 | GET `/me/notifications`; POST `.../{id}/read`, `/read-all` | any except REVOKED | Notifications | S3.6 | done |
 | POST `/vouch-links/lookup`, `/vouch-links/vouch` (token in the body); DELETE `/vouches/{id}` | at least SEARCHER | Vouch from a link, withdraw | S3.6 | done |
 | GET `/verifier/applicants`, `/members`, `/people/{id}`; `/revoked`, `/flagged` | at least VERIFIER | Verifier screens | S3.7 (applicants, members, one person), S4.10a (revoked, flagged) | done |

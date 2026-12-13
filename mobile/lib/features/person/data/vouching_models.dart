@@ -1,28 +1,12 @@
 /// Whether the person has a vouch link that still works. The token is never returned again.
-class VouchLinkState {
-  const VouchLinkState({required this.active, required this.expiresAt});
+/// The applicant's one vouch link: made for them, always shown, never expires (decision D-54).
+class VouchLink {
+  const VouchLink({required this.token});
 
-  factory VouchLinkState.fromJson(Map<String, Object?> json) => VouchLinkState(
-    active: json['active'] as bool,
-    expiresAt: _date(json['expires_at']),
-  );
-
-  final bool active;
-  final DateTime? expiresAt;
-}
-
-/// A new link. The token is shown once; only a hash is kept on the server.
-class VouchLinkCreated {
-  const VouchLinkCreated({required this.token, required this.expiresAt});
-
-  factory VouchLinkCreated.fromJson(Map<String, Object?> json) =>
-      VouchLinkCreated(
-        token: json['token'] as String,
-        expiresAt: DateTime.parse(json['expires_at'] as String),
-      );
+  factory VouchLink.fromJson(Map<String, Object?> json) =>
+      VouchLink(token: json['token'] as String);
 
   final String token;
-  final DateTime expiresAt;
 }
 
 /// Who a vouch link is for: a name and where they belong, never a number.
@@ -144,9 +128,6 @@ class NotificationList {
   final List<NotificationItem> items;
   final int unreadCount;
 }
-
-DateTime? _date(Object? value) =>
-    value == null ? null : DateTime.parse(value as String);
 
 /// The address a person sends to people who know them. The web page lives on the same host as
 /// the API, so the address is the API address without its `/api/v1` path.

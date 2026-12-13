@@ -78,7 +78,6 @@ class Settings(BaseSettings):
     signup_max_per_hour: int = Field(default=10, ge=1)  # sign-ups per IP per hour
     link_lookup_max_per_hour: int = Field(default=30, ge=1)  # link lookups per IP per hour
     invitation_link_days: int = Field(default=30, ge=1)  # life of a home group invitation link
-    vouch_link_days: int = Field(default=30, ge=1)  # life of a vouch link
     admin_invitation_days: int = Field(default=14, ge=1)  # life of an invitation to be an ADMIN
     vouch_max_per_day: int = Field(default=20, ge=1)  # vouches per person per day
     # Chat limits (ADR-0014): safety nets like the reveal limits, so they have defaults.

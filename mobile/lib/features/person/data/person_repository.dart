@@ -184,14 +184,9 @@ class PersonRepository {
   Future<PersonMe> applyProvider() async =>
       parseResponse(await _api.post('/me/apply-provider'), PersonMe.fromJson);
 
-  Future<VouchLinkState> vouchLinkState() async =>
-      parseResponse(await _api.get('/me/vouch-link'), VouchLinkState.fromJson);
-
-  /// Makes a new link and ends the one before it. The token is shown once.
-  Future<VouchLinkCreated> makeVouchLink() async => parseResponse(
-    await _api.post('/me/vouch-link'),
-    VouchLinkCreated.fromJson,
-  );
+  /// The applicant's one vouch link, made the first time it is asked for.
+  Future<VouchLink> vouchLink() async =>
+      parseResponse(await _api.get('/me/vouch-link'), VouchLink.fromJson);
 
   Future<List<VouchReceived>> vouchesReceived() async => parseResponse(
     await _api.get('/me/vouches'),

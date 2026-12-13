@@ -76,13 +76,17 @@ class Vouch(UUIDPrimaryKeyMixin, Base):
 
 
 class VouchLink(UUIDPrimaryKeyMixin, Base):
-    """The link an applicant shares with people who know them. Only a hash is stored."""
+    """The link an applicant shares with people who know them. One per application: made for
+    them, always shown on their home, never expires; it ends when they are admitted, declined or
+    leave. The token is kept readable so it can be shown again (links from before 0041 kept
+    only a hash, and have no token)."""
 
     __tablename__ = "vouch_links"
 
     person_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
     token_hash: Mapped[str] = mapped_column(String(128), unique=True)
-    expires_at: Mapped[datetime]
+    token: Mapped[str | None] = mapped_column(String(128), unique=True)
+    expires_at: Mapped[datetime | None] = mapped_column()
     revoked_at: Mapped[datetime | None] = mapped_column()
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

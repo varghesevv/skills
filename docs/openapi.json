@@ -5314,23 +5314,18 @@
         "title": "VouchGivenList",
         "type": "object"
       },
-      "VouchLinkCreated": {
+      "VouchLinkCurrent": {
+        "description": "The applicant's one vouch link; they share `FRONTEND_BASE_URL/vouch/<token>`.",
         "properties": {
-          "expires_at": {
-            "format": "date-time",
-            "title": "Expires At",
-            "type": "string"
-          },
           "token": {
             "title": "Token",
             "type": "string"
           }
         },
         "required": [
-          "token",
-          "expires_at"
+          "token"
         ],
-        "title": "VouchLinkCreated",
+        "title": "VouchLinkCurrent",
         "type": "object"
       },
       "VouchLinkInfo": {
@@ -5376,33 +5371,6 @@
           "already_vouched"
         ],
         "title": "VouchLinkInfo",
-        "type": "object"
-      },
-      "VouchLinkState": {
-        "description": "Whether the caller has a vouch link that still works. The token is never shown again.",
-        "properties": {
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expires At"
-          }
-        },
-        "required": [
-          "active",
-          "expires_at"
-        ],
-        "title": "VouchLinkState",
         "type": "object"
       },
       "VouchLinkToken": {
@@ -8520,14 +8488,14 @@
     },
     "/api/v1/me/vouch-link": {
       "get": {
-        "description": "Whether you have a vouch link that still works. The link itself is shown only when it is\nmade, because only a hash is kept; make a new one to share it again.",
-        "operationId": "vouch_link_state_api_v1_me_vouch_link_get",
+        "description": "Your one vouch link, made the first time you ask; it does not expire and is not replaced.\nFor a PENDING applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).\nIt ends when you are admitted, declined or leave.",
+        "operationId": "vouch_link_api_v1_me_vouch_link_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VouchLinkState"
+                  "$ref": "#/components/schemas/VouchLinkCurrent"
                 }
               }
             },
@@ -8539,32 +8507,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Vouch Link State",
-        "tags": [
-          "me"
-        ]
-      },
-      "post": {
-        "description": "A new vouch link; the one before it stops working. The token is shown once. For a PENDING\napplicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).",
-        "operationId": "make_vouch_link_api_v1_me_vouch_link_post",
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VouchLinkCreated"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Make Vouch Link",
+        "summary": "Vouch Link",
         "tags": [
           "me"
         ]

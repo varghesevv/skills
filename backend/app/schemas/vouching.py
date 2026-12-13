@@ -12,16 +12,10 @@ class VouchLinkToken(BaseModel):
     token: Annotated[str, Field(min_length=10, max_length=500)]
 
 
-class VouchLinkState(BaseModel):
-    """Whether the caller has a vouch link that still works. The token is never shown again."""
+class VouchLinkCurrent(BaseModel):
+    """The applicant's one vouch link; they share `FRONTEND_BASE_URL/vouch/<token>`."""
 
-    active: bool
-    expires_at: datetime | None
-
-
-class VouchLinkCreated(BaseModel):
-    token: str  # shown once: only a hash is stored
-    expires_at: datetime
+    token: str
 
 
 class VouchLinkInfo(BaseModel):

@@ -38,8 +38,7 @@ export type PersonMe = Narrow<
 
 // ---- vouching and notifications (docs/specification/04-api.md) ----
 
-export type VouchLinkState = Schemas['VouchLinkState']
-export type VouchLinkCreated = Schemas['VouchLinkCreated']
+export type VouchLinkCurrent = Schemas['VouchLinkCurrent']
 export type VouchLinkInfo = Schemas['VouchLinkInfo']
 export type VouchReceived = Schemas['VouchReceived']
 export type VouchGiven = Schemas['VouchGiven']

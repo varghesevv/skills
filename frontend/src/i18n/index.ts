@@ -84,7 +84,7 @@ const en = {
   'applicant.vouchCount': '{count} vouches',
   'applicant.vouchCount.one': '1 vouch',
   'applicant.vouchesHelp':
-    'People who know you can vouch for you. Your own vouch link will appear here once vouching is available.',
+    'People who know you can vouch for you. Send them your vouch link below.',
   'applicant.change.title': 'Change your choice',
   'applicant.change.where':
     'See where you applied and your vouches, or change your choice, under My account',
@@ -160,13 +160,6 @@ const en = {
   'vouch.share.title': 'Ask people who know you to vouch',
   'vouch.share.text':
     'Send this link to {freelancers} and others you know who already belong. Each of them can vouch for you once.',
-  'vouch.share.make': 'Make a link to share',
-  'vouch.share.again': 'Make a new link',
-  'vouch.share.working': 'Making…',
-  'vouch.share.active':
-    'You have a link that works until {date}. For safety it is shown only when made; make a new one to see it again (the old one then stops working).',
-  'vouch.share.none': 'You have no link that works yet.',
-  'vouch.share.once': 'Copy this link now. It is not shown again.',
   'vouch.share.copy': 'Copy the link',
   'vouch.share.copied': 'Copied',
   'vouch.share.send': 'Share',
