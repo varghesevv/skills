@@ -974,6 +974,8 @@ const en = {
   'search.sort.rating': 'Best rated first',
   'search.sort.rate': 'Lowest rate first',
   'search.skillMatch': 'Match skills',
+  'search.findSkill': 'Search for a skill',
+  'search.noSkillMatch': 'No skill matches that.',
   'search.matchAny': 'Any of the skills',
   'search.matchAll': 'All of the skills',
   'search.skillLevel': 'Skill level',

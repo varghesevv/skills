@@ -909,6 +909,7 @@ input[type='email'],
 input[type='tel'],
 input[type='password'],
 input[type='number'],
+input[type='search'],
 select,
 textarea {
   width: 100%;
@@ -1989,4 +1990,23 @@ a.toolbar-group {
 .skill-icon {
   flex: none;
   color: var(--muted);
+}
+
+/* A box to find a skill by name, with a magnifier inside it. */
+.skill-search {
+  position: relative;
+  max-width: 22rem;
+  margin-block: 0.25rem 0.5rem;
+}
+.skill-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.skill-search input {
+  width: 100%;
+  padding-left: 2.4rem;
 }

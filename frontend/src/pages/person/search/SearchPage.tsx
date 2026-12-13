@@ -45,12 +45,43 @@ function SkillPicker({
   values: FilterValues
   onApply: (values: FilterValues) => void
 }) {
+  const [query, setQuery] = useState('')
   if (skills.length === 0) return null
+  // Typing narrows the list to the skills whose name holds the text; ticked ones stay in view.
+  const typed = query.trim().toLowerCase()
+  const shown = typed
+    ? skills.filter((name) => name.toLowerCase().includes(typed) || values.skills.includes(name))
+    : skills
   return (
     <fieldset className="plain-fieldset skill-picker">
       <legend className="field-label">{t('labels.skill')}</legend>
+      <div className="skill-search">
+        <svg
+          className="skill-search-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+        <input
+          type="search"
+          aria-label={t('search.findSkill')}
+          placeholder={t('search.findSkill')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+      {shown.length === 0 && <p className="muted">{t('search.noSkillMatch')}</p>}
       <ul className="plain-list skill-picker-list">
-        {skills.map((name) => {
+        {shown.map((name) => {
           const id = `skill-${name}`
           const checked = values.skills.includes(name)
           return (
