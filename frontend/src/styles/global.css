@@ -293,6 +293,12 @@ main:focus {
   border-color: transparent; /* the bell alone; a background shows on hover */
   border-radius: 999px;
 }
+/* An applicant's vouch link, as the last lines of their application card. */
+.vouch-inline {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
 /* The Vouches icon, with the number of vouches that count beside it. */
 .icon-btn.topbar-vouches {
   display: inline-flex;

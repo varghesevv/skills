@@ -13,7 +13,7 @@ export function vouchLinkUrl(token: string): string {
 
 /** The applicant's one vouch link, always shown, to copy or share. The vouches received are on
  * their own page, behind the Vouches icon in the top bar. */
-export default function VouchShare() {
+export default function VouchShare({ inline = false }: { inline?: boolean }) {
   const link = useQuery({ queryKey: ['vouch-link'], queryFn: fetchVouchLink })
   const [copied, setCopied] = useState(false)
   const field = useRef<HTMLInputElement>(null)
@@ -36,33 +36,38 @@ export default function VouchShare() {
     }
   }
 
+  const body = (
+    <QueryBoundary query={link}>
+      {(data) => {
+        const url = vouchLinkUrl(data.token)
+        return (
+          <div className="form-grid">
+            <label className="field span-2">
+              <span className="field-label">{t('vouch.share.label')}</span>
+              <input ref={field} readOnly value={url} onFocus={(e) => e.target.select()} />
+            </label>
+            <p className="span-2">{t('vouch.share.text')}</p>
+            <div className="form-actions span-2">
+              <button type="button" className="btn btn-primary" onClick={() => void copy(url)}>
+                {copied ? t('vouch.share.copied') : t('vouch.share.copy')}
+              </button>
+              {typeof navigator.share === 'function' && (
+                <button type="button" className="btn btn-quiet" onClick={() => void share(url)}>
+                  {t('vouch.share.send')}
+                </button>
+              )}
+            </div>
+          </div>
+        )
+      }}
+    </QueryBoundary>
+  )
+  // On an applicant's home the link is the last line of the card above; elsewhere a card of its own.
+  if (inline) return <div className="vouch-inline">{body}</div>
   return (
     <section className="card" aria-labelledby="vouch-share-title">
       <h2 id="vouch-share-title">{t('vouch.share.title')}</h2>
-      <QueryBoundary query={link}>
-        {(data) => {
-          const url = vouchLinkUrl(data.token)
-          return (
-            <div className="form-grid">
-              <label className="field span-2">
-                <span className="field-label">{t('vouch.share.label')}</span>
-                <input ref={field} readOnly value={url} onFocus={(e) => e.target.select()} />
-              </label>
-              <p className="span-2">{t('vouch.share.text')}</p>
-              <div className="form-actions span-2">
-                <button type="button" className="btn btn-primary" onClick={() => void copy(url)}>
-                  {copied ? t('vouch.share.copied') : t('vouch.share.copy')}
-                </button>
-                {typeof navigator.share === 'function' && (
-                  <button type="button" className="btn btn-quiet" onClick={() => void share(url)}>
-                    {t('vouch.share.send')}
-                  </button>
-                )}
-              </div>
-            </div>
-          )
-        }}
-      </QueryBoundary>
+      {body}
     </section>
   )
 }

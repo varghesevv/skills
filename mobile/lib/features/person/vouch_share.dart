@@ -11,17 +11,24 @@ import 'person_providers.dart';
 
 /// For an applicant: their one vouch link to copy, and the vouches received so far.
 class VouchShare extends ConsumerWidget {
-  const VouchShare({super.key});
+  const VouchShare({super.key, this.inline = false});
+
+  /// On an applicant's home: just the link, as the last lines of the page.
+  final bool inline;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => const Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [_ShareLink(), Divider(height: 32), _Received()],
-  );
+  Widget build(BuildContext context, WidgetRef ref) => inline
+      ? const _ShareLink(showTitle: false)
+      : const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [_ShareLink(), Divider(height: 32), _Received()],
+        );
 }
 
 class _ShareLink extends ConsumerStatefulWidget {
-  const _ShareLink();
+  const _ShareLink({this.showTitle = true});
+
+  final bool showTitle;
 
   @override
   ConsumerState<_ShareLink> createState() => _ShareLinkState();
@@ -41,14 +48,16 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            text('vouch.share.title'),
-            style: Theme.of(context).textTheme.titleMedium,
+        if (widget.showTitle) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              text('vouch.share.title'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
+          const SizedBox(height: 8),
+        ],
         InlineAsyncView<VouchLink>(
           value: ref.watch(vouchLinkProvider),
           onRetry: () => ref.invalidate(vouchLinkProvider),

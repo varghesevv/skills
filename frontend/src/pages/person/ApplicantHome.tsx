@@ -25,8 +25,8 @@ export default function ApplicantHome() {
         <p className="hint">
           <Link to={PERSON_ACCOUNT}>{t('applicant.change.where')}</Link>
         </p>
+        <VouchShare inline />
       </div>
-      <VouchShare />
     </div>
   )
 }
