@@ -39,7 +39,7 @@ function ResultsSkeleton() {
 /** The skills to search for, in the main panel: each one ticked applies at once. */
 /**
  * Skills named "group: part", such as "real estate: renting", sit together under their group's
- * name, each with its own tick; every other skill stands alone. The order of the list is kept.
+ * name, each with its own tick, ahead of every other skill, which stands alone.
  */
 function groupSkills(names: string[]): { group: string | null; names: string[] }[] {
   const entries: { group: string | null; names: string[] }[] = []
@@ -50,7 +50,11 @@ function groupSkills(names: string[]): { group: string | null; names: string[] }
     if (same) same.names.push(name)
     else entries.push({ group, names: [name] })
   }
-  return entries
+  // Groups (such as Real estate) come first, each on a row of its own; the others follow.
+  return [
+    ...entries.filter((entry) => entry.group !== null),
+    ...entries.filter((entry) => entry.group === null),
+  ]
 }
 
 function SkillTick({
