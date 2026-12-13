@@ -232,7 +232,7 @@ const stringsEn = <String, String>{
   'applicant.leave.error.leadsChurch': 'You are the {admin} of a {organisation}. Hand that role on first, then you can leave.',
   'applicant.leave.error.revoked': 'This account cannot be closed.',
   'vouch.share.title': 'Ask people who know you to vouch',
-  'vouch.share.text': 'Send your link to people who have joined and know you. Each of them can vouch for you once.',
+  'vouch.share.text': 'Send your link to people who have joined and know you.',
   'vouch.share.copy': 'Copy the link',
   'vouch.share.copied': 'Copied',
   'vouch.share.label': 'Your vouch link',
