@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { listLabels } from '../../../api/provider'
@@ -8,7 +8,7 @@ import { SEARCH_PAGE_SIZE, searchProviders } from '../../../api/providers'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { useDesktop } from '../../../shell/useWide'
-import { Pager, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
+import { Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { activeChips, clearedFilters } from './activeFilters'
 import FilterForm, { SORT_OPTIONS } from './FilterForm'
@@ -120,16 +120,6 @@ export default function SearchPage() {
     results.data ? t('search.results', { count: results.data.total }) : t('search.title'),
   )
 
-  // The box follows the name in the address (a link, the top bar, a removed chip, back and
-  // forward). It is set during render, not in an effect: an effect runs a little after the first
-  // render and would wipe a letter typed in that moment.
-  const [nameText, setNameText] = useState(applied.name)
-  const [shownName, setShownName] = useState(applied.name)
-  if (shownName !== applied.name) {
-    setShownName(applied.name)
-    setNameText(applied.name)
-  }
-
   useEffect(() => {
     if (!panelOpen) return
     function onKeyDown(event: KeyboardEvent) {
@@ -145,11 +135,6 @@ export default function SearchPage() {
   function apply(values: FilterValues) {
     setParams(paramsFromValues(values))
     setPanelOpen(false)
-  }
-
-  function searchByName(event: FormEvent) {
-    event.preventDefault()
-    apply({ ...applied, name: nameText.trim() })
   }
 
   function changeSort(sort: string) {
@@ -209,19 +194,6 @@ export default function SearchPage() {
         )}
 
         <section aria-label={t('search.title')}>
-          <form className="name-search" role="search" onSubmit={searchByName} noValidate>
-            <TextField
-              label={t('search.name')}
-              name="name"
-              autoComplete="off"
-              maxLength={100}
-              value={nameText}
-              onChange={setNameText}
-            />
-            <button type="submit" className="btn btn-primary">
-              {t('search.nameGo')}
-            </button>
-          </form>
           {labels.data && (
             <SkillPicker
               skills={labels.data

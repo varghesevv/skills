@@ -993,8 +993,6 @@ const en = {
   'search.ratingAtLeast': '{rating} or more',
   'search.needCurrency': 'Add the currency for this rate.',
   'search.needBothDates': 'Give both dates, or leave both empty.',
-  'search.name': 'Search by name',
-  'search.nameGo': 'Search',
   'search.clearAll': 'Clear all filters',
   'search.chips': 'Active filters',
   'search.chip.remove': 'Remove filter: {label}',

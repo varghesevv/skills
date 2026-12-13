@@ -152,7 +152,7 @@ Leader shows only to someone who leads a home group, and is about that group alo
 
 A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out.
 
-On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined buttons (Find, My services), to its right a **Lead** group, then a **Trust model** link, the bell (unread count) and the profile icon (Account) at the right end. Trust model (2026-12-13) shows in place of the page while it is open (any navigation puts it away): the conditions the OWNER set, headed "Conditions of joining the trusted network" (`GET /trust-model/conditions`), then the rules of each role (everyone, searchers, providers, leaders, the ADMIN, the OWNER) from docs/verification.md. Close, Escape or the link again put it away; on a phone the link is in the Menu panel. A revoked person has no link. On a tablet the groups move to a toolbar of their own under a top bar that keeps Skills and the two icons. The **Lead** group (Church, Administration, Owner) is left out below VERIFIER. There is no name search in the bars: the Find {freelancers} page has its own name field, with the other filters.
+On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined buttons (Find, My services), to its right a **Lead** group, then a **Trust model** link, the bell (unread count) and the profile icon (Account) at the right end. Trust model (2026-12-13) shows in place of the page while it is open (any navigation puts it away): the conditions the OWNER set, headed "Conditions of joining the trusted network" (`GET /trust-model/conditions`), then the rules of each role (everyone, searchers, providers, leaders, the ADMIN, the OWNER) from docs/verification.md. Close, Escape or the link again put it away; on a phone the link is in the Menu panel. A revoked person has no link. On a tablet the groups move to a toolbar of their own under a top bar that keeps Skills and the two icons. The **Lead** group (Church, Administration, Owner) is left out below VERIFIER. There is no name search: the Find {freelancers} page searches by skills and filters (the API still takes `name`).
 
 ```
 Desktop (one bar)
@@ -179,7 +179,7 @@ Mobile
 
 ### 2.3 Search and filters
 
-What exists: a filter panel (a right-hand drawer to 1023px, a column from 1024px), a name search, the skills as ticks in the main panel under the name search (2026-12-13: moved out of the filter panel; a tick searches at once, Clear filters keeps them and the Filters count leaves them out), removable chips (`activeFilters.ts`), a sort select (**newest**, **best rated**, **lowest rate**), pages of 12 and a result count. The filters are a form with a **Show results** button.
+What exists: a filter panel (a right-hand drawer to 1023px, a column from 1024px), the skills as ticks at the top of the main panel (2026-12-13: moved out of the filter panel, and the name search removed; a tick searches at once, Clear filters keeps them and the Filters count leaves them out), removable chips (`activeFilters.ts`), a sort select (**newest**, **best rated**, **lowest rate**), pages of 12 and a result count. The filters are a form with a **Show results** button.
 
 Changes:
 

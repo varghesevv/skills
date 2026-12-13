@@ -1214,17 +1214,6 @@ input[aria-invalid='true'] {
 .chip-remove:hover {
   border-color: var(--accent, currentColor);
 }
-.name-search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.name-search .field {
-  flex: 1 1 14rem;
-  margin: 0;
-}
 .chips {
   display: flex;
   flex-wrap: wrap;
