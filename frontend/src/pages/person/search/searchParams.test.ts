@@ -17,7 +17,7 @@ describe('search parameters', () => {
       ...EMPTY_FILTERS,
       skills: ['plumbing', 'carpentry'],
       skillMatch: 'all',
-      skillLevel: '50%',
+      skillLevel: 'High',
       maxRate: '60',
       currency: 'aed',
       negotiable: true,
@@ -26,7 +26,7 @@ describe('search parameters', () => {
     })
     expect(params.getAll('skill')).toEqual(['plumbing', 'carpentry'])
     expect(params.get('skill_match')).toBe('all')
-    expect(params.get('skill_level')).toBe('50%')
+    expect(params.get('skill_level')).toBe('High')
     expect(params.get('currency')).toBe('AED')
     expect(params.get('negotiable')).toBe('true')
     expect(params.get('sort')).toBe('rate')

@@ -48,7 +48,7 @@ def provider(world: World) -> Person:
 
 
 def test_duplicate_label_is_rejected(session: Session) -> None:
-    session.add(Label(label_name="plumbing", label_type="skill"))
+    session.add(Label(label_name="Plumbing", label_type="skill"))
     with pytest.raises(IntegrityError):
         session.flush()
 
@@ -64,8 +64,8 @@ def test_skill_with_level_is_accepted(session: Session, world: World) -> None:
     session.add(
         PersonLabel(
             person_id=person.id,
-            label_id=label(session, "skill", "plumbing").id,
-            level_label_id=label(session, "skill_level", "80%").id,
+            label_id=label(session, "skill", "Plumbing").id,
+            level_label_id=label(session, "skill_level", "Expert").id,
         )
     )
     session.flush()
@@ -77,7 +77,7 @@ def test_level_on_a_non_skill_label_is_rejected(session: Session, world: World) 
         PersonLabel(
             person_id=person.id,
             label_id=label(session, "language", "English").id,
-            level_label_id=label(session, "skill_level", "basic").id,
+            level_label_id=label(session, "skill_level", "Standard").id,
         )
     )
     with pytest.raises(DBAPIError):
@@ -89,7 +89,7 @@ def test_level_must_be_a_skill_level_label(session: Session, world: World) -> No
     session.add(
         PersonLabel(
             person_id=person.id,
-            label_id=label(session, "skill", "plumbing").id,
+            label_id=label(session, "skill", "Plumbing").id,
             level_label_id=label(session, "language", "English").id,
         )
     )

@@ -36,7 +36,7 @@ Map<String, Object?> _provider({Map<String, Object?>? mine, String id = _id}) =>
           },
           'level': {
             'id': 'l1',
-            'label_name': 'basic',
+            'label_name': 'Standard',
             'label_type': 'skill_level',
             'is_active': true,
           },
@@ -103,7 +103,7 @@ Map<String, Object?> _row() => {
   'average_rating': 4.3,
   'rating_count': 4,
   'skills': [
-    {'name': 'plumbing', 'level': 'basic'},
+    {'name': 'plumbing', 'level': 'Standard'},
   ],
   'languages': ['English'],
   'timings': <Object?>[],
@@ -203,7 +203,7 @@ void main() {
         expect(find.text('45.50 AED per hour · negotiable'), findsOneWidget);
         expect(find.text('4.3 out of 5.0 (4)'), findsOneWidget);
         expect(find.text('Grace Church · Riverside'), findsOneWidget);
-        expect(find.text('plumbing · basic'), findsOneWidget);
+        expect(find.text('plumbing · Standard'), findsOneWidget);
         expect(find.text('English'), findsWidgets);
         expect(find.textContaining('Very good 0'), findsOneWidget);
         expect(find.textContaining('+971'), findsNothing);

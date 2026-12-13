@@ -59,6 +59,15 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'my skills',
+    role: 'provider',
+    path: '/member/skills',
+    ready: async (page) => {
+      await expect(page.getByRole('searchbox', { name: 'Search for a skill' })).toBeVisible()
+      await expect(page.getByLabel('Renting')).toBeVisible()
+    },
+  },
+  {
     name: 'search',
     role: 'searcher',
     path: '/member/search',
@@ -72,13 +81,17 @@ const SCENARIOS: Scenario[] = [
     path: '/member/search',
     ready: async (page) => {
       await expect(page.getByText('40 freelancer(s) found')).toBeVisible()
-      const toggle = page.getByRole('button', { name: 'Filters', exact: true })
+      // Below 1024 px the filters are a drawer opened from this button; from 1024 px they are a
+      // column, open from the start, with Clear filters beside its heading.
+      const toggle = page.locator('button.filter-toggle')
       if (await toggle.isVisible()) {
         await toggle.click()
         await expect(page.getByRole('button', { name: 'Show results' }).first()).toBeVisible()
       } else {
         // From 1024 px the filters apply as they change, so there is no Show results button.
-        await expect(page.getByRole('button', { name: 'Clear filters' }).first()).toBeVisible()
+        const column = page.getByRole('complementary', { name: 'Filters' })
+        await expect(column.getByRole('button', { name: 'Clear filters' })).toBeVisible()
+        await expect(column.getByLabel('Max hourly rate')).toBeVisible()
       }
     },
   },

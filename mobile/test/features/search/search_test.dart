@@ -20,7 +20,7 @@ Map<String, Object?> _label(String id, String name, String type) => {
 final _labels = [
   _label('s1', 'plumbing', 'skill'),
   _label('s2', 'carpentry', 'skill'),
-  _label('l1', 'basic', 'skill_level'),
+  _label('l1', 'Standard', 'skill_level'),
   _label('g1', 'English', 'language'),
 ];
 
@@ -38,7 +38,7 @@ Map<String, Object?> _result(int n, {String id = ''}) => {
   'average_rating': n == 1 ? null : 4.3,
   'rating_count': n == 1 ? 0 : 4,
   'skills': [
-    {'name': 'plumbing', 'level': 'basic'},
+    {'name': 'plumbing', 'level': 'Standard'},
   ],
   'languages': ['English'],
   'timings': <Object?>[],
@@ -192,7 +192,7 @@ void main() {
         expect(find.text('30 AED per hour'), findsOneWidget);
         expect(find.text('Not rated yet'), findsOneWidget);
         expect(find.textContaining('+971'), findsNothing);
-        expect(find.text('plumbing · basic'), findsNWidgets(2));
+        expect(find.text('plumbing · Standard'), findsNWidgets(2));
       },
     );
 

@@ -20,7 +20,7 @@ from tests.trust_helpers import World
 
 pytestmark = pytest.mark.db
 
-BODY = {"channel": "show", "source": "detail", "searched_skills": ["plumbing"]}
+BODY = {"channel": "show", "source": "detail", "searched_skills": ["Plumbing"]}
 MISSING = "00000000-0000-4000-8000-000000000000"
 
 
@@ -58,7 +58,7 @@ def test_a_searcher_reveals_and_it_is_recorded(client: TestClient, world: World)
     assert response.headers["cache-control"] == "no-store"
     row = world.session.scalars(select(PhoneReveal)).one()
     assert (row.revealer_id, row.provider_id) == (searcher.person.id, provider.person.id)
-    assert (row.channel, row.source, row.searched_skills) == ("show", "detail", ["plumbing"])
+    assert (row.channel, row.source, row.searched_skills) == ("show", "detail", ["Plumbing"])
 
 
 @pytest.mark.parametrize("status", ["searcher", "provider", "verifier", "admin", "owner"])

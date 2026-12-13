@@ -41,6 +41,38 @@ describe('a searcher who wants to offer their skills', () => {
     expect(screen.queryByRole('button', { name: 'I want to offer my skills' })).toBeNull()
   })
 
+  it('can open My skills from the request while waiting', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, searcher({ requested_status: 'provider', vouch_count: 1 })),
+      'GET /freelancers/me': () =>
+        json(200, {
+          id: 'me',
+          full_name: 'Sam',
+          bio: null,
+          rate_per_hour: null,
+          rate_currency: null,
+          is_rate_negotiable: false,
+          labels: [],
+          unavailability: [],
+        }),
+      'GET /labels': () => json(200, []),
+    })
+    renderApp('/member')
+    await user.click(await screen.findByRole('link', { name: 'Choose your skills' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Skills and labels', level: 1 }),
+    ).toBeVisible()
+  })
+
+  it('does not let a searcher who has not asked open My skills', async () => {
+    signedInAs(undefined, { ...base, 'GET /me': () => json(200, searcher()) })
+    renderApp('/member/skills')
+    expect(await screen.findByRole('button', { name: 'I want to offer my skills' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Choose your skills' })).toBeNull()
+  })
+
   it('says why asking failed', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(undefined, {

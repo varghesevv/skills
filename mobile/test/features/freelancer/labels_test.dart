@@ -20,10 +20,10 @@ final catalog = [
   label('s3', 'Plumbing', 'skill'),
   label('l1', 'Arabic', 'language'),
   label('l2', 'English', 'language'),
-  label('v3', '80%', 'skill_level'),
-  label('v1', 'basic', 'skill_level'),
-  label('v2', '50%', 'skill_level'),
-  label('v4', '100%', 'skill_level'),
+  label('v3', 'Expert', 'skill_level'),
+  label('v1', 'Standard', 'skill_level'),
+  label('v2', 'High', 'skill_level'),
+  label('v4', 'Apprentice', 'skill_level'),
 ];
 
 Map<String, Object?> withLabels(List<Map<String, Object?>> chosen) => {
@@ -63,7 +63,7 @@ Future<TestApp> openLabels(
                   [
                     chosen(
                       label('s3', 'Plumbing', 'skill'),
-                      label('v3', '80%', 'skill_level'),
+                      label('v3', 'Expert', 'skill_level'),
                     ),
                     chosen(label('l2', 'English', 'language')),
                     // An admin switched this label off: it is no longer in the catalogue.
@@ -106,20 +106,20 @@ void main() {
     List<String> order(List<String> names) =>
         sortLevels(names.map(level).toList()).map((l) => l.name).toList();
 
-    test('words first, then by number (not as text)', () {
-      expect(order(['80%', 'basic', '50%', '100%']), [
-        'basic',
-        '50%',
-        '80%',
-        '100%',
+    test('Standard, High, Expert, in that order', () {
+      expect(order(['Expert', 'Standard', 'High']), [
+        'Standard',
+        'High',
+        'Expert',
       ]);
     });
 
-    test('words are sorted among themselves, ignoring case', () {
-      expect(order(['Expert', 'basic', 'Advanced']), [
-        'Advanced',
-        'basic',
+    test('any other level comes after them, by name, ignoring case', () {
+      expect(order(['zeta', 'Expert', 'Apprentice', 'Standard']), [
+        'Standard',
         'Expert',
+        'Apprentice',
+        'zeta',
       ]);
     });
 
@@ -167,7 +167,7 @@ void main() {
         await openLabels(tester);
         expect(find.byKey(const Key('level-s3')), findsOneWidget);
         expect(find.byKey(const Key('level-s1')), findsNothing);
-        expect(find.text('80%'), findsWidgets);
+        expect(find.text('Expert'), findsWidgets);
         await check(tester, 'Carpentry');
         expect(find.byKey(const Key('level-s1')), findsOneWidget);
         await check(tester, 'Carpentry');
@@ -176,7 +176,7 @@ void main() {
     );
 
     testWidgets(
-      'levels are offered with "No level" first, words, then numbers',
+      'levels are offered with "No level" first, then Standard, High, Expert',
       (tester) async {
         await openLabels(tester);
         await tester.tap(find.byKey(const Key('level-s3')));
@@ -191,20 +191,32 @@ void main() {
             .map((t) => t.data)
             .whereType<String>()
             .where(
-              (t) => ['No level', 'basic', '50%', '80%', '100%'].contains(t),
+              (t) => [
+                'No level',
+                'Standard',
+                'High',
+                'Expert',
+                'Apprentice',
+              ].contains(t),
             )
             .toList();
-        // The open menu lists them in order (the closed field repeats the chosen "80%").
+        // The open menu lists them in order (the closed field repeats the chosen "Expert").
         expect(
           names
               .where(
                 (n) =>
-                    n != '80%' ||
+                    n != 'Expert' ||
                     names.indexOf(n) == names.lastIndexOf(n) ||
                     true,
               )
               .toList(),
-          containsAllInOrder(['No level', 'basic', '50%', '80%', '100%']),
+          containsAllInOrder([
+            'No level',
+            'Standard',
+            'High',
+            'Expert',
+            'Apprentice',
+          ]),
         );
       },
     );
@@ -263,12 +275,12 @@ void main() {
           labels: [
             chosen(
               label('s3', 'Plumbing', 'skill'),
-              label('v3', '80%', 'skill_level'),
+              label('v3', 'Expert', 'skill_level'),
             ),
             // Levels belong to skills; this one could be neither seen nor cleared on this screen.
             chosen(
               label('l2', 'English', 'language'),
-              label('v1', 'basic', 'skill_level'),
+              label('v1', 'Standard', 'skill_level'),
             ),
           ],
         );

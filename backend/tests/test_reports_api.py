@@ -169,7 +169,7 @@ def test_on_demand_report_as_json_and_csv(client: TestClient, world: World) -> N
     assert csv.headers["content-type"].startswith("text/csv")
     assert "attachment" in csv.headers["content-disposition"]
     assert csv.text.splitlines()[0] == "label_type,label,providers"
-    assert "skill,plumbing,1" in csv.text
+    assert "skill,Plumbing,1" in csv.text
 
 
 def test_on_demand_report_validation(client: TestClient, world: World) -> None:

@@ -49,7 +49,7 @@ describe('live filters on a desktop screen', () => {
     await screen.findByText('1 freelancer(s) found')
     expect(screen.queryByRole('button', { name: 'Show results' })).toBeNull()
 
-    await user.type(screen.getByLabelText('Highest rate per hour'), '60')
+    await user.type(screen.getByLabelText('Max hourly rate'), '60')
     // Nothing is asked while the person is still typing.
     expect(api.count(rate)).toBe(0)
     await waitFor(() => expect(api.count(rate)).toBe(1))
@@ -92,7 +92,7 @@ describe('live filters on a desktop screen', () => {
     const api = asMember({ [BASE]: () => json(200, page([makeResult()])) })
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
-    await user.type(screen.getByLabelText('Highest rate per hour'), 'abc')
+    await user.type(screen.getByLabelText('Max hourly rate'), 'abc')
     await new Promise((resolve) => setTimeout(resolve, 600))
     expect(api.count(BASE)).toBe(1)
     expect(api.calls.filter((call) => call.key.includes('max_rate'))).toHaveLength(0)
@@ -102,7 +102,7 @@ describe('live filters on a desktop screen', () => {
     desktop(true)
     const user = ui()
     const first = 'GET /search/freelancers?language=English&page=1&page_size=12'
-    const second = 'GET /search/freelancers?language=English&min_rating=4.0&page=1&page_size=12'
+    const second = 'GET /search/freelancers?language=English&min_rating=4&page=1&page_size=12'
     let release: () => void = () => undefined
     const slow = new Promise<void>((resolve) => (release = resolve))
     asMember({
@@ -117,7 +117,7 @@ describe('live filters on a desktop screen', () => {
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
     await user.click(screen.getByLabelText('English'))
-    await user.selectOptions(screen.getByLabelText('Minimum average rating'), '4.0')
+    await user.selectOptions(screen.getByLabelText('Minimum average rating'), '4')
     expect(await screen.findByRole('link', { name: 'Newer Answer' })).toBeVisible()
     release()
     await new Promise((resolve) => setTimeout(resolve, 50))

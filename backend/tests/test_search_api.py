@@ -31,7 +31,7 @@ def provider(
     rate: float | None = 50,
     currency: str = "AED",
     negotiable: bool = False,
-    skills: tuple[tuple[str, str | None], ...] = (("plumbing", None),),
+    skills: tuple[tuple[str, str | None], ...] = (("Plumbing", None),),
     labels: tuple[tuple[str, str], ...] = (),
     full_name: str | None = None,
     **extra: object,
@@ -163,9 +163,9 @@ def test_search_needs_a_token_and_a_person(client: TestClient, world: World) -> 
 
 def test_skill_filters_any_all_and_level(client: TestClient, world: World) -> None:
     headers = viewer(client, world)
-    both = provider(world, skills=(("plumbing", "80%"), ("electrical", "basic")))
-    plumber = provider(world, skills=(("plumbing", "basic"),))
-    electrician = provider(world, skills=(("electrical", None),))
+    both = provider(world, skills=(("Plumbing", "Expert"), ("Electrical", "Standard")))
+    plumber = provider(world, skills=(("Plumbing", "Standard"),))
+    electrician = provider(world, skills=(("Electrical", None),))
 
     assert set(found(client, headers, "skill=plumbing")) == ids(both, plumber)
     assert set(found(client, headers, "skill=plumbing&skill=electrical")) == ids(
@@ -173,9 +173,9 @@ def test_skill_filters_any_all_and_level(client: TestClient, world: World) -> No
     )
     all_skills = "skill=plumbing&skill=electrical&skill_match=all"
     assert set(found(client, headers, all_skills)) == ids(both)
-    assert set(found(client, headers, "skill=plumbing&skill_level=80%25")) == ids(both)
-    assert set(found(client, headers, "skill=plumbing&skill_level=basic")) == ids(plumber)
-    assert set(found(client, headers, "skill_level=basic")) == ids(both, plumber)
+    assert set(found(client, headers, "skill=plumbing&skill_level=Expert")) == ids(both)
+    assert set(found(client, headers, "skill=plumbing&skill_level=Standard")) == ids(plumber)
+    assert set(found(client, headers, "skill_level=Standard")) == ids(both, plumber)
     # Names are not case sensitive.
     assert set(found(client, headers, "skill=PLUMBING")) == ids(both, plumber)
 
@@ -256,7 +256,7 @@ def test_church_and_home_group_filters(client: TestClient, world: World) -> None
     here = provider(world)
     church_two, group_two, admin_two = world.add_church("Hope Church")
     admin_two.rate_per_hour = None
-    there = provider(world, skills=(("plumbing", None),))
+    there = provider(world, skills=(("Plumbing", None),))
     there.person.church_id = church_two.id
     there.person.home_group_id = group_two.id
     world.session.flush()
@@ -336,12 +336,12 @@ def test_results_show_labels_the_church_and_group_and_never_contact_details(
     headers = viewer(client, world)
     member = provider(
         world,
-        skills=(("plumbing", "80%"),),
+        skills=(("Plumbing", "Expert"),),
         labels=(("language", "English"), ("timing", "Any time")),
     )
     response = client.get(SEARCH, headers=headers)
     item = response.json()["items"][0]
-    assert item["skills"] == [{"name": "plumbing", "level": "80%"}]
+    assert item["skills"] == [{"name": "Plumbing", "level": "Expert"}]
     assert item["languages"] == ["English"]
     assert item["timings"] == ["Any time"]
     assert "nativity" not in item

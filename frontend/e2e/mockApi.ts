@@ -27,11 +27,14 @@ function me(role: Role) {
 }
 
 const LABELS = [
-  ['sk1', 'plumbing', 'skill'],
-  ['sk2', 'carpentry', 'skill'],
-  ['sk3', 'electrical installation and repair', 'skill'],
-  ['lv1', 'basic', 'skill_level'],
-  ['lv2', '80%', 'skill_level'],
+  ['sk1', 'Plumbing', 'skill'],
+  ['sk2', 'Carpentry', 'skill'],
+  ['sk3', 'Electrical installation and repair', 'skill'],
+  ['sk4', 'Real estate: Off-plan', 'skill'],
+  ['sk5', 'Real estate: Renting', 'skill'],
+  ['sk6', 'Real estate: Buying', 'skill'],
+  ['lv1', 'Standard', 'skill_level'],
+  ['lv2', 'Expert', 'skill_level'],
   ['lg1', 'English', 'language'],
   ['lg2', 'Arabic', 'language'],
   ['tm1', 'weekends', 'timing'],
@@ -66,8 +69,8 @@ const RESULTS = Array.from({ length: 6 }, (_, index) => ({
   church: { id: 'church-1', name: 'Grace Community Church of the Valley' },
   home_group: { id: 'group-1', name: 'Riverside' },
   skills: [
-    { name: 'electrical installation and repair', level: '80%' },
-    { name: 'plumbing', level: 'basic' },
+    { name: 'Electrical installation and repair', level: 'Expert' },
+    { name: 'Plumbing', level: 'Standard' },
     { name: 'carpentry', level: null },
   ],
   languages: ['English', 'Arabic'],

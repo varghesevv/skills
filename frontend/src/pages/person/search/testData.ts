@@ -16,7 +16,7 @@ export function makeResult(overrides: Partial<SearchResult> = {}): SearchResult 
     rating_count: 4,
     church: { id: 'church-1', name: 'Grace Church' },
     home_group: { id: 'group-1', name: 'Riverside' },
-    skills: [{ name: 'plumbing', level: '80%' }],
+    skills: [{ name: 'plumbing', level: 'Expert' }],
     languages: ['English'],
     timings: ['weekends'],
     ...overrides,
@@ -36,7 +36,7 @@ export function makePerson(overrides: Partial<ProviderPublic> = {}): ProviderPub
     labels: [
       {
         label: { id: 'sk1', label_name: 'plumbing', label_type: 'skill', is_active: true },
-        level: { id: 'lv3', label_name: '80%', label_type: 'skill_level', is_active: true },
+        level: { id: 'lv3', label_name: 'Expert', label_type: 'skill_level', is_active: true },
       },
       {
         label: { id: 'lg1', label_name: 'English', label_type: 'language', is_active: true },

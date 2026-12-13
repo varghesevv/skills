@@ -65,7 +65,7 @@ describe('search', () => {
     renderApp('/member/search')
     await user.click(await screen.findByLabelText('plumbing'))
     await screen.findByRole('button', { name: 'Remove filter: plumbing' })
-    await user.type(screen.getByLabelText('Highest rate per hour'), '60')
+    await user.type(screen.getByLabelText('Max hourly rate'), '60')
     await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
 
     expect(await screen.findByText('1 freelancer(s) found')).toBeVisible()
