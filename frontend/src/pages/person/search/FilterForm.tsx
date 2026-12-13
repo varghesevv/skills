@@ -224,15 +224,6 @@ export default function FilterForm({
         onChange={(value) => set('currency', value)}
         error={errors.currency}
       />
-      <div className="field field-check">
-        <input
-          id="filter-negotiable"
-          type="checkbox"
-          checked={values.negotiable}
-          onChange={(event) => set('negotiable', event.target.checked)}
-        />
-        <label htmlFor="filter-negotiable">{t('search.negotiable')}</label>
-      </div>
       <TextField
         label={t('search.availableFrom')}
         name="available_from"

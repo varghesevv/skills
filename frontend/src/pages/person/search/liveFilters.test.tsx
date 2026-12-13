@@ -61,30 +61,30 @@ describe('live filters on a desktop screen', () => {
   it('applies a ticked box at once', async () => {
     desktop(true)
     const user = ui()
-    const negotiable = 'GET /search/freelancers?negotiable=true&page=1&page_size=12'
+    const english = 'GET /search/freelancers?language=English&page=1&page_size=12'
     const api = asMember({
       [BASE]: () => json(200, page([makeResult()])),
-      [negotiable]: () => json(200, page([makeResult()])),
+      [english]: () => json(200, page([makeResult()])),
     })
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
-    await user.click(screen.getByLabelText('Negotiable rates only'))
-    await waitFor(() => expect(api.count(negotiable)).toBe(1))
+    await user.click(screen.getByLabelText('English'))
+    await waitFor(() => expect(api.count(english)).toBe(1))
   })
 
   it('shows a chip removed elsewhere in the form, without a reload', async () => {
     desktop(true)
     const user = ui()
-    const negotiable = 'GET /search/freelancers?negotiable=true&page=1&page_size=12'
+    const english = 'GET /search/freelancers?language=English&page=1&page_size=12'
     asMember({
       [BASE]: () => json(200, page([makeResult()])),
-      [negotiable]: () => json(200, page([makeResult()])),
+      [english]: () => json(200, page([makeResult()])),
     })
-    renderApp('/member/search?negotiable=true')
-    const box = await screen.findByLabelText('Negotiable rates only')
+    renderApp('/member/search?language=English')
+    const box = await screen.findByLabelText('English')
     expect(box).toBeChecked()
     await user.click(screen.getByRole('button', { name: /Remove filter/ }))
-    await waitFor(() => expect(screen.getByLabelText('Negotiable rates only')).not.toBeChecked())
+    await waitFor(() => expect(screen.getByLabelText('English')).not.toBeChecked())
   })
 
   it('does not search for a rate that is not valid, and says why', async () => {
@@ -102,8 +102,8 @@ describe('live filters on a desktop screen', () => {
   it('keeps the older answer from replacing the newer one', async () => {
     desktop(true)
     const user = ui()
-    const first = 'GET /search/freelancers?negotiable=true&page=1&page_size=12'
-    const second = 'GET /search/freelancers?negotiable=true&min_rating=8&page=1&page_size=12'
+    const first = 'GET /search/freelancers?language=English&page=1&page_size=12'
+    const second = 'GET /search/freelancers?language=English&min_rating=8&page=1&page_size=12'
     let release: () => void = () => undefined
     const slow = new Promise<void>((resolve) => (release = resolve))
     asMember({
@@ -117,7 +117,7 @@ describe('live filters on a desktop screen', () => {
     })
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
-    await user.click(screen.getByLabelText('Negotiable rates only'))
+    await user.click(screen.getByLabelText('English'))
     await user.selectOptions(screen.getByLabelText('Minimum average rating'), '8')
     expect(await screen.findByRole('link', { name: 'Newer Answer' })).toBeVisible()
     release()
@@ -131,16 +131,16 @@ describe('the filters on a narrower screen', () => {
   it('keep the Show results button and do not search until it is pressed', async () => {
     desktop(false)
     const user = ui()
-    const negotiable = 'GET /search/freelancers?negotiable=true&page=1&page_size=12'
+    const english = 'GET /search/freelancers?language=English&page=1&page_size=12'
     const api = asMember({
       [BASE]: () => json(200, page([makeResult()])),
-      [negotiable]: () => json(200, page([makeResult()])),
+      [english]: () => json(200, page([makeResult()])),
     })
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
-    await user.click(screen.getByLabelText('Negotiable rates only'))
-    expect(api.count(negotiable)).toBe(0)
+    await user.click(screen.getByLabelText('English'))
+    expect(api.count(english)).toBe(0)
     await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
-    await waitFor(() => expect(api.count(negotiable)).toBe(1))
+    await waitFor(() => expect(api.count(english)).toBe(1))
   })
 })
