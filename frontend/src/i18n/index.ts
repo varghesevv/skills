@@ -158,7 +158,6 @@ const en = {
   'applicant.leave.error.revoked': 'This account cannot be closed.',
   // Vouching and notifications (roadmap S3.4).
   'vouch.share.title': 'Ask people who know you to vouch',
-  'vouch.share.text': 'Send your link to people who have joined and know you.',
   'vouch.share.copy': 'Copy the link',
   'vouch.share.copied': 'Copied',
   'vouch.share.send': 'Share',

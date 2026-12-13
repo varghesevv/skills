@@ -71,8 +71,6 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
                   child: SelectableText(url, key: const Key('vouch-link')),
                 ),
                 const SizedBox(height: 8),
-                Text(text('vouch.share.text')),
-                const SizedBox(height: 8),
                 FilledButton.icon(
                   key: const Key('copy-vouch-link'),
                   onPressed: () => _copy(url),
