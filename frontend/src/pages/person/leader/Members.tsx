@@ -6,7 +6,7 @@ import { fetchMembers, LEADER_PAGE_SIZE } from '../../../api/person'
 import { t } from '../../../i18n'
 import { LEADER_PERSON } from '../../../portals/config'
 import { usePerson } from '../../../auth/AuthContext'
-import { Pager, QueryBoundary, TextField } from '../../../shared/ui'
+import { Pager, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { ListScopeContext, useListGroupId } from './scope'
 
@@ -48,14 +48,33 @@ export default function Members() {
     <div className="container">
       <div className="card">
         <h1>{t('leader.members.title')}</h1>
-        <TextField
-          className="members-search"
-          label={t('leader.members.search')}
-          name="name"
-          value={typed}
-          maxLength={100}
-          onChange={setTyped}
-        />
+        {/* A magnifying glass in place of a written label; the label is still read aloud. */}
+        <div className="members-search">
+          <svg
+            className="members-search-icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="M15.5 15.5 20 20" />
+          </svg>
+          <input
+            type="text"
+            name="name"
+            value={typed}
+            maxLength={100}
+            aria-label={t('leader.members.search')}
+            autoComplete="off"
+            onChange={(event) => setTyped(event.target.value)}
+          />
+        </div>
         <div className="segmented" role="group" aria-label={t('leader.members.filter')}>
           {FILTERS.map((value) => (
             <button
