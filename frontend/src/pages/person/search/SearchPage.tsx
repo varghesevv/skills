@@ -151,7 +151,6 @@ export default function SearchPage() {
   return (
     <div className="container">
       <h1>{t('search.title')}</h1>
-      <p className="lead">{t('search.lead')}</p>
 
       <div className="search-layout">
         {panelOpen && (

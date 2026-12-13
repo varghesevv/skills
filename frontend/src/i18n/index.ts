@@ -964,7 +964,6 @@ const en = {
   'search.skillsLabel': 'Skills',
   'search.moreSkills': '+{count} more',
   'search.title': 'Find {freelancers}',
-  'search.lead': '{Freelancers} are listed once they have at least one skill.',
   'search.filters': 'Filters',
   'search.filtersActive': 'Filters ({count})',
   'search.closeFilters': 'Close filters',
