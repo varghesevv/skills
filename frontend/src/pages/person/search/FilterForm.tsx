@@ -159,7 +159,9 @@ export default function FilterForm({
       )}
       <button
         type="button"
-        className="btn btn-quiet"
+        className="icon-btn"
+        aria-label={t('search.clear')}
+        title={t('search.clear')}
         onClick={() => {
           clearTimeout(timer.current)
           setErrors({})
@@ -176,7 +178,22 @@ export default function FilterForm({
           onApply(cleared)
         }}
       >
-        {t('search.clear')}
+        {/* A funnel struck through: clear the filters. */}
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
+          <path d="M3 3l18 18" />
+        </svg>
       </button>
     </div>
   )
