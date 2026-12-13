@@ -1929,7 +1929,7 @@ a.toolbar-group {
   margin-block-end: 0;
 }
 .trust-model-conditions li + li {
-  margin-block-start: 0.25rem;
+  margin-block-start: 0.75rem;
 }
 .trust-model-roles {
   display: grid;
@@ -1944,7 +1944,7 @@ a.toolbar-group {
   padding-inline-start: 1.25rem;
 }
 .trust-model-roles li + li {
-  margin-block-start: 0.25rem;
+  margin-block-start: 0.75rem;
 }
 .trust-model-link[aria-expanded='true'] {
   text-decoration: underline;
