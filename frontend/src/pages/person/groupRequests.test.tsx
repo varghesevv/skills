@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { apiError, json, makePerson, renderApp, signedInAs } from '../../testUtils'
 
 const MAP = 'https://www.google.com/maps/place/Harbour/@25.26,55.29,15z'
+const AREA = 'Al Barsha'
 const MEETING = { day: 'thursday', starts: '19:30', ends: '21:30' }
 
 /** The day and times the new group will meet: Thursdays, 19:30 to 21:30. */
@@ -52,6 +53,7 @@ describe('a member asks for a home group', () => {
     await screen.findByText('No requests.')
     await user.type(screen.getByLabelText(/^Name of the/), ' Harbour ')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
@@ -62,6 +64,7 @@ describe('a member asks for a home group', () => {
       location: MAP,
       capacity: 12,
       meeting: MEETING,
+      area: AREA,
     })
     expect(await screen.findByText('Harbour')).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Approve/ })).toBeNull()
@@ -76,6 +79,7 @@ describe('a member asks for a home group', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(
       await screen.findByText('Choose the day, and when it starts and finishes.'),
@@ -94,6 +98,7 @@ describe('a member asks for a home group', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'H')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
@@ -113,6 +118,7 @@ describe('a member asks for a home group', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
@@ -236,6 +242,7 @@ describe('an ADMIN decides', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
@@ -255,6 +262,7 @@ describe('the capacity of a requested group', () => {
     await screen.findByText('No requests.')
     await user.type(screen.getByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '0')
@@ -326,6 +334,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
@@ -342,6 +351,7 @@ describe('more refusals and failures', () => {
       location: MAP,
       capacity: 12,
       meeting: MEETING,
+      area: AREA,
       successor_id: 'p7',
     })
   })
@@ -361,6 +371,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
@@ -373,6 +384,7 @@ describe('more refusals and failures', () => {
       location: MAP,
       capacity: 12,
       meeting: MEETING,
+      area: AREA,
     })
   })
 
@@ -398,6 +410,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
     await whenItMeets(user)
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')

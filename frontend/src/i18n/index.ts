@@ -28,6 +28,17 @@ const en = {
   'signup.introduce.hint':
     'Say who you are, which {organisation} you attend and how you know the {homegroup}, and why you would like to join. Only the leader of the {homegroup}, the {admin} and the {owner} read this.',
   'signup.introduce.required': 'Please introduce yourself to the leader.',
+  'signup.introduce.leaders': 'Introduce yourself to the leaders',
+  'signup.group.noArea': 'Area not set yet',
+  'signup.group.placeMe': 'I don’t know which {homegroup} to join',
+  'signup.group.placeMeHint':
+    'Give your area, and the leaders of the {homegroups} will place you in one near you.',
+  'signup.placementArea': 'Your area',
+  'signup.placementArea.hint':
+    'A few words, such as "Jumeirah 1, near Mercato". Never your address: every leader in the {organisation} sees this.',
+  'signup.placementArea.required': 'Give your area in a few words.',
+  'signup.done.placing':
+    'Your request has been sent to the leaders of the {homegroups}. One of them will place you in their {homegroup}. Log in to see how it is going.',
   'leader.introduction': 'How {name} introduced themselves',
   'leader.person.introduction': 'How they introduced themselves',
   'signup.apply.title': 'I would like to',
@@ -164,6 +175,7 @@ const en = {
   'vouch.page.title': 'Vouch for someone',
   'vouch.page.checking': 'Checking the link…',
   'vouch.page.text': '{name} from {church}, {group}, asks you to vouch for them to {goal}.',
+  'vouch.page.textNoGroup': '{name} from {church} asks you to vouch for them to {goal}.',
   'vouch.page.goal.searcher': 'find {freelancers}',
   'vouch.page.goal.provider': 'offer their skills as {a_freelancer}',
   'vouch.page.warning':
@@ -296,7 +308,29 @@ const en = {
   'area.label': 'The area your group meets in, in a few words',
   'area.hint':
     'People choosing a group see this, for example "Al Barsha, Thursday evenings". Never give an address: the location above is for members only.',
-  'area.none': 'No area is set, so people choosing a group see only its name.',
+  'area.none':
+    'Every {homegroup} advertises its area, but yours has none yet. People choosing a {homegroup} see "Area not set yet". Please set it.',
+  'area.hint.new':
+    'People choosing a {homegroup} see this, for example "Al Barsha, near the Mall of the Emirates". Never give an address.',
+  'validation.area': 'Give the area in 2 to 120 characters.',
+  'error.notWaiting':
+    'Someone else placed this person a moment ago, or they chose a {homegroup} themselves.',
+  'error.notPlaced': 'This person is not in a {homegroup} yet. A leader places them first.',
+  'placements.title': 'To place',
+  'placements.nav': 'To place',
+  'placements.lead':
+    'People who joined your {organisation} without knowing which {homegroup} to join. Every leader sees this list. Take someone into your {homegroup} if it is near them: they then become an applicant there, and leave this list.',
+  'placements.none': 'Nobody is waiting to be placed.',
+  'placements.area': 'Lives in {area}',
+  'placements.take': 'Take {name} into my {homegroup}',
+  'placements.taken': '{name} is now an applicant in your {homegroup}.',
+  'notifications.placement_new': '{name} asks to be placed in a {homegroup}',
+  'applicant.waiting':
+    'You asked to be placed in a {homegroup}. The leaders can see the area you gave ({area}), and one of them will take you into their {homegroup}. You can also choose a {homegroup} yourself below.',
+  'applicant.group.waiting': 'Waiting to be placed',
+  'applicant.change.keepWaiting': 'Keep waiting to be placed',
+  'groupRequests.area': 'Its area, in a few words',
+  'invite.groupArea': 'The area your {homegroup} meets in, in a few words',
   'area.set': 'Set area',
   'area.change': 'Change area',
   'capacity.title': 'Capacity',

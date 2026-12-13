@@ -58,7 +58,7 @@ def set_location(
     return group
 
 
-def set_area(db: Session, person: Person, group_id: uuid.UUID, area: str | None) -> HomeGroup:
+def set_area(db: Session, person: Person, group_id: uuid.UUID, area: str) -> HomeGroup:
     """Only the leader, like the location. The area is public: anyone choosing a group sees it."""
     group = read(db, person, group_id)
     if not can_edit(person, group):

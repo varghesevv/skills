@@ -30,6 +30,7 @@ describe('validate', () => {
       mobile_number: 'call me',
       password: 'x'.repeat(9),
       home_group_name: 'A',
+      home_group_area: 'B',
     })
     expect(result).toEqual({
       ok: false,
@@ -37,6 +38,7 @@ describe('validate', () => {
         mobile_number: 'Enter 7 to 15 digits, optionally starting with +.',
         password: 'Use at least 10 characters.',
         home_group_name: 'Enter 2 to 200 characters.',
+        home_group_area: 'Give the area in 2 to 120 characters.',
       },
     })
   })

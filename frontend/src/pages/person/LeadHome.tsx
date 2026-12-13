@@ -9,6 +9,7 @@ import {
   ADMIN_HANDOVER,
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
+  LEADER_PLACEMENTS,
   LEADER_FLAGGED,
   LEADER_INVITATIONS,
   LEADER_MEMBERS,
@@ -28,6 +29,7 @@ import GroupInvitations from './leader/GroupInvitations'
 import StepDownRequests from './leader/StepDown'
 import Groups from './leader/Groups'
 import Members from './leader/Members'
+import Placements from './leader/Placements'
 import Revoked from './leader/Revoked'
 import { ListScopeContext } from './leader/scope'
 import Moves from './Moves'
@@ -42,6 +44,7 @@ import Views from './owner/Views'
 /** The screen each item opens in its panel: the same as at its own address. */
 const SCREENS: Record<string, ComponentType> = {
   [LEADER_APPLICANTS]: Applicants,
+  [LEADER_PLACEMENTS]: Placements,
   [LEADER_MEMBERS]: Members,
   [LEADER_FLAGGED]: Flagged,
   [LEADER_REVOKED]: Revoked,
@@ -63,6 +66,7 @@ const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_GROUPS]: () => t('admin.groups.note'),
   [ADMIN_STEP_DOWNS]: () => t('stepDowns.lead'),
   [LEADER_APPLICANTS]: () => t('leader.applicants.lead'),
+  [LEADER_PLACEMENTS]: () => t('placements.lead'),
   [LEADER_FLAGGED]: () => t('leader.flagged.lead'),
   [LEADER_REVOKED]: () => t('leader.revoked.lead'),
   [ADMIN_REPORTS]: (person) =>

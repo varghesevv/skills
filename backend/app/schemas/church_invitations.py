@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.schemas.area import Area
 from app.schemas.auth import Email, Mobile, NewPassword, PersonName
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -53,6 +54,7 @@ class AdminInvitationAccept(BaseModel):
     mobile_number: Mobile
     password: NewPassword
     home_group_name: Name
+    home_group_area: Area  # the public area of their first home group
 
 
 class AdminAccepted(BaseModel):

@@ -80,6 +80,7 @@ export const acceptInvitationSchema = z.object({
   mobile_number: mobile,
   password: newPassword,
   home_group_name: z.string().trim().min(2, 'validation.orgName').max(200, 'validation.orgName'),
+  home_group_area: z.string().trim().min(2, 'validation.area').max(120, 'validation.area'),
 })
 
 export const resetPasswordSchema = z.object({ new_password: newPassword })

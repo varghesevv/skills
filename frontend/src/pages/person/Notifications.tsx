@@ -25,6 +25,8 @@ export function notificationText(item: NotificationItem): string {
   switch (item.kind) {
     case 'applicant_new':
       return t('notifications.applicant_new', { name })
+    case 'placement_new':
+      return t('notifications.placement_new', { name })
     case 'vouch_received':
       return t('notifications.vouch_received', { name })
     case 'provider_application':

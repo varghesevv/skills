@@ -93,6 +93,7 @@ def person_view(db: Session, person: Person) -> PersonMeResponse:
         requested_status=person.requested_status,
         church=IdName(id=church.id, name=church.name),
         home_group=IdName(id=group.id, name=group.name) if group else None,
+        placement_area=person.placement_area,
         leader=NameRef(name=leader.full_name or "") if leader else None,
         status_set_by=NameRef(name=set_by.full_name or "") if set_by else None,
         flagged_for_recheck=person.flagged_for_recheck,

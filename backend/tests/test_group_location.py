@@ -143,7 +143,7 @@ def test_the_area_is_set_by_the_leader_and_seen_by_anyone_choosing_a_group(
     assert "Villa 12" not in str(listed)
 
 
-def test_only_the_leader_changes_the_area_and_an_empty_one_clears_it(
+def test_only_the_leader_changes_the_area_and_it_cannot_be_cleared(
     client: TestClient, world: World
 ) -> None:
     lead, group = leader(world)
@@ -154,9 +154,8 @@ def test_only_the_leader_changes_the_area_and_an_empty_one_clears_it(
     assert refused.json()["error"]["code"] == "status_not_allowed"
     too_long = put_area(client, lead, group, "x" * 121)
     assert too_long.status_code == 422
-    cleared = put_area(client, lead, group, "  ")
-    assert cleared.status_code == 200
-    assert cleared.json()["area"] is None
+    assert put_area(client, lead, group, "  ").status_code == 422
+    assert put_area(client, lead, group, None).status_code == 422
 
 
 def put_meeting(client: TestClient, who: Member, group: HomeGroup, meeting: dict[str, str]) -> Any:

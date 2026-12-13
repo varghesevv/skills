@@ -16,6 +16,7 @@ import Landing from './pages/Landing'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import Applicants from './pages/person/leader/Applicants'
+import Placements from './pages/person/leader/Placements'
 import MyGroup from './pages/person/leader/MyGroup'
 import Account from './pages/person/Account'
 import Leave from './pages/person/Leave'
@@ -58,6 +59,7 @@ import ResetPassword from './pages/ResetPassword'
 import Setup from './pages/Setup'
 import {
   LEADER_APPLICANTS,
+  LEADER_PLACEMENTS,
   ADMIN_GROUPS,
   ADMIN_STEP_DOWNS,
   ADMIN_HOME,
@@ -168,6 +170,7 @@ export default function App() {
                 <Route index element={<LeadHome id="owner" />} />
               </Route>
               <Route path={LEADER_APPLICANTS.slice(1)} element={<Applicants />} />
+              <Route path={LEADER_PLACEMENTS.slice(1)} element={<Placements />} />
               <Route path={LEADER_MEMBERS.slice(1)} element={<Members />} />
               <Route path={ADMIN_GROUPS.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<Groups />} />

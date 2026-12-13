@@ -129,8 +129,8 @@ class HomeGroupEntry(_Entry):
         StringConstraints(strip_whitespace=True, min_length=1, max_length=120),
         Field(
             description='The area the group meets in, in a few words, such as "Al Barsha, '
-            'Thursday evenings". Public: anyone choosing a group sees it, unlike the location. '
-            "Optional. Set when the group is created; a group already in the database gets it if "
+            'near the Clock Tower". Public: anyone choosing a group sees it, unlike the location. '
+            "Needed for every group the file creates; a group already in the database gets it if "
             "it has none. After that only its leader changes it, in the app."
         ),
     ] = None
@@ -430,6 +430,16 @@ def apply(db: Session, planned: Plan) -> str:
     password: the OWNER chooses theirs at setup, the leaders through a link."""
     if _owner(db) is not None:
         raise InitialConfigError("Skills is already set up: there is an OWNER")
+    # Every home group advertises its public area, so every group created here needs one. A later
+    # start only checks the structure, so an installation set up before areas were required still
+    # starts; its leaders set their area in the app.
+    missing = [name for name in planned.groups if name not in planned.areas]
+    if missing:
+        raise InitialConfigError(
+            "initial.json breaks the rules: every home group needs an area ("
+            + ", ".join(sorted(missing))
+            + ")"
+        )
     person_ids = {p.email: uuid.uuid4() for p in planned.people}
     owner_id = person_ids[planned.owner.email]
     church_id = uuid.uuid4()

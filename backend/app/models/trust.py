@@ -116,6 +116,8 @@ class GroupRequest(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     location: Mapped[str | None] = mapped_column(String(500))
     # How many the group can hold; it becomes the group's capacity. Older requests have none.
     capacity: Mapped[int | None] = mapped_column(Integer)
+    # Its public area; it becomes the group's. Older requests have none.
+    area: Mapped[str | None] = mapped_column(String(120))
     state: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
     decided_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     decided_at: Mapped[datetime | None] = mapped_column()

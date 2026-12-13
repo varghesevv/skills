@@ -97,7 +97,8 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     status: Mapped[str] = mapped_column(String(20))
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
-    # NULL if and only if the person is revoked or the account is closed.
+    # NULL if and only if the person is revoked, the account is closed, or they are PENDING and
+    # waiting to be placed in a group by one of the church's leaders (placement_area is set).
     home_group_id: Mapped[uuid.UUID | None] = mapped_column()
     last_home_group_id: Mapped[uuid.UUID | None] = mapped_column()
 
@@ -111,6 +112,10 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # What they wrote to introduce themselves when they joined. Only those who may admit them
     # (their group's leader, the church's ADMIN and the OWNER) see it.
     introduction: Mapped[str | None] = mapped_column(String(2000))
+    # Only while PENDING and waiting to be placed: their own public area, in a few words. Every
+    # leader of an open group in their church sees it, and the first to take them into their group
+    # clears it.
+    placement_area: Mapped[str | None] = mapped_column(String(120))
     status_set_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     flagged_for_recheck: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
@@ -147,8 +152,13 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             name="requested_status_valid",
         ),
         CheckConstraint(
-            "(home_group_id IS NULL) = (status = 'revoked' OR closed_at IS NOT NULL)",
+            "(home_group_id IS NULL) = "
+            "(status = 'revoked' OR closed_at IS NOT NULL OR placement_area IS NOT NULL)",
             name="group_matches_status",
+        ),
+        CheckConstraint(
+            "placement_area IS NULL OR (status = 'pending' AND closed_at IS NULL)",
+            name="placement_only_pending",
         ),
         CheckConstraint(
             "closed_at IS NOT NULL OR (full_name IS NOT NULL AND email IS NOT NULL "

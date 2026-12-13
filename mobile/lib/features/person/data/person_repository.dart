@@ -123,6 +123,8 @@ class PersonRepository {
     String? introduction,
     String? homeGroupId,
     String? invitationToken,
+    String? churchId,
+    String? placementArea,
   }) async {
     await _api.post(
       '/auth/signup',
@@ -135,7 +137,10 @@ class PersonRepository {
         'introduction': ?introduction,
         if (invitationToken != null)
           'invitation_token': invitationToken
-        else
+        else if (placementArea != null) ...{
+          'church_id': churchId,
+          'placement_area': placementArea,
+        } else
           'home_group_id': homeGroupId,
       },
       auth: false,

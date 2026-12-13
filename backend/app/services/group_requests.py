@@ -63,6 +63,7 @@ def _start(
     location: str | None = None,
     capacity: int | None = None,
     meeting: Meeting | None = None,
+    area: str | None = None,
 ) -> HomeGroup:
     """Create the group and move the person in as its leader. The caller commits."""
     group = HomeGroup(
@@ -70,6 +71,7 @@ def _start(
         name=name,
         leader_id=person.id,
         location=location,
+        area=area,
         capacity=capacity,
     )
     set_meeting(group, meeting)
@@ -110,6 +112,7 @@ def request_group(
     location: str | None = None,
     capacity: int | None = None,
     meeting: Meeting | None = None,
+    area: str | None = None,
 ) -> tuple[GroupRequest, HomeGroup | None]:
     """Ask to start a home group. An ADMIN or the OWNER start it at once, and if they lead a group
     now it passes to `successor_id` (or closes, if they are its only member)."""
@@ -144,13 +147,14 @@ def request_group(
         church_id=church.id,
         group_name=group_name,
         location=location,
+        area=area,
         capacity=capacity,
     )
     set_meeting(request, meeting)
     group: HomeGroup | None = None
     if own:
         _leave_old_group(db, person, person, successor_id)
-        group = _start(db, person, group_name, None, location, capacity, meeting)
+        group = _start(db, person, group_name, None, location, capacity, meeting, area)
         request.state = "approved"
         request.decided_by_id = person.id
         request.decided_at = datetime.now(UTC)
@@ -208,6 +212,7 @@ def _views(db: Session, requests: list[GroupRequest]) -> list[GroupRequestOut]:
                 id=r.id,
                 group_name=r.group_name,
                 location=r.location,
+                area=r.area,
                 capacity=r.capacity,
                 meeting=meeting_of(r),
                 church=IdName(id=r.church_id, name=churches[r.church_id].name),
@@ -299,6 +304,7 @@ def approve(db: Session, actor: Person, request_id: uuid.UUID) -> HomeGroup:
         request.location,
         request.capacity,
         meeting_of(request),
+        request.area,
     )
     request.state = "approved"
     request.decided_by_id = actor.id

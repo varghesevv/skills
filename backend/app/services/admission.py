@@ -57,6 +57,9 @@ def admit(
     )
     if not (applicant.status == "pending" or (to == "provider" and waiting_for_provider)):
         raise ApiError(409, "not_pending", "This person is not waiting to be admitted")
+    if applicant.home_group_id is None:
+        # Waiting to be placed: a leader takes them into a group first, and admits them there.
+        raise ApiError(409, "not_placed", "This person is not in a home group yet")
     if not can_admit(actor, applicant, to, vouching.live_voucher_ids(db, applicant)):
         raise ApiError(
             409, "not_enough_vouches", "A provider needs a vouch from someone besides you"

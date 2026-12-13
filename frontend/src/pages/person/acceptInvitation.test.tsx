@@ -20,12 +20,14 @@ async function fill(
     mobile: '+971500000010',
     password: PASSWORD,
     group: 'Harbour',
+    area: 'Al Barsha',
     ...overrides,
   }
   await user.type(await screen.findByLabelText('Full name'), values.full)
   await user.type(screen.getByLabelText('Mobile number'), values.mobile)
   await user.type(screen.getByLabelText('New password'), values.password)
   await user.type(screen.getByLabelText(/^Name of your first/), values.group)
+  await user.type(screen.getByLabelText(/^The area your .* meets in/), values.area)
 }
 
 describe('the invitation of an ADMIN', () => {
@@ -67,6 +69,7 @@ describe('the invitation of an ADMIN', () => {
       mobile_number: '+971500000010',
       password: PASSWORD,
       home_group_name: 'Harbour',
+      home_group_area: 'Al Barsha',
     })
     expect(api.calls.find((c) => c.key === ACCEPT)?.headers.get('Authorization')).toBeNull()
   })

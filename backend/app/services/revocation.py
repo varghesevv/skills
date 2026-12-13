@@ -113,6 +113,7 @@ def revoke(
         flag_people_set_by(db, person)
     person.last_home_group_id = person.home_group_id
     person.home_group_id = None
+    person.placement_area = None  # someone waiting to be placed waits no more
     person.status = REVOKED
     person.status_set_by_id = actor.id
     person.requested_status = None

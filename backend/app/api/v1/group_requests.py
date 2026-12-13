@@ -42,6 +42,7 @@ def ask(
         body.location,
         body.capacity,
         body.meeting,
+        body.area,
     )
     return GroupRequestCreated(
         request=group_requests.view(db, request), group=_group(group) if group else None

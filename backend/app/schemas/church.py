@@ -50,7 +50,8 @@ class PersonMeResponse(BaseModel):
     status: str
     requested_status: str | None
     church: IdName
-    home_group: IdName | None  # none for a revoked person
+    home_group: IdName | None  # none for a revoked person, or one waiting to be placed
+    placement_area: str | None = None  # while waiting to be placed: the area they gave
     leader: NameRef | None  # the leader of the home group
     status_set_by: NameRef | None  # none for a new applicant
     flagged_for_recheck: bool

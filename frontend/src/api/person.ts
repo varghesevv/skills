@@ -162,6 +162,18 @@ export function fetchApplicants(page: number, homeGroupId?: string) {
   return request<Paged<ApplicantRow>>(`/verifier/applicants?${paging(page)}${inGroup(homeGroupId)}`)
 }
 
+export type PlacementRow = components['schemas']['PlacementRow']
+
+export function fetchPlacements(page: number) {
+  return request<Paged<PlacementRow>>(`/placements?${paging(page)}`)
+}
+
+export function takeIntoMyGroup(personId: string) {
+  return request<components['schemas']['Placed']>(`/placements/${personId}/take`, {
+    method: 'POST',
+  })
+}
+
 export function fetchMembers(
   page: number,
   status?: Exclude<PersonStatus, 'pending' | 'revoked'>,
@@ -236,6 +248,7 @@ export function askForGroup(
   location: string,
   capacity: number,
   meeting: Meeting,
+  area: string,
   successorId?: string,
 ) {
   return request<GroupRequestCreated>('/group-requests', {
@@ -245,6 +258,7 @@ export function askForGroup(
       location,
       capacity,
       meeting,
+      area,
       ...(successorId ? { successor_id: successorId } : {}),
     },
   })
@@ -462,7 +476,7 @@ export function saveGroupMeeting(groupId: string, meeting: Meeting) {
   })
 }
 
-export function saveGroupArea(groupId: string, area: string | null) {
+export function saveGroupArea(groupId: string, area: string) {
   return request<GroupLocation>(`/home-groups/${groupId}/area`, {
     method: 'PUT',
     body: { area },

@@ -178,12 +178,14 @@ def applicants(
         .correlate(Person)
         .scalar_subquery()
     )
-    # Pending applicants, and searchers who asked to become providers.
+    # Pending applicants, and searchers who asked to become providers. Someone still waiting to be
+    # placed is in no group yet: the leaders see them in the list of people to place instead.
     query = _in_scope_people(actor).where(
+        Person.placement_area.is_(None),
         or_(
             Person.status == "pending",
             and_(Person.status == "searcher", Person.requested_status == "provider"),
-        )
+        ),
     )
     if home_group_id is not None:
         query = query.where(Person.home_group_id == home_group_id)

@@ -236,6 +236,12 @@
             "title": "Full Name",
             "type": "string"
           },
+          "home_group_area": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Home Group Area",
+            "type": "string"
+          },
           "home_group_name": {
             "maxLength": 200,
             "minLength": 2,
@@ -266,7 +272,8 @@
           "full_name",
           "mobile_number",
           "password",
-          "home_group_name"
+          "home_group_name",
+          "home_group_area"
         ],
         "title": "AdminInvitationAccept",
         "type": "object"
@@ -613,21 +620,18 @@
         "type": "object"
       },
       "AreaChange": {
-        "description": "The area the group meets in, in a few words; public, unlike the location. Empty clears it.",
+        "description": "The area the group meets in, in a few words; public, unlike the location. Every group\nadvertises one, so it cannot be cleared.",
         "properties": {
           "area": {
-            "anyOf": [
-              {
-                "maxLength": 120,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Area"
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
           }
         },
+        "required": [
+          "area"
+        ],
         "title": "AreaChange",
         "type": "object"
       },
@@ -1943,6 +1947,12 @@
       },
       "GroupRequestCreate": {
         "properties": {
+          "area": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
+          },
           "capacity": {
             "default": 10,
             "maximum": 1000.0,
@@ -1981,6 +1991,7 @@
         "required": [
           "group_name",
           "location",
+          "area",
           "meeting"
         ],
         "title": "GroupRequestCreate",
@@ -2033,6 +2044,17 @@
       },
       "GroupRequestOut": {
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "capacity": {
             "anyOf": [
               {
@@ -3420,6 +3442,17 @@
             "title": "Mobile Number",
             "type": "string"
           },
+          "placement_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Area"
+          },
           "requested_status": {
             "anyOf": [
               {
@@ -3502,6 +3535,107 @@
           }
         },
         "title": "PersonUpdate",
+        "type": "object"
+      },
+      "Placed": {
+        "description": "The person is now a PENDING applicant in the leader's group.",
+        "properties": {
+          "home_group": {
+            "format": "uuid",
+            "title": "Home Group",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "home_group"
+        ],
+        "title": "Placed",
+        "type": "object"
+      },
+      "PlacementList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PlacementList",
+        "type": "object"
+      },
+      "PlacementRow": {
+        "description": "Someone who joined without choosing a group and asks the church's leaders to place them.",
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
+          "requested_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "searcher",
+                  "provider"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested Status"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "area",
+          "introduction",
+          "requested_status",
+          "created_at"
+        ],
+        "title": "PlacementRow",
         "type": "object"
       },
       "PublicRating": {
@@ -4527,6 +4661,18 @@
       },
       "SignupRequest": {
         "properties": {
+          "church_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Church Id"
+          },
           "email": {
             "format": "email",
             "title": "Email",
@@ -4586,6 +4732,19 @@
             "title": "Password",
             "type": "string",
             "writeOnly": true
+          },
+          "placement_area": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Area"
           },
           "requested_status": {
             "enum": [
@@ -5179,8 +5338,15 @@
             "type": "string"
           },
           "home_group_name": {
-            "title": "Home Group Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Group Name"
           },
           "requested_status": {
             "enum": [
@@ -5927,7 +6093,7 @@
     },
     "/api/v1/auth/signup": {
       "post": {
-        "description": "Public. Creates a PENDING person in the chosen home group and tells its leader.",
+        "description": "Public. Creates a PENDING person in the chosen home group and tells its leader; or, for\nsomeone asking to be placed, a PENDING person in the church and tells every leader in it.",
         "operationId": "signup_api_v1_auth_signup_post",
         "requestBody": {
           "content": {
@@ -9366,6 +9532,117 @@
         "summary": "Cancel Handover",
         "tags": [
           "owner"
+        ]
+      }
+    },
+    "/api/v1/placements": {
+      "get": {
+        "description": "The people in my church who joined without choosing a group and wait for a leader to place\nthem, longest waiting first. Only for someone who leads an open group (`409 no_home_group`).\nPaged: `limit` (1 to 100, default 50) and `offset`.",
+        "operationId": "list_waiting_api_v1_placements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Waiting",
+        "tags": [
+          "placements"
+        ]
+      }
+    },
+    "/api/v1/placements/{person_id}/take": {
+      "post": {
+        "description": "Take the person into the group I lead. They become an ordinary PENDING applicant there and\nleave every other leader's list. `409 not_waiting` when another leader took them first, they\nchose a group themselves or they left; `409 group_full` when my group has no room.",
+        "operationId": "take_api_v1_placements__person_id__take_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Placed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take",
+        "tags": [
+          "placements"
         ]
       }
     },

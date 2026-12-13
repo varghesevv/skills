@@ -38,14 +38,16 @@ class VouchLinkInfo {
   factory VouchLinkInfo.fromJson(Map<String, Object?> json) => VouchLinkInfo(
     applicantName: json['applicant_name'] as String,
     churchName: json['church_name'] as String,
-    homeGroupName: json['home_group_name'] as String,
+    homeGroupName: json['home_group_name'] as String?,
     requestedStatus: json['requested_status'] as String,
     alreadyVouched: json['already_vouched'] as bool,
   );
 
   final String applicantName;
   final String churchName;
-  final String homeGroupName;
+
+  /// None while they wait to be placed in a group.
+  final String? homeGroupName;
   final String requestedStatus; // searcher or provider
   final bool alreadyVouched;
 }

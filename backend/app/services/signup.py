@@ -1,9 +1,10 @@
 """Signing up, changing the choice while pending, and the home group invitation link.
 
-Rules (docs/verification.md, "Joining"): sign-up is complete only when a home group is chosen, so
-nobody is PENDING without one; email and mobile number are unique among open accounts, revoked
-ones included; the chosen leader is notified; link tokens are long, random and stored hashed, and
-every failure of a link looks the same.
+Rules (docs/verification.md, "Joining"): sign-up is complete once a home group is chosen, or once
+the person has asked the leaders of a church to place them (they are then PENDING in the church
+with no group until a leader takes them, see `placement`); email and mobile number are unique
+among open accounts, revoked ones included; the chosen leader is notified; link tokens are long,
+random and stored hashed, and every failure of a link looks the same.
 """
 
 import uuid
@@ -23,6 +24,7 @@ from app.schemas.signup import GroupInvitationInfo
 from app.services.capacity import ensure_room, group_places_left
 
 NEW_APPLICANT = "applicant_new"  # notification kind: a person applied to your home group
+NEW_PLACEMENT = "placement_new"  # notification kind: someone in your church asks to be placed
 
 
 def _account_exists() -> ApiError:
@@ -61,6 +63,19 @@ def _notify_leader(db: Session, group: HomeGroup, applicant_id: uuid.UUID) -> No
     db.add(Notification(person_id=group.leader_id, kind=NEW_APPLICANT, subject_id=applicant_id))
 
 
+def notify_leaders_of_placement(db: Session, church_id: uuid.UUID, person_id: uuid.UUID) -> None:
+    """Tell the leader of every open group in the church that someone asks to be placed. Not the
+    ADMIN as such: placing people is the leaders' work (an ADMIN who leads a group is told as its
+    leader)."""
+    leaders = db.scalars(
+        select(HomeGroup.leader_id).where(
+            HomeGroup.church_id == church_id, HomeGroup.closed_at.is_(None)
+        )
+    ).all()
+    for leader_id in set(leaders):
+        db.add(Notification(person_id=leader_id, kind=NEW_PLACEMENT, subject_id=person_id))
+
+
 def sign_up(
     db: Session,
     settings: Settings,
@@ -73,14 +88,23 @@ def sign_up(
     home_group_id: uuid.UUID | None,
     invitation_token: str | None,
     introduction: str | None = None,
+    church_id: uuid.UUID | None = None,
+    placement_area: str | None = None,
 ) -> Person:
     # Hash first: a taken address and a free one then cost the same time.
     password_hash = hash_password(password)
+    group: HomeGroup | None
     if invitation_token is not None:
         resolved = resolve_group_invitation(db, invitation_token, joining=True)
         if resolved is None:
             raise _invalid_choice()
         group, church = resolved
+    elif placement_area is not None:
+        # Asking to be placed: the church only. The request model guarantees the church is given.
+        found_church = db.get(Church, church_id) if church_id is not None else None
+        if found_church is None or found_church.closed_at is not None:
+            raise ApiError(422, "invalid_choice", "That church is not available")
+        church, group = found_church, None
     else:
         found = open_group(db, home_group_id, joining=True) if home_group_id is not None else None
         if found is None:  # the request model guarantees one of the two ways in
@@ -94,12 +118,14 @@ def sign_up(
     )
     if taken is not None:
         raise _account_exists()
-    ensure_room(db, group)
+    if group is not None:
+        ensure_room(db, group)
     person = Person(
         id=uuid.uuid4(),
         status="pending",
         church_id=church.id,
-        home_group_id=group.id,
+        home_group_id=group.id if group is not None else None,
+        placement_area=placement_area if group is None else None,
         full_name=full_name,
         email=email.lower(),
         mobile_number=mobile_number,
@@ -118,7 +144,10 @@ def sign_up(
             kind="signup",
         )
     )
-    _notify_leader(db, group, person.id)
+    if group is not None:
+        _notify_leader(db, group, person.id)
+    else:
+        notify_leaders_of_placement(db, church.id, person.id)
     try:
         db.commit()
     except IntegrityError:
@@ -159,6 +188,7 @@ def change_application(
             raise
         person.church_id = church.id
         person.home_group_id = group.id
+        person.placement_area = None  # choosing a group ends any wait to be placed
         _notify_leader(db, group, person.id)
     db.commit()
 

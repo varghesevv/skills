@@ -109,6 +109,7 @@ void main() {
       final app = await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), ' Harbour ');
       await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.enterText(find.byKey(const Key('group-area')), 'Al Barsha');
       await tester.enterText(find.byKey(const Key('group-capacity')), '12');
       await _meets(tester);
       await tester.pumpAndSettle();
@@ -133,6 +134,7 @@ void main() {
         'location': map,
         'capacity': 12,
         'meeting': _meeting,
+        'area': 'Al Barsha',
       });
       await _scrollTo(tester, find.text('Harbour'));
       expect(find.text('Harbour'), findsOneWidget);
@@ -145,6 +147,7 @@ void main() {
       final app = await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
       await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.enterText(find.byKey(const Key('group-area')), 'Al Barsha');
       await tester.pumpAndSettle();
       await tapKey(tester, 'ask');
       expect(
@@ -185,6 +188,7 @@ void main() {
       await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), 'H');
       await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.enterText(find.byKey(const Key('group-area')), 'Al Barsha');
       await tester.enterText(find.byKey(const Key('group-capacity')), '12');
       await _meets(tester);
       await tester.pumpAndSettle();
@@ -208,6 +212,10 @@ void main() {
         );
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
+        await tester.enterText(
+          find.byKey(const Key('group-area')),
+          'Al Barsha',
+        );
         await tester.enterText(find.byKey(const Key('group-capacity')), '12');
         await _meets(tester);
         await _meets(tester);
@@ -285,6 +293,10 @@ void main() {
             }),
           ),
       );
+      await _scrollTo(
+        tester,
+        find.textContaining('Pia Provider asks to start Harbour'),
+      );
       expect(
         find.textContaining('Pia Provider asks to start Harbour'),
         findsOneWidget,
@@ -320,6 +332,7 @@ void main() {
             ),
         );
         final decline = find.byKey(const Key('decline-r1'));
+        await _scrollTo(tester, decline);
         await tester.ensureVisible(decline);
         await tester.tap(decline);
         await tester.pump();
@@ -360,6 +373,10 @@ void main() {
               '/group-requests',
               FakeReply(200, _page([_request(leads: true)])),
             ),
+        );
+        await _scrollTo(
+          tester,
+          find.textContaining('until they step down from it'),
         );
         expect(
           find.textContaining('until they step down from it'),
@@ -477,6 +494,10 @@ void main() {
         expect(members.query['home_group_id'], 'group-1');
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
+        await tester.enterText(
+          find.byKey(const Key('group-area')),
+          'Al Barsha',
+        );
         await tester.enterText(find.byKey(const Key('group-capacity')), '12');
         await _meets(tester);
         await _meets(tester);
@@ -498,6 +519,7 @@ void main() {
           'location': map,
           'capacity': 12,
           'meeting': _meeting,
+          'area': 'Al Barsha',
           'successor_id': 'm7',
         });
         expect(app.adapter.count('GET', '/me'), greaterThan(1));
@@ -523,6 +545,10 @@ void main() {
         expect(app.adapter.count('GET', '/verifier/members'), 0);
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
+        await tester.enterText(
+          find.byKey(const Key('group-area')),
+          'Al Barsha',
+        );
         await tester.enterText(find.byKey(const Key('group-capacity')), '12');
         await _meets(tester);
         await _meets(tester);
@@ -536,6 +562,7 @@ void main() {
           'location': map,
           'capacity': 12,
           'meeting': _meeting,
+          'area': 'Al Barsha',
         });
       },
     );

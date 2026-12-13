@@ -246,6 +246,8 @@ void main() {
           'requested_status',
           'home_group_id',
           'invitation_token',
+          'church_id',
+          'placement_area',
         ]),
       );
       expect(required('SignupRequest'), {
@@ -255,6 +257,24 @@ void main() {
         'password',
         'requested_status',
       });
+    });
+
+    test('a leader reads and takes the people waiting to be placed', () {
+      expect(properties('PlacementList'), {'items', 'total'});
+      expect(properties('PlacementRow'), {
+        'id',
+        'full_name',
+        'area',
+        'introduction',
+        'requested_status',
+        'created_at',
+      });
+      expect(
+        responseSchema('POST', '/placements/{person_id}/take', '200'),
+        'Placed',
+      );
+      expect(properties('PersonMeResponse'), contains('placement_area'));
+      expect(properties('GroupRequestCreate'), contains('area'));
     });
 
     test('the lists the wizard reads', () {
@@ -578,6 +598,7 @@ void main() {
         'location',
         'capacity',
         'meeting',
+        'area',
         'successor_id',
       });
       expect(properties('Meeting'), {'day', 'starts', 'ends'});

@@ -29,13 +29,20 @@ export default function ApplicantHome() {
       <div className="card">
         <h1>{t('applicant.title')}</h1>
         <p className="lead">{t('applicant.lead')}</p>
+        {person.placement_area && (
+          <Alert kind="info">{t('applicant.waiting', { area: person.placement_area })}</Alert>
+        )}
         <dl className="facts">
           <dt>{t('applicant.church')}</dt>
           <dd>{person.church.name}</dd>
           <dt>{t('applicant.group')}</dt>
-          <dd>{person.home_group?.name}</dd>
-          <dt>{t('applicant.leader')}</dt>
-          <dd>{person.leader?.name}</dd>
+          <dd>{person.home_group?.name ?? t('applicant.group.waiting')}</dd>
+          {person.leader && (
+            <>
+              <dt>{t('applicant.leader')}</dt>
+              <dd>{person.leader.name}</dd>
+            </>
+          )}
           <dt>{t('applicant.applyingFor')}</dt>
           <dd>{t(`applicant.applyingFor.${appliedFor}`)}</dd>
           <dt>{t('applicant.vouches')}</dt>
@@ -155,7 +162,14 @@ function ChangeChoice({
           onChange={setGroupId}
           options={[
             ...(churchId === person.church.id
-              ? [{ value: KEEP, label: t('applicant.change.keep') }]
+              ? [
+                  {
+                    value: KEEP,
+                    label: person.home_group
+                      ? t('applicant.change.keep')
+                      : t('applicant.change.keepWaiting'),
+                  },
+                ]
               : [{ value: KEEP, label: t('signup.group.choose') }]),
             ...otherGroups.map((g) => {
               const option = groupOption(g)

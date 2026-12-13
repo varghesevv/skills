@@ -37,6 +37,7 @@ class GroupRepository {
     required String location,
     required int capacity,
     required Meeting meeting,
+    required String area,
     String? successorId,
   }) async => parseResponse(
     await _api.post(
@@ -46,6 +47,7 @@ class GroupRepository {
         'location': location,
         'capacity': capacity,
         'meeting': meeting.toJson(),
+        'area': area,
         'successor_id': ?successorId,
       },
     ),

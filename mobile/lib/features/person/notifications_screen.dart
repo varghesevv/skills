@@ -16,6 +16,7 @@ String notificationText(AppText text, NotificationItem item) {
       : item.subjectName;
   return switch (item.kind) {
     'applicant_new' => text('notifications.applicant_new', {'name': name}),
+    'placement_new' => text('notifications.placement_new', {'name': name}),
     'vouch_received' => text('notifications.vouch_received', {'name': name}),
     'admitted' => text('notifications.admitted', {'name': name}),
     'provider_application' => text('notifications.provider_application', {

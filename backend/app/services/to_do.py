@@ -14,7 +14,8 @@ from app.services import step_down, verifier_views
 
 
 class ToDo(BaseModel):
-    leader: int  # applicants and provider requests to decide, people to re-check, moves to agree
+    leader: int  # applicants and provider requests to decide, people to re-check, moves to agree,
+    # and people in the church waiting to be placed in a group
     admin: int  # home group and step-down requests to decide; for an ADMIN, an OWNER handover
     owner: int  # the ADMINs' requests to hand over
 
@@ -40,6 +41,22 @@ def _moves_to_agree(db: Session, person: Person) -> int:
     return _count(db, query)
 
 
+def _waiting_to_be_placed(db: Session, person: Person) -> int:
+    """People in the church waiting for a leader to place them, for someone who leads a group."""
+    leads = db.scalar(
+        select(HomeGroup.id).where(HomeGroup.leader_id == person.id, HomeGroup.closed_at.is_(None))
+    )
+    if leads is None:
+        return 0
+    query = select(Person.id).where(
+        Person.church_id == person.church_id,
+        Person.status == "pending",
+        Person.closed_at.is_(None),
+        Person.placement_area.is_not(None),
+    )
+    return _count(db, query)
+
+
 def counts(db: Session, person: Person) -> ToDo:
     rank = STATUS_RANK.get(person.status, 0)
     if person.status == "revoked" or rank < STATUS_RANK["verifier"]:
@@ -48,6 +65,7 @@ def counts(db: Session, person: Person) -> ToDo:
         verifier_views.applicants(db, person, 1, 0).total
         + verifier_views.flagged(db, person, 1, 0).total
         + _moves_to_agree(db, person)
+        + _waiting_to_be_placed(db, person)
     )
     admin = 0
     if rank >= STATUS_RANK["admin"]:

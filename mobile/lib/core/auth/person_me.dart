@@ -49,6 +49,7 @@ class PersonMe {
     required this.statusSetByName,
     required this.flaggedForRecheck,
     required this.vouchCount,
+    this.placementArea,
   });
 
   factory PersonMe.fromJson(Map<String, Object?> json) {
@@ -72,6 +73,7 @@ class PersonMe {
       statusSetByName: setBy?['name'] as String?,
       flaggedForRecheck: json['flagged_for_recheck'] as bool,
       vouchCount: json['vouch_count'] as int,
+      placementArea: json['placement_area'] as String?,
     );
   }
 
@@ -92,4 +94,8 @@ class PersonMe {
   final String? statusSetByName;
   final bool flaggedForRecheck;
   final int vouchCount;
+
+  /// While PENDING and waiting for a leader to place them: the area they gave. They have no
+  /// home group until then.
+  final String? placementArea;
 }

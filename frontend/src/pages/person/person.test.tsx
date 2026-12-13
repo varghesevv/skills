@@ -167,6 +167,40 @@ describe('join', () => {
     })
   })
 
+  it('lets someone who does not know a group give their area and ask the leaders to place them', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = mockApi({
+      'GET /churches': () => json(200, CHURCHES),
+      'GET /churches/church-1/home-groups': () => json(200, GROUPS),
+      'POST /auth/signup': () => json(201, { id: 'x', status: 'pending' }),
+    })
+    renderApp('/sign-up')
+    await fillDetails(user)
+    await next(user)
+    await user.click(await screen.findByLabelText('Grace Church'))
+    await next(user)
+    // A group from before areas were required says so.
+    expect(await screen.findByText(/Led by Lena Leader · Area not set yet/)).toBeVisible()
+    await user.click(screen.getByLabelText(/I don’t know which home group to join/))
+    await next(user)
+    expect(await screen.findByText('Give your area in a few words.')).toBeVisible()
+    await user.type(screen.getByLabelText('Your area'), ' Jumeirah 1, near Mercato ')
+    await next(user)
+    await user.type(screen.getByLabelText('Introduce yourself to the leaders'), INTRO)
+    await user.click(screen.getByRole('button', { name: 'Request to join' }))
+    expect(await screen.findByText(/sent to the leaders of the home groups/)).toBeVisible()
+    expect(api.last('POST /auth/signup')?.body).toEqual({
+      full_name: 'Nadia Applicant',
+      email: 'n@example.com',
+      mobile_number: '+971500000002',
+      password: PASSWORD,
+      requested_status: 'searcher',
+      introduction: INTRO,
+      church_id: 'church-1',
+      placement_area: 'Jumeirah 1, near Mercato',
+    })
+  })
+
   it('does not go on until the details are valid or a choice is made', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({ 'GET /churches': () => json(200, CHURCHES) })

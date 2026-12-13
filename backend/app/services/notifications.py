@@ -41,7 +41,7 @@ from app.services.moves import (
 from app.services.ownership import OWNER_APPOINTED, OWNER_HANDED_OVER
 from app.services.provider_upgrade import PROVIDER_APPLICATION, PROVIDER_DECLINED
 from app.services.revocation import REINSTATED, REVOKED
-from app.services.signup import NEW_APPLICANT
+from app.services.signup import NEW_APPLICANT, NEW_PLACEMENT
 from app.services.step_down import (
     STEP_DOWN_DECLINED,
     STEP_DOWN_REQUESTED,
@@ -60,6 +60,7 @@ from app.services.vouching import VOUCH_RECEIVED
 # (4.4, 4.5).
 KINDS = (
     NEW_APPLICANT,
+    NEW_PLACEMENT,
     VOUCH_RECEIVED,
     ADMITTED,
     PROVIDER_APPLICATION,

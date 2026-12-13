@@ -119,6 +119,7 @@ def test_a_requested_group_starts_with_its_capacity(client: TestClient, world: W
             "group_name": "Hilltop",
             "location": "https://maps.google.com/x",
             "meeting": MEETING,
+            "area": "Al Barsha",
             "capacity": 8,
         },
     )
@@ -147,6 +148,7 @@ def test_asking_for_a_group_offers_10_and_allows_at_most_1000(
             "group_name": "Hilltop",
             "location": "https://maps.google.com/x",
             "meeting": MEETING,
+            "area": "Al Barsha",
             "capacity": 1001,
         },
     )
@@ -154,7 +156,12 @@ def test_asking_for_a_group_offers_10_and_allows_at_most_1000(
     asked = client.post(
         f"{API}/group-requests",
         headers=headers_of(client, member),
-        json={"group_name": "Hilltop", "location": "https://maps.google.com/x", "meeting": MEETING},
+        json={
+            "group_name": "Hilltop",
+            "location": "https://maps.google.com/x",
+            "meeting": MEETING,
+            "area": "Al Barsha",
+        },
     )
     assert asked.status_code == 201, asked.text
     assert asked.json()["request"]["capacity"] == 10

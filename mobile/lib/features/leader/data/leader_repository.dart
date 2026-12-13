@@ -11,6 +11,27 @@ class LeaderRepository {
 
   static const pageSize = 50;
 
+  /// The people in my church waiting for a leader to place them, longest waiting first.
+  Future<LeaderPage<PlacementRow>> placements({int offset = 0}) async =>
+      parseResponse(
+        await _api.get(
+          '/placements',
+          query: {'limit': pageSize, 'offset': offset},
+        ),
+        (json) => LeaderPage(
+          items: [
+            for (final item in json['items'] as List)
+              PlacementRow.fromJson(Map<String, Object?>.from(item as Map)),
+          ],
+          total: json['total'] as int,
+        ),
+      );
+
+  /// Take the person into the group I lead. Throws `ApiException` (`not_waiting`, `group_full`).
+  Future<void> takeIntoMyGroup(String personId) async {
+    await _api.post('/placements/$personId/take');
+  }
+
   Future<LeaderPage<ApplicantRow>> applicants({int offset = 0}) async =>
       parseResponse(
         await _api.get(

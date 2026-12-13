@@ -107,6 +107,8 @@ MATRIX: dict[tuple[str, str], str] = {
     ("PUT", "/freelancers/me/unavailability/{period_id}"): "provider",
     ("DELETE", "/freelancers/me/unavailability/{period_id}"): "provider",
     # ---- a VERIFIER or above (within their scope) -------------------------------------------
+    ("GET", "/placements"): "verifier",
+    ("POST", "/placements/{person_id}/take"): "verifier",
     ("GET", "/verifier/applicants"): "verifier",
     ("GET", "/verifier/members"): "verifier",
     ("GET", "/verifier/revoked"): "verifier",

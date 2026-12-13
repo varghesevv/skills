@@ -17,6 +17,9 @@ type Step = 'details' | 'church' | 'group' | 'status'
 
 const APPLIED: readonly AppliedStatus[] = ['searcher', 'provider']
 
+/** The choice for someone who does not know which group to join: the leaders place them. */
+const PLACE_ME = 'place-me'
+
 type Invitation =
   | { state: 'none' }
   | { state: 'checking' }
@@ -46,6 +49,8 @@ export default function SignUp() {
   const [applied, setApplied] = useState<AppliedStatus>('searcher')
   // A few words to the leader: who they are and why they would like to join the group.
   const [introduction, setIntroduction] = useState('')
+  // Their own area, for someone asking the leaders to place them in a group near them.
+  const [placementArea, setPlacementArea] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -64,6 +69,7 @@ export default function SignUp() {
   }, [token])
 
   const invited = invitation.state === 'ok'
+  const placing = !invited && groupId === PLACE_ME
   const steps: Step[] = invited ? ['details', 'status'] : ['details', 'church', 'group', 'status']
   const index = steps.indexOf(step)
 
@@ -90,7 +96,7 @@ export default function SignUp() {
       <div className="container">
         <div className="card auth-card">
           <h1>{t('signup.done.title')}</h1>
-          <Alert kind="success">{t('signup.done.text')}</Alert>
+          <Alert kind="success">{placing ? t('signup.done.placing') : t('signup.done.text')}</Alert>
           <p>
             <Link className="btn btn-primary" to={PERSON_SIGN_IN}>
               {t('member.signIn.title')}
@@ -120,6 +126,10 @@ export default function SignUp() {
     }
     if (step === 'church' && !churchId) return setFormError(t('signup.church.choose'))
     if (step === 'group' && !groupId) return setFormError(t('signup.group.choose'))
+    if (step === 'group' && placing && placementArea.trim().length < 2) {
+      setErrors({ placement_area: t('signup.placementArea.required') })
+      return
+    }
     go(1)
   }
 
@@ -143,7 +153,11 @@ export default function SignUp() {
         ...result.data,
         requested_status: applied,
         introduction: introduction.trim(),
-        ...(token && invited ? { invitation_token: token } : { home_group_id: groupId }),
+        ...(token && invited
+          ? { invitation_token: token }
+          : placing
+            ? { church_id: churchId, placement_area: placementArea.trim() }
+            : { home_group_id: groupId }),
       })
       setDone(true)
     } catch (error) {
@@ -287,7 +301,7 @@ export default function SignUp() {
                     <small>
                       {' '}
                       {t('signup.group.leader', { name: group.leader_name })}
-                      {group.area && ` · ${group.area}`}
+                      {` · ${group.area ?? t('signup.group.noArea')}`}
                       {group.meeting && ` · ${formatMeeting(group.meeting)}`}
                       {group.places_left !== null &&
                         group.places_left !== undefined &&
@@ -296,7 +310,37 @@ export default function SignUp() {
                   </span>
                 </label>
               ))}
+              {groups.isSuccess && (
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="group"
+                    value={PLACE_ME}
+                    checked={groupId === PLACE_ME}
+                    onChange={() => setGroupId(PLACE_ME)}
+                  />
+                  <span>
+                    {t('signup.group.placeMe')}
+                    <small> {t('signup.group.placeMeHint')}</small>
+                  </span>
+                </label>
+              )}
             </fieldset>
+          )}
+          {step === 'group' && placing && (
+            <TextField
+              className="span-2"
+              label={t('signup.placementArea')}
+              name="placement_area"
+              maxLength={120}
+              hint={t('signup.placementArea.hint')}
+              value={placementArea}
+              onChange={(value) => {
+                setPlacementArea(value)
+                if (errors.placement_area) setErrors({})
+              }}
+              error={errors.placement_area}
+            />
           )}
           {step === 'status' && (
             <fieldset className="span-2 choice-list">
@@ -319,9 +363,13 @@ export default function SignUp() {
           {step === 'status' && (
             <div className="span-2 introduce">
               <TextAreaField
-                label={t('signup.introduce.label', {
-                  leader: invited ? invitation.info.leader_name : chosenLeader,
-                })}
+                label={
+                  placing
+                    ? t('signup.introduce.leaders')
+                    : t('signup.introduce.label', {
+                        leader: invited ? invitation.info.leader_name : chosenLeader,
+                      })
+                }
                 name="introduction"
                 rows={6}
                 maxLength={2000}

@@ -35,7 +35,13 @@ def ask(client: TestClient, who: Member, name: str = "Hilltop") -> Any:
     return client.post(
         URL,
         headers=headers_of(client, who),
-        json={"group_name": name, "location": MAP, "meeting": MEETING, "capacity": 12},
+        json={
+            "group_name": name,
+            "location": MAP,
+            "meeting": MEETING,
+            "area": "Al Barsha",
+            "capacity": 12,
+        },
     )
 
 
@@ -99,7 +105,14 @@ def test_only_admitted_people_ask(client: TestClient, world: World, status: str)
     assert response.json()["error"]["code"] in ("not_admitted", "account_revoked")
     assert (
         client.post(
-            URL, json={"group_name": "Hilltop", "location": MAP, "meeting": MEETING, "capacity": 12}
+            URL,
+            json={
+                "group_name": "Hilltop",
+                "location": MAP,
+                "meeting": MEETING,
+                "area": "Al Barsha",
+                "capacity": 12,
+            },
         ).status_code
         == 401
     )
@@ -173,6 +186,7 @@ def test_an_owner_who_leads_a_group_with_members_names_a_successor(
             "group_name": "Lakeside",
             "location": MAP,
             "meeting": MEETING,
+            "area": "Al Barsha",
             "capacity": 12,
             "successor_id": str(member.person.id),
         },
@@ -403,7 +417,7 @@ def test_a_request_gives_where_the_group_will_meet_and_the_group_gets_it(
     blank = client.post(
         URL,
         headers=headers_of(client, member),
-        json={"group_name": "Hilltop", "location": "  ", "meeting": MEETING},
+        json={"group_name": "Hilltop", "location": "  ", "meeting": MEETING, "area": "Al Barsha"},
     )
     assert blank.status_code == 422
     asked = ask(client, member)

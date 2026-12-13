@@ -189,6 +189,63 @@ void main() {
       });
     });
 
+    testWidgets('asks the leaders to place someone who does not know a group', (
+      tester,
+    ) async {
+      final password = fresh('pw');
+      final app = await pumpApp(
+        tester,
+        arrange: (adapter, store) {
+          _lists(adapter);
+          adapter.reply(
+            'POST',
+            '/auth/signup',
+            FakeReply(201, {'id': 'x', 'status': 'pending'}),
+          );
+        },
+      );
+      await tapKey(tester, 'member-join');
+      await _fillDetails(tester, password);
+      await tapKey(tester, 'signup-next');
+      await tapKey(tester, 'church-church-1');
+      await tapKey(tester, 'signup-next');
+      // A group from before areas were required says so.
+      expect(
+        find.text('Led by Lena Leader · Area not set yet'),
+        findsOneWidget,
+      );
+      await tapKey(tester, 'group-place-me');
+      await tapKey(tester, 'signup-next');
+      expect(find.text('Give your area in a few words.'), findsOneWidget);
+      final area = find.byKey(const Key('signup-placement-area'));
+      await tester.ensureVisible(area);
+      await tester.enterText(
+        find.descendant(of: area, matching: find.byType(TextField)),
+        ' Jumeirah 1, near Mercato ',
+      );
+      await tapKey(tester, 'signup-next');
+      expect(find.text('Introduce yourself to the leaders'), findsOneWidget);
+      await _introduce(tester);
+      await tapKey(tester, 'signup-submit');
+      expect(
+        find.textContaining('sent to the leaders of the home groups'),
+        findsOneWidget,
+      );
+      final body = app.adapter.seen
+          .firstWhere((r) => r.path == '/auth/signup')
+          .body;
+      expect(body, {
+        'full_name': 'Nadia Applicant',
+        'email': 'nadia@example.test',
+        'mobile_number': '+971500000002',
+        'password': password,
+        'requested_status': 'searcher',
+        'introduction': _intro,
+        'church_id': 'church-1',
+        'placement_area': 'Jumeirah 1, near Mercato',
+      });
+    });
+
     testWidgets('shows the places left, and a full group cannot be chosen', (
       tester,
     ) async {

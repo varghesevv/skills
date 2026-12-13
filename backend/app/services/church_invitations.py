@@ -185,7 +185,11 @@ def accept(db: Session, body: AdminInvitationAccept) -> Person:
         db.flush()
         db.add(
             HomeGroup(
-                id=group_id, church_id=church_id, name=body.home_group_name, leader_id=admin_id
+                id=group_id,
+                church_id=church_id,
+                name=body.home_group_name,
+                area=body.home_group_area,
+                leader_id=admin_id,
             )
         )
         db.flush()

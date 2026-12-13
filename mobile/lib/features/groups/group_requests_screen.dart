@@ -299,6 +299,7 @@ class _AskForm extends ConsumerStatefulWidget {
 class _AskFormState extends ConsumerState<_AskForm> {
   final _name = TextEditingController();
   final _location = TextEditingController();
+  final _area = TextEditingController(); // its public area, never the address
   // 10 is offered; the requester may change it (1 to 1000).
   final _capacity = TextEditingController(text: '10');
   // When the group will meet: a day, and a start and finish on the 24-hour clock.
@@ -316,6 +317,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
   void dispose() {
     _name.dispose();
     _location.dispose();
+    _area.dispose();
     _capacity.dispose();
     _starts.dispose();
     _ends.dispose();
@@ -347,11 +349,13 @@ class _AskFormState extends ConsumerState<_AskForm> {
             location: _location.text.trim(),
             capacity: int.parse(_capacity.text.trim()),
             meeting: meeting,
+            area: _area.text.trim(),
             successorId: _leads && _successor.isNotEmpty ? _successor : null,
           );
       if (!mounted) return;
       _name.clear();
       _location.clear();
+      _area.clear();
       _capacity.text = '10';
       _starts.clear();
       _ends.clear();
@@ -383,6 +387,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
     final ready =
         _name.text.trim().length >= 2 &&
         _location.text.trim().isNotEmpty &&
+        _area.text.trim().length >= 2 &&
         _capacityValid &&
         (!_leads || !_needsSuccessor || _successor.isNotEmpty);
     return Column(
@@ -404,6 +409,17 @@ class _AskFormState extends ConsumerState<_AskForm> {
           decoration: InputDecoration(
             labelText: text('groupRequests.location'),
             helperText: text('groupRequests.locationHint'),
+            helperMaxLines: 4,
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          key: const Key('group-area'),
+          controller: _area,
+          maxLength: 120,
+          decoration: InputDecoration(
+            labelText: text('groupRequests.area'),
+            helperText: text('groupRequests.areaHint'),
             helperMaxLines: 4,
           ),
           onChanged: (_) => setState(() {}),

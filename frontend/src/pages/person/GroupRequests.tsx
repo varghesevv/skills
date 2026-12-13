@@ -107,6 +107,7 @@ function AskForm({ decides }: { decides: boolean }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [location, setLocation] = useState('')
+  const [area, setArea] = useState('')
   const [capacity, setCapacity] = useState(DEFAULT_CAPACITY)
   const [capacityError, setCapacityError] = useState<string | undefined>()
   const [meeting, setMeeting] = useState<MeetingDraft>(EMPTY_MEETING)
@@ -123,11 +124,13 @@ function AskForm({ decides }: { decides: boolean }) {
         location.trim(),
         Number(capacity),
         when,
+        area.trim(),
         leads && successor ? successor : undefined,
       ),
     onSuccess: async (result) => {
       setName('')
       setLocation('')
+      setArea('')
       setCapacity(DEFAULT_CAPACITY)
       setMeeting(EMPTY_MEETING)
       setSuccessor('')
@@ -160,7 +163,8 @@ function AskForm({ decides }: { decides: boolean }) {
         setCapacityError(valid ? undefined : t('groupRequests.capacityError'))
         const when = checkMeeting(meeting)
         setMeetingError('error' in when ? when.error : undefined)
-        if (name.trim().length >= 2 && location.trim() && valid && 'meeting' in when) {
+        const hasArea = area.trim().length >= 2
+        if (name.trim().length >= 2 && location.trim() && hasArea && valid && 'meeting' in when) {
           ask.mutate(when.meeting)
         }
       }}
@@ -189,6 +193,14 @@ function AskForm({ decides }: { decides: boolean }) {
         onChange={setLocation}
         maxLength={500}
         hint={t('groupRequests.locationHint')}
+      />
+      <TextField
+        label={t('groupRequests.area')}
+        name="area"
+        value={area}
+        onChange={setArea}
+        maxLength={120}
+        hint={t('area.hint.new')}
       />
       <MeetingFields value={meeting} onChange={setMeeting} error={meetingError} />
       <TextField
@@ -222,7 +234,12 @@ function AskForm({ decides }: { decides: boolean }) {
         <button
           type="submit"
           className="btn btn-primary"
-          disabled={ask.isPending || name.trim().length < 2 || (needsChoice && !successor)}
+          disabled={
+            ask.isPending ||
+            name.trim().length < 2 ||
+            area.trim().length < 2 ||
+            (needsChoice && !successor)
+          }
         >
           {decides ? t('groupRequests.submitOwn') : t('groupRequests.submit')}
         </button>

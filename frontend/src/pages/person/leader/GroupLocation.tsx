@@ -245,7 +245,14 @@ export function AreaPanel({ group }: { group: GroupRef }) {
       <QueryBoundary query={where}>
         {(data) => (
           <>
-            {data.area ? <p>{data.area}</p> : <p className="muted">{t('area.none')}</p>}
+            {data.area ? (
+              <p>{data.area}</p>
+            ) : data.can_edit ? (
+              // Every group advertises its area: remind the leader of a group from before.
+              <Alert kind="info">{t('area.none')}</Alert>
+            ) : (
+              <p className="muted">{t('signup.group.noArea')}</p>
+            )}
             {data.can_edit &&
               (editing ? (
                 <form
@@ -270,7 +277,11 @@ export function AreaPanel({ group }: { group: GroupRef }) {
                     <span className="hint">{t('area.hint')}</span>
                   </label>
                   <div className="form-actions span-2">
-                    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={save.isPending || draft.trim().length < 2}
+                    >
                       {t('common.save')}
                     </button>
                     <button

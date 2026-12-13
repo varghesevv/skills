@@ -370,3 +370,32 @@ class AdmitResult {
   final String status;
   final String? requestedStatus;
 }
+
+/// Someone in the church who joined without choosing a group, waiting for a leader to place them.
+class PlacementRow {
+  const PlacementRow({
+    required this.id,
+    required this.fullName,
+    required this.area,
+    required this.createdAt,
+    this.introduction,
+    this.requestedStatus,
+  });
+
+  factory PlacementRow.fromJson(Map<String, Object?> json) => PlacementRow(
+    id: json['id'] as String,
+    fullName: json['full_name'] as String,
+    area: json['area'] as String,
+    introduction: json['introduction'] as String?,
+    requestedStatus: json['requested_status'] as String?,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
+
+  final String id;
+  final String fullName;
+  final String
+  area; // where they live, in their own few words; never an address
+  final String? introduction;
+  final String? requestedStatus;
+  final DateTime createdAt;
+}

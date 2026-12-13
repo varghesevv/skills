@@ -172,6 +172,7 @@ def test_the_events_so_far_all_write_a_known_kind(
     # Sign-up, vouching and admission write these. The kinds of the other flows (provider
     # requests, revocation, group requests, church invitations) are checked in their own tests.
     others = {
+        "placement_new",
         "provider_application",
         "provider_declined",
         "revoked",

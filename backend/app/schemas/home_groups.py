@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas.area import Area
 from app.schemas.church import IdName
 from app.schemas.meeting import Meeting
 
@@ -67,15 +68,10 @@ class LocationChange(BaseModel):
 
 
 class AreaChange(BaseModel):
-    """The area the group meets in, in a few words; public, unlike the location. Empty clears it."""
+    """The area the group meets in, in a few words; public, unlike the location. Every group
+    advertises one, so it cannot be cleared."""
 
-    area: str | None = Field(default=None, max_length=120)
-
-    @field_validator("area")
-    @classmethod
-    def _trim(cls, value: str | None) -> str | None:
-        value = (value or "").strip()
-        return value or None
+    area: Area
 
 
 class GroupLocation(BaseModel):

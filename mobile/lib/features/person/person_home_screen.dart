@@ -186,6 +186,14 @@ class _Member extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(leaderMembers),
           ),
+          if (leadsOwnGroup(person))
+            ListTile(
+              key: const Key('leader-placements'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(text('placements.nav')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(leaderPlacements),
+            ),
           if (person.status == PersonStatus.admin ||
               person.status == PersonStatus.owner)
             ListTile(

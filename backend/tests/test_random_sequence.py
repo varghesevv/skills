@@ -427,6 +427,7 @@ class Run:
             location="https://www.google.com/maps/@25.27,55.31,15z",
             capacity=self.rng.randint(1, 6),  # small, so groups fill up and refuse people
             meeting={"day": "thursday", "starts": "19:30", "ends": "21:30"},
+            area="Al Barsha",
             successor_id=self.maybe_id(successors),
         )
         if ok and self.rng.random() < 0.8:
@@ -482,6 +483,7 @@ class Run:
             mobile_number=f"+9715{secrets.randbelow(10**8):08d}",
             password=password,
             home_group_name=f"Home {secrets.token_hex(3)}",
+            home_group_area="Al Barsha",
         )
         if ok:
             self.passwords[uuid.UUID(body["id"])] = password

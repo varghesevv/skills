@@ -122,17 +122,14 @@ def link_info(db: Session, voucher: Person, token: str) -> VouchLinkInfo:
     _check_may_vouch(voucher, applicant)
     church = db.get(Church, applicant.church_id)
     group = db.get(HomeGroup, applicant.home_group_id) if applicant.home_group_id else None
-    if (
-        church is None
-        or group is None
-        or applicant.requested_status not in ("searcher", "provider")
-    ):
+    # Someone waiting to be placed is in no group yet; they can be vouched for already.
+    if church is None or applicant.requested_status not in ("searcher", "provider"):
         raise _not_found()
     existing = _existing(db, voucher.id, applicant.id)
     return VouchLinkInfo(
         applicant_name=applicant.full_name or "",
         church_name=church.name,
-        home_group_name=group.name,
+        home_group_name=group.name if group is not None else None,
         requested_status=applicant.requested_status,
         already_vouched=existing is not None and existing.withdrawn_at is None,
     )

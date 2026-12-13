@@ -19,6 +19,7 @@ import '../features/search/provider_screen.dart';
 import '../features/search/ratings_given_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/leader/applicants_screen.dart';
+import '../features/leader/placements_screen.dart';
 import '../features/leader/leader_paths.dart';
 import '../features/groups/group_requests_screen.dart';
 import '../features/groups/invitations_screen.dart';
@@ -52,6 +53,7 @@ bool personMayVisit(PersonMe person, String path) {
   // The leader screens: applicants, members, the revoked, the flagged and one person's page.
   final isLeaderPage =
       path == leaderApplicants ||
+      path == leaderPlacements ||
       path == leaderMembers ||
       path == leaderRevoked ||
       path == leaderFlagged ||
@@ -201,6 +203,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'applicants',
             builder: (context, state) => const ApplicantsScreen(),
+          ),
+          GoRoute(
+            path: 'to-place',
+            builder: (context, state) => const PlacementsScreen(),
           ),
           GoRoute(
             path: 'members',

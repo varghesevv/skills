@@ -49,9 +49,18 @@ class _ApplicantHomeState extends ConsumerState<ApplicantHome> {
       children: [
         Text(text('applicant.lead')),
         const SizedBox(height: 8),
+        if (person.placementArea case final area?)
+          MessageBanner(
+            text('applicant.waiting', {'area': area}),
+            kind: BannerKind.info,
+          ),
         fact(text('applicant.church'), person.church.name),
-        fact(text('applicant.group'), person.homeGroup?.name),
-        fact(text('applicant.leader'), person.leaderName),
+        fact(
+          text('applicant.group'),
+          person.homeGroup?.name ?? text('applicant.group.waiting'),
+        ),
+        if (person.leaderName != null)
+          fact(text('applicant.leader'), person.leaderName),
         fact(
           text('applicant.applyingFor'),
           text('applicant.applyingFor.$appliedFor'),
@@ -209,9 +218,11 @@ class _ChangeChoiceState extends ConsumerState<_ChangeChoice> {
             DropdownMenuItem(
               value: _keep,
               child: Text(
-                sameChurch
-                    ? text('applicant.change.keep')
-                    : text('signup.group.choose'),
+                !sameChurch
+                    ? text('signup.group.choose')
+                    : widget.person.homeGroup == null
+                    ? text('applicant.change.keepWaiting')
+                    : text('applicant.change.keep'),
               ),
             ),
             for (final group in otherGroups)

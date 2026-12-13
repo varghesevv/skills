@@ -29,7 +29,7 @@ class VouchLinkInfo(BaseModel):
 
     applicant_name: str
     church_name: str
-    home_group_name: str
+    home_group_name: str | None  # None while they wait to be placed in a group
     requested_status: AppliedStatus
     already_vouched: bool
 

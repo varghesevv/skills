@@ -253,9 +253,7 @@ describe('the area of my group', () => {
         }),
     })
     renderApp('/member/group')
-    expect(
-      await screen.findByText('No area is set, so people choosing a group see only its name.'),
-    ).toBeVisible()
+    expect(await screen.findByText(/advertises its area, but yours has none yet/)).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Set area' }))
     await user.type(
       screen.getByLabelText(/The area your group meets in/),

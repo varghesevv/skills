@@ -59,7 +59,7 @@
             }
           ],
           "default": null,
-          "description": "The area the group meets in, in a few words, such as \"Al Barsha, Thursday evenings\". Public: anyone choosing a group sees it, unlike the location. Optional. Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
+          "description": "The area the group meets in, in a few words, such as \"Al Barsha, near the Clock Tower\". Public: anyone choosing a group sees it, unlike the location. Needed for every group the file creates; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
           "title": "Area"
         },
         "capacity": {

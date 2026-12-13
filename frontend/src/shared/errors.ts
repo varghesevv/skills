@@ -58,6 +58,8 @@ const MESSAGES = {
   owner_church: 'error.generic',
   group_name_taken: 'error.generic',
   group_full: 'error.groupFull',
+  not_waiting: 'error.notWaiting',
+  not_placed: 'error.notPlaced',
   group_not_empty: 'error.generic',
   no_home_group: 'error.generic',
   request_open: 'error.generic',

@@ -314,7 +314,8 @@ export interface paths {
     put?: never
     /**
      * Signup
-     * @description Public. Creates a PENDING person in the chosen home group and tells its leader.
+     * @description Public. Creates a PENDING person in the chosen home group and tells its leader; or, for
+     *     someone asking to be placed, a PENDING person in the church and tells every leader in it.
      */
     post: operations['signup_api_v1_auth_signup_post']
     delete?: never
@@ -1480,6 +1481,50 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/placements': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Waiting
+     * @description The people in my church who joined without choosing a group and wait for a leader to place
+     *     them, longest waiting first. Only for someone who leads an open group (`409 no_home_group`).
+     *     Paged: `limit` (1 to 100, default 50) and `offset`.
+     */
+    get: operations['list_waiting_api_v1_placements_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/placements/{person_id}/take': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Take
+     * @description Take the person into the group I lead. They become an ordinary PENDING applicant there and
+     *     leave every other leader's list. `409 not_waiting` when another leader took them first, they
+     *     chose a group themselves or they left; `409 group_full` when my group has no room.
+     */
+    post: operations['take_api_v1_placements__person_id__take_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/ratings': {
     parameters: {
       query?: never
@@ -2347,6 +2392,8 @@ export interface components {
     AdminInvitationAccept: {
       /** Full Name */
       full_name: string
+      /** Home Group Area */
+      home_group_area: string
       /** Home Group Name */
       home_group_name: string
       /** Mobile Number */
@@ -2491,11 +2538,12 @@ export interface components {
     }
     /**
      * AreaChange
-     * @description The area the group meets in, in a few words; public, unlike the location. Empty clears it.
+     * @description The area the group meets in, in a few words; public, unlike the location. Every group
+     *     advertises one, so it cannot be cleared.
      */
     AreaChange: {
       /** Area */
-      area?: string | null
+      area: string
     }
     /**
      * CapacityChange
@@ -3009,6 +3057,8 @@ export interface components {
     }
     /** GroupRequestCreate */
     GroupRequestCreate: {
+      /** Area */
+      area: string
       /**
        * Capacity
        * @default 10
@@ -3039,6 +3089,8 @@ export interface components {
     }
     /** GroupRequestOut */
     GroupRequestOut: {
+      /** Area */
+      area?: string | null
       /** Capacity */
       capacity?: number | null
       church: components['schemas']['IdName']
@@ -3586,6 +3638,8 @@ export interface components {
       leader: components['schemas']['NameRef'] | null
       /** Mobile Number */
       mobile_number: string
+      /** Placement Area */
+      placement_area?: string | null
       /** Requested Status */
       requested_status: string | null
       /** Status */
@@ -3606,6 +3660,53 @@ export interface components {
       full_name?: string | null
       /** Mobile Number */
       mobile_number?: string | null
+    }
+    /**
+     * Placed
+     * @description The person is now a PENDING applicant in the leader's group.
+     */
+    Placed: {
+      /**
+       * Home Group
+       * Format: uuid
+       */
+      home_group: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+    }
+    /** PlacementList */
+    PlacementList: {
+      /** Items */
+      items: components['schemas']['PlacementRow'][]
+      /** Total */
+      total: number
+    }
+    /**
+     * PlacementRow
+     * @description Someone who joined without choosing a group and asks the church's leaders to place them.
+     */
+    PlacementRow: {
+      /** Area */
+      area: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Full Name */
+      full_name: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Introduction */
+      introduction: string | null
+      /** Requested Status */
+      requested_status: ('searcher' | 'provider') | null
     }
     /**
      * PublicRating
@@ -4007,6 +4108,8 @@ export interface components {
     }
     /** SignupRequest */
     SignupRequest: {
+      /** Church Id */
+      church_id?: string | null
       /**
        * Email
        * Format: email
@@ -4027,6 +4130,8 @@ export interface components {
        * Format: password
        */
       password: string
+      /** Placement Area */
+      placement_area?: string | null
       /**
        * Requested Status
        * @enum {string}
@@ -4298,7 +4403,7 @@ export interface components {
       /** Church Name */
       church_name: string
       /** Home Group Name */
-      home_group_name: string
+      home_group_name: string | null
       /**
        * Requested Status
        * @enum {string}
@@ -6959,6 +7064,69 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_waiting_api_v1_placements_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlacementList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  take_api_v1_placements__person_id__take_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        person_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Placed']
+        }
       }
       /** @description Validation Error */
       422: {

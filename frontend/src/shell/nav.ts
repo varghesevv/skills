@@ -9,6 +9,7 @@ import {
   OWNER_HOME,
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
+  LEADER_PLACEMENTS,
   LEADER_FLAGGED,
   LEADER_INVITATIONS,
   LEADER_MEMBERS,
@@ -96,6 +97,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       inline: false,
       links: [
         link(LEADER_APPLICANTS, 'leader.nav.applicants'),
+        link(LEADER_PLACEMENTS, 'placements.nav'),
         link(LEADER_MEMBERS, 'leader.nav.members'),
         link(LEADER_INVITATIONS, 'invitations.nav'),
         link(PERSON_MOVES, 'leader.nav.moves'),

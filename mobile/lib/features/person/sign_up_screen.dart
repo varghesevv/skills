@@ -16,6 +16,9 @@ import 'places.dart';
 
 enum _Step { details, church, group, status }
 
+/// The choice for someone who does not know which group to join: the leaders place them.
+const _placeMe = 'place-me';
+
 /// Joining: about you, then the church and the home group (an invitation link skips both), then
 /// whether to find providers or offer skills. The new person is pending until the leader of the
 /// chosen home group admits them.
@@ -35,6 +38,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _password = TextEditingController();
   // A few words to the leader: who they are and why they would like to join the group.
   final _introduction = TextEditingController();
+  // Their own area, for someone asking the leaders to place them in a group near them.
+  final _placementArea = TextEditingController();
   _Step _step = _Step.details;
   String? _churchId;
   String? _groupId;
@@ -44,6 +49,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   String? _formError;
   bool _busy = false;
   bool _done = false;
+  bool _donePlacing = false;
+
+  bool _placing(bool invited) => !invited && _groupId == _placeMe;
 
   @override
   void dispose() {
@@ -53,6 +61,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _mobile,
       _password,
       _introduction,
+      _placementArea,
     ]) {
       controller.dispose();
     }
@@ -93,6 +102,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     if (_step == _Step.group && _groupId == null) {
       return setState(() => _formError = text('signup.group.choose'));
     }
+    if (_step == _Step.group &&
+        _groupId == _placeMe &&
+        _placementArea.text.trim().length < 2) {
+      return setState(
+        () => _errors = {
+          ..._errors,
+          'placement_area': 'signup.placementArea.required',
+        },
+      );
+    }
     _go(invited, 1);
   }
 
@@ -126,10 +145,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             password: _password.text,
             requestedStatus: _applied,
             introduction: _introduction.text.trim(),
-            homeGroupId: invited ? null : _groupId,
+            homeGroupId: invited || _placing(invited) ? null : _groupId,
             invitationToken: invited ? widget.invitationToken : null,
+            churchId: _placing(invited) ? _churchId : null,
+            placementArea: _placing(invited)
+                ? _placementArea.text.trim()
+                : null,
           );
-      if (mounted) setState(() => _done = true);
+      if (mounted) {
+        setState(() {
+          _done = true;
+          _donePlacing = _placing(invited);
+        });
+      }
     } catch (error) {
       if (mounted) {
         setState(() => _formError = ref.read(appTextProvider).error(error));
@@ -162,7 +190,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     final invitation = token == null
         ? null
         : ref.watch(invitationProvider(token));
-    if (_done) return _Done(text: text);
+    if (_done) return _Done(text: text, placing: _donePlacing);
     if (invitation != null && invitation.isLoading) {
       return AuthPage(
         title: text('member.signUp.title'),
@@ -263,15 +291,27 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         ],
         if (_step == _Step.church) _churchChoice(text),
         if (_step == _Step.group) _groupChoice(text),
+        if (_step == _Step.group && _placing(invited))
+          AppTextField(
+            key: const Key('signup-placement-area'),
+            label: text('signup.placementArea'),
+            controller: _placementArea,
+            error: error('placement_area'),
+            hint: text('signup.placementArea.hint'),
+            maxLength: 120,
+            capitalization: TextCapitalization.words,
+          ),
         if (_step == _Step.status) ...[
           _statusChoice(text),
           AppTextField(
             key: const Key('signup-introduction'),
-            label: text('signup.introduce.label', {
-              'leader': invited
-                  ? invitation!.requireValue.leaderName
-                  : _groupLeader ?? '',
-            }),
+            label: _placing(invited)
+                ? text('signup.introduce.leaders')
+                : text('signup.introduce.label', {
+                    'leader': invited
+                        ? invitation!.requireValue.leaderName
+                        : _groupLeader ?? '',
+                  }),
             controller: _introduction,
             error: error('introduction'),
             hint: text('signup.introduce.hint'),
@@ -387,11 +427,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           text('signup.group.leader', {
                             'name': group.leaderName,
                           }),
-                          ?group.area,
+                          group.area ?? text('signup.group.noArea'),
                           ?group.meeting?.describe(text),
                         ].join(' · '),
                       ),
                     ),
+                  RadioListTile<String>(
+                    key: const Key('group-place-me'),
+                    value: _placeMe,
+                    title: Text(text('signup.group.placeMe')),
+                    subtitle: Text(text('signup.group.placeMeHint')),
+                  ),
                 ],
               ),
             ),
@@ -423,9 +469,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 }
 
 class _Done extends StatelessWidget {
-  const _Done({required this.text});
+  const _Done({required this.text, required this.placing});
 
   final AppText text;
+  final bool placing;
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +480,10 @@ class _Done extends StatelessWidget {
       title: text('signup.done.title'),
       showBack: false,
       children: [
-        MessageBanner(text('signup.done.text'), kind: BannerKind.success),
+        MessageBanner(
+          text(placing ? 'signup.done.placing' : 'signup.done.text'),
+          kind: BannerKind.success,
+        ),
         FilledButton(
           key: const Key('go-sign-in'),
           onPressed: () => context.go('/sign-in'),

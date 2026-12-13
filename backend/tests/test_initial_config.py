@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -64,6 +64,7 @@ def config_data() -> dict[str, Any]:
                 {
                     "name": "Riverside",
                     "location": "https://www.google.com/maps/@25.27,55.31,15z",
+                    "area": "Deira",
                     "capacity": 12,
                     "verifier": {
                         "name": "Olive Owner",
@@ -641,12 +642,14 @@ def test_a_later_start_fills_a_missing_location_but_keeps_one_set_in_the_app(
 
 
 @pytest.mark.db
-def test_the_area_and_meeting_are_optional_and_a_later_start_fills_them(empty: Session) -> None:
+def test_the_meeting_is_optional_and_a_later_start_fills_the_area_and_meeting(
+    empty: Session,
+) -> None:
     _, people = applied(empty)
     riverside = empty.get(HomeGroup, people["owner@example.com"].home_group_id)
     harbour = empty.get(HomeGroup, people["hal@example.com"].home_group_id)
     assert riverside is not None and harbour is not None
-    assert (riverside.area, harbour.area) == (None, "Port Rashid")
+    assert (riverside.area, harbour.area) == ("Deira", "Port Rashid")
     assert (riverside.meeting_day, harbour.meeting_day) == (None, "sunday")
     assert str(harbour.meeting_starts) == "18:00:00"
     setup = empty.get(InitialSetup, 1)
@@ -659,6 +662,25 @@ def test_the_area_and_meeting_are_optional_and_a_later_start_fills_them(empty: S
     empty.refresh(harbour)
     assert harbour.area == "Port Rashid"
     assert (harbour.meeting_day, str(harbour.meeting_ends)) == ("sunday", "20:00:00")
+
+
+@pytest.mark.db
+def test_every_group_the_file_creates_needs_an_area(empty: Session) -> None:
+    data = _edit(lambda d: d["organisation"]["homegroups"][0].pop("area"))
+    with pytest.raises(InitialConfigError, match="every home group needs an area"):
+        apply_or_check(empty, parse(json.dumps(data)))
+    assert empty.scalar(select(func.count()).select_from(HomeGroup)) == 0
+
+
+@pytest.mark.db
+def test_a_later_start_does_not_need_an_area_for_a_group_already_there(empty: Session) -> None:
+    applied(empty)
+    setup = empty.get(InitialSetup, 1)
+    assert setup is not None
+    setup.code_hash, setup.completed_at = None, setup.created_at
+    empty.commit()
+    data = _edit(lambda d: d["organisation"]["homegroups"][0].pop("area"))
+    assert apply_or_check(empty, parse(json.dumps(data))).outcome == "matches"
 
 
 def test_a_home_group_needs_a_capacity_of_1_to_1000() -> None:
