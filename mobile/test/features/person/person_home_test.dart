@@ -44,7 +44,7 @@ Future<void> _reveal(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
-/// The applicant's home points to My account, where the choice is changed.
+/// The applicant's home points to My account, where the choice is changed and they can leave.
 Future<void> _openAccount(WidgetTester tester) async {
   await _reveal(tester, 'change-choice');
   await tapKey(tester, 'change-choice');
@@ -244,6 +244,8 @@ void main() {
             ..reply('POST', '/auth/logout', FakeReply(204));
         },
       );
+      await _openAccount(tester);
+      await _reveal(tester, 'leave-open');
       expect(find.byKey(const Key('leave-submit')), findsNothing);
       await tapKey(tester, 'leave-open');
       await typeInto(tester, 'Your password, to confirm', password);
@@ -272,6 +274,8 @@ void main() {
             );
         },
       );
+      await _openAccount(tester);
+      await _reveal(tester, 'leave-open');
       await tapKey(tester, 'leave-open');
       await typeInto(tester, 'Your password, to confirm', fresh('pw'));
       await tapKey(tester, 'leave-submit');
@@ -298,6 +302,8 @@ void main() {
           );
         },
       );
+      await _openAccount(tester);
+      await _reveal(tester, 'leave-open');
       await tapKey(tester, 'leave-open');
       await typeInto(tester, 'Your password, to confirm', fresh('pw'));
       await tapKey(tester, 'leave-submit');
@@ -314,6 +320,8 @@ void main() {
           signedInAsPerson(adapter, store);
         },
       );
+      await _openAccount(tester);
+      await _reveal(tester, 'leave-open');
       await tapKey(tester, 'leave-open');
       await tapKey(tester, 'leave-submit');
       expect(app.adapter.seen.where((r) => r.method == 'DELETE'), isEmpty);
@@ -329,6 +337,8 @@ void main() {
           signedInAsPerson(adapter, store);
         },
       );
+      await _openAccount(tester);
+      await _reveal(tester, 'leave-open');
       await tapKey(tester, 'leave-open');
       await tester.pumpAndSettle();
       final confirmation = find.ancestor(
@@ -352,22 +362,26 @@ void main() {
   });
 
   group('large text on a small phone', () {
-    testWidgets('the application screen and the leave form still fit', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        textScale: 2.0,
-        size: const Size(360, 640),
-        arrange: (adapter, store) {
-          _lists(adapter);
-          signedInAsPerson(adapter, store);
-        },
-      );
-      await tapKey(tester, 'leave-open');
-      expect(find.byKey(const Key('leave-submit')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'the application screen, My account and the leave form still fit',
+      (tester) async {
+        await pumpApp(
+          tester,
+          textScale: 2.0,
+          size: const Size(360, 640),
+          arrange: (adapter, store) {
+            _lists(adapter);
+            signedInAsPerson(adapter, store);
+          },
+        );
+        expect(tester.takeException(), isNull);
+        await _openAccount(tester);
+        await _reveal(tester, 'leave-open');
+        await tapKey(tester, 'leave-open');
+        expect(find.byKey(const Key('leave-submit')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('every button is at least 48 by 48', (tester) async {
       await pumpApp(

@@ -4,12 +4,11 @@ import { usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { PERSON_ACCOUNT } from '../../portals/config'
 import { Alert } from '../../shared/ui'
-import LeaveAccount from './LeaveAccount'
 import VouchShare from './VouchShare'
 import { usePageTitle } from '../../shared/usePageTitle'
 
 /** A person waiting to be admitted: what happens next, and their vouch link. Where they applied,
- * the vouches so far and changing their choice are on My account. */
+ * the vouches so far and changing their choice are on My account; leaving is in the profile menu. */
 export default function ApplicantHome() {
   usePageTitle(t('applicant.title'))
   const person = usePerson()
@@ -28,7 +27,6 @@ export default function ApplicantHome() {
         </p>
       </div>
       <VouchShare />
-      <LeaveAccount />
     </div>
   )
 }

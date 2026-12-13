@@ -462,6 +462,8 @@ describe('change of choice and leaving', () => {
     renderApp('/member')
     await screen.findByRole('heading', { name: 'Your application' })
     expect(screen.queryByRole('heading', { name: 'Change your choice' })).toBeNull()
+    // Leaving is in the profile menu, not on the home.
+    expect(screen.queryByRole('button', { name: 'I want to leave' })).toBeNull()
     expect(
       screen.getByRole('link', {
         name: 'See where you applied and your vouches, or change your choice, under My account',
@@ -520,8 +522,8 @@ describe('change of choice and leaving', () => {
       'GET /me': () => json(200, makePerson()),
       'DELETE /me': () => json(204),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/leave')
+    await screen.findByRole('button', { name: 'I want to leave' })
     expect(screen.queryByRole('button', { name: 'Close my account' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'I want to leave' }))
     await user.type(screen.getByLabelText('Your password, to confirm'), PASSWORD)
@@ -540,20 +542,20 @@ describe('change of choice and leaving', () => {
       'GET /me': () => json(200, makePerson()),
       'DELETE /me': () => apiError(403, 'invalid_password'),
     })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/leave')
+    await screen.findByRole('button', { name: 'I want to leave' })
     await user.click(screen.getByRole('button', { name: 'I want to leave' }))
     await user.type(screen.getByLabelText('Your password, to confirm'), PASSWORD)
     await user.click(screen.getByRole('button', { name: 'Close my account' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/password is not correct/i)
-    expect(screen.getByRole('heading', { name: 'Your application' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Close my account' })).toBeVisible()
   })
 
   it('does not call the server without a password', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/leave')
+    await screen.findByRole('button', { name: 'I want to leave' })
     await user.click(screen.getByRole('button', { name: 'I want to leave' }))
     await user.click(screen.getByRole('button', { name: 'Close my account' }))
     expect(api.count('DELETE /me')).toBe(0)
@@ -619,8 +621,8 @@ describe('leaving: focus and cancelling', () => {
   it('moves focus to the confirmation and gives it back when cancelled', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(undefined, { ...routes, 'GET /me': () => json(200, makePerson()) })
-    renderApp('/member')
-    await screen.findByRole('heading', { name: 'Your application' })
+    renderApp('/member/leave')
+    await screen.findByRole('button', { name: 'I want to leave' })
     await user.click(screen.getByRole('button', { name: 'I want to leave' }))
     expect(screen.getByRole('group', { name: 'Leave' })).toHaveFocus()
     await user.type(screen.getByLabelText('Your password, to confirm'), PASSWORD)

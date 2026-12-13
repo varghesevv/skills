@@ -5,12 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth/person_me.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/message_banner.dart';
-import 'leave_account.dart';
 import 'person_router_paths.dart';
 import 'vouch_share.dart';
 
-/// A person waiting to be admitted: what happens next, their vouch link, and leaving. Where they
-/// applied, the vouches so far and changing their choice are on My account.
+/// A person waiting to be admitted: what happens next, and their vouch link. Where they applied,
+/// the vouches so far, changing their choice and leaving are on My account.
 class ApplicantHome extends ConsumerStatefulWidget {
   const ApplicantHome({super.key, required this.person});
 
@@ -44,8 +43,6 @@ class _ApplicantHomeState extends ConsumerState<ApplicantHome> {
           onPressed: () => context.push(personAccount),
           child: Text(text('applicant.change.where')),
         ),
-        const Divider(height: 32),
-        const LeaveAccount(),
       ],
     );
   }
