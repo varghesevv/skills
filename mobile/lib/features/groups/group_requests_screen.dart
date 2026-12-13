@@ -289,7 +289,8 @@ class _AskForm extends ConsumerStatefulWidget {
 class _AskFormState extends ConsumerState<_AskForm> {
   final _name = TextEditingController();
   final _location = TextEditingController();
-  final _capacity = TextEditingController();
+  // 10 is offered; the requester may change it (1 to 1000).
+  final _capacity = TextEditingController(text: '10');
   String _successor = '';
   bool _needsSuccessor = false;
   bool _busy = false;
@@ -329,7 +330,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
       if (!mounted) return;
       _name.clear();
       _location.clear();
-      _capacity.clear();
+      _capacity.text = '10';
       setState(() {
         _successor = '';
         _generation++;

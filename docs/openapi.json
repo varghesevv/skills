@@ -1885,6 +1885,7 @@
       "GroupRequestCreate": {
         "properties": {
           "capacity": {
+            "default": 10,
             "maximum": 1000.0,
             "minimum": 1.0,
             "title": "Capacity",
@@ -1917,8 +1918,7 @@
         },
         "required": [
           "group_name",
-          "location",
-          "capacity"
+          "location"
         ],
         "title": "GroupRequestCreate",
         "type": "object"

@@ -2815,7 +2815,10 @@ export interface components {
     }
     /** GroupRequestCreate */
     GroupRequestCreate: {
-      /** Capacity */
+      /**
+       * Capacity
+       * @default 10
+       */
       capacity: number
       /** Group Name */
       group_name: string

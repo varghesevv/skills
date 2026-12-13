@@ -48,6 +48,7 @@ from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
 from app.schemas.app_config import Homepage
 from app.schemas.auth import Email, Mobile, PersonName
+from app.schemas.group_requests import DEFAULT_CAPACITY
 from app.services import app_config
 
 logger = logging.getLogger(__name__)
@@ -128,12 +129,12 @@ class HomeGroupEntry(_Entry):
         Field(
             ge=1,
             le=1000,
-            description="How many people the group holds, its leader and applicants included "
-            '(docs/verification.md, "Home group leaders", step 6). Set when the group is '
-            "created; a group already in the database gets it if it has none. After that only "
-            "its leader changes it, in the app.",
+            description="How many people the group holds (1 to 1000, 10 when left out), its "
+            'leader and applicants included (docs/verification.md, "Home group leaders", '
+            "step 6). Set when the group is created; a group already in the database gets it if "
+            "it has none. After that only its leader changes it, in the app.",
         ),
-    ]
+    ] = DEFAULT_CAPACITY
     verifier: Annotated[
         PersonEntry,
         Field(description="The group's leader. May be the organisation's ADMIN (same email)."),

@@ -22,6 +22,9 @@ import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../share
 import { EmbeddedContext, usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
 
+/** Offered when asking for a group; the requester may change it (1 to 1000). */
+const DEFAULT_CAPACITY = '10'
+
 /** Where a request needs other words than the shared ones. */
 const WORDS: ErrorWords = {
   group_name_taken: 'groupRequests.error.taken',
@@ -86,7 +89,7 @@ function AskForm({ decides }: { decides: boolean }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [location, setLocation] = useState('')
-  const [capacity, setCapacity] = useState('')
+  const [capacity, setCapacity] = useState(DEFAULT_CAPACITY)
   const [capacityError, setCapacityError] = useState<string | undefined>()
   const [successor, setSuccessor] = useState('')
   const [done, setDone] = useState<string | null>(null)
@@ -104,7 +107,7 @@ function AskForm({ decides }: { decides: boolean }) {
     onSuccess: async (result) => {
       setName('')
       setLocation('')
-      setCapacity('')
+      setCapacity(DEFAULT_CAPACITY)
       setSuccessor('')
       await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
       await queryClient.invalidateQueries({ queryKey: ['members'] })

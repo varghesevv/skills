@@ -131,11 +131,20 @@ def test_a_requested_group_starts_with_its_capacity(client: TestClient, world: W
     assert places_in_list(client, world, group) == 7
 
 
-def test_asking_for_a_group_needs_a_capacity(client: TestClient, world: World) -> None:
+def test_asking_for_a_group_offers_10_and_allows_at_most_1000(
+    client: TestClient, world: World
+) -> None:
     member = add_member(world, "searcher")
+    too_many = client.post(
+        f"{API}/group-requests",
+        headers=headers_of(client, member),
+        json={"group_name": "Hilltop", "location": "https://maps.google.com/x", "capacity": 1001},
+    )
+    assert too_many.status_code == 422
     asked = client.post(
         f"{API}/group-requests",
         headers=headers_of(client, member),
         json={"group_name": "Hilltop", "location": "https://maps.google.com/x"},
     )
-    assert asked.status_code == 422
+    assert asked.status_code == 201, asked.text
+    assert asked.json()["request"]["capacity"] == 10

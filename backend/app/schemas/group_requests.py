@@ -15,12 +15,13 @@ GroupLocation = Annotated[
 
 # How many a home group can hold, its leader and applicants included.
 Capacity = Annotated[int, Field(ge=1, le=1000)]
+DEFAULT_CAPACITY = 10  # offered when a group is asked for; the requester may change it
 
 
 class GroupRequestCreate(BaseModel):
     group_name: GroupName
     location: GroupLocation
-    capacity: Capacity  # becomes the group's capacity
+    capacity: Capacity = DEFAULT_CAPACITY  # becomes the group's capacity
     # An ADMIN or the OWNER who lead a group now and start another at once: who leads the old one.
     successor_id: uuid.UUID | None = None
 
