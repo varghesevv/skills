@@ -6,12 +6,20 @@ const SHAPES: Record<string, ReactNode> = {
     <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z" />
   ),
   electrical: <path d="M13 2 3 14h9l-1 8 10-12h-9Z" />,
+  // A hexagonal ring: six nodes, each joined to the next.
   networking: (
     <>
-      <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-      <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-      <path d="M12 20h.01" />
+      <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9Z" />
+      {[
+        [12, 3],
+        [19.8, 7.5],
+        [19.8, 16.5],
+        [12, 21],
+        [4.2, 16.5],
+        [4.2, 7.5],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.7" fill="currentColor" stroke="none" />
+      ))}
     </>
   ),
   patientcare: (
