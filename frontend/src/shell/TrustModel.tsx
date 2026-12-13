@@ -77,7 +77,6 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
 
         <section className="card trust-model-card" aria-labelledby="trust-model-conditions">
           <h3 id="trust-model-conditions">{t('trustModel.conditions.title')}</h3>
-          <p>{t('trustModel.conditions.lead')}</p>
           <QueryBoundary query={conditions}>
             {(data) =>
               data.items.length === 0 ? (
@@ -91,6 +90,7 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
               )
             }
           </QueryBoundary>
+          <p>{t('trustModel.conditions.lead')}</p>
         </section>
 
         <h3>{t('trustModel.roles.title')}</h3>

@@ -533,7 +533,7 @@ const en = {
     'Skills is a closed group. Nobody gets in unless someone who knows them admits them, and everyone is held to the rules below.',
   'trustModel.conditions.title': 'Conditions set by the {owner}',
   'trustModel.conditions.lead':
-    'Whoever admits someone first confirms each of these from their own knowledge. Vouches show that others know them, but do not replace this.',
+    '{Homegroup} leaders are responsible for verifying that members fulfil these conditions.',
   'trustModel.conditions.none': 'No conditions were set when Skills was set up.',
   'trustModel.roles.title': 'How it works',
   'trustModel.everyone.title': 'Everyone',
