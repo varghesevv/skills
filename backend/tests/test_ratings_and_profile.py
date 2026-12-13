@@ -29,7 +29,7 @@ def world(session: Session) -> World:
     return World(session)
 
 
-def body(provider: Member, rating: int = 8, comment: str | None = "Great") -> dict[str, object]:
+def body(provider: Member, rating: int = 4, comment: str | None = "Great") -> dict[str, object]:
     return {"provider_id": str(provider.person.id), "rating": rating, "comment": comment}
 
 
@@ -60,15 +60,15 @@ def test_a_searcher_rates_a_provider_and_changes_it(client: TestClient, world: W
     assert first.status_code == 201, first.text
     assert first.json()["provider_name"] == "Test Person"
     assert first.json()["provider_id"] == str(provider.person.id)
-    assert client.post(f"{API}/ratings", json=body(provider, 4), headers=theirs).status_code == 201
+    assert client.post(f"{API}/ratings", json=body(provider, 2), headers=theirs).status_code == 201
 
     profile = client.get(f"{API}/freelancers/{provider.person.id}", headers=mine).json()
-    assert (profile["average_rating"], profile["rating_count"]) == (6.0, 2)
+    assert (profile["average_rating"], profile["rating_count"]) == (3.0, 2)
 
     url = f"{API}/ratings/{first.json()['id']}"
-    changed = client.put(url, json={"rating": 10, "comment": None}, headers=mine)
+    changed = client.put(url, json={"rating": 5, "comment": None}, headers=mine)
     assert changed.status_code == 200
-    assert (changed.json()["rating"], changed.json()["updated_at"] is not None) == (10, True)
+    assert (changed.json()["rating"], changed.json()["updated_at"] is not None) == (5, True)
     assert changed.json()["provider_name"] == "Test Person"
 
 
@@ -129,8 +129,8 @@ def test_only_open_providers_can_be_rated(client: TestClient, world: World) -> N
     assert world.session.scalar(select(func.count()).select_from(Rating)) == 0
 
 
-@pytest.mark.parametrize("bad", [0, 11])
-def test_a_rating_is_from_1_to_10(client: TestClient, world: World, bad: int) -> None:
+@pytest.mark.parametrize("bad", [0, 6])
+def test_a_rating_is_from_1_to_5(client: TestClient, world: World, bad: int) -> None:
     provider, rater = add_member(world, "provider"), add_member(world, "searcher")
     response = client.post(
         f"{API}/ratings", json=body(provider, bad), headers=headers_of(client, rater)
@@ -157,7 +157,7 @@ def test_a_rating_can_be_changed_only_by_its_rater(client: TestClient, world: Wo
         == 404
     )
     kept = world.session.get(Rating, uuid.UUID(created.json()["id"]))
-    assert kept is not None and kept.rating == 8
+    assert kept is not None and kept.rating == 4
 
 
 def test_ratings_stay_when_an_account_is_closed(client: TestClient, world: World) -> None:
@@ -262,11 +262,11 @@ def test_the_profile_shows_my_rating_to_me_only(client: TestClient, world: World
     url = f"{API}/freelancers/{provider.person.id}"
     assert client.get(url, headers=headers_of(client, one)).json()["my_rating"] is None
     created = client.post(
-        f"{API}/ratings", json=body(provider, 7, "Fine"), headers=headers_of(client, one)
+        f"{API}/ratings", json=body(provider, 3, "Fine"), headers=headers_of(client, one)
     ).json()
     mine = client.get(url, headers=headers_of(client, one)).json()["my_rating"]
     assert mine["id"] == created["id"]
-    assert (mine["rating"], mine["comment"], mine["provider_name"]) == (7, "Fine", "Rated Person")
+    assert (mine["rating"], mine["comment"], mine["provider_name"]) == (3, "Fine", "Rated Person")
     assert client.get(url, headers=headers_of(client, two)).json()["my_rating"] is None
 
 

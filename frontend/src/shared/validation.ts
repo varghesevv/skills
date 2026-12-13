@@ -66,7 +66,7 @@ export const labelNameSchema = z.object({
 export const ratingSchema = z.object({
   rating: z
     .string()
-    .regex(/^(10|[1-9])$/, 'validation.ratingChoose')
+    .regex(/^[1-5]$/, 'validation.ratingChoose')
     .transform(Number),
   comment: z.string().trim().max(2000, 'validation.commentLong'),
 })

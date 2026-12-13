@@ -103,7 +103,7 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 |---|---|
 | FR-M-01 | Search providers (see Search). Only admitted PROVIDERs and above are listed. |
 | FR-M-02 | View a provider detail page: labels, rate, ratings, church and home group, availability. |
-| FR-M-03 | Rate a provider 1-10 with an optional comment. One rating per rater and provider, editable (Q5). A person cannot rate themselves. |
+| FR-M-03 | Rate a provider 1 to 5 (averages are shown out of 5.0) with an optional comment. One rating per rater and provider, editable (Q5). A person cannot rate themselves. |
 | FR-M-04 | View ratings they have given. |
 | FR-M-05 | Search results and the detail page MUST show a provider's mobile number greyed out (a placeholder, not the real number) with a Reveal button. |
 | FR-M-06 | Reveal MUST ask the server for the number. On a phone or tablet it then opens the dialler (`tel:`); on a computer it shows the number. The number MUST NOT be in the page source, in any search or profile response, or in any browser cache. The only other place a number appears is the verifier screens (FR-V-05). |

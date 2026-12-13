@@ -35,7 +35,7 @@ def given_out(r: Rating, provider_name: str | None) -> GivenRating:
 def create_rating(
     body: RatingCreate, rater: Rater, db: Session = Depends(get_session)
 ) -> GivenRating:
-    """Rate a provider 1 to 10. One rating per person and provider; use PUT to change it."""
+    """Rate a provider 1 to 5. One rating per person and provider; use PUT to change it."""
     provider = visible_provider(db, body.provider_id)
     if provider.id == rater.id:
         raise ApiError(422, "cannot_rate_self", "You cannot rate yourself")

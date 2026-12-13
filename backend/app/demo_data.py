@@ -507,8 +507,8 @@ def generate(
         for target in rng.sample(providers, min(len(providers), rng.randint(2, 8))):
             if target.id == rater.id:
                 continue
-            score = rng.choices(range(1, 11), [1, 1, 1, 2, 4, 6, 12, 18, 18, 12])[0]
-            band = "high" if score >= 8 else "mid" if score >= 5 else "low"
+            score = rng.choices(range(1, 6), [2, 3, 10, 30, 30])[0]
+            band = "high" if score >= 4 else "mid" if score >= 3 else "low"
             # After both of them were admitted, and before now.
             start = max(admitted_at[rater.id], admitted_at[target.id])
             when = start + (now - start) * rng.random()

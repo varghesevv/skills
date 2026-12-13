@@ -285,9 +285,9 @@ def test_rating_filter_and_sorting(client: TestClient, world: World) -> None:
     best = provider(world, rate=80)
     middle = provider(world, rate=30)
     unrated = provider(world, rate=60)
-    rate_it(world, best.person.id, one, 9)
-    rate_it(world, best.person.id, two, 10)
-    rate_it(world, middle.person.id, one, 6)
+    rate_it(world, best.person.id, one, 4)
+    rate_it(world, best.person.id, two, 5)
+    rate_it(world, middle.person.id, one, 3)
 
     assert found(client, headers, "sort=rating") == [
         str(best.person.id),
@@ -299,10 +299,10 @@ def test_rating_filter_and_sorting(client: TestClient, world: World) -> None:
         str(unrated.person.id),
         str(best.person.id),
     ]
-    assert set(found(client, headers, "min_rating=7")) == ids(best)
-    assert set(found(client, headers, "min_rating=5")) == ids(best, middle)
+    assert set(found(client, headers, "min_rating=4")) == ids(best)
+    assert set(found(client, headers, "min_rating=2.5")) == ids(best, middle)
     items = client.get(f"{SEARCH}?sort=rating", headers=headers).json()["items"]
-    assert items[0]["average_rating"] == 9.5
+    assert items[0]["average_rating"] == 4.5
     assert items[0]["rating_count"] == 2
     assert items[2]["average_rating"] is None
 

@@ -39,7 +39,7 @@ describe('search', () => {
     expect(link).toHaveAttribute('href', `/member/providers/${PERSON_ID}`)
     expect(screen.getByText('50 AED per hour')).toBeVisible()
     expect(screen.getByText('Negotiable')).toBeVisible()
-    expect(screen.getByText(/8\.5 out of 10 \(4\)/)).toBeVisible()
+    expect(screen.getByText(/4\.3 out of 5\.0 \(4\)/)).toBeVisible()
     expect(screen.getByText(/Grace Church · Riverside/)).toBeVisible()
     expect(within(link.closest('li')!).getByText('plumbing')).toBeVisible()
     expect(screen.getByText('1 freelancer(s) found')).toBeVisible()
@@ -224,7 +224,7 @@ describe('provider detail', () => {
       id: 'r1',
       provider_id: PERSON_ID,
       provider_name: 'Anita Sharma',
-      rating: 9,
+      rating: 4,
       comment: 'Excellent',
       rated_on: '2026-10-20T10:00:00Z',
       updated_at: null,
@@ -239,14 +239,14 @@ describe('provider detail', () => {
     })
     renderApp(`/member/providers/${PERSON_ID}`)
     await screen.findByRole('heading', { name: 'Rate this freelancer' })
-    await user.selectOptions(screen.getByLabelText('Score (1 to 10)'), '9')
+    await user.selectOptions(screen.getByLabelText('Score (1 to 5)'), '4')
     await user.type(screen.getByLabelText('Comment (optional)'), 'Excellent')
     await user.click(screen.getByRole('button', { name: 'Save rating' }))
 
     expect(await screen.findByRole('heading', { name: 'Change your rating' })).toBeVisible()
     expect(api.last('POST /ratings')?.body).toEqual({
       provider_id: PERSON_ID,
-      rating: 9,
+      rating: 4,
       comment: 'Excellent',
     })
     expect(screen.getByText('Your rating was saved.')).toBeVisible()
@@ -258,7 +258,7 @@ describe('provider detail', () => {
       id: 'r1',
       provider_id: PERSON_ID,
       provider_name: 'Anita Sharma',
-      rating: 6,
+      rating: 3,
       comment: null,
       rated_on: '2026-10-20T10:00:00Z',
       updated_at: null,
@@ -266,15 +266,15 @@ describe('provider detail', () => {
     const api = asMember({
       [detail]: () => json(200, makePerson({ my_rating: mine })),
       [ratings]: emptyRatings,
-      'PUT /ratings/r1': () => json(200, { ...mine, rating: 10 }),
+      'PUT /ratings/r1': () => json(200, { ...mine, rating: 5 }),
     })
     renderApp(`/member/providers/${PERSON_ID}`)
-    const score = await screen.findByLabelText('Score (1 to 10)')
-    expect(score).toHaveValue('6')
-    await user.selectOptions(score, '10')
+    const score = await screen.findByLabelText('Score (1 to 5)')
+    expect(score).toHaveValue('3')
+    await user.selectOptions(score, '5')
     await user.click(screen.getByRole('button', { name: 'Update rating' }))
     await waitFor(() => expect(api.count('PUT /ratings/r1')).toBe(1))
-    expect(api.last('PUT /ratings/r1')?.body).toEqual({ rating: 10, comment: null })
+    expect(api.last('PUT /ratings/r1')?.body).toEqual({ rating: 5, comment: null })
   })
 
   it('asks for a score before calling the API', async () => {
@@ -282,7 +282,7 @@ describe('provider detail', () => {
     const api = asMember({ [detail]: () => json(200, makePerson()), [ratings]: emptyRatings })
     renderApp(`/member/providers/${PERSON_ID}`)
     await user.click(await screen.findByRole('button', { name: 'Save rating' }))
-    expect(await screen.findByText('Choose a score from 1 to 10.')).toBeVisible()
+    expect(await screen.findByText('Choose a score from 1 to 5.')).toBeVisible()
     expect(api.count('POST /ratings')).toBe(0)
   })
 
@@ -294,7 +294,7 @@ describe('provider detail', () => {
       'POST /ratings': () => apiError(409, 'already_rated'),
     })
     renderApp(`/member/providers/${PERSON_ID}`)
-    await user.selectOptions(await screen.findByLabelText('Score (1 to 10)'), '5')
+    await user.selectOptions(await screen.findByLabelText('Score (1 to 5)'), '5')
     await user.click(screen.getByRole('button', { name: 'Save rating' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('already rated')
   })
@@ -312,7 +312,7 @@ describe('ratings I gave', () => {
     id,
     provider_id: PERSON_ID,
     provider_name: name,
-    rating: 7,
+    rating: 4,
     comment: 'Good work',
     rated_on: '2026-10-20T10:00:00Z',
     updated_at: '2026-10-21T10:00:00Z',

@@ -480,7 +480,7 @@ class _RatingFormState extends ConsumerState<_RatingForm> {
                 errorText: _scoreError,
               ),
               items: [
-                for (var i = 1; i <= 10; i++)
+                for (var i = 1; i <= 5; i++)
                   DropdownMenuItem(value: i, child: Text('$i')),
               ],
               onChanged: (v) => setState(() {

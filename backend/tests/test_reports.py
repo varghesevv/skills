@@ -198,9 +198,9 @@ def test_top_rated_and_rating_per_skill_show_codes_not_names(world: World) -> No
     raters = [add_member(world, "searcher") for _ in range(2)]
     now = datetime.now(UTC)
     for rater, target, rating in (
-        (raters[0], best, 8),
-        (raters[1], best, 10),
-        (raters[0], other, 6),
+        (raters[0], best, 4),
+        (raters[1], best, 5),
+        (raters[0], other, 3),
     ):
         session.add(
             Rating(
@@ -213,8 +213,8 @@ def test_top_rated_and_rating_per_skill_show_codes_not_names(world: World) -> No
     )
     top, per_skill = build_report(session, "top_rated", window).sections
     assert [row[0] for row in top.rows] == [code(best.person), code(other.person)]
-    assert top.rows[0][1:] == [9.0, 2]
-    assert per_skill.rows == [["plumbing", 8.0, 3, 2]]
+    assert top.rows[0][1:] == [4.5, 2]
+    assert per_skill.rows == [["plumbing", 4.0, 3, 2]]
     assert str(best.person.full_name) not in str(top.rows)
 
     strict = dataclasses.replace(window, min_ratings=2)
@@ -354,7 +354,7 @@ def test_phone_reveals_report(world: World) -> None:
     )
     session.add(
         Rating(
-            rater_id=one.person.id, provider_id=plumber.person.id, rating=8, rated_on=dubai(11, 9)
+            rater_id=one.person.id, provider_id=plumber.person.id, rating=4, rated_on=dubai(11, 9)
         )
     )
     session.flush()
@@ -474,7 +474,7 @@ def test_reports_limited_to_a_church_hold_only_that_church(world: World) -> None
         (here_searcher.person, here_provider.person),
         (there_searcher, there_provider),
     ):
-        session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=7, rated_on=now))
+        session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=3, rated_on=now))
         session.add(
             PhoneReveal(
                 revealer_id=rater.id,
@@ -502,7 +502,7 @@ def test_reports_limited_to_a_church_hold_only_that_church(world: World) -> None
     only = build_report(session, "top_rated", limited).sections[0].rows
     assert [row[0] for row in only] == [code(there_provider)]
     per_skill = build_report(session, "top_rated", limited).sections[1].rows
-    assert per_skill == [["plumbing", 7.0, 1, 1]]
+    assert per_skill == [["plumbing", 3.0, 1, 1]]
 
     everyone = build_report(session, "phone_reveals", window).sections
     assert dict(everyone[0].rows)["reveals"] == 2

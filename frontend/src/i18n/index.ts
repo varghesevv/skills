@@ -838,7 +838,7 @@ const en = {
   'validation.rate': 'Enter an amount such as 45 or 45.50.',
   'validation.currency': 'Use a 3-letter currency code such as AED.',
   'validation.rateTogether': 'Give both the hourly rate and the currency, or leave both empty.',
-  'validation.ratingChoose': 'Choose a score from 1 to 10.',
+  'validation.ratingChoose': 'Choose a score from 1 to 5.',
   'validation.commentLong': 'Use at most 2000 characters.',
   'validation.periodRequired': 'Choose a date and time.',
   'validation.periodOrder': 'The end must be after the start.',
@@ -951,7 +951,7 @@ const en = {
   'ratings.title': 'My ratings',
   'ratings.lead': 'Ratings and comments from {workhosts}. Their names are not shown.',
   'ratings.empty': 'You have not been rated yet.',
-  'ratings.score': '{rating} out of 10',
+  'ratings.score': '{rating} out of 5',
   'ratings.noComment': 'No comment.',
   'ratings.count': '{count} rating(s)',
 
@@ -1008,7 +1008,7 @@ const en = {
   'search.rate': '{rate} {currency} per hour',
   'search.negotiableTag': 'Negotiable',
   'search.noRatings': 'Not rated yet',
-  'search.average': '{average} out of 10 ({count})',
+  'search.average': '{average} out of 5.0 ({count})',
   'search.noName': 'Unnamed {freelancer}',
 
   'reveal.button': 'Reveal',
@@ -1035,7 +1035,7 @@ const en = {
 
   'rate.new': 'Rate this {freelancer}',
   'rate.edit': 'Change your rating',
-  'rate.score': 'Score (1 to 10)',
+  'rate.score': 'Score (1 to 5)',
   'rate.comment': 'Comment (optional)',
   'rate.submitNew': 'Save rating',
   'rate.submitEdit': 'Update rating',

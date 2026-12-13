@@ -61,7 +61,7 @@ const RESULTS = Array.from({ length: 6 }, (_, index) => ({
   rate_per_hour: 50 + index,
   rate_currency: 'AED',
   is_rate_negotiable: index % 2 === 0,
-  average_rating: 8.5,
+  average_rating: 4.3,
   rating_count: 4,
   church: { id: 'church-1', name: 'Grace Community Church of the Valley' },
   home_group: { id: 'group-1', name: 'Riverside' },

@@ -35,7 +35,7 @@ Map<String, Object?> _result(int n, {String id = ''}) => {
   'rate_per_hour': 30.0,
   'rate_currency': 'AED',
   'is_rate_negotiable': n.isEven,
-  'average_rating': n == 1 ? null : 8.5,
+  'average_rating': n == 1 ? null : 4.3,
   'rating_count': n == 1 ? 0 : 4,
   'skills': [
     {'name': 'plumbing', 'level': 'basic'},

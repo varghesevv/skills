@@ -103,7 +103,7 @@ describe('live filters on a desktop screen', () => {
     desktop(true)
     const user = ui()
     const first = 'GET /search/freelancers?language=English&page=1&page_size=12'
-    const second = 'GET /search/freelancers?language=English&min_rating=8&page=1&page_size=12'
+    const second = 'GET /search/freelancers?language=English&min_rating=4.0&page=1&page_size=12'
     let release: () => void = () => undefined
     const slow = new Promise<void>((resolve) => (release = resolve))
     asMember({
@@ -118,7 +118,7 @@ describe('live filters on a desktop screen', () => {
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
     await user.click(screen.getByLabelText('English'))
-    await user.selectOptions(screen.getByLabelText('Minimum average rating'), '8')
+    await user.selectOptions(screen.getByLabelText('Minimum average rating'), '4.0')
     expect(await screen.findByRole('link', { name: 'Newer Answer' })).toBeVisible()
     release()
     await new Promise((resolve) => setTimeout(resolve, 50))

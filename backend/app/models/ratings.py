@@ -16,7 +16,7 @@ from app.models.base import Base, UUIDPrimaryKeyMixin
 
 
 class Rating(UUIDPrimaryKeyMixin, Base):
-    """A person's rating (1 to 10) of a provider. One rating per pair, editable, never self.
+    """A person's rating (1 to 5) of a provider. One rating per pair, editable, never self.
 
     The rating stays when either account is closed. The rater is never shown to the provider.
     """
@@ -32,7 +32,7 @@ class Rating(UUIDPrimaryKeyMixin, Base):
 
     __table_args__ = (
         UniqueConstraint("rater_id", "provider_id", name="rater_provider"),
-        CheckConstraint("rating BETWEEN 1 AND 10", name="rating_range"),
+        CheckConstraint("rating BETWEEN 1 AND 5", name="rating_range"),
         CheckConstraint("rater_id <> provider_id", name="not_self"),
         Index(None, "provider_id"),
     )

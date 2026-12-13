@@ -1447,7 +1447,7 @@ export interface paths {
     put?: never
     /**
      * Create Rating
-     * @description Rate a provider 1 to 10. One rating per person and provider; use PUT to change it.
+     * @description Rate a provider 1 to 5. One rating per person and provider; use PUT to change it.
      */
     post: operations['create_rating_api_v1_ratings_post']
     delete?: never

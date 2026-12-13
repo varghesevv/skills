@@ -3396,7 +3396,7 @@
             "type": "string"
           },
           "rating": {
-            "maximum": 10.0,
+            "maximum": 5.0,
             "minimum": 1.0,
             "title": "Rating",
             "type": "integer"
@@ -3424,7 +3424,7 @@
             "title": "Comment"
           },
           "rating": {
-            "maximum": 10.0,
+            "maximum": 5.0,
             "minimum": 1.0,
             "title": "Rating",
             "type": "integer"
@@ -9081,7 +9081,7 @@
     },
     "/api/v1/ratings": {
       "post": {
-        "description": "Rate a provider 1 to 10. One rating per person and provider; use PUT to change it.",
+        "description": "Rate a provider 1 to 5. One rating per person and provider; use PUT to change it.",
         "operationId": "create_rating_api_v1_ratings_post",
         "requestBody": {
           "content": {
@@ -9921,7 +9921,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "maximum": 10,
+                  "maximum": 5,
                   "minimum": 1,
                   "type": "number"
                 },

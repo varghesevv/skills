@@ -125,12 +125,12 @@ class FreelancerPublic(BaseModel):
 
 class RatingCreate(BaseModel):
     provider_id: uuid.UUID
-    rating: Annotated[int, Field(ge=1, le=10)]
+    rating: Annotated[int, Field(ge=1, le=5)]
     comment: Annotated[str, Field(max_length=2000)] | None = None
 
 
 class RatingUpdate(BaseModel):
-    rating: Annotated[int, Field(ge=1, le=10)]
+    rating: Annotated[int, Field(ge=1, le=5)]
     comment: Annotated[str, Field(max_length=2000)] | None = None
 
 

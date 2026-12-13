@@ -24,7 +24,7 @@ const OTHER_GROUPS: readonly { type: LabelType; title: StringKey }[] = [
   { type: 'timing', title: 'labels.timing' },
 ]
 
-const SCORES = Array.from({ length: 10 }, (_, index) => {
+const SCORES = Array.from({ length: 5 }, (_, index) => {
   const value = String(index + 1)
   return { value, label: value }
 })

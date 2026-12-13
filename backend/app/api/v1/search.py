@@ -38,7 +38,7 @@ def search(
     available_to: AwareDatetime | None = None,
     church_id: uuid.UUID | None = None,
     home_group_id: uuid.UUID | None = None,
-    min_rating: Annotated[float | None, Query(ge=1, le=10)] = None,
+    min_rating: Annotated[float | None, Query(ge=1, le=5)] = None,
     name: Annotated[str | None, Query(max_length=100)] = None,
     sort: SortKey = "newest",
 ) -> Page[SearchResult]:

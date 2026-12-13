@@ -144,14 +144,14 @@ def _rater_and_provider(world: World) -> tuple[Person, Person]:
     return world.add_person("searcher"), provider(world)
 
 
-@pytest.mark.parametrize("value", [1, 5, 10])
+@pytest.mark.parametrize("value", [1, 3, 5])
 def test_valid_rating_is_accepted(session: Session, world: World, value: int) -> None:
     rater, target = _rater_and_provider(world)
     session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=value))
     session.flush()
 
 
-@pytest.mark.parametrize("value", [-1, 0, 11])
+@pytest.mark.parametrize("value", [-1, 0, 6])
 def test_rating_out_of_range_is_rejected(session: Session, world: World, value: int) -> None:
     rater, target = _rater_and_provider(world)
     session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=value))
@@ -161,16 +161,16 @@ def test_rating_out_of_range_is_rejected(session: Session, world: World, value: 
 
 def test_second_rating_for_same_pair_is_rejected(session: Session, world: World) -> None:
     rater, target = _rater_and_provider(world)
-    session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=7))
+    session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=3))
     session.flush()
-    session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=9))
+    session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=4))
     with pytest.raises(IntegrityError):
         session.flush()
 
 
 def test_nobody_rates_themselves(session: Session, world: World) -> None:
     target = provider(world)
-    session.add(Rating(rater_id=target.id, provider_id=target.id, rating=9))
+    session.add(Rating(rater_id=target.id, provider_id=target.id, rating=4))
     with pytest.raises(IntegrityError):
         session.flush()
 
