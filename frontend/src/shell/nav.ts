@@ -14,7 +14,6 @@ import {
   LEADER_REVOKED,
   OWNER_CHURCHES,
   ADMIN_HANDOVER,
-  PERSON_GROUP_REQUESTS,
   OWNER_ADMIN_HANDOVERS,
   OWNER_HANDOVER,
   OWNER_LABELS,
@@ -113,7 +112,6 @@ export function navFor(person: PersonMe): NavGroup[] {
       home: ADMIN_HOME,
       links: [
         link(ADMIN_GROUPS, 'admin.nav.groups'),
-        link(PERSON_GROUP_REQUESTS, 'admin.nav.groupRequests'),
         // The same lists as the Leader tab's, for every group of the church.
         link(LEADER_APPLICANTS, 'leader.nav.applicants'),
         link(LEADER_MEMBERS, 'leader.nav.members'),

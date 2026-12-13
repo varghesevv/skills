@@ -17,12 +17,10 @@ import {
   OWNER_HANDOVER,
   OWNER_LABELS,
   OWNER_VIEWS,
-  PERSON_GROUP_REQUESTS,
   PERSON_MOVES,
 } from '../../portals/config'
 import { EmbeddedContext, usePageTitle } from '../../shared/usePageTitle'
 import { navFor, type NavGroup, type NavLinkItem } from '../../shell/nav'
-import GroupRequests from './GroupRequests'
 import Applicants from './leader/Applicants'
 import Flagged from './leader/Flagged'
 import GroupInvitations from './leader/GroupInvitations'
@@ -48,7 +46,6 @@ const SCREENS: Record<string, ComponentType> = {
   [LEADER_INVITATIONS]: GroupInvitations,
   [PERSON_MOVES]: Moves,
   [ADMIN_GROUPS]: Groups,
-  [PERSON_GROUP_REQUESTS]: GroupRequests,
   [ADMIN_REPORTS]: Reports,
   [ADMIN_HANDOVER]: AdminHandoverPage,
   [OWNER_HANDOVER]: HandoverPage,
@@ -61,7 +58,6 @@ const SCREENS: Record<string, ComponentType> = {
 /** A sentence that explains a screen, shown on hovering (or focusing) the info icon by its name. */
 const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_GROUPS]: () => t('admin.groups.note'),
-  [PERSON_GROUP_REQUESTS]: () => t('groupRequests.panelLead'),
   [LEADER_APPLICANTS]: () => t('leader.applicants.lead'),
   [LEADER_FLAGGED]: () => t('leader.flagged.lead'),
   [LEADER_REVOKED]: () => t('leader.revoked.lead'),

@@ -7,6 +7,8 @@ import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../.
 const GROUPS = 'GET /churches/church-1/home-groups'
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
+  // The new home group requests, under the groups.
+  'GET /group-requests?limit=50&offset=0': () => json(200, { items: [], total: 0 }),
 }
 const as = (status: string) => ({
   ...quiet,

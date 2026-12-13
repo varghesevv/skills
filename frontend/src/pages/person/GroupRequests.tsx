@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useContext, useState } from 'react'
+import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
@@ -19,7 +19,7 @@ import { formatDate } from '../../shared/dates'
 import { mapLink, placeName } from '../../shared/googleMap'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../shared/ui'
-import { EmbeddedContext, usePageTitle } from '../../shared/usePageTitle'
+import { usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
 
 /** Offered when asking for a group; the requester may change it (1 to 1000). */
@@ -38,16 +38,11 @@ const WORDS: ErrorWords = {
  *  or the OWNER start one at once. Whoever leads a group now says who leads it from now on. */
 export default function GroupRequests() {
   const person = usePerson()
-  const embedded = useContext(EmbeddedContext)
   usePageTitle(t('groupRequests.title'))
   if (person.status === 'pending' || person.status === 'revoked') {
     return <Navigate to={PERSON_HOME} replace />
   }
   const decides = person.status === 'admin' || person.status === 'owner'
-  if (decides && embedded) {
-    // On the Admin page: just the people who ask to lead a new group, to approve or deny.
-    return <Requests decides />
-  }
   return (
     <div className="container">
       <div className="card">
@@ -61,6 +56,12 @@ export default function GroupRequests() {
       </div>
     </div>
   )
+}
+
+/** The requests waiting for the ADMIN (or the OWNER) to approve or deny, shown in the Home
+ *  groups panel of the Admin page. */
+export function NewGroupRequests() {
+  return <Requests decides />
 }
 
 /** The members in the caller's scope who could lead a group, from the first page of the list. */

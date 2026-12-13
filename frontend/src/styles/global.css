@@ -1887,3 +1887,10 @@ a.toolbar-group {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* The new home group requests, under the groups in the Home groups panel. */
+.group-requests-section {
+  margin-block-start: 2rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--line);
+}

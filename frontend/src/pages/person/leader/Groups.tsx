@@ -12,6 +12,7 @@ import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { placesLeft } from '../../../shared/places'
+import { NewGroupRequests } from '../GroupRequests'
 import { GroupPlace, LocationPanel } from './GroupLocation'
 
 /** Where a change of leader needs other words than the shared ones. */
@@ -82,6 +83,11 @@ export default function Groups() {
             )
           }}
         </QueryBoundary>
+        <section className="group-requests-section" aria-labelledby="new-group-requests">
+          <h2 id="new-group-requests">{t('admin.nav.groupRequests')}</h2>
+          <p className="muted">{t('groupRequests.panelLead')}</p>
+          <NewGroupRequests />
+        </section>
       </div>
     </div>
   )

@@ -477,24 +477,25 @@ describe('notifications about group requests', () => {
   })
 })
 
-describe('the panel on the Admin page', () => {
-  it('is only the list of people who ask, with no form', async () => {
+describe('the Home groups panel on the Admin page', () => {
+  it('holds the new requests, as a list with no form', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs(undefined, {
       ...as('admin'),
       [LIST]: () => json(200, { items: [REQUEST], total: 1 }),
+      'GET /churches/church-1/home-groups': () => json(200, { items: [] }),
     })
     renderApp('/member/admin')
-    const row = await screen.findByRole('button', { name: 'New home group requests' })
-    const info = screen.getByRole('button', { name: 'About New home group requests' })
-    expect(info).toHaveAccessibleDescription(/Any member can ask to lead a new home group/)
+    const row = await screen.findByRole('button', { name: 'Home groups' })
+    expect(screen.queryByRole('button', { name: 'New home group requests' })).toBeNull()
     expect(screen.getByRole('button', { name: 'About Home groups' })).toHaveAccessibleDescription(
       /An admin cannot close a home group/,
     )
     await user.click(row)
     const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
-    expect(await within(panel).findByRole('cell', { name: 'Pia Provider' })).toBeVisible()
-    expect(within(panel).queryByRole('textbox')).toBeNull()
-    expect(within(panel).queryByRole('heading')).toBeNull()
+    const section = await within(panel).findByRole('region', { name: 'New home group requests' })
+    expect(within(section).getByText(/Any member can ask to lead a new home group/)).toBeVisible()
+    expect(await within(section).findByRole('cell', { name: 'Pia Provider' })).toBeVisible()
+    expect(within(section).queryByRole('textbox')).toBeNull()
   })
 })
