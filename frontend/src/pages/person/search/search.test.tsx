@@ -146,25 +146,12 @@ describe('search', () => {
     renderApp('/member/search?skill=plumbing&language=English&sort=rate')
     expect(await screen.findByLabelText('plumbing')).toBeChecked()
     expect(screen.getByLabelText('English')).toBeChecked()
-    expect(screen.getByLabelText('Sort by')).toHaveValue('rate')
     expect(api.count(key)).toBe(1)
 
     await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
     await waitFor(() => expect(api.count(cleared)).toBe(1))
     expect(screen.getByLabelText('English')).not.toBeChecked()
     expect(screen.getByLabelText('plumbing')).toBeChecked()
-  })
-
-  it('changes the sort order', async () => {
-    const user = ui()
-    const sorted = 'GET /search/freelancers?sort=rating&page=1&page_size=12'
-    const api = asMember({
-      [DEFAULT_SEARCH]: () => json(200, page([makeResult()])),
-      [sorted]: () => json(200, page([makeResult()])),
-    })
-    renderApp('/member/search')
-    await user.selectOptions(await screen.findByLabelText('Sort by'), 'rating')
-    await waitFor(() => expect(api.count(sorted)).toBe(1))
   })
 
   it('moves between pages', async () => {

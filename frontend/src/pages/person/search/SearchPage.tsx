@@ -11,7 +11,7 @@ import { useDesktop } from '../../../shell/useWide'
 import { Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { activeChips, clearedFilters } from './activeFilters'
-import FilterForm, { SORT_OPTIONS } from './FilterForm'
+import FilterForm from './FilterForm'
 import ProviderCard from './ProviderCard'
 import {
   activeFilterCount,
@@ -20,7 +20,6 @@ import {
   paramsFromValues,
   valuesFromParams,
   type FilterValues,
-  type SortKey,
 } from './searchParams'
 
 /** Cards of the size of the real ones, so nothing moves when the results arrive. */
@@ -137,10 +136,6 @@ export default function SearchPage() {
     setPanelOpen(false)
   }
 
-  function changeSort(sort: string) {
-    apply({ ...applied, sort: sort as SortKey })
-  }
-
   function goToPage(next: number) {
     const updated = new URLSearchParams(params)
     updated.set('page', String(next))
@@ -203,7 +198,8 @@ export default function SearchPage() {
               onApply={apply}
             />
           )}
-          <div className="toolbar">
+          {/* Below 1024px the filters are a drawer, opened from here. */}
+          <div className="search-actions">
             <button
               ref={filterButton}
               type="button"
@@ -214,14 +210,6 @@ export default function SearchPage() {
             >
               {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
             </button>
-            <SelectField
-              className="sort-field"
-              label={t('search.sort')}
-              name="sort"
-              value={applied.sort}
-              onChange={changeSort}
-              options={SORT_OPTIONS}
-            />
           </div>
           {chips.length > 0 && (
             <ul className="active-filters plain-list" aria-label={t('search.chips')}>

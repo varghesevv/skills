@@ -1226,16 +1226,13 @@ input[aria-invalid='true'] {
   border-radius: 999px;
   background: var(--bg);
 }
-.toolbar {
+.toolbar,
+.search-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: 0.75rem;
   margin-bottom: 1rem;
-}
-.sort-field {
-  min-width: 12rem;
-  flex: 1;
 }
 .result-grid {
   display: grid;
@@ -1425,7 +1422,8 @@ input[aria-invalid='true'] {
     border-radius: var(--radius);
   }
   .filter-toggle,
-  .filter-close {
+  .filter-close,
+  .search-actions {
     display: none;
   }
   .availability-layout {

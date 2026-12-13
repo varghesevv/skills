@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { fetchHomeGroups } from '../../../api/person'
 import type { IdName, LabelOut } from '../../../api/types'
-import { t, type StringKey } from '../../../i18n'
+import { t } from '../../../i18n'
 import { SelectField, TextField } from '../../../shared/ui'
 import type { FieldErrors } from '../../../shared/validation'
 import { sortLevels } from '../provider/LabelsPage'
@@ -74,13 +74,6 @@ const RATING_OPTIONS = [
     label: t('search.ratingAtLeast', { rating }),
   })),
 ]
-
-const SORT_KEYS: { value: FilterValues['sort']; label: StringKey }[] = [
-  { value: 'newest', label: 'search.sort.newest' },
-  { value: 'rating', label: 'search.sort.rating' },
-  { value: 'rate', label: 'search.sort.rate' },
-]
-export const SORT_OPTIONS = SORT_KEYS.map((item) => ({ value: item.value, label: t(item.label) }))
 
 export default function FilterForm({
   labels,
