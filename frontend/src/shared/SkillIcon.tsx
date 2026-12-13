@@ -53,10 +53,12 @@ const SHAPES: Record<string, ReactNode> = {
       <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7Z" />
     </>
   ),
+  // A car seen from the side: body, cabin with two windows, two wheels.
   driving: (
     <>
-      <path d="M3 17v-5l2.5-5h13l2.5 5v5Z" />
-      <path d="M3 12h18" />
+      <path d="M5 17H2.5v-4l2.5-1 3-4.5h7.5L19 12l2.5.5V17H19" />
+      <path d="M9 17h6" />
+      <path d="M8.5 12h10M12 7.5V12" />
       <circle cx="7" cy="17" r="2" />
       <circle cx="17" cy="17" r="2" />
     </>
