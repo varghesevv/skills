@@ -54,6 +54,14 @@ export default function Applicants() {
                         {' · '}
                         {t('leader.applicant.applied', { date: formatDate(row.applied_at) })}
                       </p>
+                      {row.introduction && (
+                        <blockquote
+                          className="introduction"
+                          aria-label={t('leader.introduction', { name: row.full_name })}
+                        >
+                          {row.introduction}
+                        </blockquote>
+                      )}
                       <p>
                         {row.vouch_count === 1
                           ? t('applicant.vouchCount.one')

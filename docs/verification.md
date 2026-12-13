@@ -179,7 +179,8 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 1. **Joining.** Anyone can join. As part of joining, the applicant:
    1. is shown the list of churches and selects one;
    2. is then shown the home groups in that church, each with its name, its leader's name, its area (if it has one) and how many places are left, and selects one that is not full;
-   3. chooses whether they are applying to be a searcher or a provider, so the leader knows which vouches they need.
+   3. chooses whether they are applying to be a searcher or a provider, so the leader knows which vouches they need;
+   4. introduces themselves to the group's leader: who they are and why they would like to join (up to 2000 characters). Only those who may admit them (the group's leader, the church's ADMIN and the OWNER) see it.
 
    Joining through a group's invitation link selects the church and group automatically.
 
@@ -286,6 +287,7 @@ interface Person {
   statusSetById: Id | null;      // who set the current status; null for new applicants, the first OWNER, an OWNER appointed by the operators, and everyone created from the initial config
   requestedStatus: Status.SEARCHER | Status.PROVIDER | null; // chosen at sign-up; also set when a searcher applies to provide
   flaggedForRecheck: boolean;    // set when whoever set their current status is revoked
+  introduction: string | null;   // written when joining (≤2000 chars); seen only by those who may admit them
 }
 
 interface Vouch {
@@ -456,7 +458,7 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Set group area | Group leader only | Sets or clears `area` on an open group; public, shown to everyone choosing a group |
 | Set group capacity | Group leader only | Sets `capacity` (1 to 1000) on an open group; may be below the people already in it, who stay. Places left are shown to anyone choosing a group |
 | Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |
-| Join | Anyone | Choose church, group, then searcher or provider (`requestedStatus`); creates PENDING person; notifies the group's leader |
+| Join | Anyone | Choose church, group, then searcher or provider (`requestedStatus`), and introduce themselves (`introduction`); creates PENDING person; notifies the group's leader |
 | Change choice | PENDING applicant | Moves to another church or group, or changes `requestedStatus`; vouches kept; notifies new leader |
 | Vouch / withdraw | SEARCHER or above, not REVOKED | Adds or withdraws a `Vouch` via the applicant's vouch link |
 | Admit | Group leader, ADMIN, OWNER | PENDING → SEARCHER/PROVIDER, or SEARCHER → PROVIDER, if `canAdmit` and the verifier confirmed every verification condition (`confirmedConditions`) |

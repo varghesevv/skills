@@ -18,6 +18,7 @@ const NADIA = {
   requested_status: 'provider',
   home_group: { id: 'group-1', name: 'Riverside' },
   applied_at: '2026-11-10T08:00:00Z',
+  introduction: 'I moved to Deira in June and have been coming on Thursdays.',
   vouch_count: 2,
   can_admit_as_provider: true,
   vouchers: [
@@ -111,6 +112,11 @@ describe('applicants', () => {
     expect(within(nadia).getByText(/does not count now/)).toBeVisible()
     const quinn = screen.getByRole('heading', { name: 'Quinn Quiet' }).closest('li')!
     expect(within(quinn).getByText(/No vouches yet/)).toBeVisible()
+    // What they wrote when they joined; nothing for someone who wrote nothing.
+    expect(
+      within(nadia).getByRole('blockquote', { name: 'How Nadia Applicant introduced themselves' }),
+    ).toHaveTextContent('I moved to Deira in June and have been coming on Thursdays.')
+    expect(within(quinn).queryByRole('blockquote')).toBeNull()
     expect(document.body.textContent).not.toMatch(/\+971/)
     expect(within(nadia).getByRole('link', { name: 'Details of Nadia Applicant' })).toHaveAttribute(
       'href',

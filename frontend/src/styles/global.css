@@ -2084,3 +2084,11 @@ a.toolbar-group {
 .for-groups {
   font-weight: 600;
 }
+
+/* What an applicant wrote to the leader when they joined. Line breaks are kept. */
+.introduction {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid var(--line-strong);
+  white-space: pre-wrap;
+}

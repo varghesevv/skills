@@ -527,6 +527,17 @@
             "title": "Id",
             "type": "string"
           },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
           "requested_status": {
             "anyOf": [
               {
@@ -3214,6 +3225,17 @@
             "title": "Id",
             "type": "string"
           },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
           "mobile_number": {
             "title": "Mobile Number",
             "type": "string"
@@ -4446,6 +4468,18 @@
               }
             ],
             "title": "Home Group Id"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
           },
           "invitation_token": {
             "anyOf": [

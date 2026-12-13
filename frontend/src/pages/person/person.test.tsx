@@ -31,6 +31,7 @@ const GROUPS = {
     { id: 'group-2', name: 'Hilltop', leader_name: 'Hari Host', area: 'Al Barsha, Thursdays' },
   ],
 }
+const INTRO = 'I have been coming to Hilltop since the summer.'
 const OTHER_GROUPS = { items: [{ id: 'group-9', name: 'Harbour', leader_name: 'Hana Leader' }] }
 
 async function fillDetails(user: User) {
@@ -138,6 +139,11 @@ describe('join', () => {
     await next(user)
 
     await user.click(screen.getByLabelText(/offer my skills/))
+    // The leader is named, and an introduction is needed.
+    await user.click(screen.getByRole('button', { name: 'Send my application' }))
+    expect(await screen.findByText('Please introduce yourself to the leader.')).toBeVisible()
+    expect(api.count('POST /auth/signup')).toBe(0)
+    await user.type(screen.getByLabelText('Introduce yourself to Hari Host'), INTRO)
     await user.click(screen.getByRole('button', { name: 'Send my application' }))
 
     expect(await screen.findByRole('heading', { name: 'Thank you' })).toBeVisible()
@@ -148,6 +154,7 @@ describe('join', () => {
       mobile_number: '+971500000002',
       password: PASSWORD,
       requested_status: 'provider',
+      introduction: INTRO,
       home_group_id: 'group-2',
     })
   })
@@ -198,6 +205,7 @@ describe('join', () => {
     await next(user)
     await user.click(await screen.findByLabelText(/Riverside/))
     await next(user)
+    await user.type(screen.getByLabelText(/Introduce yourself/), INTRO)
     await user.click(screen.getByRole('button', { name: 'Send my application' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/already exists/i)
     expect(screen.queryByRole('heading', { name: 'Thank you' })).toBeNull()
@@ -217,6 +225,7 @@ describe('join', () => {
     await next(user)
     await user.click(await screen.findByLabelText(/Riverside/))
     await next(user)
+    await user.type(screen.getByLabelText(/Introduce yourself/), INTRO)
     await user.click(screen.getByRole('button', { name: 'Send my application' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/not available/i)
   })
@@ -277,6 +286,7 @@ describe('join with an invitation link', () => {
     })
     await fillDetails(user)
     await next(user)
+    await user.type(screen.getByLabelText(/Introduce yourself/), INTRO)
     await user.click(screen.getByRole('button', { name: 'Send my application' }))
 
     expect(await screen.findByRole('heading', { name: 'Thank you' })).toBeVisible()

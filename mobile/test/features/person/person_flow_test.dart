@@ -61,6 +61,16 @@ Future<void> _fillDetails(WidgetTester tester, String password) async {
   await typeInto(tester, 'New password', password);
 }
 
+const _intro = 'I have been coming to Hilltop since the summer.';
+
+/// The last step asks the applicant to introduce themselves to the leader.
+Future<void> _introduce(WidgetTester tester) async {
+  final field = find.byKey(const Key('signup-introduction'));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, _intro);
+  await tester.pump();
+}
+
 void main() {
   group('log in', () {
     testWidgets('is offered next to joining on the welcome screen', (
@@ -151,6 +161,15 @@ void main() {
       await tapKey(tester, 'group-group-2');
       await tapKey(tester, 'signup-next');
       await tapKey(tester, 'apply-provider');
+      // The leader is named, and an introduction is needed.
+      expect(find.text('Introduce yourself to Hari Host'), findsOneWidget);
+      await tapKey(tester, 'signup-submit');
+      expect(
+        find.text('Please introduce yourself to the leader.'),
+        findsOneWidget,
+      );
+      expect(app.adapter.count('POST', '/auth/signup'), 0);
+      await _introduce(tester);
       await tapKey(tester, 'signup-submit');
 
       expect(find.text('Thank you'), findsWidgets);
@@ -164,6 +183,7 @@ void main() {
         'mobile_number': '+971500000002',
         'password': password,
         'requested_status': 'provider',
+        'introduction': _intro,
         'home_group_id': 'group-2',
       });
     });
@@ -268,6 +288,7 @@ void main() {
         await tapKey(tester, 'signup-next');
         await tapKey(tester, 'group-group-1');
         await tapKey(tester, 'signup-next');
+        await _introduce(tester);
         await tapKey(tester, 'signup-submit');
         expect(find.textContaining(message), findsOneWidget);
         expect(find.text('Thank you'), findsNothing);
@@ -332,6 +353,7 @@ void main() {
       expect(find.textContaining('Step 1 of 2'), findsOneWidget);
       await _fillDetails(tester, password);
       await tapKey(tester, 'signup-next');
+      await _introduce(tester);
       await tapKey(tester, 'signup-submit');
 
       expect(find.text('Thank you'), findsWidgets);

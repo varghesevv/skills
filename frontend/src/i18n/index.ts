@@ -24,6 +24,12 @@ const en = {
   'signup.group.leader': 'Led by {name}',
   'signup.none.church': 'There is no {organisation} to join yet.',
   'signup.none.group': 'This {organisation} has no {homegroup} to join yet.',
+  'signup.introduce.label': 'Introduce yourself to {leader}',
+  'signup.introduce.hint':
+    'Say who you are, which {organisation} you attend and how you know the {homegroup}, and why you would like to join. Only the leader of the {homegroup}, the {admin} and the {owner} read this.',
+  'signup.introduce.required': 'Please introduce yourself to the leader.',
+  'leader.introduction': 'How {name} introduced themselves',
+  'leader.person.introduction': 'How they introduced themselves',
   'signup.apply.title': 'I would like to',
   'signup.apply.searcher': 'find {freelancers} for work I need done',
   'signup.apply.provider': 'offer my skills as {a_freelancer}',

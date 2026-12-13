@@ -38,6 +38,7 @@ def signup(
         requested_status=body.requested_status,
         home_group_id=body.home_group_id,
         invitation_token=body.invitation_token,
+        introduction=body.introduction,
     )
     return SignupResponse(id=person.id)
 

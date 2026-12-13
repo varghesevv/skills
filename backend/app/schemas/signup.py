@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.auth import Email, Mobile, NewPassword, PersonName
 
@@ -19,6 +19,15 @@ class SignupRequest(BaseModel):
     # church and the group by itself. Exactly one of the two.
     home_group_id: uuid.UUID | None = None
     invitation_token: Annotated[str, Field(min_length=10, max_length=500)] | None = None
+    # A few words to the leader of the group: who they are and why they would like to join. The
+    # apps ask for it; it is optional here so that older apps can still sign people up.
+    introduction: Annotated[str, Field(max_length=2000)] | None = None
+
+    @field_validator("introduction")
+    @classmethod
+    def _trim(cls, value: str | None) -> str | None:
+        value = (value or "").strip()
+        return value or None
 
     @model_validator(mode="after")
     def _one_way_in(self) -> Self:

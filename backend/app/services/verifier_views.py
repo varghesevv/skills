@@ -203,6 +203,7 @@ def applicants(
                 requested_status=p.requested_status,
                 home_group=groups[p.home_group_id],  # type: ignore[index]  # has a group
                 applied_at=p.created_at,
+                introduction=p.introduction,
                 vouch_count=sum(v.live for v in vouchers[p.id]),
                 vouchers=vouchers[p.id],
                 can_admit_as_provider=_can_admit_as_provider(actor, p, live_ids),
@@ -361,6 +362,7 @@ def person_detail(db: Session, actor: Person, person_id: uuid.UUID) -> PersonDet
         status_set_by=_name_ref(names, person.status_set_by_id),
         flagged_for_recheck=person.flagged_for_recheck,
         applied_at=person.created_at,
+        introduction=person.introduction,
         history=[
             HistoryEntry(
                 kind=c.kind,

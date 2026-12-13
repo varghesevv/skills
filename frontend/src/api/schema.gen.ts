@@ -2449,6 +2449,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Introduction */
+      introduction?: string | null
       /** Requested Status */
       requested_status: string | null
       /** Status */
@@ -3501,6 +3503,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Introduction */
+      introduction?: string | null
       /** Mobile Number */
       mobile_number: string
       /** Requested Status */
@@ -3962,6 +3966,8 @@ export interface components {
       full_name: string
       /** Home Group Id */
       home_group_id?: string | null
+      /** Introduction */
+      introduction?: string | null
       /** Invitation Token */
       invitation_token?: string | null
       /** Mobile Number */

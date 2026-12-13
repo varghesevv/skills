@@ -71,6 +71,7 @@ def sign_up(
     requested_status: str,
     home_group_id: uuid.UUID | None,
     invitation_token: str | None,
+    introduction: str | None = None,
 ) -> Person:
     # Hash first: a taken address and a free one then cost the same time.
     password_hash = hash_password(password)
@@ -103,6 +104,7 @@ def sign_up(
         mobile_number=mobile_number,
         password_hash=password_hash,
         requested_status=requested_status,
+        introduction=introduction,
     )
     db.add(person)
     db.flush()

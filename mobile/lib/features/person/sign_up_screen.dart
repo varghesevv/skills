@@ -33,9 +33,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _email = TextEditingController();
   final _mobile = TextEditingController();
   final _password = TextEditingController();
+  // A few words to the leader: who they are and why they would like to join the group.
+  final _introduction = TextEditingController();
   _Step _step = _Step.details;
   String? _churchId;
   String? _groupId;
+  String? _groupLeader; // named in the introduction's label
   String _applied = 'searcher';
   FieldKeys _errors = const {};
   String? _formError;
@@ -44,7 +47,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _email, _mobile, _password]) {
+    for (final controller in [
+      _name,
+      _email,
+      _mobile,
+      _password,
+      _introduction,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -88,6 +97,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   }
 
   Future<void> _submit(bool invited) async {
+    if (_introduction.text.trim().isEmpty) {
+      setState(
+        () =>
+            _errors = {..._errors, 'introduction': 'signup.introduce.required'},
+      );
+      return;
+    }
     final failed = _validateDetails();
     if (failed.isNotEmpty) {
       setState(() {
@@ -109,6 +125,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             mobileNumber: normaliseMobile(_mobile.text),
             password: _password.text,
             requestedStatus: _applied,
+            introduction: _introduction.text.trim(),
             homeGroupId: invited ? null : _groupId,
             invitationToken: invited ? widget.invitationToken : null,
           );
@@ -244,7 +261,23 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         ],
         if (_step == _Step.church) _churchChoice(text),
         if (_step == _Step.group) _groupChoice(text),
-        if (_step == _Step.status) _statusChoice(text),
+        if (_step == _Step.status) ...[
+          _statusChoice(text),
+          AppTextField(
+            key: const Key('signup-introduction'),
+            label: text('signup.introduce.label', {
+              'leader': invited
+                  ? invitation!.requireValue.leaderName
+                  : _groupLeader ?? '',
+            }),
+            controller: _introduction,
+            error: error('introduction'),
+            hint: text('signup.introduce.hint'),
+            maxLength: 2000,
+            lines: 5,
+            capitalization: TextCapitalization.sentences,
+          ),
+        ],
         // A Wrap, not a Row: at a large text size the buttons go onto two lines.
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -327,7 +360,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ? Text(text('signup.none.group'))
           : RadioGroup<String>(
               groupValue: _groupId,
-              onChanged: (value) => setState(() => _groupId = value),
+              onChanged: (value) => setState(() {
+                _groupId = value;
+                _groupLeader = [
+                  for (final group in groups)
+                    if (group.id == value) group.leaderName,
+                ].firstOrNull;
+              }),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

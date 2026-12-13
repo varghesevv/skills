@@ -15,6 +15,7 @@ from app.core.security import hash_password, hash_token
 from app.models import GroupInvitation, Notification, Person, StatusChange, Vouch
 from app.services import rate_limit
 from tests.api_helpers import API
+from tests.test_admission import leader
 from tests.test_person_auth import Member, add_member, bearer, login
 from tests.trust_helpers import World, check_rules, make_person
 
@@ -71,6 +72,40 @@ def test_sign_up_creates_a_pending_person_in_the_chosen_group(
     assert person.status_set_by_id is None
     assert person.password_hash is not None and body["password"] not in person.password_hash
     assert body["password"] not in response.text
+
+
+def test_the_introduction_is_kept_and_only_those_who_may_admit_read_it(
+    client: TestClient, session: Session, world: World
+) -> None:
+    lead, group = leader(world)
+    intro = "  I moved to Deira in June and have come on Thursdays since.  "
+    response, body = sign_up(client, world, introduction=intro, home_group_id=str(group.id))
+    assert response.status_code == 201, response.text
+    person = person_by_email(session, body["email"])
+    assert person.introduction == intro.strip()
+    # The group's leader reads it with the application and on the person's page.
+    headers = bearer(login(client, lead))
+    listed = client.get(f"{API}/verifier/applicants", headers=headers).json()["items"]
+    assert [row["introduction"] for row in listed if row["id"] == str(person.id)] == [intro.strip()]
+    detail = client.get(f"{API}/verifier/people/{person.id}", headers=headers).json()
+    assert detail["introduction"] == intro.strip()
+    # A member of the group does not see it: the applicant is not theirs to admit.
+    member = add_member(world, "provider", group=group)
+    refused = client.get(
+        f"{API}/verifier/people/{person.id}", headers=bearer(login(client, member))
+    )
+    assert refused.status_code in (403, 404)
+    assert intro.strip() not in refused.text
+
+
+def test_an_introduction_is_optional_for_the_api_and_has_a_limit(
+    client: TestClient, session: Session, world: World
+) -> None:
+    blank, body = sign_up(client, world, introduction="   ")
+    assert blank.status_code == 201
+    assert person_by_email(session, body["email"]).introduction is None
+    too_long, _ = sign_up(client, world, introduction="x" * 2001)
+    assert too_long.status_code == 422
 
 
 def test_sign_up_records_the_history_and_tells_the_leader(

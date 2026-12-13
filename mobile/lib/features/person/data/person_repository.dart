@@ -111,6 +111,7 @@ class PersonRepository {
     required String mobileNumber,
     required String password,
     required String requestedStatus,
+    String? introduction,
     String? homeGroupId,
     String? invitationToken,
   }) async {
@@ -122,6 +123,7 @@ class PersonRepository {
         'mobile_number': mobileNumber,
         'password': password,
         'requested_status': requestedStatus,
+        'introduction': ?introduction,
         if (invitationToken != null)
           'invitation_token': invitationToken
         else

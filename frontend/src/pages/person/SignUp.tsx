@@ -8,7 +8,7 @@ import { t } from '../../i18n'
 import { PERSON_SIGN_IN, PERSON_SIGN_UP } from '../../portals/config'
 import { errorMessage, serverFieldErrors } from '../../shared/errors'
 import { isFull, placesLeft } from '../../shared/places'
-import { Alert, LoadingScreen, PasswordField, TextField } from '../../shared/ui'
+import { Alert, LoadingScreen, PasswordField, TextAreaField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { signupDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
 
@@ -43,6 +43,8 @@ export default function SignUp() {
   const [churchId, setChurchId] = useState('')
   const [groupId, setGroupId] = useState('')
   const [applied, setApplied] = useState<AppliedStatus>('searcher')
+  // A few words to the leader: who they are and why they would like to join the group.
+  const [introduction, setIntroduction] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -98,6 +100,8 @@ export default function SignUp() {
     )
   }
 
+  const chosenLeader = groups.data?.items.find((group) => group.id === groupId)?.leader_name ?? ''
+
   function go(offset: number) {
     setFormError(null)
     setStep(steps[Math.min(Math.max(index + offset, 0), steps.length - 1)])
@@ -121,6 +125,10 @@ export default function SignUp() {
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (step !== 'status') return next()
+    if (introduction.trim() === '') {
+      setErrors({ introduction: t('signup.introduce.required') })
+      return
+    }
     const result = validate(signupDetailsSchema, details)
     if (!result.ok) {
       setErrors(result.errors)
@@ -133,6 +141,7 @@ export default function SignUp() {
       await signupRequest({
         ...result.data,
         requested_status: applied,
+        introduction: introduction.trim(),
         ...(token && invited ? { invitation_token: token } : { home_group_id: groupId }),
       })
       setDone(true)
@@ -302,6 +311,22 @@ export default function SignUp() {
               ))}
               <p className="hint">{t('signup.apply.hint')}</p>
             </fieldset>
+          )}
+          {step === 'status' && (
+            <div className="span-2 introduce">
+              <TextAreaField
+                label={t('signup.introduce.label', {
+                  leader: invited ? invitation.info.leader_name : chosenLeader,
+                })}
+                name="introduction"
+                rows={6}
+                maxLength={2000}
+                value={introduction}
+                onChange={setIntroduction}
+                error={errors.introduction}
+              />
+              <p className="hint">{t('signup.introduce.hint')}</p>
+            </div>
           )}
           <div className="form-actions span-2">
             {index > 0 && (

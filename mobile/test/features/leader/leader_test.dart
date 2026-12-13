@@ -22,6 +22,7 @@ Map<String, Object?> _applicant({
   int vouches = 0,
   bool canProvider = false,
   List<Map<String, Object?>> vouchers = const [],
+  String? introduction,
 }) => {
   'id': id,
   'full_name': name,
@@ -29,6 +30,7 @@ Map<String, Object?> _applicant({
   'requested_status': requested,
   'home_group': {'id': 'group-1', 'name': 'Riverside'},
   'applied_at': '2026-11-10T08:00:00Z',
+  'introduction': introduction,
   'vouch_count': vouches,
   'vouchers': vouchers,
   'can_admit_as_provider': canProvider,
@@ -172,6 +174,15 @@ void main() {
       _applicant(vouches: 1, vouchers: [_live, _dead], canProvider: true),
       _applicant(id: 'a2', name: 'Sam Second', requested: 'searcher'),
     ]);
+    final introduced = _page([
+      _applicant(
+        vouches: 1,
+        vouchers: [_live, _dead],
+        canProvider: true,
+        introduction: 'I moved to Deira in June.',
+      ),
+      _applicant(id: 'a2', name: 'Sam Second', requested: 'searcher'),
+    ]);
 
     testWidgets('shows who waits, with the vouches and no number', (
       tester,
@@ -180,7 +191,7 @@ void main() {
         tester,
         'leader-applicants',
         arrange: (a) =>
-            a.reply('GET', '/verifier/applicants', FakeReply(200, list)),
+            a.reply('GET', '/verifier/applicants', FakeReply(200, introduced)),
       );
       expect(find.text('Nadia Applicant'), findsOneWidget);
       expect(find.textContaining('In Riverside'), findsWidgets);
@@ -191,6 +202,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('+971'), findsNothing);
+      // What Nadia wrote when she joined; Sam wrote nothing.
+      expect(find.text('I moved to Deira in June.'), findsOneWidget);
+      expect(find.byKey(const Key('introduction-a2')), findsNothing);
     });
 
     testWidgets('admits as a searcher and takes the row off the list', (

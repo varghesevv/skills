@@ -20,6 +20,7 @@ class ApplicantRow(BaseModel):
     requested_status: str | None
     home_group: IdName
     applied_at: datetime
+    introduction: str | None = None  # what they wrote to the leader when they joined
     vouch_count: int  # live vouches
     vouchers: list[Voucher]
     # Whether the caller may admit them as a provider now (a live vouch from someone besides the
@@ -99,6 +100,7 @@ class PersonDetail(BaseModel):
     status_set_by: NameRef | None
     flagged_for_recheck: bool
     applied_at: datetime
+    introduction: str | None = None  # what they wrote to the leader when they joined
     history: list[HistoryEntry]  # newest first
     chain_of_trust: list[ChainLink]  # who set their status, then who set theirs, up to the OWNER
     vouches: list[Voucher]

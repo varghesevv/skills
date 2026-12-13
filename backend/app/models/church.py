@@ -106,6 +106,9 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     password_hash: Mapped[str | None] = mapped_column(Text)
 
     requested_status: Mapped[str | None] = mapped_column(String(20))
+    # What they wrote to introduce themselves when they joined. Only those who may admit them
+    # (their group's leader, the church's ADMIN and the OWNER) see it.
+    introduction: Mapped[str | None] = mapped_column(String(2000))
     status_set_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     flagged_for_recheck: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
