@@ -1962,10 +1962,16 @@ a.toolbar-group {
   margin-bottom: 0.75rem;
 }
 .skill-picker-list {
-  display: flex;
-  flex-wrap: wrap;
+  /* Columns of equal width, so the ticks of every row line up. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: 0.25rem 1.5rem;
   margin-block: 0.25rem 0.5rem;
+}
+/* A group (real estate) takes a row of its own. */
+.skill-picker-list > .skill-group {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 .skill-picker-list .field {
   margin: 0;
