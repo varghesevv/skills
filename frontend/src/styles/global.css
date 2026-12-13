@@ -2061,3 +2061,13 @@ a.toolbar-group {
 .filter-panel[data-expanded='false'] .filter-head {
   margin-bottom: 0;
 }
+
+/* The results start under a line, after the skills and the filters. */
+.results-divider {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  margin-block: 1.25rem 1rem;
+}
+.results-heading {
+  margin: 0 0 0.75rem;
+}

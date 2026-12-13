@@ -377,6 +377,8 @@ export default function SearchPage() {
               {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
             </button>
           </div>
+          <hr className="results-divider" />
+          <h2 className="results-heading">{t('search.resultsHeading')}</h2>
           {chips.length > 0 && (
             <ul className="active-filters plain-list" aria-label={t('search.chips')}>
               {chips.map((chip) => (
