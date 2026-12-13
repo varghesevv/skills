@@ -79,7 +79,7 @@ One row per person, whatever their status.
 | whatsapp_availability | boolean NOT NULL default false | provider profile |
 | nationality, primary_language | text | provider profile |
 | rate_per_hour | numeric(10,2) | CHECK >= 0 |
-| rate_currency | char(3) | ISO 4217; with `rate_per_hour` both set or both empty |
+| rate_currency | char(3) | ISO 4217; with `rate_per_hour` both set or both empty. Always the one currency of Skills (`currency` in initial.json, AED by default), set by the server whatever is sent |
 | is_rate_negotiable | boolean NOT NULL default false | |
 | created_at, updated_at | timestamptz NOT NULL | |
 | last_login_at | timestamptz | |

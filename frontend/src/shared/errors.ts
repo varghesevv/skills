@@ -74,7 +74,6 @@ const MESSAGES = {
   reveal_limit_reached: 'error.revealLimit',
   unavailability_overlaps: 'error.overlap',
   availability_range: 'error.availabilityRange',
-  currency_required: 'error.currencyRequired',
   unknown_label: 'error.labelProblem',
   invalid_level: 'error.labelProblem',
   duplicate_label: 'error.labelProblem',

@@ -138,16 +138,27 @@ def test_a_mobile_number_that_belongs_to_someone_else_is_refused(
 @pytest.mark.parametrize(
     "extra",
     [
-        {"rate_per_hour": 10},  # no currency
-        {"rate_currency": "AED"},  # no rate
-        {"rate_per_hour": 10, "rate_currency": "aed"},  # not capitals
-        {"rate_per_hour": -1, "rate_currency": "AED"},  # negative
+        {"rate_per_hour": -1},  # negative
+        {"rate_per_hour": "a lot"},
     ],
 )
-def test_a_rate_needs_a_valid_currency(
+def test_a_rate_must_be_a_valid_amount(
     client: TestClient, world: World, extra: dict[str, Any]
 ) -> None:
     assert put_profile(client, add_member(world, "provider"), **extra).status_code == 422
+
+
+@pytest.mark.parametrize("sent", [None, "USD", "aed"])
+def test_a_rate_is_in_the_currency_of_skills_whatever_is_sent(
+    client: TestClient, world: World, sent: str | None
+) -> None:
+    member = add_member(world, "provider")
+    extra = {} if sent is None else {"rate_currency": sent}
+    response = put_profile(client, member, rate_per_hour=40, **extra)
+    assert response.status_code == 200
+    assert response.json()["rate_currency"] == "AED"
+    without = put_profile(client, member, rate_currency="AED")
+    assert without.json()["rate_currency"] is None
 
 
 # ---- labels -------------------------------------------------------------------------------

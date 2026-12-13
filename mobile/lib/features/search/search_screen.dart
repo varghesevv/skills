@@ -54,6 +54,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ? const []
         : (ref.watch(homeGroupsProvider(filters.churchId)).value ?? const []);
     final me = ref.watch(personProvider);
+    // Every price is in the one currency of Skills, from initial.json.
+    final currency = ref.watch(appConfigProvider).value?.currency ?? 'AED';
     return Scaffold(
       appBar: AppBar(title: Text(text('search.title'))),
       body: SafeArea(
@@ -70,6 +72,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(text('search.lead')),
+                const SizedBox(height: 4),
+                Text(
+                  text('search.pricesIn', {'currency': currency}),
+                  key: const Key('prices-in'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 12),
                 TextField(
                   key: const Key('search-name'),
@@ -127,6 +135,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
                 _Chips(
                   filters: filters,
+                  currency: currency,
                   churchName: churches
                       .where((c) => c.id == filters.churchId)
                       .map((c) => c.name)
@@ -197,12 +206,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 class _Chips extends StatelessWidget {
   const _Chips({
     required this.filters,
+    required this.currency,
     required this.churchName,
     required this.groupName,
     required this.onChange,
   });
 
   final SearchFilters filters;
+  final String currency;
   final String? churchName;
   final String? groupName;
   final void Function(SearchFilters) onChange;
@@ -235,7 +246,7 @@ class _Chips extends StatelessWidget {
       if (filters.maxRate.isNotEmpty)
         (
           'rate',
-          '≤ ${filters.maxRate} ${filters.currency.toUpperCase()}',
+          '≤ ${filters.maxRate} ${filters.currency.isEmpty ? currency : filters.currency.toUpperCase()}',
           () => filters.copyWith(maxRate: '', currency: ''),
         ),
       if (filters.maxRate.isEmpty && filters.currency.isNotEmpty)

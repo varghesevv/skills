@@ -96,9 +96,6 @@ export function validateFilters(values: FilterValues): FieldErrors {
   if (hasRate && !/^\d{1,8}(\.\d{1,2})?$/.test(values.maxRate.trim())) {
     errors.maxRate = t('validation.rate')
   }
-  const currency = values.currency.trim()
-  if (currency !== '' && !/^[A-Za-z]{3}$/.test(currency)) errors.currency = t('validation.currency')
-  if (hasRate && currency === '' && !errors.maxRate) errors.currency = t('search.needCurrency')
   const from = fromLocalInput(values.availableFrom)
   const to = fromLocalInput(values.availableTo)
   if ((values.availableFrom === '') !== (values.availableTo === '')) {

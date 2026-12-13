@@ -40,7 +40,7 @@ describe('live filters on a desktop screen', () => {
   it('has no Show results button, and applies a typed rate once, after a pause', async () => {
     desktop(true)
     const user = ui()
-    const rate = 'GET /search/freelancers?max_rate=60&currency=AED&page=1&page_size=12'
+    const rate = 'GET /search/freelancers?max_rate=60&page=1&page_size=12'
     const api = asMember({
       [BASE]: () => json(200, page([makeResult()])),
       [rate]: () => json(200, page([makeResult()])),
@@ -50,7 +50,6 @@ describe('live filters on a desktop screen', () => {
     expect(screen.queryByRole('button', { name: 'Show results' })).toBeNull()
 
     await user.type(screen.getByLabelText('Highest rate per hour'), '60')
-    await user.type(screen.getByLabelText('Currency'), 'AED')
     // Nothing is asked while the person is still typing.
     expect(api.count(rate)).toBe(0)
     await waitFor(() => expect(api.count(rate)).toBe(1))

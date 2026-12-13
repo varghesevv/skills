@@ -52,6 +52,7 @@ def config_data() -> dict[str, Any]:
     return {
         "owner": {"email": "Owner@Example.com"},
         "homegroup-conditions": list(CONDITIONS),
+        "currency": "AED",
         "organisation": {
             "name": "Fellowship Example",
             "admin": {
@@ -108,7 +109,7 @@ def test_schema_json_is_up_to_date() -> None:
 
 def test_the_schema_describes_the_file() -> None:
     schema = json.loads((BACKEND_DIR / "schema.json").read_text())
-    assert set(schema["required"]) == {"owner", "homegroup-conditions", "organisation"}
+    assert set(schema["required"]) == {"owner", "homegroup-conditions", "currency", "organisation"}
     assert schema["additionalProperties"] is False
     # Searchers and providers join through the app, with their vouches: not in the file.
     assert set(schema["$defs"]["OrganisationEntry"]["properties"]) == {
@@ -408,6 +409,28 @@ def test_the_home_page_words_come_from_the_file(
         assert client.get("/api/v1/app/config").json()["homepage"] is None
     finally:
         app_config.set_homepage(None)
+
+
+@pytest.mark.db
+def test_the_currency_comes_from_the_file(
+    empty: Session, tmp_path: Path, client: TestClient
+) -> None:
+    data = config_data()
+    data["currency"] = "INR"
+    path = tmp_path / "initial.json"
+    path.write_text(json.dumps(data))
+    factory = lambda: nullcontext(empty)  # noqa: E731
+    try:
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert client.get("/api/v1/app/config").json()["currency"] == "INR"
+    finally:
+        app_config.set_currency(None)
+    assert client.get("/api/v1/app/config").json()["currency"] == "AED"
+    for wrong in ("aed", "AEDX", None):
+        bad = config_data()
+        bad.pop("currency") if wrong is None else bad.update({"currency": wrong})
+        with pytest.raises(initial_config.InitialConfigError):
+            initial_config.parse(json.dumps(bad))
 
 
 @pytest.mark.db

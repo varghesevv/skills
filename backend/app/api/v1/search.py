@@ -13,6 +13,7 @@ from app.core.errors import ApiError
 from app.models.church import Person
 from app.schemas.common import Page, Pagination, pagination
 from app.schemas.search import SearchResult
+from app.services import app_config
 from app.services.search import SearchFilters, SortKey, search_freelancers
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -43,8 +44,9 @@ def search(
     sort: SortKey = "newest",
 ) -> Page[SearchResult]:
     """Find providers: open accounts of PROVIDER or above with at least one skill."""
+    # Every price is in the one currency of Skills: a highest rate is in it unless one is named.
     if max_rate is not None and currency is None:
-        raise ApiError(422, "currency_required", "max_rate needs a currency, for example AED")
+        currency = app_config.currency()
     if (available_from is None) != (available_to is None):
         raise ApiError(
             422, "availability_range", "available_from and available_to must be given together"

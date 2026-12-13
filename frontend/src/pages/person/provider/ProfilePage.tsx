@@ -11,8 +11,6 @@ import { providerProfileSchema, validate, type FieldErrors } from '../../../shar
 
 export const PROFILE_KEY = ['provider', 'profile'] as const
 
-const CURRENCIES = ['AED', 'USD', 'EUR', 'GBP', 'INR', 'SAR', 'QAR', 'KWD', 'BHD', 'OMR', 'PHP']
-
 type Values = {
   full_name: string
   mobile_number: string
@@ -20,7 +18,6 @@ type Values = {
   nationality: string
   primary_language: string
   rate_per_hour: string
-  rate_currency: string
   is_rate_negotiable: boolean
 }
 
@@ -32,7 +29,6 @@ function initialValues(profile: ProviderProfile): Values {
     nationality: profile.nationality ?? '',
     primary_language: profile.primary_language ?? '',
     rate_per_hour: profile.rate_per_hour === null ? '' : String(profile.rate_per_hour),
-    rate_currency: profile.rate_currency ?? '',
     is_rate_negotiable: profile.is_rate_negotiable,
   }
 }
@@ -80,7 +76,6 @@ function ProfileForm({ profile }: { profile: ProviderProfile }) {
       nationality: data.nationality || null,
       primary_language: data.primary_language || null,
       rate_per_hour: data.rate_per_hour === '' ? null : Number(data.rate_per_hour),
-      rate_currency: data.rate_currency === '' ? null : data.rate_currency,
       is_rate_negotiable: data.is_rate_negotiable,
     })
   }
@@ -150,22 +145,6 @@ function ProfileForm({ profile }: { profile: ProviderProfile }) {
         onChange={(value) => set('rate_per_hour', value)}
         error={errors.rate_per_hour}
       />
-      <TextField
-        label={t('profile.currency')}
-        name="rate_currency"
-        autoComplete="off"
-        maxLength={3}
-        list="currency-codes"
-        hint={t('profile.currencyHint')}
-        value={values.rate_currency}
-        onChange={(value) => set('rate_currency', value)}
-        error={errors.rate_currency}
-      />
-      <datalist id="currency-codes">
-        {CURRENCIES.map((code) => (
-          <option key={code} value={code} />
-        ))}
-      </datalist>
       <CheckboxField
         className="span-2"
         label={t('profile.negotiable')}

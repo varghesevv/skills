@@ -20,6 +20,20 @@ def set_homepage(homepage: Homepage | None) -> None:
     _homepage = homepage
 
 
+# The one currency of every price in Skills, from `currency` in initial.json (AED without a file).
+DEFAULT_CURRENCY = "AED"
+_currency: str = DEFAULT_CURRENCY
+
+
+def set_currency(code: str | None) -> None:
+    global _currency
+    _currency = code or DEFAULT_CURRENCY
+
+
+def currency() -> str:
+    return _currency
+
+
 # Words from `labels` in initial.json, set when the API starts: they replace the profile's.
 _labels: dict[str, str] = {}
 
@@ -52,4 +66,5 @@ def build_app_config(settings: Settings) -> AppConfig:
             latest_version=settings.app_latest_version,
         ),
         homepage=_homepage,
+        currency=_currency,
     )

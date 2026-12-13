@@ -54,10 +54,9 @@ describe('search parameters', () => {
   })
 
   it('checks the same rules as the API', () => {
-    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: '50' })).toHaveProperty('currency')
-    const badRate = validateFilters({ ...EMPTY_FILTERS, maxRate: 'abc', currency: 'AED' })
-    expect(badRate).toHaveProperty('maxRate')
-    expect(validateFilters({ ...EMPTY_FILTERS, currency: 'AE' })).toHaveProperty('currency')
+    // A highest rate needs no currency: every price is in the currency of Skills.
+    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: '50' })).toEqual({})
+    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: 'abc' })).toHaveProperty('maxRate')
     const onlyFrom = validateFilters({ ...EMPTY_FILTERS, availableFrom: '2026-12-01T09:00' })
     expect(onlyFrom).toHaveProperty('availableTo')
     const backwards = validateFilters({
@@ -66,7 +65,6 @@ describe('search parameters', () => {
       availableTo: '2026-12-01T09:00',
     })
     expect(backwards).toHaveProperty('availableTo')
-    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: '50', currency: 'aed' })).toEqual({})
   })
 
   it('adds paging and counts active filters', () => {

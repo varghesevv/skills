@@ -439,6 +439,11 @@
           "app": {
             "$ref": "#/components/schemas/AppVersions"
           },
+          "currency": {
+            "default": "AED",
+            "title": "Currency",
+            "type": "string"
+          },
           "homepage": {
             "anyOf": [
               {

@@ -139,8 +139,7 @@ export default function FilterForm({
 
   function set<K extends keyof FilterValues>(name: K, value: FilterValues[K]) {
     const typed =
-      typeof value === 'string' &&
-      ['maxRate', 'currency', 'availableFrom', 'availableTo'].includes(name)
+      typeof value === 'string' && ['maxRate', 'availableFrom', 'availableTo'].includes(name)
     change({ ...latest.current, [name]: value }, typed)
   }
 
@@ -214,16 +213,6 @@ export default function FilterForm({
         value={values.maxRate}
         onChange={(value) => set('maxRate', value)}
         error={errors.maxRate}
-      />
-      <TextField
-        label={t('profile.currency')}
-        name="currency"
-        autoComplete="off"
-        maxLength={3}
-        hint={t('profile.currencyHint')}
-        value={values.currency}
-        onChange={(value) => set('currency', value)}
-        error={errors.currency}
       />
       <TextField
         label={t('search.availableFrom')}

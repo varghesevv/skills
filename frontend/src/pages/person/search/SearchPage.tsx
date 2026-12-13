@@ -8,6 +8,7 @@ import { SEARCH_PAGE_SIZE, searchProviders } from '../../../api/providers'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { useDesktop } from '../../../shell/useWide'
+import { useCurrency } from '../../../shared/currency'
 import { Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { activeChips, clearedFilters } from './activeFilters'
@@ -90,6 +91,7 @@ function SkillPicker({
 /** The provider search: for a SEARCHER and everyone above, over every church. */
 export default function SearchPage() {
   const me = usePerson()
+  const currency = useCurrency()
   const [params, setParams] = useSearchParams()
   const [panelOpen, setPanelOpen] = useState(false)
   const live = useDesktop() // from 1024px the filters apply as they change
@@ -146,11 +148,15 @@ export default function SearchPage() {
   const chips = activeChips(applied, {
     churches: churches.data?.items ?? [],
     groups: groups.data?.items ?? [],
+    currency,
   })
 
   return (
     <div className="container">
-      <h1>{t('search.title')}</h1>
+      <div className="search-head">
+        <h1>{t('search.title')}</h1>
+        <p className="muted">{t('search.pricesIn', { currency })}</p>
+      </div>
 
       <div className="search-layout">
         {panelOpen && (

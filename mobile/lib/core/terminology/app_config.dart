@@ -10,6 +10,7 @@ class AppConfig {
     required this.minVersion,
     required this.latestVersion,
     this.homepage,
+    this.currency = 'AED',
   });
 
   factory AppConfig.fromJson(Map<String, Object?> json) {
@@ -21,6 +22,7 @@ class AppConfig {
       terms: Terms(Map<String, String>.from(terminology['terms'] as Map)),
       minVersion: app['min_version'] as String,
       latestVersion: app['latest_version'] as String,
+      currency: json['currency'] as String? ?? 'AED',
       homepage: homepage == null
           ? null
           : Homepage(
@@ -34,6 +36,9 @@ class AppConfig {
   final Terms terms;
   final String minVersion;
   final String latestVersion;
+
+  /// The one currency of every price in Skills (ISO 4217), from initial.json.
+  final String currency;
 
   /// The home page's title and blurb from initial.json; null: the app's own words.
   final Homepage? homepage;

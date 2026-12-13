@@ -76,8 +76,6 @@ String? _byCode(ApiException e) {
       return 'You already rated this {freelancer}. Open your rating to change it.';
     case 'forbidden':
       return 'You are not allowed to do this.';
-    case 'currency_required':
-      return 'A highest rate needs a currency.';
     case 'availability_range':
       return 'Give both dates, with the start before the end.';
     case 'chat_blocked':

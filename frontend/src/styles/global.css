@@ -1966,3 +1966,16 @@ a.toolbar-group {
 .skill-picker-list .field {
   margin: 0;
 }
+
+/* The search page's heading, with the currency of every price beside it. */
+.search-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+.search-head h1,
+.search-head p {
+  margin: 0;
+}

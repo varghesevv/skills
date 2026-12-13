@@ -18,7 +18,7 @@ function dateText(local: string): string {
 /** One chip per applied filter, so a single filter can be removed without opening the panel. */
 export function activeChips(
   values: FilterValues,
-  places: { churches: IdName[]; groups: IdName[] },
+  places: { churches: IdName[]; groups: IdName[]; currency: string },
 ): FilterChip[] {
   const chips: FilterChip[] = []
   const drop =
@@ -57,7 +57,8 @@ export function activeChips(
       key: 'rate',
       label: t('search.chip.maxRate', {
         rate: values.maxRate,
-        currency: values.currency.trim().toUpperCase(),
+        // Every price is in the one currency of Skills, unless an old link names another.
+        currency: values.currency.trim().toUpperCase() || places.currency,
       }),
       without: (current) => ({ ...current, maxRate: '', currency: '' }),
     })

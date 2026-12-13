@@ -2388,6 +2388,11 @@ export interface components {
     /** AppConfig */
     AppConfig: {
       app: components['schemas']['AppVersions']
+      /**
+       * Currency
+       * @default AED
+       */
+      currency: string
       homepage?: components['schemas']['Homepage'] | null
       terminology: components['schemas']['Terminology']
     }

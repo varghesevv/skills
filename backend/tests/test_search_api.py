@@ -216,9 +216,8 @@ def test_rate_currency_and_negotiable_filters(client: TestClient, world: World) 
     assert set(found(client, headers, "max_rate=90&currency=aed")) == ids(cheap, pricey)
     assert set(found(client, headers, "currency=USD")) == ids(dollars)
     assert set(found(client, headers, "negotiable=true")) == ids(cheap)
-    no_currency = client.get(f"{SEARCH}?max_rate=50", headers=headers)
-    assert no_currency.status_code == 422
-    assert no_currency.json()["error"]["code"] == "currency_required"
+    # Without a currency, a highest rate is in the currency of Skills (AED).
+    assert set(found(client, headers, "max_rate=50")) == ids(cheap)
 
 
 def test_availability_filter_excludes_overlapping_unavailability(

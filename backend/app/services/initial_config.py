@@ -224,6 +224,14 @@ class InitialConfig(_Entry):
             '{"organisation": {"one": "Church", "many": "Churches"}}. Read at every start.'
         ),
     ] = None
+    currency: Annotated[
+        str,
+        Field(
+            pattern="^[A-Z]{3}$",
+            description="The one currency of every price in Skills, as an ISO 4217 code in "
+            'capitals, for example "AED". Providers give their hourly rate in it.',
+        ),
+    ]
     homepage: Annotated[
         HomepageEntry | None,
         Field(description="The home page's title and blurb. Left out: the apps' own words."),
@@ -585,6 +593,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
     """Called when the API starts. Raises InitialConfigError, which stops the start-up."""
     app_config.set_homepage(None)
     app_config.set_labels({})
+    app_config.set_currency(None)
     if not settings.initial_config_path:
         return "no_file"
     path = Path(settings.initial_config_path)
@@ -597,6 +606,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         Homepage(title=homepage.title, blurb=homepage.blurb) if homepage else None
     )
     app_config.set_labels(config.labels.terms() if config.labels else {})
+    app_config.set_currency(config.currency)
     with session_factory() as db:
         result = apply_or_check(db, config)
     if result.outcome == "applied":

@@ -28,7 +28,7 @@ These come from the specification and the code. A step that breaks one is wrong,
 | Payment verified | **Church and home group line** with a shield icon | Every listed provider is already admitted, so a "Vouched" badge on every card says nothing. The card shows *who stands behind them*. The leader's name joins it once the API sends it (section 5) |
 | Find Work / Hire Talent | **Find {freelancers}** (everyone admitted) and a **My services** group (PROVIDER and above) | A grouped menu, not a mode switch. A SEARCHER never sees My services |
 | Match percentage | **Skill match**: of the skills searched, how many the provider has | Worked out in the browser from the filter and the result's `skills`. Shown only when skills are filtered with *any* |
-| Rate range | Highest rate, currency, negotiable only (FR-S-02) | |
+| Rate range | Highest rate (in the currency of Skills), negotiable only (FR-S-02) | |
 | Timezone overlap | **Available from / until** (FR-S-03) | The app has no timezones |
 | Engagement type | **Timing** (FR-S-01) | |
 | Apply from the slide-over | **Reveal** and **Rate** on the provider's page | The contact action is the conversion |

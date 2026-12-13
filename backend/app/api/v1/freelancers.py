@@ -29,6 +29,7 @@ from app.schemas.profiles import (
     UnavailabilityIn,
     UnavailabilityOut,
 )
+from app.services import app_config
 from app.services.locks import lock_people
 from app.services.profiles import (
     person_labels,
@@ -80,7 +81,8 @@ def update_me(
     provider.nationality = body.nationality
     provider.primary_language = body.primary_language
     provider.rate_per_hour = body.rate_per_hour
-    provider.rate_currency = body.rate_currency
+    # Every price is in the one currency of Skills (initial.json).
+    provider.rate_currency = app_config.currency() if body.rate_per_hour is not None else None
     provider.is_rate_negotiable = body.is_rate_negotiable
     try:
         db.commit()

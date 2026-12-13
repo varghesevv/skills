@@ -40,6 +40,7 @@ cat > "$E2E_WORK_DIR/initial.json" <<JSON
     "Has a credible profession of Christian faith",
     "Adheres to their church's constitution"
   ],
+  "currency": "AED",
   "organisation": {
     "name": "Fellowship E2E",
     "admin": { "name": "Olive Owner", "email": "$E2E_OWNER_EMAIL", "mobile": "+971500000101" },

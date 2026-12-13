@@ -74,12 +74,10 @@ describe('the provider pages', () => {
     renderApp('/member/profile')
     expect(await screen.findByLabelText('Full name')).toHaveValue('Fatima Khan')
     await ui.type(screen.getByLabelText('Rate per hour'), '30')
-    await ui.type(screen.getByLabelText('Currency'), 'AED')
     await ui.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
     expect(api.last('PUT /freelancers/me')?.body).toMatchObject({
       rate_per_hour: 30,
-      rate_currency: 'AED',
     })
   })
 

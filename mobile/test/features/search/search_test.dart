@@ -294,7 +294,7 @@ void main() {
       expect(_last(app).query.containsKey('name'), isFalse);
     });
 
-    testWidgets('skills, level, rate and currency go to the API when applied', (
+    testWidgets('skills, level and rate go to the API when applied', (
       tester,
     ) async {
       final app = await _open(tester);
@@ -303,26 +303,22 @@ void main() {
       await tapKey(tester, 'skill-carpentry');
       await tapKey(tester, 'match-all');
       await tester.enterText(find.byKey(const Key('max-rate')), '60');
-      await tester.enterText(find.byKey(const Key('currency')), 'aed');
       await tapKey(tester, 'apply-filters');
       final query = _last(app).query;
       expect(query['skill'], ['plumbing', 'carpentry']);
       expect(query['skill_match'], 'all');
       expect(query['max_rate'], '60');
-      expect(query['currency'], 'AED');
+      // No currency is sent: the server takes the currency of Skills.
+      expect(query.containsKey('currency'), isFalse);
+      expect(find.byKey(const Key('currency')), findsNothing);
       expect(find.byKey(const Key('chip-skill-plumbing')), findsOneWidget);
     });
 
-    testWidgets('a rate without a currency is explained and not sent', (
+    testWidgets('says every price is in the currency of Skills', (
       tester,
     ) async {
-      final app = await _open(tester);
-      final before = app.adapter.count('GET', _path);
-      await tapKey(tester, 'open-filters');
-      await tester.enterText(find.byKey(const Key('max-rate')), '60');
-      await tapKey(tester, 'apply-filters');
-      expect(find.text('Add the currency for this rate.'), findsOneWidget);
-      expect(app.adapter.count('GET', _path), before);
+      await _open(tester);
+      expect(find.text('All prices are in AED'), findsOneWidget);
     });
 
     testWidgets('a church and its group narrow the search', (tester) async {

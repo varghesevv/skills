@@ -69,7 +69,8 @@ void main() {
       expect(fieldText(tester, 'Nationality'), 'Examplean');
       expect(fieldText(tester, 'Primary language'), 'English');
       expect(fieldText(tester, 'Rate per hour'), '45.5');
-      expect(fieldText(tester, 'Currency'), 'AED');
+      // No currency box: every rate is in the currency of Skills.
+      expect(find.text('Currency'), findsNothing);
     });
 
     testWidgets(
@@ -93,7 +94,6 @@ void main() {
         ),
       );
       expect(fieldText(tester, 'Rate per hour'), isEmpty);
-      expect(fieldText(tester, 'Currency'), isEmpty);
       expect(fieldText(tester, 'Nationality'), isEmpty);
     });
 
@@ -172,7 +172,6 @@ void main() {
       await typeInto(tester, 'Full name', 'P');
       await typeInto(tester, 'Mobile number', 'call me');
       await typeInto(tester, 'Rate per hour', '45.555');
-      await typeInto(tester, 'Currency', 'DIRHAM'.substring(0, 2));
       await tapKey(tester, 'profile-save');
       expect(
         find.text('Enter your name (2 to 200 characters).'),
@@ -183,37 +182,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Enter an amount such as 45 or 45.50.'), findsOneWidget);
-      expect(
-        find.text('Use a 3-letter currency code such as AED.'),
-        findsOneWidget,
-      );
       expect(app.adapter.count('PUT', '/freelancers/me'), 0);
-    });
-
-    testWidgets('a rate needs a currency and a currency needs a rate', (
-      tester,
-    ) async {
-      await openProfile(
-        tester,
-        profile: profileJson(rate: null, currency: null),
-      );
-      await typeInto(tester, 'Rate per hour', '30');
-      await tapKey(tester, 'profile-save');
-      expect(
-        find.text(
-          'Give both the hourly rate and the currency, or leave both empty.',
-        ),
-        findsOneWidget,
-      );
-      await typeInto(tester, 'Rate per hour', '');
-      await typeInto(tester, 'Currency', 'usd');
-      await tapKey(tester, 'profile-save');
-      expect(
-        find.text(
-          'Give both the hourly rate and the currency, or leave both empty.',
-        ),
-        findsOneWidget,
-      );
     });
 
     testWidgets('saves a clean body and shows the confirmation', (
@@ -224,18 +193,12 @@ void main() {
       await typeInto(tester, 'Mobile number', '+971 50-111 2222');
       await typeInto(tester, 'Nationality', '');
       await typeInto(tester, 'Rate per hour', '60');
-      await typeInto(tester, 'Currency', 'usd');
       app.adapter.reply(
         'PUT',
         '/freelancers/me',
         FakeReply(
           200,
-          profileJson(
-            name: 'Pat Changed',
-            rate: 60.0,
-            currency: 'USD',
-            nationality: null,
-          ),
+          profileJson(name: 'Pat Changed', rate: 60.0, nationality: null),
         ),
       );
       await tapKey(tester, 'profile-save');
@@ -248,20 +211,16 @@ void main() {
         'nationality': null,
         'primary_language': 'English',
         'rate_per_hour': 60.0,
-        'rate_currency': 'USD',
+        'rate_currency': 'AED',
         'is_rate_negotiable': true,
       });
       expect(find.text('Saved.'), findsOneWidget);
       expect(fieldText(tester, 'Rate per hour'), '60');
-      expect(fieldText(tester, 'Currency'), 'USD');
     });
 
-    testWidgets('clearing the rate and the currency sends nulls', (
-      tester,
-    ) async {
+    testWidgets('clearing the rate sends nulls', (tester) async {
       final app = await openProfile(tester);
       await typeInto(tester, 'Rate per hour', '');
-      await typeInto(tester, 'Currency', '');
       app.adapter.reply(
         'PUT',
         '/freelancers/me',
@@ -351,22 +310,6 @@ void main() {
       expect(find.text('Saved.'), findsNothing);
     });
 
-    testWidgets('suggests currencies while typing', (tester) async {
-      await openProfile(
-        tester,
-        profile: profileJson(rate: null, currency: null),
-      );
-      await tester.ensureVisible(find.widgetWithText(TextField, 'Currency'));
-      await tester.enterText(find.widgetWithText(TextField, 'Currency'), 'u');
-      await tester.pumpAndSettle();
-      expect(find.text('USD'), findsOneWidget);
-      await tester.tap(find.text('USD'));
-      await tester.pumpAndSettle();
-      expect(fieldText(tester, 'Currency'), 'USD');
-    });
-  });
-
-  group('accessibility', () {
     testWidgets('works at text scale 2.0 on a small phone', (tester) async {
       await openProfile(tester, size: const Size(320, 640), textScale: 2.0);
       expect(tester.takeException(), isNull);

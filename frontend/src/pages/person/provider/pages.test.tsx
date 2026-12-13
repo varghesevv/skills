@@ -46,7 +46,6 @@ describe('profile page', () => {
     expect(screen.getByLabelText('Nationality')).toHaveValue('Indian')
 
     await ui.type(screen.getByLabelText('Rate per hour'), '45.5')
-    await ui.type(screen.getByLabelText('Currency'), 'aed')
     await ui.click(screen.getByLabelText('The rate is negotiable'))
     await ui.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -58,29 +57,15 @@ describe('profile page', () => {
       nationality: 'Indian',
       primary_language: null,
       rate_per_hour: 45.5,
-      rate_currency: 'AED',
       is_rate_negotiable: true,
     })
   })
 
-  it('wants the rate and the currency together', async () => {
-    const ui = user()
-    const api = asProvider({ 'GET /freelancers/me': () => json(200, makeProfile()) })
-    renderApp('/member/profile')
-    await ui.type(await screen.findByLabelText('Rate per hour'), '30')
-    await ui.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText(/Give both the hourly rate and the currency/)).toBeVisible()
-    expect(api.count('PUT /freelancers/me')).toBe(0)
-  })
-
-  it('rejects a currency that is not three letters', async () => {
-    const ui = user()
+  it('asks for no currency: every rate is in the currency of Skills', async () => {
     asProvider({ 'GET /freelancers/me': () => json(200, makeProfile()) })
     renderApp('/member/profile')
-    await ui.type(await screen.findByLabelText('Rate per hour'), '30')
-    await ui.type(screen.getByLabelText('Currency'), 'A1')
-    await ui.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Use a 3-letter currency code such as AED.')).toBeVisible()
+    expect(await screen.findByLabelText('Rate per hour')).toBeVisible()
+    expect(screen.queryByLabelText('Currency')).toBeNull()
   })
 
   it('offers a retry when the profile cannot be loaded', async () => {

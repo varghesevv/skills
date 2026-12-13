@@ -309,6 +309,12 @@
       "default": null,
       "title": "$Schema"
     },
+    "currency": {
+      "description": "The one currency of every price in Skills, as an ISO 4217 code in capitals, for example \"AED\". Providers give their hourly rate in it.",
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
     "homegroup-conditions": {
       "description": "The default wording of the conditions a verifier ticks before Admit (docs/verification.md, 'What verified means'). The OWNER confirms or edits it at setup; it is fixed after that.",
       "items": {
@@ -355,7 +361,8 @@
   "required": [
     "owner",
     "homegroup-conditions",
-    "organisation"
+    "organisation",
+    "currency"
   ],
   "title": "Skills initial config (initial.json)",
   "type": "object"

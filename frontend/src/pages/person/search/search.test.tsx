@@ -53,8 +53,7 @@ describe('search', () => {
 
   it('sends the chosen filters to the API and keeps them in the address', async () => {
     const user = ui()
-    const filtered =
-      'GET /search/freelancers?skill=plumbing&max_rate=60&currency=AED&page=1&page_size=12'
+    const filtered = 'GET /search/freelancers?skill=plumbing&max_rate=60&page=1&page_size=12'
     const api = asMember({
       [DEFAULT_SEARCH]: () =>
         json(200, page([makeResult(), makeResult({ id: 'x', full_name: 'B' })])),
@@ -67,7 +66,6 @@ describe('search', () => {
     await user.click(await screen.findByLabelText('plumbing'))
     await screen.findByRole('button', { name: 'Remove filter: plumbing' })
     await user.type(screen.getByLabelText('Highest rate per hour'), '60')
-    await user.type(screen.getByLabelText('Currency'), 'aed')
     await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
 
     expect(await screen.findByText('1 freelancer(s) found')).toBeVisible()
@@ -124,14 +122,11 @@ describe('search', () => {
     expect(screen.getByRole('button', { name: 'Remove filter: Home group: Harbour' })).toBeVisible()
   })
 
-  it('explains a missing currency instead of calling the API', async () => {
-    const user = ui()
-    const api = asMember({ [DEFAULT_SEARCH]: () => json(200, page([makeResult()])) })
+  it('says every price is in the currency of Skills, beside the heading', async () => {
+    asMember({ [DEFAULT_SEARCH]: () => json(200, page([makeResult()])) })
     renderApp('/member/search')
-    await user.type(await screen.findByLabelText('Highest rate per hour'), '60')
-    await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
-    expect(await screen.findByText('Add the currency for this rate.')).toBeVisible()
-    expect(api.calls.filter((call) => call.key.includes('max_rate'))).toHaveLength(0)
+    expect(await screen.findByText('All prices are in AED')).toBeVisible()
+    expect(screen.queryByLabelText('Currency')).toBeNull()
   })
 
   it('starts from the filters in the address, and clears them but keeps the skills', async () => {
