@@ -8,6 +8,7 @@ import {
   RequireOpenAccount,
   RequireOwner,
   RequireProvider,
+  RequireSkillsOwner,
   RequireSearcher,
 } from './auth/guards'
 import ForgotPassword from './pages/ForgotPassword'
@@ -139,10 +140,14 @@ export default function App() {
             <Route element={<RequireProvider />}>
               <Route element={<Frame />}>
                 <Route path={PERSON_PROFILE.slice(1)} element={<ProfilePage />} />
-                <Route path={PERSON_SKILLS.slice(1)} element={<LabelsPage />} />
                 <Route path={PERSON_AVAILABILITY.slice(1)} element={<AvailabilityPage />} />
               </Route>
               <Route path={PERSON_RATINGS.slice(1)} element={<MyRatings />} />
+            </Route>
+            <Route element={<RequireSkillsOwner />}>
+              <Route element={<Frame />}>
+                <Route path={PERSON_SKILLS.slice(1)} element={<LabelsPage />} />
+              </Route>
             </Route>
             <Route element={<RequireLeader />}>
               <Route path={OWNER_LABELS.slice(1)} element={<RequireOwner />}>

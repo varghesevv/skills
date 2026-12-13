@@ -45,6 +45,17 @@ router = APIRouter(prefix="/freelancers", tags=["freelancers"])
 ProviderOrAbove = Annotated[Person, Depends(current_person("provider"))]
 
 
+def _skills_owner(person: Annotated[Person, Depends(current_person("searcher"))]) -> Person:
+    """A PROVIDER or above, or a SEARCHER who has applied to provide: they may choose their skills
+    already, but search lists them only once admitted as a PROVIDER (docs/verification.md)."""
+    if person.status == "searcher" and person.requested_status != "provider":
+        raise ApiError(403, "not_admitted", "This is not available to you yet")
+    return person
+
+
+SkillsOwner = Annotated[Person, Depends(_skills_owner)]
+
+
 def _me_response(db: Session, me: Person) -> FreelancerMe:
     return FreelancerMe(
         id=me.id,
@@ -66,7 +77,7 @@ def _me_response(db: Session, me: Person) -> FreelancerMe:
 
 
 @router.get("/me")
-def get_me(provider: ProviderOrAbove, db: Session = Depends(get_session)) -> FreelancerMe:
+def get_me(provider: SkillsOwner, db: Session = Depends(get_session)) -> FreelancerMe:
     return _me_response(db, provider)
 
 
@@ -96,7 +107,7 @@ def update_me(
 
 @router.put("/me/labels")
 def replace_labels(
-    body: LabelsUpdate, provider: ProviderOrAbove, db: Session = Depends(get_session)
+    body: LabelsUpdate, provider: SkillsOwner, db: Session = Depends(get_session)
 ) -> list[FreelancerLabelOut]:
     """Replace the person's whole label set. Skill levels attach to a specific skill."""
     chosen = [selection.label_id for selection in body.labels]

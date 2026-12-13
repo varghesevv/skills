@@ -72,7 +72,7 @@ From lowest to highest:
 | **REVOKED** | A breach of trust. Removed from their home group and any role, and kept on their church's revoked list. No access, and fewer rights than PENDING: they cannot vouch or be vouched for. |
 | **PENDING** | Joined and waiting to be admitted. Every new account starts here. No access, except to see the list of churches and their home groups and leaders, so they can choose a group. |
 | **SEARCHER** | Admitted as a searcher. Can search. |
-| **PROVIDER** | Admitted as a provider. Can list skills and services, and search. |
+| **PROVIDER** | Admitted as a provider. Can list skills and services, and search. (A SEARCHER who has applied to provide can already choose their skills; they are listed only once admitted.) |
 | **VERIFIER** | Leader of a home group. Can also do everything a PROVIDER can. |
 | **ADMIN** | Leader of a church. Can also do everything a VERIFIER can. |
 | **OWNER** | Leader of the whole platform. Can also do everything an ADMIN can. |
@@ -459,6 +459,7 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Admit | Group leader, ADMIN, OWNER | PENDING → SEARCHER/PROVIDER, or SEARCHER → PROVIDER, if `canAdmit` and the verifier confirmed every verification condition (`confirmedConditions`) |
 | Decline | Group leader, ADMIN, OWNER | Sets `closedAt` on the application; not revoked; can join again |
 | Apply to provide | SEARCHER | Sets `requestedStatus` to PROVIDER; status unchanged; notifies the group's leader; vouch link as for an applicant |
+| Choose own skills | PROVIDER or above; a SEARCHER whose `requestedStatus` is PROVIDER | Replaces the person's own skills, languages and timings (with a skill level each). A SEARCHER who has applied to provide can choose them already, but is listed in search only once admitted as a PROVIDER |
 | Decline a provider request | Group leader, ADMIN, OWNER | Clears `requestedStatus` on a SEARCHER; status unchanged, no history row, nothing closed; the vouch link ends; notifies the person |
 | Move member | Member + leader of the group they leave + leader of the group they join (`MoveRequest`), or the ADMIN / OWNER directly | Moves an admitted member to another group in the same church. Leaders step down as group leader first †; an ADMIN or the OWNER hands their group on and keeps their status. |
 | Leave | PENDING, SEARCHER or PROVIDER | Sets `closedAt` (account kept for history); not revoked; nobody flagged; can join again as a new account. Leaders step down first (a VERIFIER through a step-down request, an ADMIN through a handover request) †; the OWNER hands over |

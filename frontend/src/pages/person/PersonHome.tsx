@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { applyForProvider } from '../../api/person'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
-import { PERSON_GROUP_REQUESTS } from '../../portals/config'
+import { PERSON_GROUP_REQUESTS, PERSON_SKILLS } from '../../portals/config'
 import { errorMessage } from '../../shared/errors'
 import { takeFlash } from '../../shared/flash'
 import { Alert } from '../../shared/ui'
@@ -95,6 +95,10 @@ function Upgrade() {
               ? t('upgrade.waiting.one')
               : t('upgrade.waiting', { count: person.vouch_count })}
           </p>
+          <p>{t('upgrade.chooseSkills.text')}</p>
+          <Link className="btn btn-quiet" to={PERSON_SKILLS}>
+            {t('upgrade.chooseSkills')}
+          </Link>
         </section>
         <VouchShare />
       </>

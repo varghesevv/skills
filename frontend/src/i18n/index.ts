@@ -782,6 +782,9 @@ const en = {
     'You can offer your skills as {a_freelancer}. People who know you vouch for you, and the leader of your {homegroup} decides. You keep searching meanwhile.',
   'upgrade.apply': 'I want to offer my skills',
   'upgrade.working': 'Sending…',
+  'upgrade.chooseSkills': 'Choose your skills',
+  'upgrade.chooseSkills.text':
+    'Choose the skills you offer now. Searchers will find you by them once you are admitted as a provider.',
   'upgrade.waiting.title': 'Your request',
   'upgrade.waiting':
     'Your request to offer your skills is with the leader of your {homegroup}. You have {count} vouches so far.',

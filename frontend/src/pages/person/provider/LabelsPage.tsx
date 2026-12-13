@@ -5,6 +5,8 @@ import { getProfile, listLabels, replaceLabels } from '../../../api/provider'
 import type { ProviderProfile, LabelOut, LabelType } from '../../../api/types'
 import { t, type StringKey } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
+import { SkillIcon } from '../../../shared/SkillIcon'
+import { groupSkills, SkillSearchBox, skillMatches, skillPart } from '../../../shared/skillGroups'
 import { Alert, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { PROFILE_KEY } from './ProfilePage'
@@ -67,6 +69,46 @@ function LabelsForm({ profile, labels }: { profile: ProviderProfile; labels: Lab
     onError: (error) => setFormError(errorMessage(error)),
   })
 
+  // Typing in the skill search box narrows the skills; ticked ones stay in view.
+  const [skillQuery, setSkillQuery] = useState('')
+
+  /** One tick, with a level to choose once ticked for a skill. A skill's icon when asked. */
+  function item(label: LabelOut, withIcon: boolean) {
+    const checked = label.id in selection
+    const checkId = `label-${label.id}`
+    const isSkill = label.label_type === 'skill'
+    return (
+      <li key={label.id} className="check-item">
+        <div className="field field-check">
+          <input
+            id={checkId}
+            type="checkbox"
+            checked={checked}
+            onChange={(event) => toggle(label.id, event.target.checked)}
+          />
+          <label htmlFor={checkId} className={isSkill ? 'skill-option' : undefined}>
+            {withIcon && <SkillIcon name={label.label_name} />}
+            {isSkill ? skillPart(label.label_name) : label.label_name}
+          </label>
+        </div>
+        {isSkill && checked && (
+          <select
+            aria-label={t('labels.level', { skill: label.label_name })}
+            value={selection[label.id] ?? ''}
+            onChange={(event) => setLevel(label.id, event.target.value)}
+          >
+            <option value="">{t('labels.noLevel')}</option>
+            {levels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.label_name}
+              </option>
+            ))}
+          </select>
+        )}
+      </li>
+    )
+  }
+
   function toggle(id: string, checked: boolean) {
     setSaved(false)
     setSelection((current) => {
@@ -107,41 +149,36 @@ function LabelsForm({ profile, labels }: { profile: ProviderProfile; labels: Lab
             <legend>
               {t(group.title)} <span className="muted">({t('labels.selected', { count })})</span>
             </legend>
+            {group.type === 'skill' && items.length > 0 && (
+              <SkillSearchBox value={skillQuery} onChange={setSkillQuery} />
+            )}
             {items.length === 0 ? (
               <p className="muted">{t('labels.empty')}</p>
             ) : (
               <ul className="check-grid">
-                {items.map((label) => {
-                  const checked = label.id in selection
-                  const checkId = `label-${label.id}`
-                  return (
-                    <li key={label.id} className="check-item">
-                      <div className="field field-check">
-                        <input
-                          id={checkId}
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(event) => toggle(label.id, event.target.checked)}
-                        />
-                        <label htmlFor={checkId}>{label.label_name}</label>
-                      </div>
-                      {group.type === 'skill' && checked && (
-                        <select
-                          aria-label={t('labels.level', { skill: label.label_name })}
-                          value={selection[label.id] ?? ''}
-                          onChange={(event) => setLevel(label.id, event.target.value)}
-                        >
-                          <option value="">{t('labels.noLevel')}</option>
-                          {levels.map((level) => (
-                            <option key={level.id} value={level.id}>
-                              {level.label_name}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </li>
-                  )
-                })}
+                {group.type === 'skill'
+                  ? groupSkills(
+                      items.filter(
+                        (label) =>
+                          skillMatches(label.label_name, skillQuery) || label.id in selection,
+                      ),
+                      (label) => label.label_name,
+                    ).map((entry) =>
+                      entry.group === null ? (
+                        item(entry.items[0], true)
+                      ) : (
+                        <li key={entry.group} className="skill-group">
+                          <span className="skill-option skill-group-name">
+                            <SkillIcon name={entry.group} />
+                            {entry.group}
+                          </span>
+                          <ul className="plain-list skill-group-list">
+                            {entry.items.map((label) => item(label, false))}
+                          </ul>
+                        </li>
+                      ),
+                    )
+                  : items.map((label) => item(label, false))}
               </ul>
             )}
           </fieldset>

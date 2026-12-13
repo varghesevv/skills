@@ -2068,3 +2068,14 @@ a.toolbar-group {
 .results-heading {
   margin: 0 0 0.75rem;
 }
+
+/* On My skills, a group (Real estate) takes a row of its own above the other skills. */
+.check-grid > .skill-group {
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-items: start;
+  padding-block: 0.5rem;
+}
+.check-grid .skill-group-list {
+  align-items: start;
+}

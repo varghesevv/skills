@@ -10,6 +10,7 @@ import { t } from '../../../i18n'
 import { useDesktop } from '../../../shell/useWide'
 import { useCurrency } from '../../../shared/currency'
 import { SkillIcon } from '../../../shared/SkillIcon'
+import { groupSkills, SkillSearchBox, skillMatches, skillPart } from '../../../shared/skillGroups'
 import { Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { activeChips, clearedFilters } from './activeFilters'
@@ -37,26 +38,6 @@ function ResultsSkeleton() {
 }
 
 /** The skills to search for, in the main panel: each one ticked applies at once. */
-/**
- * Skills named "group: part", such as "real estate: renting", sit together under their group's
- * name, each with its own tick, ahead of every other skill, which stands alone.
- */
-function groupSkills(names: string[]): { group: string | null; names: string[] }[] {
-  const entries: { group: string | null; names: string[] }[] = []
-  for (const name of names) {
-    const colon = name.indexOf(':')
-    const group = colon > 0 ? name.slice(0, colon).trim() : null
-    const same = group === null ? undefined : entries.find((entry) => entry.group === group)
-    if (same) same.names.push(name)
-    else entries.push({ group, names: [name] })
-  }
-  // Groups (such as Real estate) come first, each on a row of its own; the others follow.
-  return [
-    ...entries.filter((entry) => entry.group !== null),
-    ...entries.filter((entry) => entry.group === null),
-  ]
-}
-
 function SkillTick({
   name,
   label,
@@ -104,45 +85,19 @@ function SkillPicker({
   const [query, setQuery] = useState('')
   if (skills.length === 0) return null
   // Typing narrows the list to the skills whose name holds the text; ticked ones stay in view.
-  const typed = query.trim().toLowerCase()
-  const shown = typed
-    ? skills.filter((name) => name.toLowerCase().includes(typed) || values.skills.includes(name))
-    : skills
+  const shown = skills.filter((name) => skillMatches(name, query) || values.skills.includes(name))
   return (
     <fieldset className="plain-fieldset skill-picker">
       {/* No visible heading: the name is kept for screen readers. */}
       <legend className="sr-only">{t('labels.skill')}</legend>
-      <div className="skill-search">
-        <svg
-          className="skill-search-icon"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-4-4" />
-        </svg>
-        <input
-          type="search"
-          aria-label={t('search.findSkill')}
-          placeholder={t('search.findSkill')}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
+      <SkillSearchBox value={query} onChange={setQuery} />
       {shown.length === 0 && <p className="muted">{t('search.noSkillMatch')}</p>}
       <ul className="plain-list skill-picker-list">
-        {groupSkills(shown).map((entry) =>
+        {groupSkills(shown, (name) => name).map((entry) =>
           entry.group === null ? (
             <SkillTick
-              key={entry.names[0]}
-              name={entry.names[0]}
+              key={entry.items[0]}
+              name={entry.items[0]}
               values={values}
               onApply={onApply}
             />
@@ -153,11 +108,11 @@ function SkillPicker({
                 {entry.group}
               </span>
               <ul className="plain-list skill-group-list">
-                {entry.names.map((name) => (
+                {entry.items.map((name) => (
                   <SkillTick
                     key={name}
                     name={name}
-                    label={name.slice(name.indexOf(':') + 1).trim()}
+                    label={skillPart(name)}
                     values={values}
                     onApply={onApply}
                   />

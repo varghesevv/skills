@@ -41,6 +41,17 @@ export function RequireProvider() {
   return provider ? <Outlet /> : <Navigate to={PERSON_HOME} replace />
 }
 
+/** My skills: a PROVIDER or above, or a SEARCHER who has asked to become a provider (they choose
+ *  their skills already; search lists them once admitted). */
+export function RequireSkillsOwner() {
+  const { user } = useAuth()
+  if (!user) return <LoadingScreen />
+  const allowed =
+    ['provider', 'verifier', 'admin', 'owner'].includes(user.status) ||
+    (user.status === 'searcher' && user.requested_status === 'provider')
+  return allowed ? <Outlet /> : <Navigate to={PERSON_HOME} replace />
+}
+
 /** The screens of a leader: VERIFIER, ADMIN or OWNER. Everyone else goes to their own home. */
 export function RequireLeader() {
   const { user } = useAuth()
