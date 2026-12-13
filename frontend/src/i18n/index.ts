@@ -530,7 +530,7 @@ const en = {
   'trustModel.title': 'Trust model',
   'trustModel.close': 'Close',
   'trustModel.lead':
-    'Skills is a closed group. Nobody gets in unless someone who knows them admits them, and everyone is held to the rules below.',
+    'Skills is a trusted network of Christians who want to provide professional skills to other Christians who are seeking them.',
   'trustModel.conditions.title': 'Conditions set by the {owner}',
   'trustModel.conditions.lead':
     '{Homegroup} leaders are responsible for verifying that members fulfil these conditions.',
