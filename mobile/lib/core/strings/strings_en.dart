@@ -334,7 +334,7 @@ const stringsEn = <String, String>{
   'search.anyLevel': 'Any level',
   'search.languages': 'Languages',
   'search.timings': 'Times',
-  'search.maxRate': 'Highest rate per hour',
+  'search.maxRate': 'Max hourly rate',
   'search.negotiable': 'Negotiable rates only',
   'search.minRating': 'Minimum average rating',
   'search.anyRating': 'Any rating',
