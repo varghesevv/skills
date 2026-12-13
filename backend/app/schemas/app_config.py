@@ -26,5 +26,7 @@ class AppConfig(BaseModel):
     app: AppVersions
     # None: the apps show their own default title and blurb.
     homepage: Homepage | None = None
+    # The line at the top of Join, from `purpose` in initial.json; None: the apps' own words.
+    purpose: str | None = None
     # The one currency of every price (ISO 4217), from initial.json; AED without a file.
     currency: str = "AED"

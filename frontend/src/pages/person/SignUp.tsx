@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
+import { fetchAppConfig } from '../../api/app'
 import { fetchChurches, fetchHomeGroups, lookupInvitation, signupRequest } from '../../api/person'
 import type { AppliedStatus, InvitationInfo } from '../../api/types'
 import { t } from '../../i18n'
@@ -12,6 +13,7 @@ import { formatMeeting } from '../../shared/meeting'
 import { Alert, LoadingScreen, PasswordField, TextAreaField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { signupDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
+import { applyTerms } from '../../terminology/terms'
 
 type Step = 'details' | 'church' | 'group' | 'status'
 
@@ -33,6 +35,13 @@ type Invitation =
  */
 export default function SignUp() {
   usePageTitle(t('member.signUp.title'))
+  // The line on what Skills is for may come from initial.json (`purpose`); else the app's own.
+  const appConfig = useQuery({
+    queryKey: ['app-config'],
+    queryFn: fetchAppConfig,
+    staleTime: 300_000,
+  })
+  const purpose = appConfig.data?.purpose
   const { token } = useParams()
   const [invitation, setInvitation] = useState<Invitation>(
     token ? { state: 'checking' } : { state: 'none' },
@@ -177,7 +186,7 @@ export default function SignUp() {
     <div className="container">
       <div className="card auth-card">
         <h1>{t('member.signUp.title')}</h1>
-        <p className="lead">{t('app.forGroups')}</p>
+        <p className="lead">{purpose ? applyTerms(purpose) : t('signup.tagline')}</p>
         <p>{t('member.signUp.lead')}</p>
         {invitation.state === 'ok' && invitation.info.places_left === 0 && (
           <Alert kind="error">{t('signup.invitationFull')}</Alert>

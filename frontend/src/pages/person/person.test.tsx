@@ -129,9 +129,7 @@ describe('join', () => {
     })
     renderApp('/sign-up')
     expect(screen.getByText(/Step 1 of 4/)).toBeVisible()
-    expect(
-      screen.getByText('Skills is for people who attend one of our home groups.'),
-    ).toBeVisible()
+    expect(screen.getByText('A trusted network for skilled Christian professionals')).toBeVisible()
     await fillDetails(user)
     await next(user)
 

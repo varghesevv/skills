@@ -42,6 +42,20 @@ describe('public pages', () => {
     expect(screen.getByText('Ask the freelancers you trust.')).toBeVisible()
   })
 
+  it('shows the purpose of initial.json at the top of Join', async () => {
+    mockApi({
+      'GET /app/config': () =>
+        json(200, {
+          terminology: { profile: 'default', terms: {} },
+          app: { min_version: '1.0.0', latest_version: '1.0.0' },
+          purpose: 'A trusted network for the {homegroups} of Grace',
+        }),
+      'GET /churches': () => json(200, { items: [] }),
+    })
+    renderApp('/sign-up')
+    expect(await screen.findByText('A trusted network for the home groups of Grace')).toBeVisible()
+  })
+
   it('offers the day and night switch in the top bar before anyone logs in', async () => {
     mockApi({})
     renderApp('/')

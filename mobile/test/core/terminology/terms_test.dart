@@ -134,6 +134,19 @@ void main() {
       },
     );
 
+    test('reads the purpose shown on Join from initial.json, when given', () {
+      expect(config.purpose, isNull);
+      final withPurpose = AppConfig.fromJson({
+        'terminology': {'profile': 'church', 'terms': _churchWords},
+        'app': {'min_version': '1.2.0', 'latest_version': '1.10.0'},
+        'purpose': 'A trusted network for skilled Christian professionals',
+      });
+      expect(
+        withPurpose.purpose,
+        'A trusted network for skilled Christian professionals',
+      );
+    });
+
     test('compares versions as numbers and ignores the build number', () {
       expect(config.requiresUpdate('1.1.9'), isTrue);
       expect(config.requiresUpdate('1.2.0+7'), isFalse);

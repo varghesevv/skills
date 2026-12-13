@@ -10,6 +10,7 @@ class AppConfig {
     required this.minVersion,
     required this.latestVersion,
     this.homepage,
+    this.purpose,
     this.currency = 'AED',
   });
 
@@ -23,6 +24,7 @@ class AppConfig {
       minVersion: app['min_version'] as String,
       latestVersion: app['latest_version'] as String,
       currency: json['currency'] as String? ?? 'AED',
+      purpose: json['purpose'] as String?,
       homepage: homepage == null
           ? null
           : Homepage(
@@ -42,6 +44,9 @@ class AppConfig {
 
   /// The home page's title and blurb from initial.json; null: the app's own words.
   final Homepage? homepage;
+
+  /// The line at the top of Join from initial.json (`purpose`); null: the app's own words.
+  final String? purpose;
 
   /// True when [version] (`X.Y.Z`, optional `+build`) is older than the minimum the server asks for.
   bool requiresUpdate(String version) =>

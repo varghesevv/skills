@@ -2485,6 +2485,8 @@ export interface components {
        */
       currency: string
       homepage?: components['schemas']['Homepage'] | null
+      /** Purpose */
+      purpose?: string | null
       terminology: components['schemas']['Terminology']
     }
     /** AppVersions */

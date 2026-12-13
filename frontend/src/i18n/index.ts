@@ -10,6 +10,7 @@ const en = {
   'member.signIn.text': 'For people who belong to a {homegroup}.',
   'member.signIn.noAccount': 'New here?',
   'app.forGroups': 'Skills is for people who attend one of our {homegroups}.',
+  'signup.tagline': 'A trusted network for skilled Christian professionals',
   'member.signUp.title': 'Join',
   'member.signUp.lead':
     'Choose your {organisation} and {homegroup}, and tell us who you are. People who know you will vouch for you, and the leader of your {homegroup} decides.',

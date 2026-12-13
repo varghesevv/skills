@@ -420,6 +420,21 @@
     },
     "owner": {
       "$ref": "#/$defs/OwnerEntry"
+    },
+    "purpose": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "One line on what Skills is for, shown at the top of Join, for example \"A trusted network for skilled Christian professionals\". Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
+      "title": "Purpose"
     }
   },
   "required": [

@@ -67,6 +67,7 @@ const stringsEn = <String, String>{
   'update.title': 'Please update the app',
   'update.text': 'This version of the app is too old to work with the server. Install the newest version to continue.',
   'app.forGroups': 'Skills is for people who attend one of our {homegroups}.',
+  'signup.tagline': 'A trusted network for skilled Christian professionals',
   'landing.title': 'Find skilled people, or provide your skills',
   'landing.lead': '{Freelancers} show their skills and {workhosts} find the right person. The leader of your {homegroup} admits you, and members vouch for the people they know.',
   'field.fullName': 'Full name',

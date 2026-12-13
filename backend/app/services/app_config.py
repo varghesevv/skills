@@ -20,6 +20,15 @@ def set_homepage(homepage: Homepage | None) -> None:
     _homepage = homepage
 
 
+# The line at the top of Join, from `purpose` in initial.json (None: the apps' own words).
+_purpose: str | None = None
+
+
+def set_purpose(purpose: str | None) -> None:
+    global _purpose
+    _purpose = purpose
+
+
 # The one currency of every price in Skills, from `currency` in initial.json (AED without a file).
 DEFAULT_CURRENCY = "AED"
 _currency: str = DEFAULT_CURRENCY
@@ -66,5 +75,6 @@ def build_app_config(settings: Settings) -> AppConfig:
             latest_version=settings.app_latest_version,
         ),
         homepage=_homepage,
+        purpose=_purpose,
         currency=_currency,
     )

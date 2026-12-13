@@ -415,6 +415,33 @@ def test_the_home_page_words_come_from_the_file(
 
 
 @pytest.mark.db
+def test_the_purpose_on_join_comes_from_the_file(
+    empty: Session, tmp_path: Path, client: TestClient
+) -> None:
+    data = config_data()
+    data["purpose"] = "  A trusted network for skilled Christian professionals "
+    path = tmp_path / "initial.json"
+    path.write_text(json.dumps(data))
+    factory = lambda: nullcontext(empty)  # noqa: E731
+    try:
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert (
+            client.get("/api/v1/app/config").json()["purpose"]
+            == "A trusted network for skilled Christian professionals"
+        )
+        data.pop("purpose")
+        path.write_text(json.dumps(data))
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert client.get("/api/v1/app/config").json()["purpose"] is None
+        data["purpose"] = " "
+        path.write_text(json.dumps(data))
+        with pytest.raises(initial_config.InitialConfigError, match="purpose"):
+            initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+    finally:
+        app_config.set_purpose(None)
+
+
+@pytest.mark.db
 def test_the_currency_comes_from_the_file(
     empty: Session, tmp_path: Path, client: TestClient
 ) -> None:

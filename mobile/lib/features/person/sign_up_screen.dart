@@ -186,6 +186,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final text = ref.watch(appTextProvider);
+    // What Skills is for: from initial.json (`purpose`), else the app's own words.
+    final purpose = ref.watch(appConfigProvider).value?.purpose;
+    final terms = ref.watch(termsProvider);
     final token = widget.invitationToken;
     final invitation = token == null
         ? null
@@ -210,7 +213,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       title: text('member.signUp.title'),
       children: [
         Text(
-          text('app.forGroups'),
+          purpose != null && terms != null
+              ? terms.apply(purpose)
+              : text('signup.tagline'),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         Text(text('member.signUp.lead')),

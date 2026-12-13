@@ -5,8 +5,9 @@ names the church ("organisation"), its home groups, and who holds which role: th
 the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
 placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
 of the verification conditions (`homegroup-conditions`), and may give the home page's title and
-blurb (`homepage`, served in GET /app/config). It holds no passwords. Searchers and
-providers are never in it: they sign up and are admitted in the app, with their vouches.
+blurb (`homepage`) and the line at the top of Join (`purpose`), both served in GET /app/config.
+It holds no passwords. Searchers and providers are never in it: they sign up and are admitted in
+the app, with their vouches.
 
 What happens at start-up (`run_at_startup`):
 
@@ -255,6 +256,15 @@ class InitialConfig(_Entry):
     homepage: Annotated[
         HomepageEntry | None,
         Field(description="The home page's title and blurb. Left out: the apps' own words."),
+    ] = None
+    purpose: Annotated[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+        | None,
+        Field(
+            description="One line on what Skills is for, shown at the top of Join, for example "
+            '"A trusted network for skilled Christian professionals". Read at every start. '
+            "Left out: the apps' own words. Term tokens such as {homegroups} may be used."
+        ),
     ] = None
 
 
@@ -637,6 +647,7 @@ def _log_code(settings: Settings, code: str) -> None:
 def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -> Outcome:
     """Called when the API starts. Raises InitialConfigError, which stops the start-up."""
     app_config.set_homepage(None)
+    app_config.set_purpose(None)
     app_config.set_labels({})
     app_config.set_currency(None)
     if not settings.initial_config_path:
@@ -650,6 +661,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
     app_config.set_homepage(
         Homepage(title=homepage.title, blurb=homepage.blurb) if homepage else None
     )
+    app_config.set_purpose(config.purpose)
     app_config.set_labels(config.labels.terms() if config.labels else {})
     app_config.set_currency(config.currency)
     with session_factory() as db:
