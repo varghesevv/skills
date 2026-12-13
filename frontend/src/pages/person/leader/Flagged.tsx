@@ -1,18 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { fetchFlagged, LEADER_PAGE_SIZE } from '../../../api/person'
 import { t } from '../../../i18n'
 import { LEADER_PERSON } from '../../../portals/config'
 import { Pager, QueryBoundary } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 import { useListGroupId } from './scope'
 
 /** People whose status was set by someone since revoked. They keep their access; a leader
  *  confirms each one from their own page. No numbers in the list. */
 export default function Flagged() {
   usePageTitle(t('leader.flagged.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const [page, setPage] = useState(1)
   const groupId = useListGroupId()
   const list = useQuery({
@@ -23,7 +25,7 @@ export default function Flagged() {
     <div className="container">
       <div className="card">
         <h1>{t('leader.flagged.title')}</h1>
-        <p className="lead">{t('leader.flagged.lead')}</p>
+        {!embedded && <p className="lead">{t('leader.flagged.lead')}</p>}
         <QueryBoundary query={list}>
           {(data) =>
             data.items.length === 0 ? (

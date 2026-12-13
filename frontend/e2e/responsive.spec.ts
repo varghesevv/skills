@@ -184,7 +184,7 @@ test('the Leader tab opens its page, and a row opens its screen', async ({ page 
   await mockApi(page, 'owner')
   await page.goto('/member')
   await page.getByRole('link', { name: /^Leader/ }).click()
-  const row = page.getByRole('main').getByRole('button', { name: 'Applicants' })
+  const row = page.getByRole('main').getByRole('button', { name: 'Applicants', exact: true })
   await row.click()
   await expect(row).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('.lead-panel-body:not([hidden])')).toBeVisible()

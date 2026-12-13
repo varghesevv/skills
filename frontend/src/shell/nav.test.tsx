@@ -270,6 +270,17 @@ describe('the tiles of the member home', () => {
   })
 })
 
+describe('the Admin tab', () => {
+  it('explains Applicants, To re-check, Revoked and Reports behind an info icon', async () => {
+    as('owner')
+    renderApp('/member/admin')
+    for (const name of ['Applicants', 'To re-check', 'Revoked', 'Reports']) {
+      const info = await screen.findByRole('button', { name: `About ${name}` })
+      expect(info).toHaveAccessibleDescription(/\w+/)
+    }
+  })
+})
+
 describe('the Owner tab', () => {
   it('puts the sentence that explains each screen behind an info icon by its name', async () => {
     as('owner', LEADING)

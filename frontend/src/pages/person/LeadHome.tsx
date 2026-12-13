@@ -62,6 +62,11 @@ const SCREENS: Record<string, ComponentType> = {
 const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_GROUPS]: () => t('admin.groups.note'),
   [PERSON_GROUP_REQUESTS]: () => t('groupRequests.panelLead'),
+  [LEADER_APPLICANTS]: () => t('leader.applicants.lead'),
+  [LEADER_FLAGGED]: () => t('leader.flagged.lead'),
+  [LEADER_REVOKED]: () => t('leader.revoked.lead'),
+  [ADMIN_REPORTS]: (person) =>
+    person.status === 'owner' ? t('adminReports.lead') : t('reports.leadAdmin'),
   [OWNER_VIEWS]: () => t('views.lead'),
   [OWNER_LABELS]: () => t('adminLabels.lead'),
   [OWNER_CHURCHES]: () => t('owner.churches.lead'),

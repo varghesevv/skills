@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { fetchApplicants, LEADER_PAGE_SIZE } from '../../../api/person'
@@ -7,13 +7,15 @@ import { t } from '../../../i18n'
 import { LEADER_PERSON } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
 import { Alert, Badge, Pager, QueryBoundary } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 import { useListGroupId } from './scope'
 import AdmitControls from './AdmitControls'
 
 /** The people waiting in the leader's scope, the most vouched first, with admit and decline. */
 export default function Applicants() {
   usePageTitle(t('leader.applicants.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const [page, setPage] = useState(1)
   const [done, setDone] = useState<string | null>(null)
   const groupId = useListGroupId()
@@ -26,7 +28,7 @@ export default function Applicants() {
     <div className="container">
       <div className="card">
         <h1>{t('leader.applicants.title')}</h1>
-        <p className="lead">{t('leader.applicants.lead')}</p>
+        {!embedded && <p className="lead">{t('leader.applicants.lead')}</p>}
         {done && <Alert kind="success">{done}</Alert>}
         <QueryBoundary query={list}>
           {(data) =>
