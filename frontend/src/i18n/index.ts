@@ -37,7 +37,7 @@ const en = {
     'Offering skills needs one more vouch than finding {freelancers}, because others rely on you.',
   'signup.next': 'Next',
   'signup.back': 'Back',
-  'signup.submit': 'Send my application',
+  'signup.submit': 'Request to join',
   'signup.working': 'Sending…',
   'signup.invited': 'You were invited to {group} in {church}, led by {leader}.',
   'signup.invitedArea': 'It meets in {area}.',

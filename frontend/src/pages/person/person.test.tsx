@@ -148,11 +148,11 @@ describe('join', () => {
 
     await user.click(screen.getByLabelText(/offer my skills/))
     // The leader is named, and an introduction is needed.
-    await user.click(screen.getByRole('button', { name: 'Send my application' }))
+    await user.click(screen.getByRole('button', { name: 'Request to join' }))
     expect(await screen.findByText('Please introduce yourself to the leader.')).toBeVisible()
     expect(api.count('POST /auth/signup')).toBe(0)
     await user.type(screen.getByLabelText('Introduce yourself to Hari Host'), INTRO)
-    await user.click(screen.getByRole('button', { name: 'Send my application' }))
+    await user.click(screen.getByRole('button', { name: 'Request to join' }))
 
     expect(await screen.findByRole('heading', { name: 'Thank you' })).toBeVisible()
     expect(api.count('POST /auth/signup')).toBe(1)
@@ -214,7 +214,7 @@ describe('join', () => {
     await user.click(await screen.findByLabelText(/Riverside/))
     await next(user)
     await user.type(screen.getByLabelText(/Introduce yourself/), INTRO)
-    await user.click(screen.getByRole('button', { name: 'Send my application' }))
+    await user.click(screen.getByRole('button', { name: 'Request to join' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/already exists/i)
     expect(screen.queryByRole('heading', { name: 'Thank you' })).toBeNull()
   })
@@ -234,7 +234,7 @@ describe('join', () => {
     await user.click(await screen.findByLabelText(/Riverside/))
     await next(user)
     await user.type(screen.getByLabelText(/Introduce yourself/), INTRO)
-    await user.click(screen.getByRole('button', { name: 'Send my application' }))
+    await user.click(screen.getByRole('button', { name: 'Request to join' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/not available/i)
   })
 
@@ -295,7 +295,7 @@ describe('join with an invitation link', () => {
     await fillDetails(user)
     await next(user)
     await user.type(screen.getByLabelText(/Introduce yourself/), INTRO)
-    await user.click(screen.getByRole('button', { name: 'Send my application' }))
+    await user.click(screen.getByRole('button', { name: 'Request to join' }))
 
     expect(await screen.findByRole('heading', { name: 'Thank you' })).toBeVisible()
     const body = api.last('POST /auth/signup')?.body as Record<string, unknown>
