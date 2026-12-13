@@ -792,6 +792,11 @@ main:focus {
   opacity: 0.6;
   cursor: not-allowed;
 }
+/* A switched-off quiet button (an applicant's Use icons) does not light up under the pointer. */
+.btn-quiet:disabled:hover {
+  background: transparent;
+  color: inherit;
+}
 .icon-btn {
   padding: 0.5rem;
   font-size: 1.25rem;

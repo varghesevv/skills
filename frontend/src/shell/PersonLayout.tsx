@@ -232,7 +232,31 @@ export default function PersonLayout() {
     )
   }
   const renderGroup = (group: NavGroup) =>
-    group.home ? (
+    group.disabled ? (
+      // An applicant's Use buttons, switched off; on a narrow screen's Menu they are left out.
+      wide ? (
+        <div key={group.id} className="topbar-nav" role="group" aria-label={group.label}>
+          {(group.inline ? group.links : [{ to: group.id, label: group.label }]).map((item) => (
+            <button
+              key={item.to}
+              type="button"
+              className="btn btn-quiet toolbar-icon"
+              disabled
+              aria-label={item.label}
+              title={t('nav.afterAdmission', { name: item.hint ?? item.label })}
+            >
+              {'icon' in item && item.icon === 'search' ? (
+                <SearchIcon />
+              ) : 'icon' in item && item.icon === 'ratings' ? (
+                <StarsIcon />
+              ) : (
+                <ShovelIcon />
+              )}
+            </button>
+          ))}
+        </div>
+      ) : null
+    ) : group.home ? (
       renderTab(group)
     ) : group.inline && wide ? (
       <nav key={group.id} className="topbar-nav" aria-label={group.label}>
@@ -279,8 +303,7 @@ export default function PersonLayout() {
   // On a desktop there is one bar: Skills, the groups, then the bell and the profile icon. On a
   // tablet the groups fill a toolbar of their own under the top bar, which keeps Skills and the
   // two icons; with no groups at all (an applicant, a revoked person) there is only the top bar.
-  // An applicant has no menus yet, but the bar still says their status.
-  const toolbar = wide && (groups.length > 0 || person.status === 'pending')
+  const toolbar = wide && groups.length > 0
   const iconsInToolbar = toolbar && desktop
   // The Trust model link opens its panel under the bars; a second press, Close or Escape puts
   // it away and gives the focus back to the link.

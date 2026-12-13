@@ -48,6 +48,8 @@ export type NavGroup = {
   links: NavLinkItem[]
   /** A tab rather than a menu: its page shows the links as buttons (Leader, Admin, Owner). */
   home?: string
+  /** Shown but not usable: an applicant sees what they will have once admitted. */
+  disabled?: boolean
 }
 
 const ORDER: PersonStatus[] = ['searcher', 'provider', 'verifier', 'admin', 'owner']
@@ -62,32 +64,43 @@ function link(to: string, label: StringKey): NavLinkItem {
   return { to, label: t(label) }
 }
 
+function findGroup(): NavGroup {
+  return {
+    id: 'find',
+    label: t('member.nav.label'),
+    inline: true,
+    links: [
+      { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search', hint: t('nav.search.hint') },
+      { ...link(PERSON_RATINGS_GIVEN, 'nav.given'), icon: 'ratings' },
+    ],
+  }
+}
+
+function servicesGroup(): NavGroup {
+  return {
+    id: 'services',
+    label: t('provider.nav.label'),
+    inline: false,
+    links: [
+      link(PERSON_PROFILE, 'nav.profile'),
+      link(PERSON_SKILLS, 'nav.labels'),
+      link(PERSON_AVAILABILITY, 'nav.availability'),
+      link(PERSON_RATINGS, 'nav.ratings'),
+    ],
+  }
+}
+
 export function navFor(person: PersonMe): NavGroup[] {
   const groups: NavGroup[] = []
-  if (atLeast(person, 'searcher')) {
-    groups.push({
-      id: 'find',
-      label: t('member.nav.label'),
-      inline: true,
-      links: [
-        { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search', hint: t('nav.search.hint') },
-        { ...link(PERSON_RATINGS_GIVEN, 'nav.given'), icon: 'ratings' },
-      ],
-    })
+  // An applicant sees the Use section as it will be, switched off until they are admitted.
+  if (person.status === 'pending') {
+    return [
+      { ...findGroup(), disabled: true },
+      { ...servicesGroup(), disabled: true },
+    ]
   }
-  if (atLeast(person, 'provider')) {
-    groups.push({
-      id: 'services',
-      label: t('provider.nav.label'),
-      inline: false,
-      links: [
-        link(PERSON_PROFILE, 'nav.profile'),
-        link(PERSON_SKILLS, 'nav.labels'),
-        link(PERSON_AVAILABILITY, 'nav.availability'),
-        link(PERSON_RATINGS, 'nav.ratings'),
-      ],
-    })
-  }
+  if (atLeast(person, 'searcher')) groups.push(findGroup())
+  if (atLeast(person, 'provider')) groups.push(servicesGroup())
   // The Leader tab: what someone does as the leader of their own group. Only a person who leads a
   // group has it; an ADMIN or the OWNER who leads none finds the church-wide lists on the Admin tab.
   if (leadsOwnGroup(person)) {

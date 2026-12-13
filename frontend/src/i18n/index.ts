@@ -1038,6 +1038,7 @@ const en = {
 
   'nav.search': 'Search skills',
   'nav.search.hint': 'Search',
+  'nav.afterAdmission': '{name}: available once you are admitted',
   'nav.given': 'Ratings',
 
   'search.trustLine': '{church} · {group}',

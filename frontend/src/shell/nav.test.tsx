@@ -21,7 +21,8 @@ const STATUSES: PersonStatus[] = [
 /** The group ids each status must have, and so which it must not. */
 const GROUPS: Record<PersonStatus, string[]> = {
   revoked: [],
-  pending: [],
+  // Shown switched off until they are admitted.
+  pending: ['find', 'services'],
   searcher: ['find'],
   provider: ['find', 'services'],
   verifier: ['find', 'services', 'church'],
@@ -34,6 +35,13 @@ describe('navFor', () => {
   it.each(STATUSES)('gives a %s exactly its own groups, in order', (status) => {
     const person = makePerson({ status })
     expect(navFor(person).map((group) => group.id)).toEqual(GROUPS[status])
+  })
+
+  it('switches off the Use section for an applicant, and only for them', () => {
+    expect(navFor(makePerson({ status: 'pending' })).every((group) => group.disabled)).toBe(true)
+    for (const status of ['searcher', 'provider', 'owner'] as const) {
+      expect(navFor(makePerson({ status })).some((group) => group.disabled)).toBe(false)
+    }
   })
 
   it('gives an ADMIN or the OWNER who leads their group the Leader tab too', () => {
@@ -199,6 +207,27 @@ describe('the top bar', () => {
       'My services',
     )
     expect(screen.queryByRole('search')).toBeNull()
+  })
+
+  it('shows an applicant the Use section switched off, and their status as Pending', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+    as('pending')
+    renderApp('/member')
+    const search = await screen.findByRole('button', { name: 'Search skills' })
+    const bar = search.closest('.toolbar') as HTMLElement
+    expect(within(bar).getByText('Use')).toBeInTheDocument()
+    expect(within(bar).queryByText('Lead')).toBeNull()
+    for (const name of ['Search skills', 'Ratings', 'My services']) {
+      expect(within(bar).getByRole('button', { name })).toBeDisabled()
+    }
+    expect(search).toHaveAttribute('title', 'Search: available once you are admitted')
+    expect(within(bar).queryByRole('link', { name: 'Search skills' })).toBeNull()
+    expect(within(bar).getByText(/Status: Pending/)).toBeInTheDocument()
   })
 
   it('shows how many things wait in Leader, Admin and Owner', async () => {
