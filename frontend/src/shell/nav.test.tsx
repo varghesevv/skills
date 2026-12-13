@@ -207,7 +207,7 @@ describe('the top bar', () => {
       'href',
       '/member/leader',
     )
-    expect(within(panel).queryByRole('link', { name: 'Applicants' })).toBeNull()
+    expect(within(panel).queryByRole('link', { name: 'Join requests' })).toBeNull()
     await user.keyboard('{Escape}')
     expect(menu).toHaveAttribute('aria-expanded', 'false')
     expect(menu).toHaveFocus()
@@ -237,12 +237,12 @@ describe('the pages of the Leader, Admin and Owner tabs', () => {
     const user = userEvent.setup()
     as('verifier')
     renderApp('/member/leader')
-    const row = await screen.findByRole('button', { name: 'Applicants' })
+    const row = await screen.findByRole('button', { name: 'Join requests' })
     const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
     expect(panel).not.toBeVisible()
     await user.click(row)
     expect(row).toHaveAttribute('aria-expanded', 'true')
-    expect(await within(panel).findByRole('heading', { name: 'Applicants' })).toBeInTheDocument()
+    expect(await within(panel).findByRole('heading', { name: 'Join requests' })).toBeInTheDocument()
     expect(document.title).toMatch(/^Leader/)
     await user.click(row)
     expect(row).toHaveAttribute('aria-expanded', 'false')
@@ -271,10 +271,10 @@ describe('the tiles of the member home', () => {
 })
 
 describe('the Admin tab', () => {
-  it('explains Applicants, To re-check, Revoked and Reports behind an info icon', async () => {
+  it('explains Join requests, To re-check, Revoked and Reports behind an info icon', async () => {
     as('owner')
     renderApp('/member/admin')
-    for (const name of ['Applicants', 'To re-check', 'Revoked', 'Reports']) {
+    for (const name of ['Join requests', 'To re-check', 'Revoked', 'Reports']) {
       const info = await screen.findByRole('button', { name: `About ${name}` })
       expect(info).toHaveAccessibleDescription(/\w+/)
     }

@@ -208,7 +208,7 @@ const en = {
   'reports.anyStatus': 'Any status',
   'reports.church': '{Organisation}',
   'member.nav.label': 'Find {freelancers}',
-  'leader.nav.applicants': 'Applicants',
+  'leader.nav.applicants': 'Join requests',
   'leader.nav.members': 'Members',
   'leader.nav.revoked': 'Revoked',
   'leader.nav.moves': 'Moves',
@@ -231,7 +231,7 @@ const en = {
   'invitations.revoked': 'The link no longer works.',
   'invitations.error.noGroup':
     'You do not lead a {homegroup} now, so there is nothing to invite people to.',
-  'leader.applicants.title': 'Applicants',
+  'leader.applicants.title': 'Join requests',
   'leader.applicants.none': 'Nobody is waiting to be admitted.',
   'leader.applicants.lead':
     'People who chose your scope and wait to be admitted, the most vouched first. You know them, so your decision counts as a vouch.',

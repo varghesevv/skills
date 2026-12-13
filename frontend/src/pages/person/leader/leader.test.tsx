@@ -43,7 +43,7 @@ describe('who sees the screens of a leader', () => {
     const leads = makePerson({ status, leader: { name: 'Nadia Applicant' } })
     signedInAs(undefined, { ...base, 'GET /me': () => json(200, leads) })
     renderApp('/member/leader')
-    expect(await screen.findByRole('button', { name: 'Applicants' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Join requests' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Members' })).toBeVisible()
   })
 
@@ -56,7 +56,7 @@ describe('who sees the screens of a leader', () => {
         'GET /me': () => json(200, makePerson({ status })),
       })
       renderApp('/member/admin')
-      await user.click(await screen.findByRole('button', { name: 'Applicants' }))
+      await user.click(await screen.findByRole('button', { name: 'Join requests' }))
       await waitFor(() => expect(api.count(APPLICANTS)).toBeGreaterThan(0))
       expect(screen.queryByRole('link', { name: /^Leader/ })).toBeNull()
     },
@@ -71,7 +71,7 @@ describe('who sees the screens of a leader', () => {
       [`${APPLICANTS}&home_group_id=group-1`]: () => json(200, { items: [], total: 0 }),
     })
     renderApp('/member/leader')
-    await user.click(await screen.findByRole('button', { name: 'Applicants' }))
+    await user.click(await screen.findByRole('button', { name: 'Join requests' }))
     await waitFor(() => expect(api.count(`${APPLICANTS}&home_group_id=group-1`)).toBe(1))
   })
 
@@ -83,8 +83,10 @@ describe('who sees the screens of a leader', () => {
         'GET /me': () => json(200, makePerson({ status })),
       })
       renderApp('/member/applicants')
-      await waitFor(() => expect(screen.queryByRole('heading', { name: 'Applicants' })).toBeNull())
-      expect(screen.queryByRole('button', { name: 'Applicants' })).toBeNull()
+      await waitFor(() =>
+        expect(screen.queryByRole('heading', { name: 'Join requests' })).toBeNull(),
+      )
+      expect(screen.queryByRole('button', { name: 'Join requests' })).toBeNull()
       expect(api.count(APPLICANTS)).toBe(0)
     },
   )
