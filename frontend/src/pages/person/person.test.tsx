@@ -381,7 +381,7 @@ describe('the home of a person by status', () => {
     renderApp('/member/account')
     expect(await screen.findByRole('heading', { name: 'Your application' })).toBeVisible()
     expect(screen.getAllByText('Grace Church')[0]).toBeVisible()
-    expect(screen.getByText('Riverside')).toBeVisible()
+    expect(screen.getAllByText('Riverside')[0]).toBeVisible()
     expect(screen.getByText('Lena Leader')).toBeVisible()
     expect(screen.getByText('1 vouch')).toBeVisible()
   })
@@ -462,6 +462,8 @@ describe('change of choice and leaving', () => {
     renderApp('/member')
     await screen.findByRole('heading', { name: 'Your application' })
     expect(screen.queryByRole('heading', { name: 'Change your choice' })).toBeNull()
+    // The bar says their status in one word.
+    expect(screen.getByText(/Status: Pending/)).toBeInTheDocument()
     // Leaving is in the profile menu, not on the home.
     expect(screen.queryByRole('button', { name: 'I want to leave' })).toBeNull()
     expect(

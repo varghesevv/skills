@@ -60,6 +60,7 @@ const en = {
   'signup.done.text':
     'Your application has been sent to the leader of your {homegroup}. Log in to see how it is going.',
   'status.pending': 'Waiting to be admitted',
+  'status.pending.short': 'Pending',
   'status.searcher': '{Workhost}',
   'status.provider': '{Freelancer}',
   'status.verifier': '{Verifier}',

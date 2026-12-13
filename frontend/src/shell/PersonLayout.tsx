@@ -279,7 +279,8 @@ export default function PersonLayout() {
   // On a desktop there is one bar: Skills, the groups, then the bell and the profile icon. On a
   // tablet the groups fill a toolbar of their own under the top bar, which keeps Skills and the
   // two icons; with no groups at all (an applicant, a revoked person) there is only the top bar.
-  const toolbar = wide && groups.length > 0
+  // An applicant has no menus yet, but the bar still says their status.
+  const toolbar = wide && (groups.length > 0 || person.status === 'pending')
   const iconsInToolbar = toolbar && desktop
   // The Trust model link opens its panel under the bars; a second press, Close or Escape puts
   // it away and gives the focus back to the link.
@@ -320,7 +321,11 @@ export default function PersonLayout() {
   // Who the person is, after the button groups (on a phone, at the top of the Menu panel).
   const status = (
     <p className="toolbar-status">
-      {t('member.yourStatus', { status: t(`status.${person.status}`) })}
+      {t('member.yourStatus', {
+        // In the bar an applicant is simply Pending; elsewhere it says what they wait for.
+        status:
+          person.status === 'pending' ? t('status.pending.short') : t(`status.${person.status}`),
+      })}
       {person.home_group && (
         <>
           {' · '}
