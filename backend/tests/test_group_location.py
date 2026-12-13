@@ -38,10 +38,20 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     member = add_member(world, "searcher", group=group)
     response = put(client, lead, group, "  Al Rigga Road, Deira  ")
     assert response.status_code == 200, response.text
-    assert response.json() == {"location": "Al Rigga Road, Deira", "can_edit": True}
+    assert response.json() == {
+        "location": "Al Rigga Road, Deira",
+        "can_edit": True,
+        "capacity": None,
+        "places_left": None,
+    }
     seen = get(client, member, group)
     assert seen.status_code == 200
-    assert seen.json() == {"location": "Al Rigga Road, Deira", "can_edit": False}
+    assert seen.json() == {
+        "location": "Al Rigga Road, Deira",
+        "can_edit": False,
+        "capacity": None,
+        "places_left": None,
+    }
 
 
 def test_a_member_cannot_change_it(client: TestClient, world: World) -> None:
@@ -61,7 +71,12 @@ def test_only_the_leader_changes_it_and_an_empty_one_clears_it(
     refused = put(client, owner, group, "Elsewhere")
     assert refused.status_code == 403
     assert refused.json()["error"]["code"] == "status_not_allowed"
-    assert get(client, owner, group).json() == {"location": "Deira", "can_edit": False}
+    assert get(client, owner, group).json() == {
+        "location": "Deira",
+        "can_edit": False,
+        "capacity": None,
+        "places_left": None,
+    }
     cleared = put(client, lead, group, "   ")
     assert cleared.status_code == 200
     assert cleared.json()["location"] is None
@@ -74,6 +89,8 @@ def test_an_admin_changes_the_location_of_the_group_they_lead(
     assert put(client, admin, own_group, "Hope Hall").json() == {
         "location": "Hope Hall",
         "can_edit": True,
+        "capacity": None,
+        "places_left": None,
     }
 
 

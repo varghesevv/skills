@@ -260,11 +260,17 @@ void main() {
     test('the lists the wizard reads', () {
       expect(responseSchema('GET', '/churches', '200'), 'ChurchList');
       expect(properties('ChurchSummary'), {'id', 'name'});
-      expect(properties('HomeGroupSummary'), {'id', 'name', 'leader_name'});
+      expect(properties('HomeGroupSummary'), {
+        'id',
+        'name',
+        'leader_name',
+        'places_left',
+      });
       expect(properties('GroupInvitationInfo'), {
         'church_name',
         'home_group_name',
         'leader_name',
+        'places_left',
       });
     });
 
@@ -565,6 +571,7 @@ void main() {
       expect(properties('GroupRequestCreate'), {
         'group_name',
         'location',
+        'capacity',
         'successor_id',
       });
       expect(properties('GroupRequestApprove'), {'successor_id'});

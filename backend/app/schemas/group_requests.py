@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.church import IdName
 
@@ -13,9 +13,14 @@ GroupLocation = Annotated[
 ]
 
 
+# How many a home group can hold, its leader and applicants included.
+Capacity = Annotated[int, Field(ge=1, le=1000)]
+
+
 class GroupRequestCreate(BaseModel):
     group_name: GroupName
     location: GroupLocation
+    capacity: Capacity  # becomes the group's capacity
     # An ADMIN or the OWNER who lead a group now and start another at once: who leads the old one.
     successor_id: uuid.UUID | None = None
 
@@ -30,6 +35,7 @@ class GroupRequestOut(BaseModel):
     id: uuid.UUID
     group_name: str
     location: str | None  # where the group will meet; older requests have none
+    capacity: int | None = None  # how many it will hold; older requests have none
     church: IdName
     requester: IdName
     state: Literal["open", "approved", "declined"]

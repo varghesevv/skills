@@ -86,6 +86,8 @@ function AskForm({ decides }: { decides: boolean }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [location, setLocation] = useState('')
+  const [capacity, setCapacity] = useState('')
+  const [capacityError, setCapacityError] = useState<string | undefined>()
   const [successor, setSuccessor] = useState('')
   const [done, setDone] = useState<string | null>(null)
   // The group they lead: an ADMIN or the OWNER may belong to a group someone else leads.
@@ -93,10 +95,16 @@ function AskForm({ decides }: { decides: boolean }) {
   const candidates = useCandidates(leads, person.home_group?.id)
   const ask = useMutation({
     mutationFn: () =>
-      askForGroup(name.trim(), location.trim(), leads && successor ? successor : undefined),
+      askForGroup(
+        name.trim(),
+        location.trim(),
+        Number(capacity),
+        leads && successor ? successor : undefined,
+      ),
     onSuccess: async (result) => {
       setName('')
       setLocation('')
+      setCapacity('')
       setSuccessor('')
       await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
       await queryClient.invalidateQueries({ queryKey: ['members'] })
@@ -122,7 +130,10 @@ function AskForm({ decides }: { decides: boolean }) {
       onSubmit={(event) => {
         event.preventDefault()
         setDone(null)
-        if (name.trim().length >= 2 && location.trim()) ask.mutate()
+        const holds = Number(capacity)
+        const valid = /^\d+$/.test(capacity.trim()) && holds >= 1 && holds <= 1000
+        setCapacityError(valid ? undefined : t('groupRequests.capacityError'))
+        if (name.trim().length >= 2 && location.trim() && valid) ask.mutate()
       }}
     >
       {done && (
@@ -149,6 +160,16 @@ function AskForm({ decides }: { decides: boolean }) {
         onChange={setLocation}
         maxLength={500}
         hint={t('groupRequests.locationHint')}
+      />
+      <TextField
+        label={t('groupRequests.capacity')}
+        name="capacity"
+        value={capacity}
+        onChange={setCapacity}
+        inputMode="numeric"
+        maxLength={4}
+        hint={t('groupRequests.capacityHint')}
+        error={capacityError}
       />
       {leads && candidates.isError && (
         <Alert kind="error">
@@ -205,6 +226,7 @@ function Requests({ decides }: { decides: boolean }) {
                 <tr>
                   <th scope="col">{t('groupRequests.col.name')}</th>
                   <th scope="col">{t('groupRequests.col.location')}</th>
+                  <th scope="col">{t('groupRequests.col.capacity')}</th>
                   <th scope="col">
                     <span className="sr-only">{t('groupRequests.col.decide')}</span>
                   </th>
@@ -304,6 +326,7 @@ function DecideRow({
             '—'
           )}
         </td>
+        <td>{request.capacity ?? '—'}</td>
         <td className="request-actions">
           <button
             type="button"
@@ -327,7 +350,7 @@ function DecideRow({
       </tr>
       {(request.requester_leads_a_group || failure) && (
         <tr className="request-more">
-          <td colSpan={3}>
+          <td colSpan={4}>
             {failure && (
               <Alert kind="error" focus>
                 {errorMessage(failure, WORDS)}

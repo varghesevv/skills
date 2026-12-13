@@ -786,6 +786,28 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/home-groups/{group_id}/capacity': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change Capacity
+     * @description Set how many a home group holds (1 to 1000), its leader and applicants included. Only the
+     *     group's leader; someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     *     A capacity below the people already in it removes nobody: the group just takes nobody new.
+     */
+    put: operations['change_capacity_api_v1_home_groups__group_id__capacity_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/home-groups/{group_id}/close': {
     parameters: {
       query?: never
@@ -2282,6 +2304,15 @@ export interface components {
       /** Requested Status */
       requested_status?: ('searcher' | 'provider') | null
     }
+    /**
+     * CapacityChange
+     * @description How many the group holds, its leader and applicants included. Lowering it below the people
+     *     already in it removes nobody: the group just takes nobody new until people leave.
+     */
+    CapacityChange: {
+      /** Capacity */
+      capacity: number
+    }
     /** ChainLink */
     ChainLink: {
       /** Full Name */
@@ -2735,6 +2766,8 @@ export interface components {
       home_group_name: string
       /** Leader Name */
       leader_name: string
+      /** Places Left */
+      places_left?: number | null
     }
     /** GroupInvitationList */
     GroupInvitationList: {
@@ -2768,8 +2801,12 @@ export interface components {
     GroupLocation: {
       /** Can Edit */
       can_edit: boolean
+      /** Capacity */
+      capacity?: number | null
       /** Location */
       location: string | null
+      /** Places Left */
+      places_left?: number | null
     }
     /** GroupRequestApprove */
     GroupRequestApprove: {
@@ -2778,6 +2815,8 @@ export interface components {
     }
     /** GroupRequestCreate */
     GroupRequestCreate: {
+      /** Capacity */
+      capacity: number
       /** Group Name */
       group_name: string
       /** Location */
@@ -2802,6 +2841,8 @@ export interface components {
     }
     /** GroupRequestOut */
     GroupRequestOut: {
+      /** Capacity */
+      capacity?: number | null
       church: components['schemas']['IdName']
       /**
        * Created At
@@ -2921,6 +2962,8 @@ export interface components {
       leader_name: string
       /** Name */
       name: string
+      /** Places Left */
+      places_left?: number | null
     }
     /**
      * Homepage
@@ -5447,6 +5490,41 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_capacity_api_v1_home_groups__group_id__capacity_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CapacityChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
       }
       /** @description Validation Error */
       422: {

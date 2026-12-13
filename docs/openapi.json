@@ -596,6 +596,22 @@
         "title": "ApplicationUpdate",
         "type": "object"
       },
+      "CapacityChange": {
+        "description": "How many the group holds, its leader and applicants included. Lowering it below the people\nalready in it removes nobody: the group just takes nobody new until people leave.",
+        "properties": {
+          "capacity": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Capacity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capacity"
+        ],
+        "title": "CapacityChange",
+        "type": "object"
+      },
       "ChainLink": {
         "properties": {
           "full_name": {
@@ -1723,6 +1739,17 @@
           "leader_name": {
             "title": "Leader Name",
             "type": "string"
+          },
+          "places_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Left"
           }
         },
         "required": [
@@ -1796,6 +1823,17 @@
             "title": "Can Edit",
             "type": "boolean"
           },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
           "location": {
             "anyOf": [
               {
@@ -1806,6 +1844,17 @@
               }
             ],
             "title": "Location"
+          },
+          "places_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Left"
           }
         },
         "required": [
@@ -1835,6 +1884,12 @@
       },
       "GroupRequestCreate": {
         "properties": {
+          "capacity": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Capacity",
+            "type": "integer"
+          },
           "group_name": {
             "maxLength": 200,
             "minLength": 2,
@@ -1862,7 +1917,8 @@
         },
         "required": [
           "group_name",
-          "location"
+          "location",
+          "capacity"
         ],
         "title": "GroupRequestCreate",
         "type": "object"
@@ -1914,6 +1970,17 @@
       },
       "GroupRequestOut": {
         "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
           "church": {
             "$ref": "#/components/schemas/IdName"
           },
@@ -2228,6 +2295,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "places_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Left"
           }
         },
         "required": [
@@ -7077,6 +7155,65 @@
         "summary": "Decline",
         "tags": [
           "group-requests"
+        ]
+      }
+    },
+    "/api/v1/home-groups/{group_id}/capacity": {
+      "put": {
+        "description": "Set how many a home group holds (1 to 1000), its leader and applicants included. Only the\ngroup's leader; someone who may only see it gets `403 status_not_allowed`, anyone else `404`.\nA capacity below the people already in it removes nobody: the group just takes nobody new.",
+        "operationId": "change_capacity_api_v1_home_groups__group_id__capacity_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapacityChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Capacity",
+        "tags": [
+          "home-groups"
         ]
       }
     },

@@ -22,6 +22,7 @@ from app.models.church import Church, HomeGroup, Person
 from app.models.enums import STATUS_RANK
 from app.models.trust import Notification, StatusChange, VouchLink
 from app.services import succession
+from app.services.capacity import ensure_room
 from app.services.locks import locked_in_scope
 from app.services.permissions import can_reconfirm, can_set_status, in_scope, rank
 from app.services.status_history import last_change
@@ -160,6 +161,7 @@ def reinstate(
     )
     if not in_scope(actor, placed):
         raise _not_allowed()
+    ensure_room(db, group)
     person.status = to
     person.home_group_id = group.id
     person.last_home_group_id = None

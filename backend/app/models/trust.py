@@ -7,6 +7,7 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -112,6 +113,8 @@ class GroupRequest(UUIDPrimaryKeyMixin, Base):
     group_name: Mapped[str] = mapped_column(String(200))
     # Where the group will meet, a Google Maps link or address; it becomes the group's location.
     location: Mapped[str | None] = mapped_column(String(500))
+    # How many the group can hold; it becomes the group's capacity. Older requests have none.
+    capacity: Mapped[int | None] = mapped_column(Integer)
     state: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
     decided_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     decided_at: Mapped[datetime | None] = mapped_column()
@@ -119,6 +122,7 @@ class GroupRequest(UUIDPrimaryKeyMixin, Base):
 
     __table_args__ = (
         CheckConstraint(sql_in("state", GROUP_REQUEST_STATES), name="state_valid"),
+        CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
         CheckConstraint(
             "(state = 'open') = (decided_at IS NULL AND decided_by_id IS NULL)",
             name="decision_matches_state",

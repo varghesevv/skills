@@ -11,6 +11,7 @@ import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { placesLeft } from '../../../shared/places'
 import { GroupPlace, LocationPanel } from './GroupLocation'
 
 /** Where a change of leader needs other words than the shared ones. */
@@ -134,6 +135,9 @@ function GroupRow({
         <h2>{t('admin.groups.name', { name: group.name })}</h2>
       </div>
       <GroupPlace group={group} />
+      <p className="group-place">
+        {t('capacity.title')}: {placesLeft(group.places_left)}
+      </p>
       <QueryBoundary query={members.query}>
         {() => (
           <ul className="member-list" aria-label={t('admin.groups.members', { group: group.name })}>

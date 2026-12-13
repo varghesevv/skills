@@ -34,6 +34,7 @@ class GroupRepository {
   Future<GroupAsked> ask(
     String name, {
     required String location,
+    required int capacity,
     String? successorId,
   }) async => parseResponse(
     await _api.post(
@@ -41,6 +42,7 @@ class GroupRepository {
       body: {
         'group_name': name,
         'location': location,
+        'capacity': capacity,
         'successor_id': ?successorId,
       },
     ),

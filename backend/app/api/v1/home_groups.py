@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import current_person
 from app.core.db import get_session
-from app.models.church import Person
+from app.models.church import HomeGroup, Person
 from app.schemas.church import IdName
 from app.schemas.home_groups import (
+    CapacityChange,
     GroupClose,
     GroupClosed,
     GroupLocation,
@@ -17,6 +18,7 @@ from app.schemas.home_groups import (
     LocationChange,
 )
 from app.services import closing, group_location, succession
+from app.services.capacity import group_places_left
 from app.services.succession import end_commit
 
 router = APIRouter(prefix="/home-groups", tags=["home-groups"])
@@ -83,7 +85,7 @@ def read_location(
     members (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for
     anyone else. `can_edit` says whether the caller may change it."""
     group = group_location.read(db, member, group_id)
-    return GroupLocation(location=group.location, can_edit=group_location.can_edit(member, group))
+    return _details(db, group, can_edit=group_location.can_edit(member, group))
 
 
 @router.put("/{group_id}/location")
@@ -97,4 +99,27 @@ def change_location(
     it (a member, the ADMIN of its church, the OWNER) gets `403 status_not_allowed`, anyone else
     `404`."""
     group = group_location.set_location(db, member, group_id, body.location)
-    return GroupLocation(location=group.location, can_edit=True)
+    return _details(db, group, can_edit=True)
+
+
+@router.put("/{group_id}/capacity")
+def change_capacity(
+    group_id: uuid.UUID,
+    body: CapacityChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set how many a home group holds (1 to 1000), its leader and applicants included. Only the
+    group's leader; someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
+    A capacity below the people already in it removes nobody: the group just takes nobody new."""
+    group = group_location.set_capacity(db, member, group_id, body.capacity)
+    return _details(db, group, can_edit=True)
+
+
+def _details(db: Session, group: HomeGroup, *, can_edit: bool) -> GroupLocation:
+    return GroupLocation(
+        location=group.location,
+        can_edit=can_edit,
+        capacity=group.capacity,
+        places_left=group_places_left(db, group),
+    )

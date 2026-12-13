@@ -35,7 +35,7 @@ def ask(
     the group; if they lead a group now, `successor_id` names who leads it from now on (or it
     closes when they are its only member: `409 successor_required` otherwise)."""
     request, group = group_requests.request_group(
-        db, member, body.group_name, body.successor_id, body.location
+        db, member, body.group_name, body.successor_id, body.location, body.capacity
     )
     return GroupRequestCreated(
         request=group_requests.view(db, request), group=_group(group) if group else None

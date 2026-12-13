@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { fetchGroupLocation, saveGroupLocation } from '../../../api/person'
+import { fetchGroupLocation, saveGroupCapacity, saveGroupLocation } from '../../../api/person'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
 import { mapEmbedUrl, mapLink, placeName } from '../../../shared/googleMap'
+import { placesLeft } from '../../../shared/places'
 import { Alert, QueryBoundary } from '../../../shared/ui'
 
 type GroupRef = { id: string; name: string }
@@ -119,5 +120,93 @@ export function GroupPlace({ group }: { group: GroupRef }) {
         <span className="muted">{t('admin.groups.noPlace')}</span>
       )}
     </p>
+  )
+}
+
+/** How many the group holds and how many places are left; its leader changes the capacity. */
+export function CapacityPanel({ group }: { group: GroupRef }) {
+  const queryClient = useQueryClient()
+  const key = ['group-location', group.id]
+  const where = useQuery({ queryKey: key, queryFn: () => fetchGroupLocation(group.id) })
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const save = useMutation({
+    mutationFn: () => saveGroupCapacity(group.id, Number(draft)),
+    onSuccess: (result) => {
+      queryClient.setQueryData(key, result)
+      void queryClient.invalidateQueries({ queryKey: ['church-groups'] })
+      setEditing(false)
+    },
+  })
+  return (
+    <section className="group-capacity" aria-labelledby={`capacity-${group.id}`}>
+      <h3 id={`capacity-${group.id}`}>{t('capacity.title')}</h3>
+      <QueryBoundary query={where}>
+        {(data) => (
+          <>
+            {data.capacity === null || data.capacity === undefined ? (
+              <p className="muted">{t('capacity.none')}</p>
+            ) : (
+              <p>
+                {t('capacity.of', { count: data.capacity })} ·{' '}
+                <strong>{placesLeft(data.places_left)}</strong>
+              </p>
+            )}
+            {data.can_edit &&
+              (editing ? (
+                <form
+                  className="form-grid"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    save.mutate()
+                  }}
+                >
+                  {save.error && (
+                    <Alert kind="error" focus>
+                      {errorMessage(save.error)}
+                    </Alert>
+                  )}
+                  <label className="field span-2">
+                    <span className="field-label">{t('capacity.label')}</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={1000}
+                      required
+                      value={draft}
+                      onChange={(event) => setDraft(event.target.value)}
+                    />
+                    <span className="hint">{t('capacity.hint')}</span>
+                  </label>
+                  <div className="form-actions span-2">
+                    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+                      {t('common.save')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => setEditing(false)}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setDraft(data.capacity ? String(data.capacity) : '')
+                    setEditing(true)
+                  }}
+                >
+                  {data.capacity ? t('capacity.change') : t('capacity.set')}
+                </button>
+              ))}
+          </>
+        )}
+      </QueryBoundary>
+    </section>
   )
 }

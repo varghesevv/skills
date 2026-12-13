@@ -57,6 +57,7 @@ const MESSAGES = {
   invitation_exists: 'error.generic',
   owner_church: 'error.generic',
   group_name_taken: 'error.generic',
+  group_full: 'error.groupFull',
   group_not_empty: 'error.generic',
   no_home_group: 'error.generic',
   request_open: 'error.generic',

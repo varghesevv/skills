@@ -6,6 +6,7 @@ import type { AppliedStatus } from '../../api/types'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { errorMessage } from '../../shared/errors'
+import { groupOption } from '../../shared/places'
 import { Alert, LoadingScreen, SelectField } from '../../shared/ui'
 import LeaveAccount from './LeaveAccount'
 import VouchShare from './VouchShare'
@@ -155,10 +156,13 @@ function ChangeChoice({
             ...(churchId === person.church.id
               ? [{ value: KEEP, label: t('applicant.change.keep') }]
               : [{ value: KEEP, label: t('signup.group.choose') }]),
-            ...otherGroups.map((g) => ({
-              value: g.id,
-              label: `${g.name} (${t('signup.group.leader', { name: g.leader_name })})`,
-            })),
+            ...otherGroups.map((g) => {
+              const option = groupOption(g)
+              return {
+                ...option,
+                label: `${option.label} (${t('signup.group.leader', { name: g.leader_name })})`,
+              }
+            }),
           ]}
         />
         <fieldset className="span-2 choice-list">

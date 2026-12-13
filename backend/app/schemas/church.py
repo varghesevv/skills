@@ -19,6 +19,8 @@ class HomeGroupSummary(BaseModel):
     id: uuid.UUID
     name: str
     leader_name: str  # a name is needed to choose a group; nothing else about the leader
+    # How many more people it can take; null: no limit. A full group (0) cannot be chosen.
+    places_left: int | None = None
 
 
 class HomeGroupList(BaseModel):

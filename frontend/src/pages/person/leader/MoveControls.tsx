@@ -6,6 +6,7 @@ import { fetchHomeGroups, movePerson } from '../../../api/person'
 import type { PersonDetail } from '../../../api/types'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
+import { groupOption } from '../../../shared/places'
 import { Alert, SelectField } from '../../../shared/ui'
 import type { Change } from './StatusControls'
 
@@ -73,10 +74,7 @@ export default function MoveControls({
         name="move-to"
         value={group}
         onChange={setGroup}
-        options={[
-          { value: '', label: t('admin.move.choose') },
-          ...others.map((g) => ({ value: g.id, label: g.name })),
-        ]}
+        options={[{ value: '', label: t('admin.move.choose') }, ...others.map(groupOption)]}
       />
       <div className="form-actions span-2">
         <button type="submit" className="btn btn-primary" disabled={move.isPending || !group}>

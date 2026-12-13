@@ -21,6 +21,7 @@ from app.models.church import Church, HomeGroup, Person
 from app.models.trust import MoveRequest, Notification
 from app.schemas.church import IdName
 from app.schemas.moves import MoveAgreements, Moved, MoveRequestOut
+from app.services.capacity import ensure_room, group_places_left
 from app.services.locks import lock_people
 
 MOVE_REQUESTED = "move_requested"  # notification kind: a member asks to move out or in (leaders)
@@ -120,6 +121,8 @@ def request_move(db: Session, person: Person, to_group_id: uuid.UUID) -> MoveReq
         raise ApiError(422, "invalid_choice", "That is the group you belong to")
     if _has_open_request(db, person):
         raise ApiError(409, "request_open", "You already have a move waiting")
+    if group_places_left(db, target) == 0:  # checked again when the move happens
+        raise ApiError(409, "group_full", "This home group is full")
     request = MoveRequest(
         person_id=person.id,
         from_group_id=source.id,
@@ -216,6 +219,7 @@ def _perform(
     """Move the member and tell everyone it concerns. Not a change of status: no history row.
     `finished` is the request this move completes; every other open request of theirs is for a
     move from where they no longer are, and is cancelled."""
+    ensure_room(db, target)
     mover.home_group_id = target.id
     _notify(db, mover.id, MOVE_COMPLETED, actor.id)
     if source.leader_id != actor.id:

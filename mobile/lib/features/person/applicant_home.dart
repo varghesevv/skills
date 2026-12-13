@@ -9,6 +9,7 @@ import 'data/person_repository.dart';
 import 'leave_account.dart';
 import 'person_providers.dart';
 import 'vouch_share.dart';
+import 'places.dart';
 
 const _keep = '';
 
@@ -216,8 +217,9 @@ class _ChangeChoiceState extends ConsumerState<_ChangeChoice> {
             for (final group in otherGroups)
               DropdownMenuItem(
                 value: group.id,
+                enabled: !group.isFull,
                 child: Text(
-                  '${group.name} (${text('signup.group.leader', {'name': group.leaderName})})',
+                  '${groupLabel(text, group)} (${text('signup.group.leader', {'name': group.leaderName})})',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

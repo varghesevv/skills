@@ -86,7 +86,9 @@ export function PasswordField(props: Omit<TextFieldProps, 'type' | 'adornment'>)
 }
 
 export function SelectField(
-  props: FieldShared & { options: readonly { value: string; label: string }[] },
+  props: FieldShared & {
+    options: readonly { value: string; label: string; disabled?: boolean }[]
+  },
 ) {
   const id = useId()
   const errorId = `${id}-error`
@@ -102,7 +104,7 @@ export function SelectField(
         aria-describedby={describedBy(props.error && errorId)}
       >
         {props.options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </option>
         ))}

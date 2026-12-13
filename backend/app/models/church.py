@@ -17,6 +17,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     Numeric,
     String,
     Text,
@@ -64,11 +65,15 @@ class HomeGroup(UUIDPrimaryKeyMixin, Base):
     # Where the group meets: an address, place name or Google Maps link. Only its members, its
     # leader, the church's ADMIN and the OWNER see it (docs/verification.md, "Home group leaders").
     location: Mapped[str | None] = mapped_column(String(500))
+    # The most people it holds, its leader and applicants included; None: no limit. Only its
+    # leader changes it (docs/verification.md, "Home group leaders", step 6).
+    capacity: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     closed_at: Mapped[datetime | None] = mapped_column()
 
     __table_args__ = (
         UniqueConstraint("id", "church_id"),  # target of the composite key on people
+        CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
         Index(
             "uq_home_groups_open_name",
             "church_id",

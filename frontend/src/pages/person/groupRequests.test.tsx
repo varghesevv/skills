@@ -45,11 +45,13 @@ describe('a member asks for a home group', () => {
     await screen.findByText('No requests.')
     await user.type(screen.getByLabelText(/^Name of the/), ' Harbour ')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(await screen.findByText(/Your request was sent/)).toBeVisible()
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
       group_name: 'Harbour',
       location: MAP,
+      capacity: 12,
     })
     expect(await screen.findByText('Harbour')).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Approve/ })).toBeNull()
@@ -61,6 +63,7 @@ describe('a member asks for a home group', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'H')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
   })
 
@@ -77,6 +80,7 @@ describe('a member asks for a home group', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     await user.click(screen.getByRole('button', { name: 'Ask' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(words)
   })
@@ -235,9 +239,27 @@ describe('an ADMIN decides', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     await user.click(screen.getByRole('button', { name: 'Create it' }))
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(api.count('GET /me')).toBeGreaterThan(1)
+  })
+})
+
+describe('the capacity of a requested group', () => {
+  it('needs a whole number from 1 to 1000 before asking', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(makePerson({ status: 'searcher' }), {
+      'GET /group-requests?limit=50&offset=0': () => json(200, { items: [], total: 0 }),
+    })
+    renderApp('/member/group-requests')
+    await screen.findByText('No requests.')
+    await user.type(screen.getByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '0')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(await screen.findByText('Enter a number from 1 to 1000.')).toBeVisible()
+    expect(api.count('POST /group-requests')).toBe(0)
   })
 })
 
@@ -298,6 +320,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     await screen.findByRole('option', { name: /Sam Searcher/ })
     expect(screen.queryByRole('option', { name: /Nadia Applicant/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /Nobody/ })).toBeNull()
@@ -309,6 +332,7 @@ describe('more refusals and failures', () => {
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
       group_name: 'Harbour',
       location: MAP,
+      capacity: 12,
       successor_id: 'p7',
     })
   })
@@ -328,6 +352,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     expect(screen.queryByLabelText(/Leads your current/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Create it' }))
     await screen.findByText(/Harbour was started/)
@@ -335,6 +360,7 @@ describe('more refusals and failures', () => {
     expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toEqual({
       group_name: 'Harbour',
       location: MAP,
+      capacity: 12,
     })
   })
 
@@ -391,6 +417,7 @@ describe('more refusals and failures', () => {
     renderApp('/member/group-requests')
     await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
     await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('How many people it can hold'), '12')
     await user.click(screen.getByRole('button', { name: 'Create it' }))
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(screen.queryByRole('alert')).toBeNull()

@@ -12,6 +12,7 @@ import '../../shared/widgets/password_field.dart';
 import '../auth/auth_widgets.dart';
 import 'data/person_repository.dart';
 import 'person_providers.dart';
+import 'places.dart';
 
 enum _Step { details, church, group, status }
 
@@ -164,10 +165,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       title: text('member.signUp.title'),
       children: [
         Text(text('member.signUp.lead')),
-        if (invited)
+        if (invited && invitation!.requireValue.placesLeft == 0)
+          MessageBanner(text('signup.invitationFull')),
+        if (invited && invitation!.requireValue.placesLeft != 0)
           MessageBanner(
             text('signup.invited', {
-              'group': invitation!.requireValue.homeGroupName,
+              'group': invitation.requireValue.homeGroupName,
               'church': invitation.requireValue.churchName,
               'leader': invitation.requireValue.leaderName,
             }),
@@ -328,7 +331,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     RadioListTile<String>(
                       key: Key('group-${group.id}'),
                       value: group.id,
-                      title: Text(group.name),
+                      enabled: !group.isFull,
+                      title: Text(groupLabel(text, group)),
                       subtitle: Text(
                         text('signup.group.leader', {'name': group.leaderName}),
                       ),

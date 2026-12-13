@@ -54,3 +54,14 @@ def set_location(
     group.location = location
     db.commit()
     return group
+
+
+def set_capacity(db: Session, person: Person, group_id: uuid.UUID, capacity: int) -> HomeGroup:
+    """Only the leader, like the location (docs/verification.md, "Home group leaders", step 6).
+    It may be below the people already in the group: nobody is removed."""
+    group = read(db, person, group_id)
+    if not can_edit(person, group):
+        raise ApiError(403, "status_not_allowed", "You may not make this change")
+    group.capacity = capacity
+    db.commit()
+    return group

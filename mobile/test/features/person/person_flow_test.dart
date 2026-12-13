@@ -159,6 +159,51 @@ void main() {
       });
     });
 
+    testWidgets('shows the places left, and a full group cannot be chosen', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        arrange: (adapter, store) => adapter
+          ..reply('GET', '/churches', FakeReply(200, _churches))
+          ..reply(
+            'GET',
+            '/churches/church-1/home-groups',
+            FakeReply(200, {
+              'items': [
+                {
+                  'id': 'group-1',
+                  'name': 'Riverside',
+                  'leader_name': 'Lena Leader',
+                  'places_left': 3,
+                },
+                {
+                  'id': 'group-2',
+                  'name': 'Hilltop',
+                  'leader_name': 'Hari Host',
+                  'places_left': 0,
+                },
+              ],
+            }),
+          ),
+      );
+      await tapKey(tester, 'member-join');
+      await _fillDetails(tester, fresh('pw'));
+      await tapKey(tester, 'signup-next');
+      await tapKey(tester, 'church-church-1');
+      await tapKey(tester, 'signup-next');
+      expect(find.text('Riverside · 3 places left'), findsOneWidget);
+      expect(find.text('Hilltop · 0 places left'), findsOneWidget);
+      final full = tester.widget<RadioListTile<String>>(
+        find.byKey(const Key('group-group-2')),
+      );
+      expect(full.enabled, isFalse);
+      final open = tester.widget<RadioListTile<String>>(
+        find.byKey(const Key('group-group-1')),
+      );
+      expect(open.enabled, isNot(isFalse));
+    });
+
     testWidgets('does not go on with bad details or without a choice', (
       tester,
     ) async {

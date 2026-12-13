@@ -216,6 +216,30 @@ describe('join', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/not available/i)
   })
 
+  it('shows the places left, and a full group cannot be chosen', async () => {
+    const user = userEvent.setup({ delay: null })
+    mockApi({
+      'GET /churches': () => json(200, CHURCHES),
+      'GET /churches/church-1/home-groups': () =>
+        json(200, {
+          items: [
+            { id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader', places_left: 3 },
+            { id: 'group-2', name: 'Hilltop', leader_name: 'Hari Host', places_left: 0 },
+            { id: 'group-3', name: 'Marina', leader_name: 'Mo Leader', places_left: null },
+          ],
+        }),
+    })
+    renderApp('/sign-up')
+    await fillDetails(user)
+    await next(user)
+    await user.click(await screen.findByLabelText('Grace Church'))
+    await next(user)
+    expect(await screen.findByLabelText(/Riverside.*3 places left/)).toBeEnabled()
+    expect(screen.getByLabelText(/Hilltop.*0 places left/)).toBeDisabled()
+    expect(screen.getByLabelText(/Marina/)).toBeEnabled()
+    expect(screen.getByLabelText(/Marina/).closest('label')).not.toHaveTextContent('places left')
+  })
+
   it('tells people the church list is empty instead of leaving them stuck', async () => {
     const user = userEvent.setup({ delay: null })
     mockApi({ 'GET /churches': () => json(200, { items: [] }) })
@@ -255,6 +279,23 @@ describe('join with an invitation link', () => {
     expect(body.invitation_token).toBe(LINK_TOKEN)
     expect(body).not.toHaveProperty('home_group_id')
     expect(api.count('GET /churches')).toBe(0)
+  })
+
+  it('says when the group of the link is full', async () => {
+    mockApi({
+      'POST /group-invitations/lookup': () =>
+        json(200, {
+          church_name: 'Grace Church',
+          home_group_name: 'Riverside',
+          leader_name: 'Lena Leader',
+          places_left: 0,
+        }),
+    })
+    renderApp(`/join/${LINK_TOKEN}`)
+    expect(
+      await screen.findByText(/is full, so nobody can join it through this link/),
+    ).toBeVisible()
+    expect(screen.queryByText(/invited to Riverside/)).toBeNull()
   })
 
   it('offers to choose a group when the link does not work', async () => {

@@ -228,3 +228,38 @@ describe('where my group meets', () => {
     })
   })
 })
+
+describe('the capacity of my group', () => {
+  it('lets the leader set it and shows the places left', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': () =>
+        json(200, { location: null, can_edit: true, capacity: null, places_left: null }),
+      'PUT /home-groups/group-1/capacity': () =>
+        json(200, { location: null, can_edit: true, capacity: 12, places_left: 9 }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByText('No capacity is set, so there is no limit.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set capacity' }))
+    await user.type(screen.getByLabelText(/How many people it holds/), '12')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('9 places left')).toBeVisible()
+    expect(api.last('PUT /home-groups/group-1/capacity')?.body).toEqual({ capacity: 12 })
+  })
+
+  it('cannot close into a full group', async () => {
+    signedInAs(undefined, {
+      ...lead(),
+      [GROUPS]: () =>
+        json(200, {
+          items: [
+            { id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader', places_left: 2 },
+            { id: 'g2', name: 'Harbour', leader_name: 'Hal Harbour', places_left: 0 },
+          ],
+        }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByRole('option', { name: 'Harbour · 0 places left' })).toBeDisabled()
+  })
+})

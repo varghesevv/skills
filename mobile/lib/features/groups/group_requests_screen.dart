@@ -289,6 +289,7 @@ class _AskForm extends ConsumerStatefulWidget {
 class _AskFormState extends ConsumerState<_AskForm> {
   final _name = TextEditingController();
   final _location = TextEditingController();
+  final _capacity = TextEditingController();
   String _successor = '';
   bool _needsSuccessor = false;
   bool _busy = false;
@@ -299,10 +300,16 @@ class _AskFormState extends ConsumerState<_AskForm> {
   void dispose() {
     _name.dispose();
     _location.dispose();
+    _capacity.dispose();
     super.dispose();
   }
 
   bool get _leads => widget.decides && leadsOwnGroup(widget.person);
+
+  bool get _capacityValid {
+    final holds = int.tryParse(_capacity.text.trim());
+    return holds != null && holds >= 1 && holds <= 1000;
+  }
 
   Future<void> _ask() async {
     setState(() {
@@ -316,11 +323,13 @@ class _AskFormState extends ConsumerState<_AskForm> {
           .ask(
             _name.text.trim(),
             location: _location.text.trim(),
+            capacity: int.parse(_capacity.text.trim()),
             successorId: _leads && _successor.isNotEmpty ? _successor : null,
           );
       if (!mounted) return;
       _name.clear();
       _location.clear();
+      _capacity.clear();
       setState(() {
         _successor = '';
         _generation++;
@@ -348,6 +357,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
     final ready =
         _name.text.trim().length >= 2 &&
         _location.text.trim().isNotEmpty &&
+        _capacityValid &&
         (!_leads || !_needsSuccessor || _successor.isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,6 +379,18 @@ class _AskFormState extends ConsumerState<_AskForm> {
             labelText: text('groupRequests.location'),
             helperText: text('groupRequests.locationHint'),
             helperMaxLines: 4,
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          key: const Key('group-capacity'),
+          controller: _capacity,
+          maxLength: 4,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: text('groupRequests.capacity'),
+            helperText: text('groupRequests.capacityHint'),
+            helperMaxLines: 3,
           ),
           onChanged: (_) => setState(() {}),
         ),

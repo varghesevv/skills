@@ -908,6 +908,7 @@ input[type='text'],
 input[type='email'],
 input[type='tel'],
 input[type='password'],
+input[type='number'],
 select,
 textarea {
   width: 100%;
@@ -1875,4 +1876,14 @@ a.toolbar-group {
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
+}
+
+/* How many a group holds, under where it meets. */
+.group-capacity {
+  margin-block-start: 1.5rem;
+}
+/* A full group in the join list cannot be chosen. */
+.choice:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

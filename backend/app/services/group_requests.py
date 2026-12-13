@@ -59,9 +59,16 @@ def _start(
     name: str,
     decided_by: Person | None,
     location: str | None = None,
+    capacity: int | None = None,
 ) -> HomeGroup:
     """Create the group and move the person in as its leader. The caller commits."""
-    group = HomeGroup(church_id=person.church_id, name=name, leader_id=person.id, location=location)
+    group = HomeGroup(
+        church_id=person.church_id,
+        name=name,
+        leader_id=person.id,
+        location=location,
+        capacity=capacity,
+    )
     db.add(group)
     try:
         db.flush()
@@ -97,6 +104,7 @@ def request_group(
     group_name: str,
     successor_id: uuid.UUID | None = None,
     location: str | None = None,
+    capacity: int | None = None,
 ) -> tuple[GroupRequest, HomeGroup | None]:
     """Ask to start a home group. An ADMIN or the OWNER start it at once, and if they lead a group
     now it passes to `successor_id` (or closes, if they are its only member)."""
@@ -124,12 +132,16 @@ def request_group(
         db.rollback()
         raise ApiError(409, "request_open", "You already have a request waiting")
     request = GroupRequest(
-        requester_id=person.id, church_id=church.id, group_name=group_name, location=location
+        requester_id=person.id,
+        church_id=church.id,
+        group_name=group_name,
+        location=location,
+        capacity=capacity,
     )
     group: HomeGroup | None = None
     if own:
         _leave_old_group(db, person, person, successor_id)
-        group = _start(db, person, group_name, None, location)
+        group = _start(db, person, group_name, None, location, capacity)
         request.state = "approved"
         request.decided_by_id = person.id
         request.decided_at = datetime.now(UTC)
@@ -187,6 +199,7 @@ def _views(db: Session, requests: list[GroupRequest]) -> list[GroupRequestOut]:
                 id=r.id,
                 group_name=r.group_name,
                 location=r.location,
+                capacity=r.capacity,
                 church=IdName(id=r.church_id, name=churches[r.church_id].name),
                 requester=IdName(id=r.requester_id, name=requester.full_name or ""),
                 state=r.state,
@@ -268,7 +281,7 @@ def approve(
     if _name_taken(db, request.church_id, request.group_name):
         raise ApiError(409, "group_name_taken", "A home group with this name already exists")
     _leave_old_group(db, requester, actor, successor_id)
-    group = _start(db, requester, request.group_name, actor, request.location)
+    group = _start(db, requester, request.group_name, actor, request.location, request.capacity)
     request.state = "approved"
     request.decided_by_id = actor.id
     request.decided_at = datetime.now(UTC)

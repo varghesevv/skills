@@ -18,6 +18,7 @@ class HomeGroupSummary {
     required this.id,
     required this.name,
     required this.leaderName,
+    this.placesLeft,
   });
 
   factory HomeGroupSummary.fromJson(Map<String, Object?> json) =>
@@ -25,11 +26,16 @@ class HomeGroupSummary {
         id: json['id'] as String,
         name: json['name'] as String,
         leaderName: json['leader_name'] as String,
+        placesLeft: json['places_left'] as int?,
       );
 
   final String id;
   final String name;
   final String leaderName;
+
+  /// How many more people it can take; null: no limit. A full group (0) cannot be chosen.
+  final int? placesLeft;
+  bool get isFull => placesLeft == 0;
 }
 
 /// What an invitation link leads to, for the sign-up screen.
@@ -38,17 +44,21 @@ class InvitationInfo {
     required this.churchName,
     required this.homeGroupName,
     required this.leaderName,
+    this.placesLeft,
   });
 
   factory InvitationInfo.fromJson(Map<String, Object?> json) => InvitationInfo(
     churchName: json['church_name'] as String,
     homeGroupName: json['home_group_name'] as String,
     leaderName: json['leader_name'] as String,
+    placesLeft: json['places_left'] as int?,
   );
 
   final String churchName;
   final String homeGroupName;
   final String leaderName;
+  final int?
+  placesLeft; // 0: the group is full, and nobody can join through the link
 }
 
 /// Sign-up, the lists it needs, the change of choice and leaving, for people of the church trust

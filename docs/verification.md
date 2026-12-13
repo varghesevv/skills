@@ -116,7 +116,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 ## Home group leaders
 
 1. **A leader leads only the group they belong to.** A leader is anyone of VERIFIER status or higher, and each person leads at most one group: their own.
-2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name and where it will meet (a Google Maps link), which becomes the group's location. When the ADMIN approves, in one step:
+2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name, where it will meet (a Google Maps link), which becomes the group's location, and how many people it can hold, which becomes its [capacity](#home-group-leaders). When the ADMIN approves, in one step:
    - the group is created, and the member moves into it as its leader. They become a VERIFIER, unless they already hold a higher status;
    - if they led their old group, the ADMIN names a successor from that group's members, as in [Succession](#succession), or the old group closes if they were its only member.
 
@@ -124,6 +124,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not.
 4. **Growing a group.** A leader can share an invitation link to their group. People who join through it become PENDING in that group, and are admitted in the usual way.
 5. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
+6. **How many a group holds.** A home group has a **capacity**: the most people it can hold, counting everyone in it, its leader and its PENDING applicants included. The member asking to start a group gives it; after that only the group's leader changes it, like the location. A group with no capacity (one started before capacity existed) has no limit. Everyone choosing a group sees how many **places are left** (capacity minus the people in it). When none are left, the group is **full**: nobody new can be added to it, whichever way they would come in (joining or changing their choice, an invitation link, a move by agreement or by the ADMIN, a leader closing their group into it, or a reinstatement). Nobody is ever removed because a group is full: a leader who lowers the capacity below the number already in it just closes it to newcomers until people leave.
 
 ## Succession
 
@@ -176,7 +177,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 
 1. **Joining.** Anyone can join. As part of joining, the applicant:
    1. is shown the list of churches and selects one;
-   2. is then shown the home groups in that church, each with its name and its leader's name, and selects one;
+   2. is then shown the home groups in that church, each with its name, its leader's name and how many places are left, and selects one that is not full;
    3. chooses whether they are applying to be a searcher or a provider, so the leader knows which vouches they need.
 
    Joining through a group's invitation link selects the church and group automatically.
@@ -263,6 +264,8 @@ interface HomeGroup {
   leaderId: Id;                  // never null while open: succession always appoints a successor in the same step
   location: string | null;       // where it meets: an address, place name or Google Maps link (≤500 chars);
                                  // seen only by its members (SEARCHER+), its leader, the ADMIN and the OWNER
+  capacity: number | null;       // the most people it holds (1 to 1000), PENDING applicants and the leader
+                                 // included; null: no limit. Set by its leader only
   closedAt: Date | null;         // set when the group is closed; kept for history
 }
 
@@ -315,6 +318,7 @@ interface GroupRequest {         // a member asking to start a home group
   churchId: Id;
   groupName: string;
   location: string;              // where it will meet (a Google Maps link); becomes the group's location
+  capacity: number;              // how many it can hold (1 to 1000); becomes the group's capacity
   approvedById: Id | null;       // the ADMIN (or OWNER); on approval the group is created with the requester as leader
 }
 
@@ -382,6 +386,7 @@ interface InitialSetup {         // only when set up from initial.json (S100); a
 4. Every open home group has exactly one leader: `HomeGroup.leaderId` is a person with `status >= VERIFIER` whose `homeGroupId` is that group. A person leads at most one group: their own.
 5. Every person with `status === VERIFIER` is the leader of their own home group.
 6. Any operation that ends someone's leadership of a group or church appoints the successor in the same transaction, or closes the group. A group's successor must already be a member of that group, and a church's successor a member of that church (`status >= SEARCHER`: applicants are not members; a group's successor may move in from another group of the church). If nobody else is in the group or church (applicants included), it is closed in the same transaction if the old leader is leaving it; if they are staying, they keep the role with the matching status.
+7. Nobody is added to a full home group: every operation that puts a person into a group (joining, changing the choice, a move, closing into another group, a reinstatement) is refused when the open people in it (`closedAt === null`, applicants and the leader included) already number its `capacity` or more. Lowering a capacity never removes anyone.
 
 ### Scope and permission check
 
@@ -443,8 +448,9 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can log in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
-| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name and location) approved: group created with that location, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
+| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name, location and capacity) approved: group created with that location and capacity, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
 | Set group location | Group leader only | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
+| Set group capacity | Group leader only | Sets `capacity` (1 to 1000) on an open group; may be below the people already in it, who stay. Places left are shown to anyone choosing a group |
 | Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |
 | Join | Anyone | Choose church, group, then searcher or provider (`requestedStatus`); creates PENDING person; notifies the group's leader |
 | Change choice | PENDING applicant | Moves to another church or group, or changes `requestedStatus`; vouches kept; notifies new leader |

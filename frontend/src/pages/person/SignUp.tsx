@@ -7,6 +7,7 @@ import type { AppliedStatus, InvitationInfo } from '../../api/types'
 import { t } from '../../i18n'
 import { PERSON_SIGN_IN, PERSON_SIGN_UP } from '../../portals/config'
 import { errorMessage, serverFieldErrors } from '../../shared/errors'
+import { isFull, placesLeft } from '../../shared/places'
 import { Alert, LoadingScreen, PasswordField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { signupDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
@@ -153,7 +154,10 @@ export default function SignUp() {
       <div className="card auth-card">
         <h1>{t('member.signUp.title')}</h1>
         <p className="lead">{t('member.signUp.lead')}</p>
-        {invitation.state === 'ok' && (
+        {invitation.state === 'ok' && invitation.info.places_left === 0 && (
+          <Alert kind="error">{t('signup.invitationFull')}</Alert>
+        )}
+        {invitation.state === 'ok' && invitation.info.places_left !== 0 && (
           <Alert kind="info">
             {t('signup.invited', {
               group: invitation.info.home_group_name,
@@ -261,11 +265,18 @@ export default function SignUp() {
                     name="group"
                     value={group.id}
                     checked={groupId === group.id}
+                    disabled={isFull(group)}
                     onChange={() => setGroupId(group.id)}
                   />
                   <span>
                     {group.name}
-                    <small> {t('signup.group.leader', { name: group.leader_name })}</small>
+                    <small>
+                      {' '}
+                      {t('signup.group.leader', { name: group.leader_name })}
+                      {group.places_left !== null &&
+                        group.places_left !== undefined &&
+                        ` · ${placesLeft(group.places_left)}`}
+                    </small>
                   </span>
                 </label>
               ))}

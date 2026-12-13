@@ -92,6 +92,7 @@ void main() {
       final app = await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), ' Harbour ');
       await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.enterText(find.byKey(const Key('group-capacity')), '12');
       await tester.pumpAndSettle();
       app.adapter
         ..setReply(
@@ -109,7 +110,11 @@ void main() {
       final post = app.adapter.seen.firstWhere(
         (r) => r.method == 'POST' && r.path == '/group-requests',
       );
-      expect(post.body, {'group_name': 'Harbour', 'location': map});
+      expect(post.body, {
+        'group_name': 'Harbour',
+        'location': map,
+        'capacity': 12,
+      });
       expect(find.text('Harbour'), findsOneWidget);
       expect(find.byKey(const Key('approve-r1')), findsNothing);
     });
@@ -120,6 +125,7 @@ void main() {
       await _open(tester, _provider());
       await tester.enterText(find.byKey(const Key('group-name')), 'H');
       await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.enterText(find.byKey(const Key('group-capacity')), '12');
       await tester.pumpAndSettle();
       expect(
         tester.widget<FilledButton>(find.byKey(const Key('ask'))).onPressed,
@@ -141,6 +147,7 @@ void main() {
         );
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
+        await tester.enterText(find.byKey(const Key('group-capacity')), '12');
         await tester.pumpAndSettle();
         await tapKey(tester, 'ask');
         expect(find.textContaining(c.$3), findsOneWidget);
@@ -480,6 +487,7 @@ void main() {
         expect(members.query['home_group_id'], 'group-1');
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
+        await tester.enterText(find.byKey(const Key('group-capacity')), '12');
         await tester.pumpAndSettle();
         final ask = find.byKey(const Key('ask'));
         await tester.ensureVisible(ask);
@@ -496,6 +504,7 @@ void main() {
         expect(post.body, {
           'group_name': 'Harbour',
           'location': map,
+          'capacity': 12,
           'successor_id': 'm7',
         });
         expect(app.adapter.count('GET', '/me'), greaterThan(1));
@@ -521,12 +530,17 @@ void main() {
         expect(app.adapter.count('GET', '/verifier/members'), 0);
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
+        await tester.enterText(find.byKey(const Key('group-capacity')), '12');
         await tester.pumpAndSettle();
         await tapKey(tester, 'ask');
         final post = app.adapter.seen.firstWhere(
           (r) => r.path == '/group-requests' && r.method == 'POST',
         );
-        expect(post.body, {'group_name': 'Harbour', 'location': map});
+        expect(post.body, {
+          'group_name': 'Harbour',
+          'location': map,
+          'capacity': 12,
+        });
       },
     );
   });

@@ -19,6 +19,7 @@ from app.core.security import hash_password, hash_token, new_opaque_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.trust import GroupInvitation, Notification, StatusChange
 from app.schemas.signup import GroupInvitationInfo
+from app.services.capacity import ensure_room, group_places_left
 
 NEW_APPLICANT = "applicant_new"  # notification kind: a person applied to your home group
 
@@ -91,6 +92,7 @@ def sign_up(
     )
     if taken is not None:
         raise _account_exists()
+    ensure_room(db, group)
     person = Person(
         id=uuid.uuid4(),
         status="pending",
@@ -147,6 +149,11 @@ def change_application(
         person.requested_status = requested_status
     if chosen is not None:
         group, church = chosen
+        try:
+            ensure_room(db, group)
+        except ApiError:
+            db.rollback()  # nothing is changed: the choice stays as it was
+            raise
         person.church_id = church.id
         person.home_group_id = group.id
         _notify_leader(db, group, person.id)
@@ -235,4 +242,5 @@ def invitation_info(db: Session, token: str) -> GroupInvitationInfo | None:
         church_name=church.name,
         home_group_name=group.name,
         leader_name=(leader.full_name if leader else "") or "",
+        places_left=group_places_left(db, group),
     )

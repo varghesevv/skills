@@ -32,7 +32,9 @@ MAP = "https://www.google.com/maps/place/Hilltop/@25.27,55.31,15z"
 
 def ask(client: TestClient, who: Member, name: str = "Hilltop") -> Any:
     return client.post(
-        URL, headers=headers_of(client, who), json={"group_name": name, "location": MAP}
+        URL,
+        headers=headers_of(client, who),
+        json={"group_name": name, "location": MAP, "capacity": 12},
     )
 
 
@@ -94,7 +96,12 @@ def test_only_admitted_people_ask(client: TestClient, world: World, status: str)
     response = ask(client, add_member(world, status, **extra))
     assert response.status_code == 403
     assert response.json()["error"]["code"] in ("not_admitted", "account_revoked")
-    assert client.post(URL, json={"group_name": "Hilltop", "location": MAP}).status_code == 401
+    assert (
+        client.post(
+            URL, json={"group_name": "Hilltop", "location": MAP, "capacity": 12}
+        ).status_code
+        == 401
+    )
 
 
 def test_one_open_request_at_a_time_and_a_name_that_is_free(
@@ -161,7 +168,12 @@ def test_an_owner_who_leads_a_group_with_members_names_a_successor(
     done = client.post(
         URL,
         headers=headers_of(client, owner),
-        json={"group_name": "Lakeside", "location": MAP, "successor_id": str(member.person.id)},
+        json={
+            "group_name": "Lakeside",
+            "location": MAP,
+            "capacity": 12,
+            "successor_id": str(member.person.id),
+        },
     )
     assert done.status_code == 201
     session.refresh(world.group)

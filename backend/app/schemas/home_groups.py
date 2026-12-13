@@ -68,3 +68,12 @@ class LocationChange(BaseModel):
 class GroupLocation(BaseModel):
     location: str | None
     can_edit: bool  # the caller is the group's leader
+    capacity: int | None = None  # the most it holds, leader and applicants included; null: no limit
+    places_left: int | None = None  # how many more it can take; null: no limit
+
+
+class CapacityChange(BaseModel):
+    """How many the group holds, its leader and applicants included. Lowering it below the people
+    already in it removes nobody: the group just takes nobody new until people leave."""
+
+    capacity: int = Field(ge=1, le=1000)

@@ -230,12 +230,18 @@ export function fetchGroupRequests(page: number) {
 }
 
 /** An ADMIN or the OWNER start the group at once; for anyone else this is a request. */
-export function askForGroup(groupName: string, location: string, successorId?: string) {
+export function askForGroup(
+  groupName: string,
+  location: string,
+  capacity: number,
+  successorId?: string,
+) {
   return request<GroupRequestCreated>('/group-requests', {
     method: 'POST',
     body: {
       group_name: groupName,
       location,
+      capacity,
       ...(successorId ? { successor_id: successorId } : {}),
     },
   })
@@ -438,6 +444,14 @@ export type GroupLocation = components['schemas']['GroupLocation']
 /** Where a home group meets; only its members, its leader, the ADMIN and the OWNER may read it. */
 export function fetchGroupLocation(groupId: string) {
   return request<GroupLocation>(`/home-groups/${groupId}/location`)
+}
+
+/** How many the group holds; only its leader may set it. */
+export function saveGroupCapacity(groupId: string, capacity: number) {
+  return request<GroupLocation>(`/home-groups/${groupId}/capacity`, {
+    method: 'PUT',
+    body: { capacity },
+  })
 }
 
 export function saveGroupLocation(groupId: string, location: string | null) {
