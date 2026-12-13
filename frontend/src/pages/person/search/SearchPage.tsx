@@ -18,6 +18,7 @@ import ProviderCard from './ProviderCard'
 import {
   activeFilterCount,
   apiQuery,
+  EMPTY_FILTERS,
   pageFromParams,
   paramsFromValues,
   valuesFromParams,
@@ -185,6 +186,8 @@ export default function SearchPage() {
   const [panelOpen, setPanelOpen] = useState(false)
   // From 1024px the filters are a card that opens and closes; it starts closed.
   const [expanded, setExpanded] = useState(false)
+  // Bumped by Clear filters, so the form starts again from the cleared values.
+  const [resets, setResets] = useState(0)
   const live = useDesktop() // from 1024px the filters apply as they change
   const filterButton = useRef<HTMLButtonElement>(null)
 
@@ -305,6 +308,39 @@ export default function SearchPage() {
               )}
               <button
                 type="button"
+                className="icon-btn filter-clear"
+                aria-label={t('search.clear')}
+                title={t('search.clear')}
+                onClick={() => {
+                  // The skills are chosen above the filters, so clearing the filters keeps them.
+                  apply({
+                    ...EMPTY_FILTERS,
+                    sort: applied.sort,
+                    skills: applied.skills,
+                    skillMatch: applied.skillMatch,
+                  })
+                  setResets((n) => n + 1)
+                }}
+              >
+                {/* A funnel struck through: clear the filters. */}
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
+                  <path d="M3 3l18 18" />
+                </svg>
+              </button>
+              <button
+                type="button"
                 className="icon-btn filter-close"
                 onClick={() => setPanelOpen(false)}
               >
@@ -316,7 +352,7 @@ export default function SearchPage() {
               <QueryBoundary query={labels}>
                 {(available) => (
                   <FilterForm
-                    key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}`}
+                    key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}-${resets}`}
                     labels={available}
                     churches={churches.data?.items ?? []}
                     initial={applied}

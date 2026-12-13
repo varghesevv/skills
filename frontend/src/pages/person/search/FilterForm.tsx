@@ -7,7 +7,7 @@ import { t } from '../../../i18n'
 import { SelectField, TextField } from '../../../shared/ui'
 import type { FieldErrors } from '../../../shared/validation'
 import { sortLevels } from '../provider/LabelsPage'
-import { EMPTY_FILTERS, paramsFromValues, validateFilters, type FilterValues } from './searchParams'
+import { paramsFromValues, validateFilters, type FilterValues } from './searchParams'
 
 /** A change of a typed value waits this long for the next key before the search is made. */
 export const LIVE_DELAY_MS = 400
@@ -149,58 +149,19 @@ export default function FilterForm({
     submit(values)
   }
 
-  // The same two buttons at the top (kept in view while scrolling) and at the bottom.
-  const actions = (
+  // Below 1024px the filters apply from this button, kept in view while scrolling. Clear filters
+  // sits beside the Filters heading (SearchPage).
+  const actions = live ? null : (
     <div className="row-actions">
-      {!live && (
-        <button type="submit" className="btn btn-primary">
-          {t('search.apply')}
-        </button>
-      )}
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t('search.clear')}
-        title={t('search.clear')}
-        onClick={() => {
-          clearTimeout(timer.current)
-          setErrors({})
-          // The skills are chosen in the main panel, so clearing the filters keeps them.
-          const cleared = {
-            ...EMPTY_FILTERS,
-            sort: values.sort,
-            skills: values.skills,
-            skillMatch: values.skillMatch,
-          }
-          latest.current = cleared
-          setValues(cleared)
-          applied.current = paramsFromValues(cleared).toString()
-          onApply(cleared)
-        }}
-      >
-        {/* A funnel struck through: clear the filters. */}
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
-          <path d="M3 3l18 18" />
-        </svg>
+      <button type="submit" className="btn btn-primary">
+        {t('search.apply')}
       </button>
     </div>
   )
 
   return (
     <form onSubmit={onSubmit} noValidate className="stack">
-      <div className="filter-actions-top">{actions}</div>
+      {actions && <div className="filter-actions-top">{actions}</div>}
       <SelectField
         label={t('search.skillLevel')}
         name="skill_level"
