@@ -222,7 +222,7 @@ The service layer decides who may do what (the permission module of S2.2); the c
 
 | Type | Values |
 |---|---|
-| skill | plumbing, electrical, networking, patientcare, assistance |
+| skill | plumbing, electrical, networking, patientcare, assistance; ac servicing, cleaning, childcare, tutoring, driving, accounting, moving (migration 0031) |
 | timing | Mornings, Office hours, Evenings, Weekends, Any time (migration 0028; first seeded as 06-12, 08-06, 20-24, 24h) |
 | language | English, Hindi, Tamil |
 | skill_level | Standard, High, Expert (basic, 50% and 80% until migration 0030) |

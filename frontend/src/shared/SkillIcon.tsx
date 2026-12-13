@@ -1,0 +1,106 @@
+import type { ReactNode } from 'react'
+
+/** Line drawings for the skills, by name (any case); any other skill gets a briefcase. */
+const SHAPES: Record<string, ReactNode> = {
+  plumbing: (
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94Z" />
+  ),
+  electrical: <path d="M13 2 3 14h9l-1 8 10-12h-9Z" />,
+  networking: (
+    <>
+      <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+      <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+      <path d="M12 20h.01" />
+    </>
+  ),
+  patientcare: (
+    <>
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" />
+      <path d="M6 12h3l1.5-3 3 6 1.5-3h3" />
+    </>
+  ),
+  assistance: (
+    <>
+      <path d="m15 12-8.5 8.5a2.12 2.12 0 0 1-3-3L12 9" />
+      <path d="M17.64 15 22 10.64" />
+      <path d="m20.91 11.7-1.25-1.25a3.2 3.2 0 0 1-.93-2.25v-.86L16 4.6A5.56 5.56 0 0 0 12.07 3H9l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h2.47l2.26 1.91" />
+    </>
+  ),
+  'ac servicing': (
+    <>
+      <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
+      <path d="m9 3 3 3 3-3M9 21l3-3 3 3M3 9l3 3-3 3M21 9l-3 3 3 3" />
+    </>
+  ),
+  cleaning: (
+    <>
+      <path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9Z" />
+      <path d="M19 15v6M16 18h6" />
+    </>
+  ),
+  childcare: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9 10h.01M15 10h.01" />
+      <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+      <path d="M12 3a2 2 0 0 0 2 2" />
+    </>
+  ),
+  tutoring: (
+    <>
+      <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2Z" />
+      <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7Z" />
+    </>
+  ),
+  driving: (
+    <>
+      <path d="M3 17v-5l2.5-5h13l2.5 5v5Z" />
+      <path d="M3 12h18" />
+      <circle cx="7" cy="17" r="2" />
+      <circle cx="17" cy="17" r="2" />
+    </>
+  ),
+  accounting: (
+    <>
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <path d="M8 6h8" />
+      <path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" />
+    </>
+  ),
+  moving: (
+    <>
+      <path d="M1 4h14v12H1Z" />
+      <path d="M15 8h4l3 3v5h-7Z" />
+      <circle cx="5.5" cy="18.5" r="2.5" />
+      <circle cx="18.5" cy="18.5" r="2.5" />
+    </>
+  ),
+}
+
+const BRIEFCASE = (
+  <>
+    <rect x="2" y="7" width="20" height="14" rx="2" />
+    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+  </>
+)
+
+export function SkillIcon({ name }: { name: string }) {
+  return (
+    <svg
+      className="skill-icon"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {SHAPES[name.trim().toLowerCase()] ?? BRIEFCASE}
+    </svg>
+  )
+}

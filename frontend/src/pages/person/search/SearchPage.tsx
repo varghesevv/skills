@@ -9,6 +9,7 @@ import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { useDesktop } from '../../../shell/useWide'
 import { useCurrency } from '../../../shared/currency'
+import { SkillIcon } from '../../../shared/SkillIcon'
 import { Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { activeChips, clearedFilters } from './activeFilters'
@@ -67,7 +68,10 @@ function SkillPicker({
                   })
                 }
               />
-              <label htmlFor={id}>{name}</label>
+              <label htmlFor={id} className="skill-option">
+                <SkillIcon name={name} />
+                {name}
+              </label>
             </li>
           )
         })}

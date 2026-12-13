@@ -1979,3 +1979,14 @@ a.toolbar-group {
 .search-head p {
   margin: 0;
 }
+
+/* A skill's icon, beside its name. */
+.skill-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.skill-icon {
+  flex: none;
+  color: var(--muted);
+}
