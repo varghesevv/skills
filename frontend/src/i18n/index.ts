@@ -392,8 +392,7 @@ const en = {
   'volunteer.home.locationHint': 'Only the {admin} sees it until a {homegroup} meets there.',
   'volunteer.home.area': 'Its area, in a few words',
   'volunteer.home.when': 'When your home is free',
-  'volunteer.home.whenHint':
-    'Give the widest times you can. The leader of the {homegroup} chooses its meeting within them.',
+  'volunteer.home.whenHint': 'Give the widest times you can.',
   'volunteer.home.earliest': 'Earliest start',
   'volunteer.home.latest': 'Latest finish',
   'volunteer.home.capacity': 'Seating capacity',
