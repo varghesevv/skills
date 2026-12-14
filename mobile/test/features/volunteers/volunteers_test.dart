@@ -119,9 +119,20 @@ void main() {
     await _type(tester, 'home-area', 'Dubai Marina');
     await tapKey(tester, 'home-thursday');
     await tapKey(tester, 'home-tuesday');
+    // As on the web: the window opens at 20:00 to 22:00, and the host widens it.
+    expect(find.text('Earliest start'), findsOneWidget);
+    expect(find.text('Latest finish'), findsOneWidget);
+    expect(find.text('20:00'), findsOneWidget);
+    expect(find.text('22:00'), findsOneWidget);
     await _day(tester, 'home-starts-0', '18:00');
-    await _day(tester, 'home-ends-0', '22:00');
-    await _type(tester, 'home-capacity', '12');
+    // Seating capacity starts at 10 and steps with - and +.
+    expect(find.text('Seating capacity'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    await tapKey(tester, 'home-capacity-more');
+    await tapKey(tester, 'home-capacity-more');
+    await tapKey(tester, 'home-capacity-more');
+    await tapKey(tester, 'home-capacity-less');
+    expect(find.text('12'), findsOneWidget);
     await tapKey(tester, 'offer-home');
     final post = app.adapter.seen.firstWhere(
       (r) => r.method == 'POST' && r.path == '/me/home-offers',
@@ -167,6 +178,9 @@ void main() {
     await tester.tap(find.byKey(const Key('tab-home')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-location')), findsOneWidget);
+    expect(find.text('Address'), findsOneWidget);
+    // When the home is free sits in its own panel, the days beside the times.
+    expect(find.byKey(const Key('home-when')), findsOneWidget);
     expect(find.byKey(const Key('offer-to-lead')), findsNothing);
   });
 

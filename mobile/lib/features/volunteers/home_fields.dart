@@ -24,7 +24,11 @@ List<String> halfHours(int from, int to) => [
 /// Monday to Friday tick boxes, then one start and finish, each a half-hour list of evening
 /// times: when a leader or a home is free (decisions D-57, D-58).
 class WeekdayTimes {
-  WeekdayTimes();
+  /// [opens] and [closes], when given, are the times shown before any is chosen.
+  WeekdayTimes({this.opens, this.closes}) : starts = opens, ends = closes;
+
+  final String? opens;
+  final String? closes;
 
   static const weekdays = [
     'monday',
@@ -58,8 +62,8 @@ class WeekdayTimes {
 
   void clear() {
     days.clear();
-    starts = null;
-    ends = null;
+    starts = opens;
+    ends = closes;
     problem = null;
   }
 
@@ -80,16 +84,17 @@ class WeekdayTimes {
     String? hint,
     required int generation,
     required VoidCallback onChanged,
+    String? startsLabel,
+    String? endsLabel,
+    List<Widget> after = const [],
+    bool boxed = false,
   }) {
     List<DropdownMenuItem<String>> items(List<String> times, String? chosen) =>
         [
           for (final time in {...times, ?chosen}.toList()..sort())
             DropdownMenuItem(value: time, child: Text(time)),
         ];
-    return [
-      Text(legend, style: Theme.of(context).textTheme.titleSmall),
-      if (hint != null)
-        Text(hint, style: Theme.of(context).textTheme.bodySmall),
+    final dayBoxes = [
       for (final day in weekdays)
         CheckboxListTile(
           key: Key('$prefix-$day'),
@@ -103,10 +108,14 @@ class WeekdayTimes {
             onChanged();
           },
         ),
+    ];
+    final times = [
       DropdownButtonFormField<String>(
         key: Key('$prefix-starts-$generation'),
         initialValue: starts,
-        decoration: InputDecoration(labelText: text('meeting.starts')),
+        decoration: InputDecoration(
+          labelText: startsLabel ?? text('meeting.starts'),
+        ),
         hint: Text(text('meeting.chooseTime')),
         items: items(startTimes, starts),
         onChanged: (value) {
@@ -118,7 +127,7 @@ class WeekdayTimes {
         key: Key('$prefix-ends-$generation'),
         initialValue: ends,
         decoration: InputDecoration(
-          labelText: text('meeting.ends'),
+          labelText: endsLabel ?? text('meeting.ends'),
           errorText: problem == null ? null : text(problem!),
           errorMaxLines: 3,
         ),
@@ -129,7 +138,148 @@ class WeekdayTimes {
           onChanged();
         },
       ),
+      ...after,
     ];
+    final title = Text(legend, style: Theme.of(context).textTheme.titleSmall);
+    final hintText = hint == null
+        ? null
+        : Text(hint, style: Theme.of(context).textTheme.bodySmall);
+    if (!boxed) {
+      return [title, ?hintText, ...dayBoxes, ...times];
+    }
+    // As on the web: one panel, the days beside the times, each in its own box.
+    final scheme = Theme.of(context).colorScheme;
+    // Material, not a coloured box, so the tick boxes still show their ink.
+    Widget panel(
+      Color color,
+      double radius,
+      EdgeInsets padding,
+      Widget child,
+    ) => Material(
+      color: color,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+    Widget box(List<Widget> children) => panel(
+      scheme.surface,
+      8,
+      const EdgeInsets.all(8),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    return [
+      Padding(
+        key: Key('$prefix-when'),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: panel(
+          scheme.surfaceContainerLow,
+          12,
+          const EdgeInsets.all(12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              ?hintText,
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: box(dayBoxes)),
+                  const SizedBox(width: 8),
+                  Expanded(child: box(times)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+}
+
+/// A number with a − and a + button either side; the number can also be typed.
+class Counter extends StatelessWidget {
+  const Counter({
+    super.key,
+    required this.name,
+    required this.label,
+    required this.controller,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+    required this.text,
+    this.error,
+  });
+
+  final AppText text;
+  final String name;
+  final String label;
+  final TextEditingController controller;
+  final int min;
+  final int max;
+  final VoidCallback onChanged;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = int.tryParse(controller.text.trim());
+    void step(int by) {
+      controller.text = ((now ?? min) + by).clamp(min, max).toString();
+      onChanged();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton.outlined(
+                key: Key('$name-less'),
+                tooltip: text('common.less', {'what': label}),
+                onPressed: now != null && now <= min ? null : () => step(-1),
+                icon: const Icon(Icons.remove),
+              ),
+              SizedBox(
+                width: 56,
+                child: Semantics(
+                  label: label,
+                  child: TextField(
+                    key: Key(name),
+                    controller: controller,
+                    textAlign: TextAlign.center,
+                    maxLength: 4,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(counterText: '', isDense: true),
+                    onChanged: (_) => onChanged(),
+                  ),
+                ),
+              ),
+              IconButton.outlined(
+                key: Key('$name-more'),
+                tooltip: text('common.more', {'what': label}),
+                onPressed: now != null && now >= max ? null : () => step(1),
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+          if (error != null)
+            Text(
+              error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -139,7 +289,8 @@ class HomeFields {
 
   final location = TextEditingController();
   final area = TextEditingController();
-  final when = WeekdayTimes();
+  // Offered unless the host changes them.
+  final when = WeekdayTimes(opens: '20:00', closes: '22:00');
   // 10 is offered; the host may change it (1 to 1000).
   final capacity = TextEditingController(text: '10');
   int generation = 0; // a new key clears the times after an answer
@@ -191,7 +342,7 @@ class HomeFields {
       key: const Key('home-location'),
       controller: location,
       maxLength: 500,
-      keyboardType: TextInputType.url,
+      keyboardType: TextInputType.streetAddress,
       decoration: InputDecoration(
         labelText: text('volunteer.home.location'),
         helperText: text('volunteer.home.locationHint'),
@@ -218,19 +369,21 @@ class HomeFields {
       hint: text('volunteer.home.whenHint'),
       generation: generation,
       onChanged: onChanged,
-    ),
-    TextField(
-      key: const Key('home-capacity'),
-      controller: capacity,
-      maxLength: 4,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: text('volunteer.home.capacity'),
-        helperText: text('volunteer.home.capacityHint'),
-        helperMaxLines: 3,
-        errorText: capacityValid ? null : text('volunteer.home.capacityError'),
-      ),
-      onChanged: (_) => onChanged(),
+      startsLabel: text('volunteer.home.earliest'),
+      endsLabel: text('volunteer.home.latest'),
+      boxed: true,
+      after: [
+        Counter(
+          name: 'home-capacity',
+          label: text('volunteer.home.capacity'),
+          controller: capacity,
+          min: 1,
+          max: 1000,
+          error: capacityValid ? null : text('volunteer.home.capacityError'),
+          onChanged: onChanged,
+          text: text,
+        ),
+      ],
     ),
   ];
 }
