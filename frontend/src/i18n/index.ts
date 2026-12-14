@@ -388,6 +388,8 @@ const en = {
   'volunteer.home.leader':
     'A {verifier} does not offer their home, because the host joins the {homegroup} that meets there.',
   'volunteer.home.location': 'Address',
+  'volunteer.home.pin': 'Your home on the map',
+  'volunteer.home.pinHint': 'Drag the pin, or tap the map, to mark your home.',
   'volunteer.home.locationHint': 'Only the {admin} sees it until a {homegroup} meets there.',
   'volunteer.home.area': 'Its area, in a few words',
   'volunteer.home.when': 'When your home is free',

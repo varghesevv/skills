@@ -15,6 +15,7 @@ import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t, type StringKey } from '../../i18n'
 import { errorMessage } from '../../shared/errors'
 import { mapLink } from '../../shared/googleMap'
+import { type Pin, PinMap } from '../../shared/PinMap'
 import { clock, type Day, formatFree, type Meeting } from '../../shared/meeting'
 import { Alert, CheckboxField, QueryBoundary, SelectField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
@@ -411,6 +412,14 @@ export function HomeFields({
             maxLength={500}
             hint={t('volunteer.home.locationHint')}
           />
+          <div className="field">
+            <p className="field-hint">{t('volunteer.home.pinHint')}</p>
+            <PinMap
+              value={value.pin}
+              onChange={(pin) => onChange({ ...value, pin })}
+              label={t('volunteer.home.pin')}
+            />
+          </div>
           <TextField
             label={t('volunteer.home.area')}
             name="home_area"
@@ -451,6 +460,8 @@ export function HomeFields({
 
 export type HomeDraft = {
   location: string
+  /** Where on the map; not sent yet (the server keeps only the address for now). */
+  pin: Pin | null
   area: string
   days: Day[]
   starts: string
@@ -459,6 +470,7 @@ export type HomeDraft = {
 }
 export const EMPTY_HOME: HomeDraft = {
   location: '',
+  pin: null,
   area: '',
   days: [],
   starts: '',
