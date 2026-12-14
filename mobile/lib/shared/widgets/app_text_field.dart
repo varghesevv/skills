@@ -9,6 +9,7 @@ class AppTextField extends StatelessWidget {
     required this.controller,
     this.error,
     this.hint,
+    this.placeholder,
     this.keyboardType,
     this.autofillHints,
     this.textInputAction = TextInputAction.next,
@@ -27,6 +28,9 @@ class AppTextField extends StatelessWidget {
   final TextEditingController controller;
   final String? error;
   final String? hint;
+
+  /// Ghost text inside an empty box, such as an example value.
+  final String? placeholder;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final TextInputAction textInputAction;
@@ -63,6 +67,7 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         helperText: hint,
+        hintText: placeholder,
         helperMaxLines: 3,
         errorText: error,
         errorMaxLines: 3,

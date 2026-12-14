@@ -175,9 +175,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         gap(
           AppTextField(
             label: text('field.mobile'),
+            placeholder: text('field.mobilePlaceholder'),
             controller: _mobile,
             error: _errors['mobile_number'],
-            hint: text('field.mobileHint'),
             keyboardType: TextInputType.phone,
             autofillHints: const [AutofillHints.telephoneNumber],
             enabled: !_busy,

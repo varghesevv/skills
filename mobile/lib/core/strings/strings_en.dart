@@ -75,7 +75,6 @@ const stringsEn = <String, String>{
   'field.fullName': 'Full name',
   'field.email': 'Email',
   'field.mobile': 'Mobile number',
-  'field.mobileHint': 'Digits only, with an optional + at the start.',
   'field.password': 'Password', // secret-scan:allow (a form label)
   'field.newPassword': 'New password',
   'field.passwordHint': 'At least 10 characters.',
@@ -86,7 +85,9 @@ const stringsEn = <String, String>{
   'field.hidePassword': 'Hide password',
   'validation.required': 'This field is required.',
   'validation.email': 'Enter a valid email address.',
-  'validation.mobile': 'Enter 7 to 15 digits, optionally starting with +.',
+  'field.mobilePlaceholder': '+971 234 567 890',
+  'validation.mobile':
+      'Start with + and the country code, such as +971 50 123 4567.',
   'validation.passwordShort': 'Use at least 10 characters.',
   'validation.passwordLong': 'Use at most 128 characters.',
   'validation.orgName': 'Enter 2 to 200 characters.',

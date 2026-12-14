@@ -43,7 +43,7 @@ String? orgName(String value) {
 String? mobile(String value) =>
     _mobile.hasMatch(normaliseMobile(value)) ? null : 'validation.mobile';
 
-final _mobile = RegExp(r'^\+?[0-9]{7,15}$');
+final _mobile = RegExp(r'^\+[0-9]{7,15}$');
 
 String normaliseMobile(String value) => value.replaceAll(RegExp(r'[ -]'), '');
 

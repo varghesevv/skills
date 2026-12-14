@@ -178,7 +178,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Enter 7 to 15 digits, optionally starting with +.'),
+        find.text(
+          'Start with + and the country code, such as +971 50 123 4567.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Enter an amount such as 45 or 45.50.'), findsOneWidget);

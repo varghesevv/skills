@@ -53,15 +53,17 @@ void main() {
   });
 
   group('mobile', () {
-    test(
-      'accepts 7 to 15 digits with optional +, ignoring spaces and dashes',
-      () {
-        expect(mobile('+971 50-123 4567'), isNull);
-        expect(mobile('5551234'), isNull);
-        expect(normaliseMobile('+971 50-123 4567'), '+971501234567');
-      },
-    );
+    test('accepts + then 7 to 15 digits, ignoring spaces and dashes', () {
+      expect(mobile('+971 50-123 4567'), isNull);
+      expect(mobile('+5551234'), isNull);
+      expect(normaliseMobile('+971 50-123 4567'), '+971501234567');
+    });
+    test('rejects a number without + and the country code', () {
+      expect(mobile('5551234'), 'validation.mobile');
+      expect(mobile('0501234567'), 'validation.mobile');
+    });
     test('rejects letters, too short and too long', () {
+      expect(mobile('+12345'), 'validation.mobile');
       expect(mobile('12345'), 'validation.mobile');
       expect(mobile('1234567890123456'), 'validation.mobile');
       expect(mobile('call me'), 'validation.mobile');
@@ -85,7 +87,7 @@ void main() {
           type: 'organisation',
           name: '',
           email: 'a@b.de',
-          mobileNumber: '5551234',
+          mobileNumber: '+5551234',
           password: 'x' * 10,
         );
         expect(org.keys, ['org_name']);
@@ -93,7 +95,7 @@ void main() {
           type: 'workhost',
           name: '',
           email: 'a@b.de',
-          mobileNumber: '5551234',
+          mobileNumber: '+5551234',
           password: 'x' * 10,
         );
         expect(host.keys, ['full_name']);
@@ -107,7 +109,7 @@ void main() {
           type: 'workhost',
           name: 'Al',
           email: 'a@b.de',
-          mobileNumber: '5551234',
+          mobileNumber: '+5551234',
           password: 'x' * 10,
           nationality: long,
         ),
@@ -118,7 +120,7 @@ void main() {
           type: 'freelancer',
           name: 'Al',
           email: 'a@b.de',
-          mobileNumber: '5551234',
+          mobileNumber: '+5551234',
           password: 'x' * 10,
           nationality: long,
         ).keys,
