@@ -16,6 +16,7 @@ from app.models.labels import Label, PersonLabel
 from app.models.ratings import Rating
 from app.schemas.church import IdName
 from app.schemas.common import Page, Pagination, pagination
+from app.schemas.pin import pin_of, set_pin
 from app.schemas.profiles import (
     FreelancerLabelOut,
     FreelancerMe,
@@ -68,6 +69,10 @@ def _me_response(db: Session, me: Person) -> FreelancerMe:
         rate_per_hour=to_float(me.rate_per_hour),
         rate_currency=me.rate_currency,
         is_rate_negotiable=me.is_rate_negotiable,
+        about_me=me.about_me,
+        business_address=me.business_address,
+        travel_radius_km=me.travel_radius_km,
+        pin=pin_of(me),
         labels=person_labels(db, me.id),
         created_at=me.created_at,
     )
@@ -95,6 +100,14 @@ def update_me(
     # Every price is in the one currency of Skills (initial.json).
     provider.rate_currency = app_config.currency() if body.rate_per_hour is not None else None
     provider.is_rate_negotiable = body.is_rate_negotiable
+    if "about_me" in body.model_fields_set:
+        provider.about_me = (body.about_me or "").strip() or None
+    if "business_address" in body.model_fields_set:
+        provider.business_address = (body.business_address or "").strip() or None
+    if "travel_radius_km" in body.model_fields_set:
+        provider.travel_radius_km = body.travel_radius_km
+    if "pin" in body.model_fields_set:
+        set_pin(provider, body.pin)
     try:
         db.commit()
     except IntegrityError:
@@ -264,6 +277,9 @@ def public_profile(
         rate_per_hour=to_float(provider.rate_per_hour),
         rate_currency=provider.rate_currency,
         is_rate_negotiable=provider.is_rate_negotiable,
+        about_me=provider.about_me,
+        business_address=provider.business_address,
+        travel_radius_km=provider.travel_radius_km,
         labels=person_labels(db, provider.id),
         average_rating=average,
         rating_count=count,

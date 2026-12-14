@@ -47,6 +47,9 @@ def clear_accounts(db: Session, people: list[Person], now: datetime) -> None:
         person.home_group_id = None
         person.placement_area = None
         person.full_name = person.email = person.mobile_number = person.password_hash = None
+        person.pin_lat = person.pin_lng = None
+        person.business_address = None
+        person.about_me = None
         person.flagged_for_recheck = False
     # No session, reset link or invitation of theirs works any more, and the address, the
     # network address and the browser of their login attempts are forgotten.

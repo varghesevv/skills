@@ -9,7 +9,7 @@ pytestmark = pytest.mark.db
 EXPECTED_LABEL_COUNTS = {
     "skill": 21,  # 5 seeded, 16 more in migrations 0031, 0032, 0034 and 0035
     "timing": 5,  # Mornings, Office hours, Evenings, Weekends, Any time (migration 0028)
-    "language": 3,
+    "language": 6,  # 3 seeded, Arabic, French and Russian in migration 0047
     "skill_level": 3,
 }
 

@@ -99,8 +99,12 @@ class HomeGroup(MeetingColumns, PinColumns, UUIDPrimaryKeyMixin, Base):
     )
 
 
-class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
-    """One account and one status per person (ADR-0017)."""
+class Person(PinColumns, UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """One account and one status per person (ADR-0017).
+
+    A provider's pin (PinColumns) is roughly where they are based. Only they, the church's ADMIN
+    and the OWNER see it; searchers never do (decision D-60).
+    """
 
     __tablename__ = "people"
 
@@ -142,6 +146,12 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     rate_per_hour: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     rate_currency: Mapped[str | None] = mapped_column(String(3))
     is_rate_negotiable: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # A few words about themselves (≤500 chars); searchers see it (D-62). Cleared on closing.
+    about_me: Mapped[str | None] = mapped_column(String(500))
+    # Where they do business, as they write it; searchers see it (D-61). Cleared on closing.
+    business_address: Mapped[str | None] = mapped_column(String(300))
+    # How far they will travel for work, in kilometres; searchers see it.
+    travel_radius_km: Mapped[int | None] = mapped_column(Integer)
 
     last_login_at: Mapped[datetime | None] = mapped_column()
     closed_at: Mapped[datetime | None] = mapped_column()
@@ -173,6 +183,7 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "placement_area IS NULL OR (status = 'pending' AND closed_at IS NULL)",
             name="placement_only_pending",
         ),
+        pin_constraint(),
         CheckConstraint(
             "closed_at IS NOT NULL OR (full_name IS NOT NULL AND email IS NOT NULL "
             "AND mobile_number IS NOT NULL AND password_hash IS NOT NULL)",
@@ -186,6 +197,10 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint("email IS NULL OR email = lower(email)", name="email_lowercase"),
         CheckConstraint("full_name IS NULL OR char_length(full_name) >= 2", name="name_length"),
         CheckConstraint("rate_per_hour IS NULL OR rate_per_hour >= 0", name="rate_non_negative"),
+        CheckConstraint(
+            "travel_radius_km IS NULL OR travel_radius_km BETWEEN 1 AND 500",
+            name="travel_radius_range",
+        ),
         CheckConstraint(
             "rate_currency IS NULL OR rate_currency ~ '^[A-Z]{3}$'", name="currency_iso"
         ),

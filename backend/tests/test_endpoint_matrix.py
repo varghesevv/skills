@@ -110,6 +110,7 @@ MATRIX: dict[tuple[str, str], str] = {
     ("GET", "/freelancers/me"): "provider",
     ("PUT", "/freelancers/me"): "provider",
     ("PUT", "/freelancers/me/labels"): "provider",
+    ("GET", "/places/find"): "provider",
     ("GET", "/freelancers/me/unavailability"): "provider",
     ("POST", "/freelancers/me/unavailability"): "provider",
     ("PUT", "/freelancers/me/unavailability/{period_id}"): "provider",

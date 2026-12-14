@@ -5,7 +5,7 @@ from pydantic import AfterValidator, BaseModel, EmailStr, Field, SecretStr, Stri
 
 MIN_PASSWORD_LENGTH = 10
 MAX_PASSWORD_LENGTH = 128
-_MOBILE = re.compile(r"^\+?[0-9]{7,15}$")
+_MOBILE = re.compile(r"^\+[0-9]{7,15}$")
 
 
 def _normalise_email(value: str) -> str:
@@ -15,7 +15,7 @@ def _normalise_email(value: str) -> str:
 def check_mobile(value: str) -> str:
     value = re.sub(r"[ -]", "", value)
     if not _MOBILE.match(value):
-        raise ValueError("mobile number must be 7 to 15 digits, optionally starting with +")
+        raise ValueError("mobile number must be + then 7 to 15 digits")
     return value
 
 

@@ -1372,6 +1372,28 @@
       },
       "FreelancerMe": {
         "properties": {
+          "about_me": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About Me"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -1423,6 +1445,16 @@
             ],
             "title": "Nationality"
           },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "primary_language": {
             "anyOf": [
               {
@@ -1456,6 +1488,17 @@
             ],
             "title": "Rate Per Hour"
           },
+          "travel_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Radius Km"
+          },
           "whatsapp_availability": {
             "title": "Whatsapp Availability",
             "type": "boolean"
@@ -1472,6 +1515,10 @@
           "rate_per_hour",
           "rate_currency",
           "is_rate_negotiable",
+          "about_me",
+          "business_address",
+          "travel_radius_km",
+          "pin",
           "labels",
           "created_at"
         ],
@@ -1481,6 +1528,17 @@
       "FreelancerPublic": {
         "description": "What a SEARCHER or above sees of a provider. Never the email or the mobile number.",
         "properties": {
+          "about_me": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About Me"
+          },
           "average_rating": {
             "anyOf": [
               {
@@ -1491,6 +1549,17 @@
               }
             ],
             "title": "Average Rating"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address"
           },
           "church": {
             "$ref": "#/components/schemas/IdName"
@@ -1583,6 +1652,17 @@
             "title": "Rating Count",
             "type": "integer"
           },
+          "travel_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Radius Km"
+          },
           "unavailable": {
             "items": {
               "$ref": "#/components/schemas/UnavailabilityOut"
@@ -1604,6 +1684,9 @@
           "rate_per_hour",
           "rate_currency",
           "is_rate_negotiable",
+          "about_me",
+          "business_address",
+          "travel_radius_km",
           "labels",
           "average_rating",
           "rating_count",
@@ -1617,6 +1700,30 @@
       "FreelancerUpdate": {
         "description": "Replaces the editable profile fields (PUT).",
         "properties": {
+          "about_me": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About Me"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address"
+          },
           "full_name": {
             "anyOf": [
               {
@@ -1650,6 +1757,16 @@
               }
             ],
             "title": "Nationality"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "primary_language": {
             "anyOf": [
@@ -1688,6 +1805,19 @@
               }
             ],
             "title": "Rate Per Hour"
+          },
+          "travel_radius_km": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Radius Km"
           },
           "whatsapp_availability": {
             "default": false,
@@ -10216,6 +10346,64 @@
         "summary": "Take",
         "tags": [
           "placements"
+        ]
+      }
+    },
+    "/api/v1/places/find": {
+      "get": {
+        "description": "Where an address most likely is on a map; null when it cannot be found.",
+        "operationId": "find_api_v1_places_find_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "minLength": 3,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Pin"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Find Api V1 Places Find Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find",
+        "tags": [
+          "places"
         ]
       }
     },

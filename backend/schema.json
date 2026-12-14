@@ -25,7 +25,7 @@
           "title": "Homegroup"
         },
         "mobile": {
-          "description": "A placeholder: 7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
+          "description": "A placeholder: + then 7 to 15 digits; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
           "title": "Mobile",
           "type": "string"
         },
@@ -361,7 +361,7 @@
           "type": "string"
         },
         "mobile": {
-          "description": "A placeholder: 7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
+          "description": "A placeholder: + then 7 to 15 digits; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
           "title": "Mobile",
           "type": "string"
         },

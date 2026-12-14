@@ -8,6 +8,7 @@ from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_v
 from app.schemas.auth import Mobile, PersonName
 from app.schemas.church import IdName
 from app.schemas.common import LabelOut
+from app.schemas.pin import Pin
 
 # ---- freelancer -------------------------------------------------------------------------
 
@@ -24,6 +25,17 @@ class FreelancerUpdate(BaseModel):
     # Ignored: a rate is always in the currency of Skills (`currency` in GET /app/config).
     rate_currency: str | None = None
     is_rate_negotiable: bool = False
+    # A few words about themselves; searchers see it (D-62). Left unchanged when omitted; null or
+    # blank clears it.
+    about_me: Annotated[str, Field(max_length=500)] | None = None
+    # Where they do business; searchers see it (D-61). Left unchanged when omitted; null or
+    # blank clears it.
+    business_address: Annotated[str, Field(max_length=300)] | None = None
+    # How far they will travel for work, in kilometres. Left unchanged when omitted; null clears it.
+    travel_radius_km: Annotated[int, Field(ge=1, le=500)] | None = None
+    # Roughly where they are based; seen only by them, the ADMIN and the OWNER (D-60). Left
+    # unchanged when omitted; null clears it.
+    pin: Pin | None = None
 
 
 class FreelancerLabelOut(BaseModel):
@@ -42,6 +54,10 @@ class FreelancerMe(BaseModel):
     rate_per_hour: float | None
     rate_currency: str | None
     is_rate_negotiable: bool
+    about_me: str | None
+    business_address: str | None
+    travel_radius_km: int | None
+    pin: Pin | None
     labels: list[FreelancerLabelOut]
     created_at: datetime
 
@@ -103,6 +119,9 @@ class FreelancerPublic(BaseModel):
     rate_per_hour: float | None
     rate_currency: str | None
     is_rate_negotiable: bool
+    about_me: str | None
+    business_address: str | None
+    travel_radius_km: int | None
     labels: list[FreelancerLabelOut]
     average_rating: float | None
     rating_count: int
