@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/pin.dart';
 import '../../core/strings/app_text.dart';
+import '../../shared/widgets/maps.dart';
 import 'data/volunteer_models.dart';
 
 /// The address Google Maps opens for a home: the link itself when one was given.
@@ -283,9 +285,39 @@ class Counter extends StatelessWidget {
   }
 }
 
+/// Fills in an area from a dropped pin: the community it falls in, unless the person typed their
+/// own area (an empty one, or one the last pin filled in, is replaced). Only the latest pin counts.
+class AreaFromPin {
+  AreaFromPin(this.lookUp);
+
+  /// The community a pin falls in, or null (the person then types their area).
+  final Future<String?> Function(Pin pin) lookUp;
+
+  /// The area the last pin filled in.
+  String filled = '';
+  int _asked = 0;
+
+  void drop(Pin pin, TextEditingController area, VoidCallback onChanged) {
+    if (area.text.trim().isNotEmpty && area.text != filled) return;
+    final ask = ++_asked;
+    lookUp(pin).then((community) {
+      if (community == null || ask != _asked) return;
+      filled = community;
+      area.text = community;
+      onChanged();
+    }, onError: (_) {});
+  }
+}
+
 /// The fields of a home offer, also asked when joining (decision D-57).
 class HomeFields {
-  HomeFields();
+  HomeFields(Future<String?> Function(Pin pin) lookUp)
+    : named = AreaFromPin(lookUp);
+
+  final AreaFromPin named;
+
+  /// The home on the map (optional, D-59).
+  Pin? pin;
 
   final location = TextEditingController();
   final area = TextEditingController();
@@ -316,6 +348,7 @@ class HomeFields {
       starts: when.starts!,
       ends: when.ends!,
       capacity: int.parse(capacity.text.trim()),
+      pin: pin,
     );
   }
 
@@ -323,6 +356,8 @@ class HomeFields {
     location.clear();
     area.clear();
     capacity.text = '10';
+    pin = null;
+    named.filled = '';
     when.clear();
     generation++;
   }
@@ -350,13 +385,31 @@ class HomeFields {
       ),
       onChanged: (_) => onChanged(),
     ),
+    Text(
+      text('volunteer.home.pinHint'),
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+    const SizedBox(height: 4),
+    PinMap(
+      key: const Key('home-pin'),
+      label: text('volunteer.home.pin'),
+      pin: pin,
+      onChanged: (dropped) {
+        pin = dropped;
+        onChanged();
+        named.drop(dropped, area, onChanged);
+      },
+    ),
+    const SizedBox(height: 12),
     TextField(
       key: const Key('home-area'),
       controller: area,
       maxLength: 120,
       decoration: InputDecoration(
         labelText: text('volunteer.home.area'),
-        helperText: text('volunteer.home.areaHint'),
+        helperText: area.text.isNotEmpty && area.text == named.filled
+            ? text('volunteer.home.areaFromPin')
+            : text('volunteer.home.areaHint'),
         helperMaxLines: 4,
       ),
       onChanged: (_) => onChanged(),

@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/meeting.dart';
 import '../../core/strings/app_text.dart';
+import '../../shared/widgets/maps.dart';
 import '../../shared/widgets/message_banner.dart';
 import 'data/volunteer_models.dart';
 import 'home_fields.dart';
@@ -29,6 +30,15 @@ String _problem(AppText text, Object error) {
 
 String _travels(AppText text, LeaderOffer offer) =>
     text('volunteers.travels', {'area': offer.area, 'km': '${offer.travelKm}'});
+
+/// Every open home, open leader and group with a pin, for the ADMIN's map (D-59).
+List<Place> _places(VolunteerBoard board) => [
+  for (final item in board.homes)
+    if (item.home.pin case final pin?) Place('home', pin, item.home.area),
+  for (final offer in board.leaders)
+    if (offer.pin case final pin?) Place('leader', pin, offer.person.name),
+  for (final group in board.groups) Place('group', group.pin, group.name),
+];
 
 /// The ADMIN pairs a volunteer leader with a volunteer home, starting a home group (the OWNER in
 /// their own church; docs/verification.md, "Volunteers"; decision D-57).
@@ -103,6 +113,19 @@ class _VolunteersScreenState extends ConsumerState<VolunteersScreen> {
                   ),
                 ),
               if (board != null) ...[
+                if (_places(board) case final places
+                    when places.isNotEmpty) ...[
+                  PlacesMap(
+                    key: const Key('volunteers-map'),
+                    label: text('volunteers.map'),
+                    places: places,
+                    keyNames: {
+                      for (final kind in ['home', 'leader', 'group'])
+                        kind: text('map.key.$kind'),
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Semantics(
                   header: true,
                   child: Text(text('volunteers.homes'), style: title),
@@ -116,7 +139,7 @@ class _VolunteersScreenState extends ConsumerState<VolunteersScreen> {
                       for (final match in item.leaders)
                         if (leaders[match.leaderOfferId] case final offer?)
                           for (final meeting in match.meetings)
-                            (offer: offer, meeting: meeting),
+                            (offer: offer, meeting: meeting, km: match.km),
                     ],
                     onPaired: (message) {
                       setState(() => _notice = message);
@@ -163,14 +186,14 @@ class _HomeCard extends ConsumerStatefulWidget {
 
   /// Each leader free on one of the home's days while it is, with the meeting the group would
   /// start with that day (D-58).
-  final List<({LeaderOffer offer, Meeting meeting})> fitting;
+  final List<({LeaderOffer offer, Meeting meeting, double? km})> fitting;
   final void Function(String message) onPaired;
 
   @override
   ConsumerState<_HomeCard> createState() => _HomeCardState();
 }
 
-String _key(({LeaderOffer offer, Meeting meeting}) fit) =>
+String _key(({LeaderOffer offer, Meeting meeting, double? km}) fit) =>
     '${fit.offer.id}|${fit.meeting.day}';
 
 class _HomeCardState extends ConsumerState<_HomeCard> {
@@ -265,8 +288,18 @@ class _HomeCardState extends ConsumerState<_HomeCard> {
                     DropdownMenuItem(
                       value: _key(fit),
                       child: Text(
-                        '${fit.offer.person.name} · ${fit.meeting.describe(text)} · '
-                        '${_travels(text, fit.offer)}',
+                        [
+                          fit.offer.person.name,
+                          fit.meeting.describe(text),
+                          _travels(text, fit.offer),
+                          if (fit.km case final km?)
+                            text('volunteers.away', {
+                              // As the web writes it: 7, 1.2.
+                              'km': km == km.roundToDouble()
+                                  ? '${km.round()}'
+                                  : '$km',
+                            }),
+                        ].join(' · '),
                       ),
                     ),
                 ],

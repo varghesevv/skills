@@ -8,6 +8,7 @@ import '../../shared/widgets/message_banner.dart';
 import 'data/person_repository.dart';
 import 'person_providers.dart';
 import 'places.dart';
+import 'groups_map.dart';
 
 const _keep = '';
 
@@ -203,6 +204,7 @@ class _ChangeChoiceState extends ConsumerState<_ChangeChoice> {
           }),
         ),
         const SizedBox(height: 12),
+        GroupsMap(groups: otherGroups),
         DropdownButtonFormField<String>(
           key: ValueKey('change-group-$_churchId'),
           initialValue: _groupId,

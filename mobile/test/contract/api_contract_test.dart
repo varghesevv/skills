@@ -288,6 +288,7 @@ void main() {
         'area',
         'meeting',
         'places_left',
+        'community',
       });
       expect(properties('GroupInvitationInfo'), {
         'church_name',
@@ -581,6 +582,7 @@ void main() {
         'availability',
         'area',
         'travel_km',
+        'pin',
       });
       expect(properties('LeaderOfferOut'), {
         'id',
@@ -588,9 +590,11 @@ void main() {
         'availability',
         'area',
         'travel_km',
+        'pin',
       });
       expect(properties('HomeOfferIn'), {
         'location',
+        'pin',
         'area',
         'days',
         'window',
@@ -606,11 +610,32 @@ void main() {
         'window',
         'capacity',
         'group',
+        'pin',
       });
       expect(responseSchema('GET', '/volunteers', '200'), 'VolunteerBoard');
-      expect(properties('VolunteerBoard'), {'homes', 'leaders'});
+      expect(properties('VolunteerBoard'), {'homes', 'leaders', 'groups'});
       expect(properties('HomeWithLeaders'), {'home', 'leaders'});
-      expect(properties('LeaderMatch'), {'leader_offer_id', 'meetings'});
+      expect(properties('LeaderMatch'), {'leader_offer_id', 'meetings', 'km'});
+      expect(properties('GroupPin'), {'id', 'name', 'area', 'pin'});
+      expect(properties('Pin'), {'lat', 'lng'});
+      // The map (D-59): where a pin falls, the outlines to shade, and the group's pin.
+      expect(responseSchema('GET', '/communities/at', '200'), 'CommunityAt');
+      expect(properties('CommunityAt'), {'community'});
+      expect(
+        responseSchema('GET', '/communities/outlines', '200'),
+        'CommunityOutlines',
+      );
+      expect(properties('CommunityOutlines'), contains('items'));
+      expect(properties('CommunityOutline'), {'name', 'polygons'});
+      expect(
+        responseSchema('PUT', '/home-groups/{group_id}/pin', '200'),
+        'GroupLocation',
+      );
+      expect(properties('PinChange'), {'pin'});
+      expect(
+        properties('GroupLocation'),
+        containsAll(['pin', 'community', 'can_edit']),
+      );
       expect(properties('TimeWindow'), {'starts', 'ends'});
       expect(properties('Pairing'), {
         'leader_offer_id',

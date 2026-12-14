@@ -97,6 +97,7 @@ void main() {
       ],
       'area': 'Al Barsha',
       'travel_km': 15,
+      'pin': null, // no pin dropped: it is optional
     });
     expect(
       find.textContaining('has been told', skipOffstage: false),
@@ -139,6 +140,7 @@ void main() {
     );
     expect(post.body, {
       'location': 'Marina Tower 4',
+      'pin': null, // no pin dropped: it is optional
       'area': 'Dubai Marina',
       'days': ['tuesday', 'thursday'], // in the order of the week
       'window': {'starts': '18:00', 'ends': '22:00'},
@@ -251,5 +253,107 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a tap on the map drops the pin and fills in the area', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      personJson(status: 'provider', requested: null),
+      'volunteer',
+      (adapter) => adapter
+        ..reply('GET', '/me/volunteering', FakeReply(200, _none))
+        ..reply(
+          'GET',
+          '/communities/at',
+          FakeReply(200, {'community': 'Karama'}),
+        )
+        ..reply('POST', '/me/home-offers', FakeReply(201, <String, Object?>{})),
+    );
+    await tester.tap(find.byKey(const Key('tab-home')));
+    await tester.pumpAndSettle();
+    await _type(tester, 'home-location', 'Marina Tower 4');
+    await tester.ensureVisible(find.byKey(const Key('home-pin')));
+    await tester.tapAt(tester.getCenter(find.byKey(const Key('home-pin'))));
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    final asked = app.adapter.seen.lastWhere(
+      (r) => r.path == '/communities/at',
+    );
+    expect(asked.query.keys, containsAll(['lat', 'lng']));
+    expect(find.text('Karama'), findsOneWidget);
+    expect(
+      find.text('Filled in from the pin. Change it if you like.'),
+      findsOneWidget,
+    );
+    await tapKey(tester, 'home-tuesday');
+    await tapKey(tester, 'offer-home');
+    final post = app.adapter.seen.firstWhere(
+      (r) => r.method == 'POST' && r.path == '/me/home-offers',
+    );
+    final body = post.body as Map;
+    expect(body['area'], 'Karama');
+    expect((body['pin'] as Map).keys, {'lat', 'lng'});
+  });
+
+  testWidgets('the admin sees the nearest leader first, how far, and a map', (
+    tester,
+  ) async {
+    Map<String, Object?> leader(String id, String name) => {
+      'id': id,
+      'person': {'id': 'p-$id', 'name': name},
+      'availability': [_slot('thursday', '19:00:00', '22:00:00')],
+      'area': 'JLT',
+      'travel_km': 10,
+      'pin': {'lat': 25.07, 'lng': 55.14},
+    };
+    Map<String, Object?> match(String id, double km) => {
+      'leader_offer_id': id,
+      'meetings': [_slot('thursday', '19:00:00', '22:00:00')],
+      'km': km,
+    };
+    await _open(
+      tester,
+      personJson(status: 'admin', requested: null, leader: 'Nadia Applicant'),
+      'admin-volunteers',
+      (adapter) => adapter
+        ..reply(
+          'GET',
+          '/volunteers',
+          FakeReply(200, {
+            'leaders': [
+              leader('l1', 'Sam Searcher'),
+              leader('l2', 'Priya Provider'),
+            ],
+            'homes': [
+              {
+                'home': {
+                  ..._home('a', 'Dubai Marina'),
+                  'pin': {'lat': 25.08, 'lng': 55.14},
+                },
+                'leaders': [match('l2', 1.2), match('l1', 7)],
+              },
+            ],
+            'groups': [
+              {
+                'id': 'g1',
+                'name': 'Riverside',
+                'area': 'Deira',
+                'pin': {'lat': 25.27, 'lng': 55.31},
+              },
+            ],
+          }),
+        ),
+    );
+    expect(find.byKey(const Key('volunteers-map')), findsOneWidget);
+    expect(find.text('Home offered'), findsOneWidget);
+    expect(find.text('Leader offering'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pair-leader-a')));
+    await tester.pumpAndSettle();
+    final first = find.textContaining('Priya Provider ·').last;
+    final second = find.textContaining('Sam Searcher ·').last;
+    expect(tester.getTopLeft(first).dy < tester.getTopLeft(second).dy, isTrue);
+    expect(find.textContaining('1.2 km away'), findsWidgets);
+    expect(find.textContaining('· 7 km away'), findsWidgets);
   });
 }
