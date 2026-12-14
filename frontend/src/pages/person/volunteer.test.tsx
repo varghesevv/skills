@@ -23,14 +23,30 @@ describe('a member volunteers', () => {
     )
     renderApp('/member/volunteer')
     await screen.findByRole('heading', { name: 'Lead a home group' })
-    const free = screen.getByRole('group', { name: 'When you are free' })
+    const free = screen.getByRole('group', { name: 'Availability' })
     await user.click(within(free).getByRole('checkbox', { name: 'Tuesday' }))
     await user.click(within(free).getByRole('checkbox', { name: 'Thursday' }))
-    await user.selectOptions(within(free).getByLabelText('Starts'), '18:00')
-    await user.selectOptions(within(free).getByLabelText('Finishes'), '22:00')
+    // As for a home: the times open at 20:00 to 22:00, and the leader widens them.
+    expect(within(free).getByLabelText('Earliest start')).toHaveValue('20:00')
+    expect(within(free).getByLabelText('Latest finish')).toHaveValue('22:00')
+    await user.selectOptions(within(free).getByLabelText('Earliest start'), '18:00')
+    await user.selectOptions(within(free).getByLabelText('Latest finish'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
-    await user.clear(screen.getByLabelText('How far you will travel (km)'))
-    await user.type(screen.getByLabelText('How far you will travel (km)'), '15')
+    // The distance starts at 10 and steps with - and +; it can also be typed.
+    const km = within(free).getByLabelText('How far you will travel (km)')
+    expect(km).toHaveValue('10')
+    await user.click(
+      within(free).getByRole('button', { name: 'More: How far you will travel (km)' }),
+    )
+    await user.click(
+      within(free).getByRole('button', { name: 'Fewer: How far you will travel (km)' }),
+    )
+    await user.click(
+      within(free).getByRole('button', { name: 'More: How far you will travel (km)' }),
+    )
+    expect(km).toHaveValue('11')
+    await user.clear(km)
+    await user.type(km, '15')
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Thank you. The .* has been told.$/)).toBeVisible()
     expect(api.last('PUT /me/leader-offer')?.body).toEqual({
@@ -243,14 +259,14 @@ describe('the times a leader is free', () => {
       { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
     )
     renderApp('/member/volunteer')
-    const free = await screen.findByRole('group', { name: 'When you are free' })
+    const free = await screen.findByRole('group', { name: 'Availability' })
     expect(
       within(free)
         .getAllByRole('checkbox')
         .map((box) => box.getAttribute('name')),
     ).toEqual(['free_monday', 'free_tuesday', 'free_wednesday', 'free_thursday', 'free_friday'])
-    await user.selectOptions(within(free).getByLabelText('Starts'), '18:00')
-    await user.selectOptions(within(free).getByLabelText('Finishes'), '22:00')
+    await user.selectOptions(within(free).getByLabelText('Earliest start'), '18:00')
+    await user.selectOptions(within(free).getByLabelText('Latest finish'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Tick at least one day/)).toBeVisible()
@@ -262,12 +278,12 @@ describe('the times on offer', () => {
   it('are every half hour: a start from 18:00 to 21:00, a finish from 19:00 to 22:00', async () => {
     signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
     renderApp('/member/volunteer')
-    const free = await screen.findByRole('group', { name: 'When you are free' })
+    const free = await screen.findByRole('group', { name: 'Availability' })
     const values = (label: string) =>
       within(within(free).getByLabelText(label))
         .getAllByRole('option')
         .map((option) => option.getAttribute('value'))
-    expect(values('Starts')).toEqual([
+    expect(values('Earliest start')).toEqual([
       '',
       '18:00',
       '18:30',
@@ -277,7 +293,7 @@ describe('the times on offer', () => {
       '20:30',
       '21:00',
     ])
-    expect(values('Finishes')).toEqual([
+    expect(values('Latest finish')).toEqual([
       '',
       '19:00',
       '19:30',

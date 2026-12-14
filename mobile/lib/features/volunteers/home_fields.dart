@@ -114,6 +114,7 @@ class WeekdayTimes {
     final times = [
       DropdownButtonFormField<String>(
         key: Key('$prefix-starts-$generation'),
+        isExpanded: true,
         initialValue: starts,
         decoration: InputDecoration(
           labelText: startsLabel ?? text('meeting.starts'),
@@ -127,6 +128,7 @@ class WeekdayTimes {
       ),
       DropdownButtonFormField<String>(
         key: Key('$prefix-ends-$generation'),
+        isExpanded: true,
         initialValue: ends,
         decoration: InputDecoration(
           labelText: endsLabel ?? text('meeting.ends'),
@@ -188,13 +190,28 @@ class WeekdayTimes {
               title,
               ?hintText,
               const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: box(dayBoxes)),
-                  const SizedBox(width: 8),
-                  Expanded(child: box(times)),
-                ],
+              // Side by side where they fit; on a narrow screen or with large text, the days
+              // above the times.
+              LayoutBuilder(
+                builder: (context, room) =>
+                    room.maxWidth / MediaQuery.textScalerOf(context).scale(1) <
+                        330
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          box(dayBoxes),
+                          const SizedBox(height: 8),
+                          box(times),
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: box(dayBoxes)),
+                          const SizedBox(width: 8),
+                          Expanded(child: box(times)),
+                        ],
+                      ),
               ),
             ],
           ),
@@ -252,7 +269,8 @@ class Counter extends StatelessWidget {
                 icon: const Icon(Icons.remove),
               ),
               SizedBox(
-                width: 56,
+                // Wider with larger text, so the number still fits.
+                width: MediaQuery.textScalerOf(context).scale(56),
                 child: Semantics(
                   label: label,
                   child: TextField(

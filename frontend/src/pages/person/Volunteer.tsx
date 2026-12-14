@@ -228,8 +228,9 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
   const queryClient = useQueryClient()
   const first = offer?.availability[0]
   const [days, setDays] = useState<Day[]>(offer ? offer.availability.map((m) => m.day) : [])
-  const [starts, setStarts] = useState(first ? clock(first.starts) : '')
-  const [ends, setEnds] = useState(first ? clock(first.ends) : '')
+  // Offered unless the leader changes them, as for a home.
+  const [starts, setStarts] = useState(first ? clock(first.starts) : '20:00')
+  const [ends, setEnds] = useState(first ? clock(first.ends) : '22:00')
   const [area, setArea] = useState(offer?.area ?? '')
   const [areaFromPin, setAreaFromPin] = useState('')
   const [pin, setPin] = useState<Pin | null>(offer?.pin ?? null)
@@ -250,8 +251,8 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
     onSuccess: async () => {
       setDone(t('volunteer.lead.withdrawn'))
       setDays([])
-      setStarts('')
-      setEnds('')
+      setStarts('20:00')
+      setEnds('22:00')
       setArea('')
       setPin(null)
       setKm('10')
@@ -284,73 +285,85 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
         </Alert>
       )}
       <p className="muted span-2">{offer ? t('volunteer.lead.open') : t('volunteer.lead.text')}</p>
-      <WeekdayTimes
-        legend={t('volunteer.lead.when')}
-        prefix="free"
-        days={days}
-        starts={starts}
-        ends={ends}
-        error={timeError}
-        onChange={(next) => {
-          setDays(next.days)
-          setStarts(next.starts)
-          setEnds(next.ends)
-        }}
-      />
-      <TextField
-        label={t('volunteer.lead.area')}
-        name="leader_area"
-        value={area}
-        onChange={setArea}
-        maxLength={120}
-        hint={
-          areaFromPin && area === areaFromPin
-            ? t('volunteer.home.areaFromPin')
-            : t('volunteer.lead.areaHint')
-        }
-      />
-      <div className="field span-2">
-        <p className="field-label">{t('volunteer.lead.pin')}</p>
-        <p className="field-hint">{t('volunteer.lead.pinHint')}</p>
-        <PinMap
-          value={pin}
-          onChange={(next) => {
-            setPin(next)
-            named(next, area, areaFromPin, (found) => {
-              setArea(found)
-              setAreaFromPin(found)
-            })
-          }}
-          label={t('volunteer.lead.pin')}
-        />
-      </div>
-      <TextField
-        label={t('volunteer.lead.km')}
-        name="travel_km"
-        value={km}
-        onChange={setKm}
-        inputMode="numeric"
-        maxLength={3}
-        error={kmError}
-      />
-      <div className="form-actions span-2">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={save.isPending || area.trim().length < 2}
-        >
-          {offer ? t('volunteer.lead.change') : t('volunteer.lead.offer')}
-        </button>
-        {offer && (
-          <button
-            type="button"
-            className="btn btn-quiet"
-            disabled={withdraw.isPending}
-            onClick={() => withdraw.mutate()}
-          >
-            {t('volunteer.lead.withdraw')}
-          </button>
-        )}
+      {/* As the Home tab: where they live on the left, when they are free on the right. */}
+      <div className="home-split span-2">
+        <div className="form-grid">
+          <div className="field">
+            <p className="field-label">{t('volunteer.lead.pin')}</p>
+            <p className="field-hint">{t('volunteer.lead.pinHint')}</p>
+            <PinMap
+              value={pin}
+              onChange={(next) => {
+                setPin(next)
+                named(next, area, areaFromPin, (found) => {
+                  setArea(found)
+                  setAreaFromPin(found)
+                })
+              }}
+              label={t('volunteer.lead.pin')}
+            />
+          </div>
+          <TextField
+            label={t('volunteer.lead.area')}
+            name="leader_area"
+            value={area}
+            onChange={setArea}
+            maxLength={120}
+            hint={
+              areaFromPin && area === areaFromPin
+                ? t('volunteer.home.areaFromPin')
+                : t('volunteer.lead.areaHint')
+            }
+          />
+        </div>
+        <div className="form-grid">
+          <WeekdayTimes
+            legend={t('volunteer.home.when')}
+            hint={t('volunteer.home.whenHint')}
+            startsLabel={t('volunteer.home.earliest')}
+            endsLabel={t('volunteer.home.latest')}
+            prefix="free"
+            days={days}
+            starts={starts}
+            ends={ends}
+            error={timeError}
+            onChange={(next) => {
+              setDays(next.days)
+              setStarts(next.starts)
+              setEnds(next.ends)
+            }}
+            after={
+              <Counter
+                label={t('volunteer.lead.km')}
+                name="travel_km"
+                value={km}
+                onChange={setKm}
+                min={1}
+                max={100}
+                error={kmError}
+              />
+            }
+          />
+          <div className="form-actions span-2">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={save.isPending || area.trim().length < 2}
+            >
+              {offer ? t('volunteer.lead.change') : t('volunteer.lead.offer')}
+            </button>
+            {offer && (
+              <button
+                type="button"
+                className="btn btn-quiet"
+                disabled={withdraw.isPending}
+                onClick={() => withdraw.mutate()}
+              >
+                {t('volunteer.lead.withdraw')}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </form>
   )

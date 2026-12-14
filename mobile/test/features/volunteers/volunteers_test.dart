@@ -85,6 +85,14 @@ void main() {
     await _day(tester, 'free-starts-0', '18:00');
     await _day(tester, 'free-ends-0', '22:00');
     await _type(tester, 'leader-area', 'Al Barsha');
+    // As for a home: the times open at 20:00 to 22:00, and the distance is a counter at 10.
+    expect(find.text('Availability'), findsOneWidget);
+    expect(find.text('Earliest start'), findsOneWidget);
+    expect(find.text('How far you will travel (km)'), findsOneWidget);
+    await tapKey(tester, 'travel-km-more');
+    await tapKey(tester, 'travel-km-less');
+    await tapKey(tester, 'travel-km-more');
+    expect(find.text('11'), findsOneWidget);
     await _type(tester, 'travel-km', '15');
     await tapKey(tester, 'offer-to-lead');
     final put = app.adapter.seen.firstWhere(

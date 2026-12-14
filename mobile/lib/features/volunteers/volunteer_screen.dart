@@ -200,7 +200,8 @@ class _LeaderForm extends ConsumerStatefulWidget {
 }
 
 class _LeaderFormState extends ConsumerState<_LeaderForm> {
-  final _when = WeekdayTimes();
+  // As for a home: offered at 20:00 to 22:00 unless the leader changes them.
+  final _when = WeekdayTimes(opens: '20:00', closes: '22:00');
   final _area = TextEditingController();
   final _km = TextEditingController(text: '10');
   late final _named = AreaFromPin(
@@ -297,14 +298,6 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
               : text('volunteer.lead.open'),
         ),
         const SizedBox(height: 8),
-        ..._when.build(
-          context,
-          text,
-          prefix: 'free',
-          legend: text('volunteer.lead.when'),
-          generation: 0,
-          onChanged: () => setState(() {}),
-        ),
         Text(
           text('volunteer.lead.pin'),
           style: Theme.of(context).textTheme.titleSmall,
@@ -338,18 +331,30 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
           ),
           onChanged: (_) => setState(() {}),
         ),
-        TextField(
-          key: const Key('travel-km'),
-          controller: _km,
-          maxLength: 3,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: text('volunteer.lead.km'),
-            errorText: _distance == null
-                ? text('volunteer.lead.kmError')
-                : null,
-          ),
-          onChanged: (_) => setState(() {}),
+        // As the Home tab: where they live, then when they are free in one panel.
+        ..._when.build(
+          context,
+          text,
+          prefix: 'free',
+          legend: text('volunteer.home.when'),
+          hint: text('volunteer.home.whenHint'),
+          generation: 0,
+          onChanged: () => setState(() {}),
+          startsLabel: text('volunteer.home.earliest'),
+          endsLabel: text('volunteer.home.latest'),
+          boxed: true,
+          after: [
+            Counter(
+              name: 'travel-km',
+              label: text('volunteer.lead.km'),
+              controller: _km,
+              min: 1,
+              max: 100,
+              error: _distance == null ? text('volunteer.lead.kmError') : null,
+              onChanged: () => setState(() {}),
+              text: text,
+            ),
+          ],
         ),
         Wrap(
           spacing: 8,
