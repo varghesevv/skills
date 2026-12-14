@@ -52,7 +52,7 @@ Skills ── always exactly 1 OWNER (authority over every church)
 | Role | Who, in church terms | Scope | What they do |
 |---|---|---|---|
 | **OWNER** | The person who set up Skills, usually the minister of the first church | The whole platform | Creates churches, appoints and replaces ADMINs, and can set anyone's status. Appoints home group leaders only in their own church, as its ADMIN |
-| **ADMIN** | The minister of a church | Their church | Appoints its home group leaders (starting a group with a leader, approving a member's new group, or appointing a successor), and can admit or move members of any group in the church |
+| **ADMIN** | The minister of a church | Their church | Appoints its home group leaders (pairing a volunteer leader with a volunteer home, or appointing a successor), and can admit or move members of any group in the church |
 | **VERIFIER** | A home group leader | Their home group | Grows their group: invites people, admits them, and agrees moves in and out |
 | **PROVIDER** | A member | Their home group | Lists their skills and services |
 | **SEARCHER** | A member | Their home group | Finds providers for work they need doing |
@@ -116,18 +116,21 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 ## Home group leaders
 
 1. **A leader leads only the group they belong to.** A leader is anyone of VERIFIER status or higher, and each person leads at most one group: their own.
-2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name, where it will meet (a Google Maps link), which becomes the group's location, its public area and when it meets (see point 3), and how many people it can hold, which becomes its [capacity](#home-group-leaders). When the ADMIN approves, in one step:
-   - the group is created, and the member moves into it as its leader. They become a VERIFIER, unless they already hold a higher status;
-
-   A VERIFIER who leads a group cannot ask while they lead it: they first send a [step-down request](#succession), and ask for the new group once a successor leads their old one. The successor of a group may be someone who has not joined the church yet, so the two are kept apart: the step-down request waits for the right successor, and approving a new group never has to name one.
-
-   **The ADMIN can also start a group and name its leader**: any admitted member of their church (SEARCHER or PROVIDER) who leads no group. In one step the group is created and that member moves into it as its leader, a VERIFIER set by the ADMIN. The OWNER does this only in their own church.
-
-   An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. If they lead a group then, they hand it on in the same step to a member of it, as in [Succession](#succession), or it closes if they were its only member. This means groups grow from the bottom up, and the ADMIN only has to approve them.
-3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not. So that people choosing a group can still tell where it meets, **every group advertises a public area**: a few words such as "Al Barsha, near the Mall of the Emirates" (up to 120 characters), never the address. Everyone choosing a group sees it. It is given whenever a group is created (asking to start one, accepting an ADMIN invitation, or the initial config), and after that only the group's leader changes it, like the location; it cannot be cleared. A group from before this has none until its leader sets it: people choosing a group see that it is not set yet, and the leader is reminded on their group's page. Every group also says **when it meets**: a day of the week and the time it starts and finishes (for example Thursdays, 19:30 to 21:30). Everyone choosing a group sees it. The member asking to start a group gives it, and it becomes the group's; after that only the group's leader changes it. A group from before this has none until its leader sets it.
+2. **Starting a home group.** A new group starts when the church's ADMIN pairs a **volunteer leader** with a **volunteer home** (see [Volunteers](#volunteers)). Nobody asks to start a group any more, and the ADMIN no longer starts one with only a leader: every new group has a home to meet in. In one step the group is created with the home's location, area, meeting time and capacity; the leader moves into it as its leader, a VERIFIER set by the ADMIN; and the host moves into it as a member. The OWNER does this only in their own church. (Groups created with a new church, or from the initial config, have no host.)
+3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not. So that people choosing a group can still tell where it meets, **every group advertises a public area**: a few words such as "Al Barsha, near the Mall of the Emirates" (up to 120 characters), never the address. Everyone choosing a group sees it. It is given whenever a group is created (from a volunteer home, accepting an ADMIN invitation, or the initial config), and after that only the group's leader changes it, like the location; it cannot be cleared. A group from before this has none until its leader sets it: people choosing a group see that it is not set yet, and the leader is reminded on their group's page. Every group also says **when it meets**: a day of the week and the time it starts and finishes (for example Thursdays, 19:30 to 21:30). Everyone choosing a group sees it. The volunteer home gives it, and it becomes the group's; after that only the group's leader changes it. A group from before this has none until its leader sets it.
 4. **Growing a group.** A leader can share an invitation link to their group. People who join through it become PENDING in that group, and are admitted in the usual way.
 5. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
-6. **How many a group holds.** A home group has a **capacity**: the most people it can hold, counting everyone in it, its leader and its PENDING applicants included. The member asking to start a group gives it (10 is offered, and they may change it); after that only the group's leader changes it, like the location. A group with no capacity (one started before capacity existed) has no limit. Everyone choosing a group sees how many **places are left** (capacity minus the people in it). When none are left, the group is **full**: nobody new can be added to it, whichever way they would come in (joining or changing their choice, an invitation link, a move by agreement or by the ADMIN, a leader closing their group into it, or a reinstatement). Nobody is ever removed because a group is full: a leader who lowers the capacity below the number already in it just closes it to newcomers until people leave.
+6. **How many a group holds.** A home group has a **capacity**: the most people it can hold, counting everyone in it, its leader and its PENDING applicants included. The volunteer home gives it (10 is offered, and the host may change it); after that only the group's leader changes it, like the location. A group with no capacity (one started before capacity existed) has no limit. Everyone choosing a group sees how many **places are left** (capacity minus the people in it). When none are left, the group is **full**: nobody new can be added to it, whichever way they would come in (joining or changing their choice, an invitation link, a move by agreement or by the ADMIN, a leader closing their group into it, or a reinstatement). Nobody is ever removed because a group is full: a leader who lowers the capacity below the number already in it just closes it to newcomers until people leave.
+
+## Volunteers
+
+Leading a group and hosting it are separate offers, usually from different people. The ADMIN pairs them.
+
+1. **Volunteering to lead.** Any admitted SEARCHER or PROVIDER who leads no group can offer to lead one. They give **when they are free** (one or more weekly slots, for example Tuesdays and Thursdays, 19:00 to 22:00) and **how far they will travel**: their own public area (a few words, never their address) and a distance in kilometres. One open offer per person; they can change or withdraw it while it is open.
+2. **Volunteering a home.** Anyone can offer their home for a home group: an applicant **when joining**, or an admitted member later from their own page. The offer gives the same details a group needs: the address or a Google Maps link (seen only by the ADMIN and the OWNER until a group meets there), a public area, one weekly time slot and how many people it can hold. Someone with two free evenings makes two offers. They can change or withdraw an offer while it is not in use. A leader (VERIFIER or above) does not offer a home, because the host moves into the group that meets there.
+3. **Host status.** Hosting is not a [status](#statuses): everyone keeps their status and also has a **host status**, which is NONE, **PENDING_HOST** (they have an open home offer not yet in use) or **HOST** (a group meets in their home). For example, Mia, a PROVIDER, offers her flat: she stays a PROVIDER, is listed and searchable as before, and is a PENDING_HOST until a group meets there, then a HOST.
+4. **Pairing.** The church's ADMIN sees the open leader offers and home offers of their church, on a Volunteers page. For each home it shows the leaders who are free at its time, with each leader's area and distance; the ADMIN judges whether the home is near enough. Only admitted people's offers can be paired: an applicant's home offer waits until they are admitted. The ADMIN picks a leader and a home, names the group, and in one step: the group is created as in [Home group leaders](#home-group-leaders); the leader's offer closes; the home offer is in use; the host moves into the group (leaving their old one) and becomes a HOST. Both are notified.
+5. **When a group stops meeting in a home.** If the group closes, the home offer is open again and the host is a PENDING_HOST, so it can be paired again. If the host stops hosting (they withdraw the home, move, leave or are revoked), the group keeps its details until its leader changes them, the host's offer closes, and the ADMIN is told so they can find the group a new home.
 
 ## Succession
 
@@ -259,6 +262,8 @@ enum Status { REVOKED = 0, PENDING = 1, SEARCHER = 2, PROVIDER = 3, VERIFIER = 4
 type Id = string;
 type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type Time = string;                // 24-hour clock, such as "19:30"
+type Slot = { day: Weekday; starts: Time; ends: Time };
+enum HostStatus { NONE = "none", PENDING_HOST = "pending_host", HOST = "host" } // beside Status, never part of it
 
 interface Church {
   id: Id;
@@ -281,6 +286,8 @@ interface HomeGroup {
   meeting: { day: Weekday; starts: Time; ends: Time } | null;
                                  // when it meets, the finish after the start on the same day; public.
                                  // Given when the group is asked for; then set by its leader only
+  hostId: Id | null;             // the member whose home it meets in (a HOST, and a member of the group);
+                                 // null for groups started without a volunteer home, or once the host stops
   capacity: number | null;       // the most people it holds (1 to 1000), PENDING applicants and the leader
                                  // included; null: no limit. Set by its leader only
   closedAt: Date | null;         // set when the group is closed; kept for history
@@ -304,6 +311,31 @@ interface Person {
   requestedStatus: Status.SEARCHER | Status.PROVIDER | null; // chosen at sign-up; also set when a searcher applies to provide
   flaggedForRecheck: boolean;    // set when whoever set their current status is revoked
   introduction: string | null;   // written when joining (≤2000 chars); seen only by those who may admit them
+  hostStatus: HostStatus;        // NONE unless they offer a home: PENDING_HOST with an open home offer not in use,
+                                 // HOST while a group meets in their home. Independent of status
+}
+
+interface LeaderOffer {          // a member volunteering to lead a home group
+  id: Id;
+  personId: Id;                  // SEARCHER or PROVIDER, leading no group; one open offer per person
+  churchId: Id;
+  availability: Slot[];          // when they are free each week (at least one slot)
+  area: string;                  // their own public area (≤120 chars), never an address
+  travelKm: number;              // how far they will travel (1 to 100)
+  closedAt: Date | null;         // withdrawn, or paired with a home
+  groupId: Id | null;            // the group they were paired into
+}
+
+interface HomeOffer {            // someone volunteering their home for a home group
+  id: Id;
+  hostId: Id;                    // PENDING, SEARCHER or PROVIDER; pairable only once SEARCHER or above
+  churchId: Id;
+  location: string;              // address or Google Maps link; seen only by the ADMIN and the OWNER while open
+  area: string;                  // public area (≤120 chars)
+  slot: Slot;                    // the one weekly time it is available
+  capacity: number;              // how many it holds (1 to 1000)
+  groupId: Id | null;            // the open group meeting there; null while open for pairing
+  withdrawnAt: Date | null;      // withdrawn by the host, or ended when they stop hosting
 }
 
 interface Vouch {
@@ -333,7 +365,7 @@ interface AdminInvitation {      // the only invitation that creates a leader; t
   invitedById: Id;               // the OWNER
 }
 
-interface GroupRequest {         // a member asking to start a home group
+interface GroupRequest {         // RETIRED (D-57): kept for history; no new requests. A member asking to start a home group
   id: Id;
   requesterId: Id;               // SEARCHER or above, in the church, leading no group (a VERIFIER steps down first)
   churchId: Id;
@@ -410,6 +442,7 @@ interface InitialSetup {         // only when set up from initial.json (S100); a
 5. Every person with `status === VERIFIER` is the leader of their own home group.
 6. Any operation that ends someone's leadership of a group or church appoints the successor in the same transaction, or closes the group. A group's successor must already be a member of that group, and a church's successor a member of that church (`status >= SEARCHER`: applicants are not members; a group's successor may move in from another group of the church). If nobody else is in the group or church (applicants included), it is closed in the same transaction if the old leader is leaving it; if they are staying, they keep the role with the matching status.
 7. Nobody is added to a full home group: every operation that puts a person into a group (joining, changing the choice, a move, closing into another group, a reinstatement) is refused when the open people in it (`closedAt === null`, applicants and the leader included) already number its `capacity` or more. Lowering a capacity never removes anyone.
+8. A person's `hostStatus` is HOST if and only if they are the `hostId` of an open group, and then they are a member of that group (`homeGroupId === hostId's group`); otherwise it is PENDING_HOST if and only if they have an open `HomeOffer` (`groupId === null`, `withdrawnAt === null`), and NONE otherwise. A person with `status >= VERIFIER` has no open home offer.
 
 ### Scope and permission check
 
@@ -425,7 +458,7 @@ function inScope(actor: Person, target: Person): boolean {
 }
 
 // The statuses each verifier may set. Setting VERIFIER or ADMIN only happens through
-// approving a GroupRequest, a succession, or an AdminInvitation, which keep the invariants.
+// pairing a volunteer leader and home, a succession, or an AdminInvitation, which keep the invariants.
 // Appointing a home group leader (setting VERIFIER) is for the church's ADMIN only: the OWNER
 // appoints leaders only in their own church, where they are its ADMIN (appointsLeadersIn).
 const settable: Record<number, Status[]> = {
@@ -473,8 +506,10 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can log in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
-| Start home group † | Admitted member, approved by the church's ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` (name, location, area, capacity and when it meets) approved: group created with that location and capacity, requester moves in as leader (→ VERIFIER unless higher). A VERIFIER who leads a group cannot ask until they have stepped down; an ADMIN or the OWNER starting their own group hands on the one they lead (successor, or it closes if they are its only member) |
-| Start a group for a member † | The church's ADMIN (the OWNER in their own church) | Group created with its name, location, area, capacity and meeting; the named member (SEARCHER or PROVIDER of the church, leading no group) moves in as its leader → VERIFIER, set by the ADMIN; recorded as an approved `GroupRequest` (D-55) |
+| Volunteer to lead | SEARCHER or PROVIDER leading no group | Opens a `LeaderOffer` (availability, area, travel distance); one open per person; changed or withdrawn while open |
+| Volunteer a home | An applicant when joining, or a SEARCHER or PROVIDER | Opens a `HomeOffer` (location, area, slot, capacity); `hostStatus` → PENDING_HOST; changed or withdrawn while not in use (→ NONE if it was their last) |
+| Pair leader and home † | The church's ADMIN (the OWNER in their own church) | Both offers open and in the church, the host admitted, the home's slot within the leader's availability: group created with the home's location, area, meeting and capacity and `hostId`; the leader moves in → VERIFIER, set by the ADMIN, recorded as an "appoint"; the host moves in, `hostStatus` → HOST; the leader's offer closes; both notified |
+| Stop hosting | The HOST | The group's `hostId` → null, the offer is withdrawn, `hostStatus` → NONE; the group keeps its details; the ADMIN is told. Also happens when a HOST moves, leaves or is revoked |
 | Set group location | Group leader only | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
 | Set group meeting | Group leader only | Sets the day of the week and the start and finish times of an open group; public |
 | Set group area | Group leader only | Sets `area` on an open group (it cannot be cleared); public, shown to everyone choosing a group |
@@ -506,5 +541,5 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Clear flag | Verifier at the revoked leader's level or higher | Re-confirms (a `"reconfirm"` history entry) or changes status; becomes the new `statusSetById` |
 | Hand over OWNER † | OWNER proposes a `HandoverRequest`, the chosen ADMIN accepts | Chosen ADMIN → OWNER, still ADMIN of their own church; old OWNER → PROVIDER (or SEARCHER); successor ADMIN for the old OWNER's church; successor leader for any group the old OWNER led. With no possible successor, the old OWNER keeps that role (→ ADMIN) |
 | Operator change † | Platform operators | Same appointments as a handover, for an unavailable or untrustworthy OWNER; if breach, old OWNER → REVOKED |
-| Close group | The group's leader, once nobody else is in it (applicants included) | One transaction: leader moves to another group in the church, group's `closedAt` is set; a VERIFIER → PROVIDER (or SEARCHER), recorded as set by the ADMIN; an ADMIN or OWNER keeps their status |
+| Close group | The group's leader, once nobody else is in it (applicants included) | One transaction: leader moves to another group in the church, group's `closedAt` is set; a VERIFIER → PROVIDER (or SEARCHER), recorded as set by the ADMIN; an ADMIN or OWNER keeps their status; a home offer it met in is open again (its host → PENDING_HOST) |
 | Close church | OWNER, not for their own church | Sets `closedAt` on the church, its groups and all its members' accounts (all kept for history); nobody revoked or flagged; members can join again elsewhere; the revoked list is kept |
