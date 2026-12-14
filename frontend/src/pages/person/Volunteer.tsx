@@ -54,8 +54,10 @@ export default function Volunteer() {
       <div className="card">
         <h1>{t('volunteer.title')}</h1>
         <p className="lead">{t('volunteer.lead')}</p>
+      </div>
+      <div className="card tabbed">
         <div
-          className="segmented volunteer-tabs"
+          className="tabs"
           role="tablist"
           aria-label={t('volunteer.title')}
           onKeyDown={(event) => {
@@ -81,43 +83,43 @@ export default function Volunteer() {
             </button>
           ))}
         </div>
+        <QueryBoundary query={mine}>
+          {(data) => (
+            <div
+              className="tab-panel"
+              role="tabpanel"
+              id={`volunteer-panel-${tab}`}
+              aria-labelledby={`volunteer-tab-${tab}`}
+            >
+              {tab === 'lead' ? (
+                <>
+                  <h2>{t('volunteer.lead.title')}</h2>
+                  {member ? (
+                    <LeaderForm offer={data.leader_offer} />
+                  ) : (
+                    <p className="muted">
+                      {leads ? t('volunteer.lead.leader') : t('volunteer.lead.pending')}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <h2>{t('volunteer.home.title')}</h2>
+                  {leads ? (
+                    <p className="muted">{t('volunteer.home.leader')}</p>
+                  ) : (
+                    <>
+                      <p className="muted">{t('volunteer.home.text')}</p>
+                      <Homes homes={data.home_offers} pending={pending} />
+                      <HomeForm />
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </QueryBoundary>
       </div>
-      <QueryBoundary query={mine}>
-        {(data) => (
-          <div
-            className="card"
-            role="tabpanel"
-            id={`volunteer-panel-${tab}`}
-            aria-labelledby={`volunteer-tab-${tab}`}
-          >
-            {tab === 'lead' ? (
-              <>
-                <h2>{t('volunteer.lead.title')}</h2>
-                {member ? (
-                  <LeaderForm offer={data.leader_offer} />
-                ) : (
-                  <p className="muted">
-                    {leads ? t('volunteer.lead.leader') : t('volunteer.lead.pending')}
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <h2>{t('volunteer.home.title')}</h2>
-                {leads ? (
-                  <p className="muted">{t('volunteer.home.leader')}</p>
-                ) : (
-                  <>
-                    <p className="muted">{t('volunteer.home.text')}</p>
-                    <Homes homes={data.home_offers} pending={pending} />
-                    <HomeForm />
-                  </>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </QueryBoundary>
     </div>
   )
 }

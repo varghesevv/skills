@@ -1823,8 +1823,7 @@ a.toolbar-group {
 .segmented button:hover {
   background: var(--bg);
 }
-.segmented button[aria-pressed='true'],
-.segmented button[aria-selected='true'] {
+.segmented button[aria-pressed='true'] {
   background: var(--accent-bg);
   color: var(--accent-bg-ink);
   font-weight: 600;
@@ -1932,8 +1931,39 @@ a.toolbar-group {
 .volunteer-home p {
   margin: 0 0 0.35rem;
 }
-.volunteer-tabs {
-  margin-block: 1rem 0;
+/* Tabs: a row of labels on a line; the chosen one is underlined and its panel sits below. */
+.tabbed {
+  padding-block-start: 0.5rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--line);
+  margin-block-end: 1.5rem;
+}
+.tabs [role='tab'] {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  margin-block-end: -1px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs [role='tab']:hover {
+  color: var(--ink);
+  border-block-end-color: var(--line-strong);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  color: var(--accent);
+  border-block-end-color: var(--accent);
+}
+.tabs [role='tab']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .weekday-row {
   display: flex;
