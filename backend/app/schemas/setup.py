@@ -23,7 +23,8 @@ class SetupPerson(BaseModel):
     """Someone named in the initial config, with the placeholder details from the file."""
 
     id: uuid.UUID
-    role: Literal["owner", "verifier"]  # the OWNER is the church's ADMIN
+    # The OWNER is the church's ADMIN; a host is a member in whose home their group meets.
+    role: Literal["owner", "verifier", "host"]
     home_group: str  # the group they belong to
     leads: str | None  # the group they lead, if any
     name: str

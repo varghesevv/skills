@@ -971,6 +971,7 @@ const en = {
   'setup.leads': 'Leads {group}',
   'setup.member': 'Member of {group}',
   'setup.leader': 'Leader of {group}',
+  'setup.host': '{group} meets in their home',
   'setup.conditions': 'Conditions for being verified',
   'setup.conditions.hint':
     'Each leader ticks every condition before admitting someone. Once setup is complete the wording cannot be changed.',

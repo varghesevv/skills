@@ -25,6 +25,7 @@ from app.core.security import UNUSABLE_HASH
 from app.models import (
     Church,
     HomeGroup,
+    HomeOffer,
     InitialSetup,
     Person,
     StatusChange,
@@ -126,7 +127,8 @@ def test_the_schema_describes_the_file() -> None:
 
 def test_the_example_file_is_valid() -> None:
     planned = plan(parse((BACKEND_DIR / "initial.example.json").read_text()))
-    assert sorted(p.status for p in planned.people) == ["owner", "verifier"]
+    assert sorted(p.status for p in planned.people) == ["owner", "searcher", "verifier"]
+    assert planned.hosts == {"Deira": "host@example.com"}
     assert len(planned.conditions) == 4
 
 
@@ -748,3 +750,63 @@ def test_a_later_start_fills_a_missing_capacity_but_keeps_one_set_in_the_app(
     empty.refresh(riverside)
     empty.refresh(harbour)
     assert (riverside.capacity, harbour.capacity) == (12, 8)
+
+
+# --- a group's host (decision D-57) --------------------------------------------------------------
+
+
+def _with_host(data: dict[str, Any], host: dict[str, str] | None = None) -> None:
+    data["organisation"]["homegroups"][1]["host"] = host or {
+        "name": "Hana Host",
+        "email": "hana@example.com",
+        "mobile": "+971500000003",
+    }
+
+
+def test_a_group_may_name_its_host_a_searcher_of_it() -> None:
+    planned = plan(parse(json.dumps(_edit(_with_host))))
+    hana = next(p for p in planned.people if p.email == "hana@example.com")
+    assert (hana.status, hana.group) == ("searcher", "Harbour")
+    assert planned.hosts == {"Harbour": "hana@example.com"}
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        {"name": "Hal Leader", "email": "hal@example.com", "mobile": "+971 50 000 0002"},
+        {"name": "Olive Owner", "email": "owner@example.com", "mobile": "+971500000001"},
+    ],
+)
+def test_a_host_is_never_a_leader_or_the_admin(host: dict[str, str]) -> None:
+    assert "never a leader or the ADMIN" in problems(_edit(lambda d: _with_host(d, host)))
+
+
+def test_a_group_with_a_host_needs_its_meeting() -> None:
+    def change(data: dict[str, Any]) -> None:
+        _with_host(data)
+        del data["organisation"]["homegroups"][1]["meeting"]
+
+    assert "a group with a host needs its meeting" in problems(_edit(change))
+
+
+@pytest.mark.db
+def test_the_host_hosts_their_group_from_the_start(
+    client: TestClient, empty: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    code, people = applied(empty, _edit(_with_host))
+    hana, hal = people["hana@example.com"], people["hal@example.com"]
+    harbour = empty.get_one(HomeGroup, hal.home_group_id)
+    assert (hana.status, hana.host_status, hana.home_group_id) == ("searcher", "host", harbour.id)
+    assert harbour.host_id == hana.id
+    home = empty.scalars(select(HomeOffer).where(HomeOffer.host_id == hana.id)).one()
+    assert (home.group_id, home.capacity, home.area) == (harbour.id, 20, "Port Rashid")
+
+    view = lookup(client, code).json()
+    roles = {p["email"]: (p["role"], p["home_group"]) for p in view["people"]}
+    assert roles["hana@example.com"] == ("host", "Harbour")
+
+    caplog.set_level("INFO", logger="app.services.setup")
+    response = client.post(f"{API}/setup/complete", json=setup_body(code, view))
+    assert response.status_code == 204, response.text
+    links = [r for r in caplog.records if hasattr(r, "reset_link")]
+    assert len(links) == 2  # Hal and Hana each choose their own password

@@ -28,6 +28,11 @@
           "name": "Lena Leader",
           "email": "leader@example.com",
           "mobile": "+971500000002"
+        },
+        "host": {
+          "name": "Hana Host",
+          "email": "host@example.com",
+          "mobile": "+971500000003"
         }
       }
     ]

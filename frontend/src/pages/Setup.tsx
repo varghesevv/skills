@@ -265,7 +265,11 @@ export default function Setup() {
 
           {others.map((person) => (
             <fieldset key={person.id} className="span-2 form-grid">
-              <legend>{t('setup.leader', { group: person.leads ?? person.home_group })}</legend>
+              <legend>
+                {person.role === 'host'
+                  ? t('setup.host', { group: person.home_group })
+                  : t('setup.leader', { group: person.leads ?? person.home_group })}
+              </legend>
               <TextField
                 label={t('field.fullName')}
                 name={`${person.id}.full_name`}

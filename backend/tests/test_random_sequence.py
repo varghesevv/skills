@@ -368,17 +368,27 @@ class Run:
                 self.call("cancel_move", "POST", f"/move-requests/{row.id}/cancel", who)
 
     def move_directly(self) -> None:
-        actor = self.pick(self.people("admin", "owner"))
+        admins = self.people("admin", "owner")
+        # Groups start only by pairing volunteers (D-57), so a church with two is rarer: prefer one.
+        groups = Counter(g.church_id for g in self.groups())
+        two = [a for a in admins if groups[a.church_id] >= 2]
+        actor = self.pick(two if two and self.rng.random() < 0.9 else admins)
         if not actor:
             return
         pool = [
-            p for p in self.people() if p.church_id == actor.church_id and p.status in ORDER[2:5]
+            p
+            for p in self.people()
+            if p.church_id == actor.church_id and p.status in ORDER[2 : 4 if two else 5]
         ]
         target = self.pick(pool if pool and self.rng.random() < 0.9 else self.people())
         if target:
             own = [g for g in self.groups() if g.church_id == target.church_id]
             if self.rng.random() < 0.9:
                 own = [g for g in own if g.id != target.home_group_id] or own
+                # Mostly a group with room for one more.
+                own = [
+                    g for g in own if g.capacity is None or len(self.member_of(g.id)) < g.capacity
+                ] or own
             self.call(
                 "move_directly",
                 "POST",
@@ -469,27 +479,32 @@ class Run:
             for h in self.session.scalars(select(HomeOffer))
             if h.group_id is None and h.withdrawn_at is None and h.church_id == actor.church_id
         ]
-        # Mostly a pair that can work: an admitted host, and a leader free that day.
-        admitted = [
-            h
-            for h in homes
-            if (host := self.session.get(Person, h.host_id))
-            and host.status in ("searcher", "provider")
-        ]
-        home = self.pick(admitted if admitted and self.rng.random() < 0.8 else homes)
-        fitting = [
-            o
-            for o in leaders
-            if home is not None
-            and o.person_id != home.host_id
-            and any(
-                slot.day == home.meeting_day
+        # Mostly a pair that can work: an admitted host, and someone else free that day to lead.
+        days = {
+            o.id: {
+                slot.day
                 for slot in self.session.scalars(
                     select(LeaderOfferSlot).where(LeaderOfferSlot.offer_id == o.id)
                 )
-            )
+            }
+            for o in leaders
+        }
+        admitted = {
+            h.id
+            for h in homes
+            if (host := self.session.get(Person, h.host_id))
+            and host.status in ("searcher", "provider")
+        }
+        fitting = [
+            (o, h)
+            for h in homes
+            for o in leaders
+            if h.id in admitted and o.person_id != h.host_id and h.meeting_day in days[o.id]
         ]
-        leader = self.pick(fitting if fitting and self.rng.random() < 0.8 else leaders)
+        if fitting and self.rng.random() < 0.85:
+            leader, home = self.pick(fitting) or (None, None)
+        else:
+            leader, home = self.pick(leaders), self.pick(homes)
         self.call(
             "pair_volunteers",
             "POST",
@@ -725,10 +740,10 @@ OPERATIONS: list[tuple[int, Callable[[Run], None]]] = [
     (4, Run.move_directly),
     (2, Run.close_group),
     (1, Run.close_church),
-    (3, Run.offer_to_lead),
-    (3, Run.offer_home),
+    (5, Run.offer_to_lead),
+    (5, Run.offer_home),
     (1, Run.withdraw_home),
-    (4, Run.pair_volunteers),
+    (6, Run.pair_volunteers),
     (2, Run.invite_church),
     (2, Run.accept_invitation),
     (4, Run.propose_handover),

@@ -30,6 +30,15 @@ const VIEW = {
       email: 'verifier@example.com',
       mobile_number: '+447770497701',
     },
+    {
+      id: 'h1',
+      role: 'host',
+      home_group: 'group1',
+      leads: null,
+      name: 'Hana',
+      email: 'host@example.com',
+      mobile_number: '+447770497702',
+    },
   ],
 }
 
@@ -71,6 +80,9 @@ describe('setting Skills up from the initial config', () => {
 
     const leader = screen.getByRole('group', { name: 'Leader of group1' })
     expect(within(leader).getByRole('textbox', { name: 'Full name' })).toHaveValue('Vaughn')
+    // The host of a group (decision D-57) gets their own link too.
+    const host = screen.getByRole('group', { name: 'group1 meets in their home' })
+    expect(within(host).getByRole('textbox', { name: 'Full name' })).toHaveValue('Hana')
 
     const second = screen.getByRole('textbox', { name: 'Condition 2' })
     await user.clear(second)
@@ -93,6 +105,7 @@ describe('setting Skills up from the initial config', () => {
           email: 'verifier@example.com',
           mobile_number: '+447770497701',
         },
+        { id: 'h1', name: 'Hana', email: 'host@example.com', mobile_number: '+447770497702' },
       ],
       conditions: ['Attends a home group', 'Is known to the group leader'],
     })

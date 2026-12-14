@@ -47,6 +47,7 @@ from app.core.security import UNUSABLE_HASH, hash_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
+from app.models.volunteers import HomeOffer
 from app.schemas.app_config import Homepage
 from app.schemas.auth import Email, Mobile, PersonName
 from app.schemas.meeting import Meeting, set_meeting
@@ -159,6 +160,15 @@ class HomeGroupEntry(_Entry):
         PersonEntry,
         Field(description="The group's leader. May be the organisation's ADMIN (same email)."),
     ]
+    host: Annotated[
+        PersonEntry | None,
+        Field(
+            description="The member in whose home the group meets, if any (docs/verification.md, "
+            '"Volunteers"). A SEARCHER of the group, never its leader or the ADMIN, and the host '
+            "of no other group; the group then needs its meeting, the time their home is offered. "
+            "Optional, and read only when the file creates the groups."
+        ),
+    ] = None
 
 
 class OrganisationEntry(_Entry):
@@ -297,7 +307,7 @@ class PlannedPerson:
     email: str
     name: str
     mobile: str
-    status: Literal["owner", "verifier"]
+    status: Literal["owner", "verifier", "searcher"]  # a SEARCHER only as a group's host
     group: str  # their home group's name
     where: str  # where in the file, for messages
 
@@ -311,6 +321,7 @@ class Plan:
     areas: dict[str, str] = field(default_factory=dict)  # group name -> its public area
     meetings: dict[str, Meeting] = field(default_factory=dict)  # group name -> when it meets
     capacities: dict[str, int] = field(default_factory=dict)  # group name -> how many it holds
+    hosts: dict[str, str] = field(default_factory=dict)  # group name -> its host's email
     people: list[PlannedPerson] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
 
@@ -359,6 +370,17 @@ def plan(config: InitialConfig) -> Plan:
         planned.capacities[group.name.strip()] = group.capacity
         where = f"organisation.homegroups[{j}].verifier"
         mentions.setdefault(group.verifier.email, []).append((where, group.verifier))
+        if group.host is not None:
+            planned.hosts[group.name.strip()] = group.host.email
+            if group.meeting is None:
+                problems.append(
+                    f"organisation.homegroups[{j}].meeting: a group with a host needs its meeting"
+                )
+
+    for j, group in enumerate(org.homegroups):
+        if group.host is not None:
+            where = f"organisation.homegroups[{j}].host"
+            mentions.setdefault(group.host.email, []).append((where, group.host))
 
     mobiles: dict[str, str] = {}
     for email, found in mentions.items():
@@ -366,6 +388,30 @@ def plan(config: InitialConfig) -> Plan:
         if any(m.name != first.name or m.mobile != first.mobile for _, m in found[1:]):
             problems.append(f"{where}: the same email is given with different names or mobiles")
         led = [g.name.strip() for g in org.homegroups if g.verifier.email == email]
+        hosted = [g.name.strip() for g in org.homegroups if g.host and g.host.email == email]
+        if hosted:
+            # A host is a member of the group in their home, and only that (decision D-57).
+            if email == admin.email or led or len(hosted) > 1:
+                problems.append(
+                    f"{where}: a host is a member of one group only, never a leader or the ADMIN"
+                )
+                continue
+            if first.mobile in mobiles:
+                problems.append(
+                    f"{where}: the mobile number is also given at {mobiles[first.mobile]}"
+                )
+            mobiles.setdefault(first.mobile, where)
+            planned.people.append(
+                PlannedPerson(
+                    email=email,
+                    name=first.name,
+                    mobile=first.mobile,
+                    status="searcher",
+                    group=hosted[0],
+                    where=where,
+                )
+            )
+            continue
         if len(led) > 1:
             problems.append(f"{where}: one person can lead only one home group")
             continue
@@ -473,6 +519,7 @@ def apply(db: Session, planned: Plan) -> str:
             set_meeting(created, planned.meetings.get(name))
             db.add(created)
         db.flush()
+        hosts = set(planned.hosts.values())
         for person in planned.people:
             db.add(
                 Person(
@@ -484,8 +531,25 @@ def apply(db: Session, planned: Plan) -> str:
                     email=person.email,
                     mobile_number=person.mobile,
                     password_hash=UNUSABLE_HASH,  # nobody signs in before setup
+                    # The group already meets in a host's home (D-57).
+                    host_status="host" if person.email in hosts else "none",
                 )
             )
+        db.flush()
+        for name, email in planned.hosts.items():
+            # The group meets in its host's home: their home offer, already paired (D-57).
+            meeting = planned.meetings[name]
+            offer = HomeOffer(
+                host_id=person_ids[email],
+                church_id=church_id,
+                location=planned.locations[name],
+                area=planned.areas[name],
+                capacity=planned.capacities[name],
+                group_id=group_ids[name],
+            )
+            set_meeting(offer, meeting)
+            db.add(offer)
+            db.get_one(HomeGroup, group_ids[name]).host_id = person_ids[email]
         db.flush()
         for person in planned.people:
             # Nobody in the app set these statuses: an operator change, as for the first OWNER.

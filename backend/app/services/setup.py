@@ -15,7 +15,7 @@ until email is available) and chooses their own password: nobody knows another p
 import logging
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -45,10 +45,14 @@ def _checked(db: Session, code: str) -> InitialSetup:
 
 
 def _people(db: Session) -> tuple[Person, list[Person]]:
-    """The OWNER and the leaders created from the file: before setup nobody else leads."""
+    """The OWNER, the leaders and the hosts created from the file: before setup nobody else leads
+    or hosts."""
     rows = db.scalars(
         select(Person)
-        .where(Person.status.in_(("owner", "admin", "verifier")), Person.closed_at.is_(None))
+        .where(
+            or_(Person.status.in_(("owner", "admin", "verifier")), Person.host_status == "host"),
+            Person.closed_at.is_(None),
+        )
         .order_by(Person.created_at, Person.id)
     ).all()
     owner = next(p for p in rows if p.status == "owner")
@@ -72,7 +76,7 @@ def lookup(db: Session, code: str) -> SetupView:
         group = db.get_one(HomeGroup, person.home_group_id)
         return SetupPerson(
             id=person.id,
-            role="owner" if person is owner else "verifier",
+            role="owner" if person is owner else "verifier" if led.get(person.id) else "host",
             home_group=group.name,
             leads=led.get(person.id),
             name=person.full_name or "",
@@ -103,7 +107,9 @@ def complete(db: Session, settings: Settings, body: SetupRequest) -> None:
             422,
             "validation_error",
             "Give the details of everyone in the initial config, once each",
-            details={"fields": [{"field": "people", "message": "one entry for each leader"}]},
+            details={
+                "fields": [{"field": "people", "message": "one entry for each leader and host"}]
+            },
         )
     emails = [body.owner.email, *(p.email for p in body.people)]
     mobiles = [body.owner.mobile_number, *(p.mobile_number for p in body.people)]

@@ -4172,7 +4172,7 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: 'owner' | 'verifier'
+      role: 'owner' | 'verifier' | 'host'
     }
     /** SetupPersonDetails */
     SetupPersonDetails: {

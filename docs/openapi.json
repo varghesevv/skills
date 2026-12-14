@@ -4591,7 +4591,8 @@
           "role": {
             "enum": [
               "owner",
-              "verifier"
+              "verifier",
+              "host"
             ],
             "title": "Role",
             "type": "string"

@@ -9,6 +9,7 @@
 #   E2E_OWNER_EMAIL   the OWNER's address (default owner@example.com). Your own works; Skills
 #                     sends no email yet, so nothing is sent to it.
 #   E2E_LEADER_EMAIL  the leader's address (default leader@example.com)
+#   E2E_HOST_EMAIL    the address of the member the group meets with (default host@example.com)
 #   E2E_KEEP=1        leave the stack running afterwards (open http://localhost:55173)
 #
 # Extra arguments go to Playwright, for example: sh scripts/e2e-stack.sh --headed
@@ -20,6 +21,7 @@ cd "$root"
 export E2E_WORK_DIR="$root/.e2e-stack"
 export E2E_OWNER_EMAIL="${E2E_OWNER_EMAIL:-owner@example.com}"
 export E2E_LEADER_EMAIL="${E2E_LEADER_EMAIL:-leader@example.com}"
+export E2E_HOST_EMAIL="${E2E_HOST_EMAIL:-host@example.com}"
 export DB_PORT=55432 API_PORT=58000 WEB_PORT=55173
 export FRONTEND_BASE_URL="http://localhost:$WEB_PORT"
 export CORS_ORIGINS="$FRONTEND_BASE_URL"
@@ -51,7 +53,8 @@ cat > "$E2E_WORK_DIR/initial.json" <<JSON
         "area": "Deira, near the Clock Tower",
         "meeting": { "day": "thursday", "starts": "19:30", "ends": "21:30" },
         "capacity": 15,
-        "verifier": { "name": "Lena Leader", "email": "$E2E_LEADER_EMAIL", "mobile": "+971500000102" }
+        "verifier": { "name": "Lena Leader", "email": "$E2E_LEADER_EMAIL", "mobile": "+971500000102" },
+        "host": { "name": "Hana Host", "email": "$E2E_HOST_EMAIL", "mobile": "+971500000104" }
       }
     ]
   }

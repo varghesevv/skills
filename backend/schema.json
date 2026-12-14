@@ -69,6 +69,18 @@
           "title": "Capacity",
           "type": "integer"
         },
+        "host": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PersonEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The member in whose home the group meets, if any (docs/verification.md, \"Volunteers\"). A SEARCHER of the group, never its leader or the ADMIN, and the host of no other group; the group then needs its meeting, the time their home is offered. Optional, and read only when the file creates the groups."
+        },
         "location": {
           "description": "Where the group meets: a Google Maps link (or an address). Only its members, its leader, the ADMIN and the OWNER see it. Set when the group is created; a group already in the database gets it if it has none.",
           "maxLength": 500,

@@ -12,6 +12,7 @@ import { expect, test, type Page } from '@playwright/test'
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const OWNER_EMAIL = process.env.E2E_OWNER_EMAIL ?? 'owner@example.com'
 const LEADER_EMAIL = process.env.E2E_LEADER_EMAIL ?? 'leader@example.com'
+const HOST_EMAIL = process.env.E2E_HOST_EMAIL ?? 'host@example.com'
 // Test passwords for this throw-away stack only.
 const OWNER_PASSWORD = 'e2e-owner-Pass-2026' // secret-scan:allow (a throw-away test value)
 const LEADER_PASSWORD = 'e2e-leader-Pass-2026' // secret-scan:allow (a throw-away test value)
@@ -76,6 +77,9 @@ test('set up from the initial config, set a leader password and admit with the c
   await you.getByLabel('New password').fill(OWNER_PASSWORD)
   const leader = owner.getByRole('group', { name: 'Leader of Deira' })
   await expect(leader.getByRole('textbox', { name: 'Email' })).toHaveValue(LEADER_EMAIL)
+  // The member whose home the group meets in (decision D-57) gets a link too.
+  const host = owner.getByRole('group', { name: 'Deira meets in their home' })
+  await expect(host.getByRole('textbox', { name: 'Email' })).toHaveValue(HOST_EMAIL)
   await expect(owner.getByRole('textbox', { name: 'Condition 4' })).toBeVisible()
   await owner.getByRole('button', { name: 'Complete setup' }).click()
   await expect(owner.getByRole('heading', { name: 'Skills is set up' })).toBeVisible()
@@ -85,7 +89,10 @@ test('set up from the initial config, set a leader password and admit with the c
   expect(again.status()).toBe(400)
 
   // 2. The leader chooses their password through the link from the log, then logs in.
-  const link = await fromLog(/Set-your-password link for \S+, valid \d+ days: (\S+)/)
+  const escaped = LEADER_EMAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const link = await fromLog(
+    new RegExp(`Set-your-password link for ${escaped}, valid \\d+ days: (\\S+)`),
+  )
   const lena = await browser.newPage()
   await lena.goto(new URL(link).pathname + new URL(link).search)
   await expect(lena.getByRole('heading', { name: 'Choose your password' })).toBeVisible()
