@@ -393,7 +393,7 @@ const en = {
   'volunteer.home.pinHint': 'Drag the pin, or tap the map, to mark your home.',
   'volunteer.home.locationHint': 'Only the {admin} sees it until a {homegroup} meets there.',
   'volunteer.home.area': 'Its area, in a few words',
-  'volunteer.home.when': 'When your home is free',
+  'volunteer.home.when': 'Availability',
   'volunteer.home.whenHint': 'Give the widest times you can.',
   'volunteer.home.earliest': 'Earliest start',
   'volunteer.home.latest': 'Latest finish',

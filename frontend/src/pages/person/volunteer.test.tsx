@@ -54,7 +54,7 @@ describe('a member volunteers', () => {
     await user.click(await screen.findByRole('tab', { name: 'Home' }))
     await user.type(await screen.findByLabelText('Address'), 'Marina Tower 4')
     await user.type(screen.getByLabelText('Its area, in a few words'), 'Dubai Marina')
-    const when = screen.getByRole('group', { name: 'When your home is free' })
+    const when = screen.getByRole('group', { name: 'Availability' })
     await user.click(within(when).getByRole('checkbox', { name: 'Thursday' }))
     await user.click(within(when).getByRole('checkbox', { name: 'Tuesday' }))
     // The window opens at 20:00 to 22:00; the host widens it.
