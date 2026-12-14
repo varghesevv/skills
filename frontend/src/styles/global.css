@@ -2193,21 +2193,24 @@ a.toolbar-group {
   align-items: start;
 }
 
-/* The Home tab: the homes offered beside the form to offer one, split by a line. */
+/* The Home tab's form: where the home is beside when it is free, split by a line. */
 .home-split {
   display: grid;
   gap: 2rem;
-  margin-block-start: 1.5rem;
+  align-items: start;
 }
-.home-split > section > h3 {
-  margin-block-start: 0;
+.home-split > .form-grid {
+  grid-template-columns: 1fr;
 }
 @media (min-width: 60rem) {
   .home-split {
     grid-template-columns: 1fr 1fr;
   }
-  .home-split > section + section {
+  .home-split > * + * {
     border-inline-start: 1px solid var(--line);
     padding-inline-start: 2rem;
   }
+}
+.your-homes {
+  margin-block-start: 2rem;
 }

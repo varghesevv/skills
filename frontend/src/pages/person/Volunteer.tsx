@@ -101,18 +101,16 @@ export default function Volunteer() {
                   ) : (
                     <>
                       <p className="muted">{t('volunteer.home.text')}</p>
-                      {/* Two columns on a wide screen: the form to offer a home, and the homes
-                          offered; one above the other on a narrow one. */}
-                      <div className="home-split">
-                        <section aria-labelledby="offer-a-home">
-                          <h3 id="offer-a-home">{t('volunteer.home.new')}</h3>
-                          <HomeForm />
-                        </section>
-                        <section aria-labelledby="your-homes">
+                      <section aria-labelledby="offer-a-home">
+                        <h3 id="offer-a-home">{t('volunteer.home.new')}</h3>
+                        <HomeForm />
+                      </section>
+                      {data.home_offers.length > 0 && (
+                        <section aria-labelledby="your-homes" className="your-homes">
                           <h3 id="your-homes">{t('volunteer.home.yours')}</h3>
                           <Homes homes={data.home_offers} pending={pending} />
                         </section>
-                      </div>
+                      )}
                     </>
                   )}
                 </>
@@ -391,49 +389,62 @@ export function HomeFields({
   value,
   onChange,
   errors,
+  part,
 }: {
   value: HomeDraft
   onChange: (value: HomeDraft) => void
   errors: { slot?: string; capacity?: string }
+  /** Only where the home is, or only when it is free and how many it holds; both when left out. */
+  part?: 'place' | 'when'
 }) {
+  const place = part !== 'when'
+  const when = part !== 'place'
   return (
     <>
-      <TextField
-        label={t('volunteer.home.location')}
-        name="home_location"
-        value={value.location}
-        onChange={(location) => onChange({ ...value, location })}
-        maxLength={500}
-        hint={t('volunteer.home.locationHint')}
-      />
-      <TextField
-        label={t('volunteer.home.area')}
-        name="home_area"
-        value={value.area}
-        onChange={(area) => onChange({ ...value, area })}
-        maxLength={120}
-        hint={t('area.hint.new')}
-      />
-      <WeekdayTimes
-        legend={t('volunteer.home.when')}
-        hint={t('volunteer.home.whenHint')}
-        prefix="home"
-        days={value.days}
-        starts={value.starts}
-        ends={value.ends}
-        error={errors.slot}
-        onChange={(when) => onChange({ ...value, ...when })}
-      />
-      <TextField
-        label={t('volunteer.home.capacity')}
-        name="home_capacity"
-        value={value.capacity}
-        onChange={(capacity) => onChange({ ...value, capacity })}
-        inputMode="numeric"
-        maxLength={4}
-        hint={t('volunteer.home.capacityHint')}
-        error={errors.capacity}
-      />
+      {place && (
+        <>
+          <TextField
+            label={t('volunteer.home.location')}
+            name="home_location"
+            value={value.location}
+            onChange={(location) => onChange({ ...value, location })}
+            maxLength={500}
+            hint={t('volunteer.home.locationHint')}
+          />
+          <TextField
+            label={t('volunteer.home.area')}
+            name="home_area"
+            value={value.area}
+            onChange={(area) => onChange({ ...value, area })}
+            maxLength={120}
+            hint={t('area.hint.new')}
+          />
+        </>
+      )}
+      {when && (
+        <>
+          <WeekdayTimes
+            legend={t('volunteer.home.when')}
+            hint={t('volunteer.home.whenHint')}
+            prefix="home"
+            days={value.days}
+            starts={value.starts}
+            ends={value.ends}
+            error={errors.slot}
+            onChange={(when) => onChange({ ...value, ...when })}
+          />
+          <TextField
+            label={t('volunteer.home.capacity')}
+            name="home_capacity"
+            value={value.capacity}
+            onChange={(capacity) => onChange({ ...value, capacity })}
+            inputMode="numeric"
+            maxLength={4}
+            hint={t('volunteer.home.capacityHint')}
+            error={errors.capacity}
+          />
+        </>
+      )}
     </>
   )
 }
@@ -520,15 +531,23 @@ function HomeForm() {
           {errorMessage(add.error)}
         </Alert>
       )}
-      <HomeFields value={draft} onChange={setDraft} errors={errors} />
-      <div className="form-actions span-2">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={add.isPending || draft.area.trim().length < 2 || !draft.location.trim()}
-        >
-          {t('volunteer.home.offer')}
-        </button>
+      {/* Two columns on a wide screen: where the home is, and when it is free. */}
+      <div className="home-split span-2">
+        <div className="form-grid">
+          <HomeFields value={draft} onChange={setDraft} errors={errors} part="place" />
+        </div>
+        <div className="form-grid">
+          <HomeFields value={draft} onChange={setDraft} errors={errors} part="when" />
+          <div className="form-actions span-2">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={add.isPending || draft.area.trim().length < 2 || !draft.location.trim()}
+            >
+              {t('volunteer.home.offer')}
+            </button>
+          </div>
+        </div>
       </div>
     </form>
   )
