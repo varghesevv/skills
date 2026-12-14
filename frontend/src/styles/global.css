@@ -2258,7 +2258,8 @@ a.toolbar-group {
 .home-split .when-split {
   display: grid;
   gap: 1rem;
-  grid-template-columns: 1fr 1fr;
+  /* The times column is only as wide as its fields. */
+  grid-template-columns: 1fr max-content;
   align-items: start;
 }
 .home-split .when-split > * {
@@ -2270,4 +2271,9 @@ a.toolbar-group {
 }
 .home-split .when-split .meeting-row {
   grid-template-columns: 1fr;
+}
+
+.home-split .when-split .meeting-row select,
+.home-split .when-split .meeting-row input {
+  width: 9rem;
 }
