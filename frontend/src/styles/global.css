@@ -2237,3 +2237,19 @@ a.toolbar-group {
   align-items: flex-start;
   gap: 0;
 }
+
+/* On the Home tab, when the home is free sits in a panel of its own. */
+.home-split .meeting-fields {
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 0.5rem);
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bg);
+}
+.home-split .meeting-fields legend {
+  float: left;
+  width: 100%;
+  margin-block-end: 0.5rem;
+}
+.home-split .meeting-fields legend + * {
+  clear: both;
+}
