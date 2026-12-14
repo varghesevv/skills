@@ -2253,3 +2253,21 @@ a.toolbar-group {
 .home-split .meeting-fields legend + * {
   clear: both;
 }
+
+/* On the Home tab the panel splits in two: the days beside the times. */
+.home-split .when-split {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.home-split .when-split > * {
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 0.5rem);
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+  margin: 0;
+}
+.home-split .when-split .meeting-row {
+  grid-template-columns: 1fr;
+}

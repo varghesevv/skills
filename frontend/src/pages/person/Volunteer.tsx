@@ -175,38 +175,40 @@ function WeekdayTimes({
     <fieldset className="span-2 meeting-fields">
       <legend>{legend}</legend>
       {hint && <p className="hint">{hint}</p>}
-      <div className="weekday-row">
-        {WEEKDAYS.map((day) => (
-          <CheckboxField
-            key={day}
-            label={t(`meeting.day.${day}` as StringKey)}
-            name={`${prefix}_${day}`}
-            checked={days.includes(day)}
-            onChange={(on) =>
-              onChange({
-                ...value,
-                days: on ? [...days, day] : days.filter((d) => d !== day),
-              })
-            }
+      <div className="when-split">
+        <div className="weekday-row">
+          {WEEKDAYS.map((day) => (
+            <CheckboxField
+              key={day}
+              label={t(`meeting.day.${day}` as StringKey)}
+              name={`${prefix}_${day}`}
+              checked={days.includes(day)}
+              onChange={(on) =>
+                onChange({
+                  ...value,
+                  days: on ? [...days, day] : days.filter((d) => d !== day),
+                })
+              }
+            />
+          ))}
+        </div>
+        <div className="meeting-row">
+          <SelectField
+            label={t('meeting.starts')}
+            name={`${prefix}_starts`}
+            value={starts}
+            onChange={(next) => onChange({ ...value, starts: next })}
+            options={[{ value: '', label: t('meeting.chooseTime') }, ...STARTS.map(asOption)]}
           />
-        ))}
-      </div>
-      <div className="meeting-row">
-        <SelectField
-          label={t('meeting.starts')}
-          name={`${prefix}_starts`}
-          value={starts}
-          onChange={(next) => onChange({ ...value, starts: next })}
-          options={[{ value: '', label: t('meeting.chooseTime') }, ...STARTS.map(asOption)]}
-        />
-        <SelectField
-          label={t('meeting.ends')}
-          name={`${prefix}_ends`}
-          value={ends}
-          onChange={(next) => onChange({ ...value, ends: next })}
-          options={[{ value: '', label: t('meeting.chooseTime') }, ...ENDS.map(asOption)]}
-          error={error}
-        />
+          <SelectField
+            label={t('meeting.ends')}
+            name={`${prefix}_ends`}
+            value={ends}
+            onChange={(next) => onChange({ ...value, ends: next })}
+            options={[{ value: '', label: t('meeting.chooseTime') }, ...ENDS.map(asOption)]}
+            error={error}
+          />
+        </div>
       </div>
     </fieldset>
   )
