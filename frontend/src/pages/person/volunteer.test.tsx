@@ -321,12 +321,17 @@ describe('the Volunteer tabs', () => {
     expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
   })
 
-  it('open on Home for an applicant, who can only offer a home', async () => {
+  it('open on Home for an applicant, who can still open Lead', async () => {
+    const user = userEvent.setup({ delay: null })
     signedInAs({ status: 'pending' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
     renderApp('/member/volunteer')
     expect(await screen.findByRole('tab', { name: 'Home' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
+    // Clicking Lead once did nothing: it dropped ?tab, and an applicant's page opens on Home.
+    await user.click(screen.getByRole('tab', { name: 'Lead' }))
+    expect(screen.getByRole('tab', { name: 'Lead' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('heading', { name: 'Lead a home group' })).toBeVisible()
   })
 })

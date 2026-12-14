@@ -40,8 +40,11 @@ export default function Volunteer() {
   // can only offer a home, so theirs opens on Home.
   const [params, setParams] = useSearchParams()
   const asked = params.get('tab')
-  const tab: Tab = asked === 'lead' || asked === 'home' ? asked : pending ? 'home' : 'lead'
-  const choose = (next: Tab) => setParams(next === 'lead' ? {} : { tab: next }, { replace: true })
+  const opens: Tab = pending ? 'home' : 'lead'
+  const tab: Tab = asked === 'lead' || asked === 'home' ? asked : opens
+  // The tab a person opens on needs no ?tab; any other is named. (Dropping ?tab for Lead sent an
+  // applicant, who opens on Home, straight back to Home.)
+  const choose = (next: Tab) => setParams(next === opens ? {} : { tab: next }, { replace: true })
   return (
     <div className="container">
       <div className="card">
