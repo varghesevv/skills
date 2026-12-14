@@ -11,19 +11,20 @@ import {
 } from '../../api/person'
 import type { HomeOffer, LeaderOffer } from '../../api/types'
 import { useAuth, usePerson } from '../../auth/AuthContext'
-import { t } from '../../i18n'
+import { t, type StringKey } from '../../i18n'
 import { errorMessage } from '../../shared/errors'
 import { mapLink } from '../../shared/googleMap'
 import {
   checkMeeting,
-  draftOf,
+  clock,
+  type Day,
   EMPTY_MEETING,
   formatMeeting,
   type Meeting,
   type MeetingDraft,
   MeetingFields,
 } from '../../shared/meeting'
-import { Alert, QueryBoundary, TextField } from '../../shared/ui'
+import { Alert, CheckboxField, QueryBoundary, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 
 /** Offered for a home; the host may change it (1 to 1000). */
@@ -75,14 +76,18 @@ export default function Volunteer() {
   )
 }
 
+/** The weekdays a leader may offer; one start and finish time for all of them. */
+const WEEKDAYS: readonly Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']
+
 function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
   const queryClient = useQueryClient()
-  const [slots, setSlots] = useState<MeetingDraft[]>(
-    offer ? offer.availability.map(draftOf) : [EMPTY_MEETING],
-  )
+  const first = offer?.availability[0]
+  const [days, setDays] = useState<Day[]>(offer ? offer.availability.map((m) => m.day) : [])
+  const [starts, setStarts] = useState(first ? clock(first.starts) : '')
+  const [ends, setEnds] = useState(first ? clock(first.ends) : '')
   const [area, setArea] = useState(offer?.area ?? '')
   const [km, setKm] = useState(offer ? String(offer.travel_km) : '10')
-  const [slotError, setSlotError] = useState<string | undefined>()
+  const [timeError, setTimeError] = useState<string | undefined>()
   const [kmError, setKmError] = useState<string | undefined>()
   const [done, setDone] = useState<string | null>(null)
   const save = useMutation({
@@ -96,7 +101,9 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
     mutationFn: withdrawLeaderOffer,
     onSuccess: async () => {
       setDone(t('volunteer.lead.withdrawn'))
-      setSlots([EMPTY_MEETING])
+      setDays([])
+      setStarts('')
+      setEnds('')
       setArea('')
       setKm('10')
       await queryClient.invalidateQueries({ queryKey: ['volunteering'] })
@@ -109,14 +116,22 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
       onSubmit={(event) => {
         event.preventDefault()
         setDone(null)
-        const checked = slots.map(checkMeeting)
-        const bad = checked.find((c) => 'error' in c)
-        setSlotError(bad && 'error' in bad ? bad.error : undefined)
+        const timeOk = days.length > 0 && starts !== '' && ends !== '' && ends > starts
+        setTimeError(
+          timeOk
+            ? undefined
+            : days.length === 0 || !starts || !ends
+              ? t('volunteer.lead.timeNeeded')
+              : t('meeting.endsFirst'),
+        )
         const distance = Number(km)
         const kmOk = /^\d+$/.test(km.trim()) && distance >= 1 && distance <= 100
         setKmError(kmOk ? undefined : t('volunteer.lead.kmError'))
-        if (!bad && kmOk && area.trim().length >= 2) {
-          save.mutate(checked.map((c) => ('meeting' in c ? c.meeting : null)!))
+        if (timeOk && kmOk && area.trim().length >= 2) {
+          // One weekly time for each day ticked, in the order of the week.
+          save.mutate(
+            WEEKDAYS.filter((d) => days.includes(d)).map((day) => ({ day, starts, ends })),
+          )
         }
       }}
     >
@@ -131,35 +146,37 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
         </Alert>
       )}
       <p className="muted span-2">{offer ? t('volunteer.lead.open') : t('volunteer.lead.text')}</p>
-      {slots.map((slot, index) => (
-        <div className="span-2" key={index}>
-          <MeetingFields
-            legend={t('volunteer.lead.free', { n: String(index + 1) })}
-            prefix={`free_${index}`}
-            value={slot}
-            onChange={(value) => setSlots(slots.map((s, i) => (i === index ? value : s)))}
-            error={index === slots.length - 1 ? slotError : undefined}
-          />
-          {slots.length > 1 && (
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => setSlots(slots.filter((_, i) => i !== index))}
-            >
-              {t('volunteer.lead.removeTime')}
-            </button>
-          )}
+      <fieldset className="span-2 meeting-fields">
+        <legend>{t('volunteer.lead.when')}</legend>
+        <div className="weekday-row">
+          {WEEKDAYS.map((day) => (
+            <CheckboxField
+              key={day}
+              label={t(`meeting.day.${day}` as StringKey)}
+              name={`free_${day}`}
+              checked={days.includes(day)}
+              onChange={(on) => setDays(on ? [...days, day] : days.filter((d) => d !== day))}
+            />
+          ))}
         </div>
-      ))}
-      <div className="span-2">
-        <button
-          type="button"
-          className="btn btn-quiet"
-          onClick={() => setSlots([...slots, EMPTY_MEETING])}
-        >
-          {t('volunteer.lead.addTime')}
-        </button>
-      </div>
+        <div className="meeting-row">
+          <TextField
+            label={t('meeting.starts')}
+            name="free_starts"
+            type="time"
+            value={starts}
+            onChange={setStarts}
+          />
+          <TextField
+            label={t('meeting.ends')}
+            name="free_ends"
+            type="time"
+            value={ends}
+            onChange={setEnds}
+            error={timeError}
+          />
+        </div>
+      </fieldset>
       <TextField
         label={t('volunteer.lead.area')}
         name="leader_area"

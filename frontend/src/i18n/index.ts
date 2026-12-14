@@ -360,9 +360,8 @@ const en = {
     'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
-  'volunteer.lead.free': 'When you are free ({n})',
-  'volunteer.lead.addTime': 'Add another time',
-  'volunteer.lead.removeTime': 'Remove this time',
+  'volunteer.lead.when': 'When you are free',
+  'volunteer.lead.timeNeeded': 'Tick at least one day, and give when you are free from and until.',
   'volunteer.lead.area': 'Where you live, in a few words',
   'volunteer.lead.areaHint':
     'Such as "Al Barsha, near the Mall of the Emirates". Never your address.',

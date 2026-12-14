@@ -73,9 +73,10 @@ void main() {
         ..reply('GET', '/me/volunteering', FakeReply(200, _none))
         ..reply('PUT', '/me/leader-offer', FakeReply(200, <String, Object?>{})),
     );
-    await _day(tester, 'free-0-day-0', 'Tuesday');
-    await _type(tester, 'free-0-starts', '18:00');
-    await _type(tester, 'free-0-ends', '22:00');
+    await tapKey(tester, 'free-tuesday');
+    await tapKey(tester, 'free-thursday');
+    await _type(tester, 'free-starts', '18:00');
+    await _type(tester, 'free-ends', '22:00');
     await _type(tester, 'leader-area', 'Al Barsha');
     await _type(tester, 'travel-km', '15');
     await tapKey(tester, 'offer-to-lead');
@@ -83,7 +84,10 @@ void main() {
       (r) => r.method == 'PUT' && r.path == '/me/leader-offer',
     );
     expect(put.body, {
-      'availability': [_slot('tuesday', '18:00', '22:00')],
+      'availability': [
+        _slot('tuesday', '18:00', '22:00'),
+        _slot('thursday', '18:00', '22:00'),
+      ],
       'area': 'Al Barsha',
       'travel_km': 15,
     });

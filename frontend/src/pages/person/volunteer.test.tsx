@@ -23,8 +23,9 @@ describe('a member volunteers', () => {
     )
     renderApp('/member/volunteer')
     await screen.findByRole('heading', { name: 'Lead a home group' })
-    const free = screen.getByRole('group', { name: 'When you are free (1)' })
-    await user.selectOptions(within(free).getByLabelText('Day'), 'tuesday')
+    const free = screen.getByRole('group', { name: 'When you are free' })
+    await user.click(within(free).getByRole('checkbox', { name: 'Tuesday' }))
+    await user.click(within(free).getByRole('checkbox', { name: 'Thursday' }))
     await user.type(within(free).getByLabelText('Starts'), '18:00')
     await user.type(within(free).getByLabelText('Finishes'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
@@ -33,7 +34,7 @@ describe('a member volunteers', () => {
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Thank you. The .* has been told.$/)).toBeVisible()
     expect(api.last('PUT /me/leader-offer')?.body).toEqual({
-      availability: [slot('tuesday', '18:00', '22:00')],
+      availability: [slot('tuesday', '18:00', '22:00'), slot('thursday', '18:00', '22:00')],
       area: 'Al Barsha',
       travel_km: 15,
     })
@@ -162,5 +163,28 @@ describe('the admin pairs volunteers', () => {
       home_offer_id: 'a',
       group_name: 'Marina',
     })
+  })
+})
+
+describe('the times a leader is free', () => {
+  it('are weekday boxes and one time, and need at least one day', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(
+      { status: 'searcher' },
+      { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
+    )
+    renderApp('/member/volunteer')
+    const free = await screen.findByRole('group', { name: 'When you are free' })
+    expect(
+      within(free)
+        .getAllByRole('checkbox')
+        .map((box) => box.getAttribute('name')),
+    ).toEqual(['free_monday', 'free_tuesday', 'free_wednesday', 'free_thursday', 'free_friday'])
+    await user.type(within(free).getByLabelText('Starts'), '18:00')
+    await user.type(within(free).getByLabelText('Finishes'), '22:00')
+    await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
+    await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
+    expect(await screen.findByText(/^Tick at least one day/)).toBeVisible()
+    expect(api.count('PUT /me/leader-offer')).toBe(0)
   })
 })

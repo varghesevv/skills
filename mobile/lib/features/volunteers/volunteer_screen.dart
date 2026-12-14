@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/person_me.dart';
+import '../../core/meeting.dart';
 import '../../core/providers.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/strings/app_text.dart';
@@ -172,25 +173,32 @@ class _LeaderForm extends ConsumerStatefulWidget {
 }
 
 class _LeaderFormState extends ConsumerState<_LeaderForm> {
-  final List<SlotFields> _slots = [];
+  /// The weekdays a leader may offer; one start and finish time for all of them.
+  static const _weekdays = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+  ];
+
+  final Set<String> _days = {};
+  final _starts = TextEditingController();
+  final _ends = TextEditingController();
   final _area = TextEditingController();
   final _km = TextEditingController(text: '10');
+  String? _timeProblem;
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
     final offer = widget.offer;
-    if (offer == null) {
-      _slots.add(SlotFields());
-    } else {
-      for (final free in offer.availability) {
-        _slots.add(
-          SlotFields()
-            ..day = free.day
-            ..starts.text = free.starts.substring(0, 5)
-            ..ends.text = free.ends.substring(0, 5),
-        );
+    if (offer != null) {
+      _days.addAll(offer.availability.map((m) => m.day));
+      if (offer.availability.isNotEmpty) {
+        _starts.text = clock(offer.availability.first.starts);
+        _ends.text = clock(offer.availability.first.ends);
       }
       _area.text = offer.area;
       _km.text = '${offer.travelKm}';
@@ -199,9 +207,8 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
 
   @override
   void dispose() {
-    for (final slot in _slots) {
-      slot.dispose();
-    }
+    _starts.dispose();
+    _ends.dispose();
     _area.dispose();
     _km.dispose();
     super.dispose();
@@ -213,14 +220,18 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
   }
 
   Future<void> _offer() async {
-    final checked = [for (final slot in _slots) slot.check()];
+    // One weekly time for each day ticked, in the order of the week.
+    final checked = [
+      for (final day in _weekdays.where(_days.contains))
+        checkMeeting(day, _starts.text, _ends.text),
+    ];
     setState(() {
-      for (var i = 0; i < _slots.length; i++) {
-        _slots[i].problem = checked[i].problem;
-      }
+      _timeProblem = checked.isEmpty
+          ? 'volunteer.lead.timeNeeded'
+          : checked.first.problem;
     });
     final km = _distance;
-    if (checked.any((c) => c.meeting == null) || km == null) return;
+    if (_timeProblem != null || km == null) return;
     final text = ref.read(appTextProvider);
     setState(() => _busy = true);
     try {
@@ -268,29 +279,45 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
               ? text('volunteer.lead.text')
               : text('volunteer.lead.open'),
         ),
-        for (var i = 0; i < _slots.length; i++) ...[
-          const SizedBox(height: 8),
-          Text(
-            text('volunteer.lead.free', {'n': '${i + 1}'}),
-            style: Theme.of(context).textTheme.titleSmall,
+        const SizedBox(height: 8),
+        Text(
+          text('volunteer.lead.when'),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        for (final day in _weekdays)
+          CheckboxListTile(
+            key: Key('free-$day'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _days.contains(day),
+            title: Text(text('meeting.day.$day')),
+            onChanged: (on) =>
+                setState(() => on == true ? _days.add(day) : _days.remove(day)),
           ),
-          ..._slots[i].build(
-            text,
-            prefix: 'free-$i',
-            generation: 0,
-            onChanged: () => setState(() {}),
+        TextField(
+          key: const Key('free-starts'),
+          controller: _starts,
+          maxLength: 5,
+          keyboardType: TextInputType.datetime,
+          decoration: InputDecoration(
+            labelText: text('meeting.starts'),
+            helperText: text('meeting.clockHint'),
           ),
-          if (_slots.length > 1)
-            TextButton(
-              key: Key('remove-free-$i'),
-              onPressed: () => setState(() => _slots.removeAt(i).dispose()),
-              child: Text(text('volunteer.lead.removeTime')),
-            ),
-        ],
-        TextButton(
-          key: const Key('add-free'),
-          onPressed: () => setState(() => _slots.add(SlotFields())),
-          child: Text(text('volunteer.lead.addTime')),
+          onChanged: (_) => setState(() {}),
+        ),
+        TextField(
+          key: const Key('free-ends'),
+          controller: _ends,
+          maxLength: 5,
+          keyboardType: TextInputType.datetime,
+          decoration: InputDecoration(
+            labelText: text('meeting.ends'),
+            helperText: text('meeting.clockHint'),
+            errorText: _timeProblem == null ? null : text(_timeProblem!),
+            errorMaxLines: 3,
+          ),
+          onChanged: (_) => setState(() {}),
         ),
         TextField(
           key: const Key('leader-area'),
