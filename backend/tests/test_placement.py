@@ -219,8 +219,8 @@ def test_someone_waiting_can_be_vouched_for_leave_or_be_revoked(
 ) -> None:
     _, waiting = ask_to_be_placed(client, world)
     assert waiting is not None
-    link = client.post(f"{API}/me/vouch-link", headers=headers_of(client, waiting))
-    assert link.status_code == 201, link.text
+    link = client.get(f"{API}/me/vouch-link", headers=headers_of(client, waiting))
+    assert link.status_code == 200, link.text
     voucher = add_member(world, "searcher")
     info = client.post(
         f"{API}/vouch-links/lookup",

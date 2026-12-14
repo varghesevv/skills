@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 import { apiError, json, makePerson, renderApp, signedInAs } from '../../../testUtils'
 
+// A made-up vouch link for the page to show.
+const LINK = `tok-${Math.random().toString(36).slice(2)}`
+
 const LIST = 'GET /placements?limit=50&offset=0'
 const NOTES = 'GET /me/notifications?limit=50'
 const quiet = { [NOTES]: () => json(200, { items: [], total: 0, unread_count: 0 }) }
@@ -73,7 +76,7 @@ describe('an applicant waiting to be placed', () => {
       makePerson({ home_group: null, leader: null, placement_area: 'Jumeirah 1, near Mercato' }),
       {
         ...quiet,
-        'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+        'GET /me/vouch-link': () => json(200, { token: LINK }),
         'GET /me/vouches': () => json(200, { items: [] }),
         'GET /churches': () => json(200, { items: [{ id: 'church-1', name: 'Grace Church' }] }),
         'GET /churches/church-1/home-groups': () => json(200, { items: [] }),

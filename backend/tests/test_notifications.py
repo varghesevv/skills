@@ -157,7 +157,7 @@ def test_the_events_so_far_all_write_a_known_kind(
     voucher = add_member(world, "searcher")
     applicant = session.get(Person, applicant_id)
     assert applicant is not None
-    link = client.post(
+    link = client.get(
         f"{API}/me/vouch-link", headers=_headers_for(client, session, applicant)
     ).json()["token"]
     client.post(

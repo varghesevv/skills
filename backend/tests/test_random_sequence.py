@@ -179,7 +179,7 @@ class Run:
         applicant = self.pick(seekers)
         if not applicant:
             return
-        ok, body = self.call("make_vouch_link", "POST", "/me/vouch-link", applicant)
+        ok, body = self.call("get_vouch_link", "GET", "/me/vouch-link", applicant)
         if not ok:
             return
         voucher = self.pick(self.people("provider", "verifier", "admin", "owner"))

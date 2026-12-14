@@ -24,7 +24,7 @@ class VouchShare extends ConsumerWidget {
       ? _ShareLink(showTitle: false, between: between)
       : const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [_ShareLink(), Divider(height: 32), _Received()],
+          children: [_ShareLink(), Divider(height: 32), VouchesReceived()],
         );
 }
 
@@ -49,6 +49,7 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
   @override
   Widget build(BuildContext context) {
     final text = ref.watch(appTextProvider);
+    final link = ref.watch(vouchLinkProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -63,7 +64,7 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
           const SizedBox(height: 8),
         ],
         InlineAsyncView<VouchLink>(
-          value: ref.watch(vouchLinkProvider),
+          value: link,
           onRetry: () => ref.invalidate(vouchLinkProvider),
           builder: (link) {
             final url = vouchLinkFor(link.token, apiBase: Env.apiBaseUrl);
@@ -90,13 +91,16 @@ class _ShareLinkState extends ConsumerState<_ShareLink> {
             );
           },
         ),
+        // Without the link, what sits around it still shows.
+        if (!link.hasValue) ...[const SizedBox(height: 8), ...widget.between],
       ],
     );
   }
 }
 
-class _Received extends ConsumerWidget {
-  const _Received();
+/// The vouches an applicant has received, marking those that do not count now.
+class VouchesReceived extends ConsumerWidget {
+  const VouchesReceived({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

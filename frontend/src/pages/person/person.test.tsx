@@ -14,6 +14,9 @@ import {
   tokens,
 } from '../../testUtils'
 
+// A made-up vouch link for the page to show.
+const LINK = `tok-${Math.random().toString(36).slice(2)}`
+
 // Generated for each run: a link token is a secret, so none is written into the source.
 const LINK_TOKEN = `tok-${Math.random().toString(36).slice(2).padEnd(24, 'x')}`
 
@@ -49,7 +52,7 @@ async function fillDetails(user: User) {
 
 /** The vouching section of the applicant home asks for these; the older tests are not about it. */
 const VOUCHING_QUIET = {
-  'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+  'GET /me/vouch-link': () => json(200, { token: LINK }),
   'GET /me/vouches': () => json(200, { items: [] }),
 }
 
@@ -416,7 +419,7 @@ describe('the home of a person by status', () => {
 describe('change of choice and leaving', () => {
   // The vouch panels on the same page ask for these.
   const vouching = {
-    'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+    'GET /me/vouch-link': () => json(200, { token: LINK }),
     'GET /me/vouches': () => json(200, { items: [] }),
     'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
   }
@@ -467,7 +470,7 @@ describe('change of choice and leaving', () => {
     // Leaving is in the profile menu, not on the home.
     expect(screen.queryByRole('button', { name: 'I want to leave' })).toBeNull()
     expect(
-      screen.getByRole('link', {
+      await screen.findByRole('link', {
         name: 'See where you applied and your vouches, or change your choice, under My account',
       }),
     ).toHaveAttribute('href', '/member/account')
@@ -567,7 +570,7 @@ describe('change of choice and leaving', () => {
 describe('change of choice: loading, empty and error states', () => {
   // The vouch panels on the same page ask for these.
   const vouching = {
-    'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+    'GET /me/vouch-link': () => json(200, { token: LINK }),
     'GET /me/vouches': () => json(200, { items: [] }),
     'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
   }
@@ -610,7 +613,7 @@ describe('change of choice: loading, empty and error states', () => {
 describe('leaving: focus and cancelling', () => {
   // The vouch panels on the same page ask for these.
   const vouching = {
-    'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+    'GET /me/vouch-link': () => json(200, { token: LINK }),
     'GET /me/vouches': () => json(200, { items: [] }),
     'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
   }

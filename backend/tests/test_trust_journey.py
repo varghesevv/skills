@@ -120,7 +120,7 @@ def test_the_trust_journey(client: TestClient, session: Session) -> None:
 
     # 3. Applicants have nothing to do with the leader's screens, or with vouching.
     assert ann.get("/verifier/applicants").status_code == 403
-    link_of_ben = ben.post("/me/vouch-link").json()
+    link_of_ben = ben.get("/me/vouch-link").json()
     assert ann.post("/vouch-links/vouch", token=link_of_ben["token"]).status_code == 403
 
     # 4. A searcher needs only the leader's own sign-off: Ann is admitted, and told.
@@ -171,7 +171,7 @@ def test_the_trust_journey(client: TestClient, session: Session) -> None:
     assert ann.post("/me/apply-provider").json()["requested_status"] == "provider"
     assert "provider_application" in kinds(session, olive)
     assert olive.post(f"/verifier/people/{ann.id}/admit", to="provider").status_code == 409
-    link_of_ann = ann.post("/me/vouch-link").json()
+    link_of_ann = ann.get("/me/vouch-link").json()
     assert ben.post("/vouch-links/vouch", token=link_of_ann["token"]).status_code == 201
     asking = next(r for r in olive.get("/verifier/applicants").json()["items"] if r["id"] == ann.id)
     assert asking["status"] == "searcher" and asking["can_admit_as_provider"] is True

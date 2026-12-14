@@ -41,8 +41,8 @@ def applicant(world: World, requested: str = "searcher") -> Member:
 
 
 def make_link(client: TestClient, member: Member) -> str:
-    response = client.post(f"{API}/me/vouch-link", headers=headers_of(client, member))
-    assert response.status_code == 201, response.text
+    response = client.get(f"{API}/me/vouch-link", headers=headers_of(client, member))
+    assert response.status_code == 200, response.text
     token: str = response.json()["token"]
     return token
 
@@ -59,32 +59,29 @@ def vouch(client: TestClient, member: Member, token: str) -> Any:
     )
 
 
-def test_a_pending_applicant_makes_a_link_that_is_stored_hashed(
+def test_a_pending_applicant_is_given_one_link_that_does_not_expire(
     client: TestClient, session: Session, world: World
 ) -> None:
     member = applicant(world)
-    headers = headers_of(client, member)
-    assert client.get(f"{API}/me/vouch-link", headers=headers).json() == {
-        "active": False,
-        "expires_at": None,
-    }
-    response = client.post(f"{API}/me/vouch-link", headers=headers)
-    assert response.status_code == 201
-    token = response.json()["token"]
+    token = make_link(client, member)
     assert len(token) >= 43  # 256 bits
     link = session.scalars(select(VouchLink).where(VouchLink.person_id == member.person.id)).one()
-    assert link.token_hash == hash_token(token) and token not in link.token_hash
-    state = client.get(f"{API}/me/vouch-link", headers=headers).json()
-    assert state["active"] is True and "token" not in state
+    assert link.token_hash == hash_token(token)
+    assert link.expires_at is None
 
 
-def test_a_new_link_ends_the_old_one(client: TestClient, world: World) -> None:
+def test_the_link_is_the_same_every_time(client: TestClient, world: World) -> None:
     member = applicant(world)
     voucher = add_member(world, "searcher")
-    old = make_link(client, member)
-    new = make_link(client, member)
-    assert lookup(client, voucher, old).status_code == 404
-    assert lookup(client, voucher, new).status_code == 200
+    first = make_link(client, member)
+    assert make_link(client, member) == first
+    assert lookup(client, voucher, first).status_code == 200
+
+
+def test_there_is_no_way_to_make_a_new_link(client: TestClient, world: World) -> None:
+    member = applicant(world)
+    response = client.post(f"{API}/me/vouch-link", headers=headers_of(client, member))
+    assert response.status_code == 405
 
 
 def test_a_searcher_who_applies_to_provide_may_make_a_link(
@@ -102,15 +99,14 @@ def test_admitted_people_who_do_not_apply_have_no_link(
     client: TestClient, world: World, status: str
 ) -> None:
     member = add_member(world, status)
-    response = client.post(f"{API}/me/vouch-link", headers=headers_of(client, member))
+    response = client.get(f"{API}/me/vouch-link", headers=headers_of(client, member))
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "not_applying"
-    assert client.get(f"{API}/me/vouch-link", headers=headers_of(client, member)).status_code == 409
 
 
 def test_a_revoked_person_has_no_link(client: TestClient, world: World) -> None:
     member = add_member(world, "revoked", last_home_group_id=world.group.id)
-    response = client.post(f"{API}/me/vouch-link", headers=headers_of(client, member))
+    response = client.get(f"{API}/me/vouch-link", headers=headers_of(client, member))
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "account_revoked"
 

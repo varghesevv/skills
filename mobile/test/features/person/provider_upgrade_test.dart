@@ -18,11 +18,7 @@ Map<String, Object?> _searcher({String? requested, int vouches = 0}) =>
 
 void _quiet(FakeAdapter adapter) => adapter
   ..reply('GET', '/me/notifications', FakeReply(200, _noNotes))
-  ..reply(
-    'GET',
-    '/me/vouch-link',
-    FakeReply(200, {'active': false, 'expires_at': null}),
-  )
+  ..reply('GET', '/me/vouch-link', FakeReply(200, {'token': fresh('tok')}))
   ..reply('GET', '/me/vouches', FakeReply(200, {'items': []}));
 
 void main() {
@@ -39,7 +35,7 @@ void main() {
       );
       expect(find.text('Offer your skills'), findsOneWidget);
       expect(find.byKey(const Key('apply-provider')), findsOneWidget);
-      expect(find.byKey(const Key('make-vouch-link')), findsNothing);
+      expect(find.byKey(const Key('copy-vouch-link')), findsNothing);
     });
 
     for (final status in ['provider', 'verifier', 'admin', 'owner']) {
@@ -76,7 +72,10 @@ void main() {
       expect(find.text('Your request'), findsOneWidget);
       expect(find.textContaining('You have 0 vouches so far'), findsOneWidget);
       expect(find.byKey(const Key('apply-provider')), findsNothing);
-      expect(find.byKey(const Key('make-vouch-link')), findsOneWidget);
+      expect(
+        find.byKey(const Key('copy-vouch-link'), skipOffstage: false),
+        findsOneWidget,
+      );
       // They are still a searcher, with the home of one (the page is longer now: scroll up).
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
       await tester.pumpAndSettle();

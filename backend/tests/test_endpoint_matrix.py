@@ -58,7 +58,6 @@ MATRIX: dict[tuple[str, str], str] = {
     ("POST", "/me/notifications/read-all"): "pending",
     ("POST", "/me/notifications/{notification_id}/read"): "pending",
     ("GET", "/me/vouch-link"): "pending",
-    ("POST", "/me/vouch-link"): "pending",
     ("GET", "/me/vouches"): "pending",
     ("GET", "/app/downloads"): "pending",
     ("GET", "/app/downloads/android/{version}"): "pending",

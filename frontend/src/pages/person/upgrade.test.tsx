@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest'
 
 import { apiError, json, makePerson, signedInAs, renderApp } from '../../testUtils'
 
+// A made-up vouch link for the page to show.
+const LINK = `tok-${Math.random().toString(36).slice(2)}`
+
 const NOTES = 'GET /me/notifications?limit=50'
 const base = {
   [NOTES]: () => json(200, { items: [], total: 0, unread_count: 0 }),
-  'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+  'GET /me/vouch-link': () => json(200, { token: LINK }),
   'GET /me/vouches': () => json(200, { items: [] }),
 }
 const searcher = (extra = {}) =>
@@ -26,7 +29,10 @@ describe('a searcher who wants to offer their skills', () => {
     await user.click(await screen.findByRole('button', { name: 'I want to offer my skills' }))
     expect(await screen.findByText(/with the leader of your home group/)).toBeVisible()
     expect(screen.getByText(/You have 1 vouch so far/)).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Make a link to share' })).toBeVisible()
+    expect(await screen.findByLabelText('Your vouch link')).toHaveValue(
+      `${window.location.origin}/vouch/${LINK}`,
+    )
+    expect(screen.getByRole('button', { name: 'Copy the link' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'I want to offer my skills' })).toBeNull()
     expect(api.count('POST /me/apply-provider')).toBe(1)
   })

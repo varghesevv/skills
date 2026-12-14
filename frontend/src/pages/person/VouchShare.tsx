@@ -69,12 +69,19 @@ export default function VouchShare({
       }}
     </QueryBoundary>
   )
+  // Without the link, what sits around it still shows.
+  const withFallback = (
+    <>
+      {body}
+      {!link.data && between && <div className="span-2">{between}</div>}
+    </>
+  )
   // On an applicant's home the link is the last line of the card above; elsewhere a card of its own.
-  if (inline) return <div className="vouch-inline">{body}</div>
+  if (inline) return <div className="vouch-inline">{withFallback}</div>
   return (
     <section className="card" aria-labelledby="vouch-share-title">
       <h2 id="vouch-share-title">{t('vouch.share.title')}</h2>
-      {body}
+      {withFallback}
     </section>
   )
 }

@@ -148,7 +148,6 @@ void main() {
       // Vouching, notifications and the screens of a leader.
       'POST /me/apply-provider': '200',
       'GET /me/vouch-link': '200',
-      'POST /me/vouch-link': '201',
       'GET /me/vouches': '200',
       'GET /me/vouches-given': '200',
       'POST /vouch-links/lookup': '200',
@@ -335,14 +334,12 @@ void main() {
   });
 
   group('vouching and notifications', () {
-    test('a link is made once, and its token is not in the state answer', () {
+    test('the one link is read, and has the token the app shows', () {
       expect(
-        responseSchema('POST', '/me/vouch-link', '201'),
-        'VouchLinkCreated',
+        responseSchema('GET', '/me/vouch-link', '200'),
+        'VouchLinkCurrent',
       );
-      expect(properties('VouchLinkCreated'), {'token', 'expires_at'});
-      expect(responseSchema('GET', '/me/vouch-link', '200'), 'VouchLinkState');
-      expect(properties('VouchLinkState'), {'active', 'expires_at'});
+      expect(properties('VouchLinkCurrent'), {'token'});
     });
 
     test('the token travels in the body of the lookup and of the vouch', () {
