@@ -156,6 +156,7 @@ function WeekdayTimes({
   hint,
   after,
   startsLabel,
+  endsLabel,
   prefix,
   days,
   starts,
@@ -173,8 +174,9 @@ function WeekdayTimes({
   onChange: (value: { days: Day[]; starts: string; ends: string }) => void
   /** More fields below Finishes, in the same column. */
   after?: ReactNode
-  /** Another label for Starts. */
+  /** Other labels for Starts and Finishes. */
   startsLabel?: string
+  endsLabel?: string
 }) {
   const value = { days: [...days], starts, ends }
   return (
@@ -207,7 +209,7 @@ function WeekdayTimes({
             options={[{ value: '', label: t('meeting.chooseTime') }, ...STARTS.map(asOption)]}
           />
           <SelectField
-            label={t('meeting.ends')}
+            label={endsLabel ?? t('meeting.ends')}
             name={`${prefix}_ends`}
             value={ends}
             onChange={(next) => onChange({ ...value, ends: next })}
@@ -442,6 +444,7 @@ export function HomeFields({
             legend={t('volunteer.home.when')}
             hint={t('volunteer.home.whenHint')}
             startsLabel={t('volunteer.home.earliest')}
+            endsLabel={t('volunteer.home.latest')}
             prefix="home"
             days={value.days}
             starts={value.starts}

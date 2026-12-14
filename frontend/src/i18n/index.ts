@@ -395,6 +395,7 @@ const en = {
   'volunteer.home.whenHint':
     'Give the widest times you can. The leader of the {homegroup} chooses its meeting within them.',
   'volunteer.home.earliest': 'Earliest start',
+  'volunteer.home.latest': 'Latest finish',
   'volunteer.home.capacity': 'Seating capacity',
   'volunteer.home.capacityHint': 'Everyone in the {homegroup}, the leader and you included.',
   'volunteer.home.capacityError': 'Enter a number from 1 to 1000.',
