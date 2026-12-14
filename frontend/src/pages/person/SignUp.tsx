@@ -262,11 +262,11 @@ export default function SignUp() {
               <TextField
                 className="span-2"
                 label={t('field.mobile')}
+                placeholder={t('field.mobilePlaceholder')}
                 name="mobile_number"
                 type="tel"
                 autoComplete="tel"
                 inputMode="tel"
-                hint={t('field.mobileHint')}
                 value={details.mobile_number}
                 onChange={(value) =>
                   setDetails((current) => ({ ...current, mobile_number: value }))

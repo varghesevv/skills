@@ -21,13 +21,11 @@ import {
   OWNER_HANDOVER,
   OWNER_LABELS,
   OWNER_VIEWS,
-  PERSON_AVAILABILITY,
   PERSON_MOVES,
   PERSON_PROFILE,
   PERSON_RATINGS,
   PERSON_RATINGS_GIVEN,
   PERSON_SEARCH,
-  PERSON_SKILLS,
 } from '../portals/config'
 
 // docs/design-system.md, section 2.2: the one place that decides what each status sees in the
@@ -37,7 +35,7 @@ export type NavLinkItem = {
   to: string
   label: string
   /** In the desktop and tablet toolbar the link shows this icon, with the label as its name. */
-  icon?: 'search' | 'ratings'
+  icon?: 'search' | 'ratings' | 'services'
   /** The words shown when the pointer rests on the icon, if not the label. */
   hint?: string
 }
@@ -65,29 +63,28 @@ function link(to: string, label: StringKey): NavLinkItem {
   return { to, label: t(label) }
 }
 
-function findGroup(): NavGroup {
+/** The stars: a provider's own ratings, which matter most to them; a searcher's, the ones they gave. */
+function findGroup(provider = false): NavGroup {
   return {
     id: 'find',
     label: t('member.nav.label'),
     inline: true,
     links: [
       { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search', hint: t('nav.search.hint') },
-      { ...link(PERSON_RATINGS_GIVEN, 'nav.given'), icon: 'ratings' },
+      provider
+        ? { ...link(PERSON_RATINGS, 'nav.ratings'), icon: 'ratings' }
+        : { ...link(PERSON_RATINGS_GIVEN, 'nav.given'), icon: 'ratings' },
     ],
   }
 }
 
+/** The spade: straight to a provider's own page (details, skills and labels, availability). */
 function servicesGroup(): NavGroup {
   return {
     id: 'services',
     label: t('provider.nav.label'),
-    inline: false,
-    links: [
-      link(PERSON_PROFILE, 'nav.profile'),
-      link(PERSON_SKILLS, 'nav.labels'),
-      link(PERSON_AVAILABILITY, 'nav.availability'),
-      link(PERSON_RATINGS, 'nav.ratings'),
-    ],
+    inline: true,
+    links: [{ ...link(PERSON_PROFILE, 'nav.profile'), icon: 'services' }],
   }
 }
 
@@ -100,7 +97,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       { ...servicesGroup(), disabled: true },
     ]
   }
-  if (atLeast(person, 'searcher')) groups.push(findGroup())
+  if (atLeast(person, 'searcher')) groups.push(findGroup(atLeast(person, 'provider')))
   if (atLeast(person, 'provider')) groups.push(servicesGroup())
   // The Leader tab: what someone does as the leader of their own group. Only a person who leads a
   // group has it; an ADMIN or the OWNER who leads none finds the church-wide lists on the Admin tab.

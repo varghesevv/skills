@@ -2346,3 +2346,156 @@ a.toolbar-group {
 .group-pin {
   margin-block-end: 1rem;
 }
+
+/* ---------- Provider profile: the details, then availability, on one page ---------- */
+
+.profile-form {
+  gap: 0.75rem 1.25rem;
+  align-items: start;
+}
+.profile-checks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-self: end;
+  padding-bottom: 0.5rem;
+}
+.profile-section {
+  margin-top: 2rem;
+}
+.profile-section + .card {
+  margin-top: 2rem;
+}
+.label-group-heading {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.label-group-wrap + .label-group-wrap {
+  margin-top: 1.25rem;
+}
+.profile-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+/* The details are short (a name, a number, a rate), so their boxes are half their column. */
+
+/* Two short fields side by side, such as the name and the mobile number. */
+.profile-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+  align-items: start;
+}
+/* A rate is a few digits, so its box is an eighth of the column (enough for "1500"). */
+.profile-rate .input-row {
+  width: 12.5%;
+  min-width: 4.5rem;
+}
+/* The rate box with the Negotiable tick and the WhatsApp link beside it. */
+.profile-rate-row {
+  display: flex;
+  align-items: end;
+  gap: 0 1.5rem;
+  flex-wrap: wrap;
+}
+.profile-rate-row .profile-rate .input-row {
+  width: 6rem;
+}
+.profile-rate-row .profile-checks {
+  padding-bottom: 0.15rem;
+}
+/* A box half the width of its column, such as the primary language. */
+.profile-half .input-row {
+  width: 50%;
+}
+/* The primary language box with the language ticks in the same row, beside it. */
+.profile-lang-row {
+  display: flex;
+  gap: 0.75rem 2rem;
+  align-items: start;
+  flex-wrap: wrap;
+}
+.profile-lang-row .profile-half .input-row {
+  width: 10rem;
+}
+.profile-lang-row .plain-fieldset legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.profile-lang-row .profile-languages {
+  flex-wrap: nowrap;
+  min-height: 2.6rem;
+  align-items: center;
+}
+.profile-lang-row > .field,
+.profile-lang-row > .plain-fieldset {
+  flex: 0 0 auto;
+  width: auto;
+}
+.profile-lang-row .plain-fieldset legend {
+  font-size: inherit;
+}
+.profile-lang-row {
+  flex-wrap: nowrap;
+  gap: 1.25rem;
+}
+.profile-lang-row .profile-languages {
+  gap: 0 1rem;
+}
+/* The mobile number box, with the WhatsApp mark beside it. */
+.profile-mobile .input-row {
+  align-items: center;
+  width: 14rem;
+  max-width: 100%;
+}
+.whatsapp-link {
+  display: inline-flex;
+  flex: none;
+}
+/* How far she will travel, in kilometres, beside Negotiable. */
+.profile-radius .input-row {
+  width: 7rem;
+  align-items: center;
+}
+.input-unit {
+  color: var(--muted);
+}
+/* Many languages wrap onto a second line instead of widening the details half. */
+.profile-lang-row > .plain-fieldset {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.profile-lang-row .profile-languages {
+  flex-wrap: wrap;
+}
+/* The business address above the map, in the right half. */
+.profile-place {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+/* About me: the box's own label is hidden, as the panel's heading says it. */
+.about-me label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.about-count {
+  margin: -0.5rem 0 0;
+  font-size: 0.875rem;
+}
+.about-text {
+  white-space: pre-line;
+}
+/* A skill group's name sits level with its ticks. */
+.check-grid .skill-group {
+  align-items: center;
+}
+.check-grid .skill-group > .skill-group-name {
+  align-self: center;
+  min-height: 2.75rem;
+}

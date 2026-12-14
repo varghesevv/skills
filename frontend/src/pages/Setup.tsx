@@ -243,11 +243,11 @@ export default function Setup() {
             />
             <TextField
               label={t('field.mobile')}
+              placeholder={t('field.mobilePlaceholder')}
               name="owner.mobile_number"
               type="tel"
               autoComplete="tel"
               inputMode="tel"
-              hint={t('field.mobileHint')}
               value={owner.mobile_number}
               onChange={setOwnerField('mobile_number')}
               error={errors['owner.mobile_number']}
@@ -287,6 +287,7 @@ export default function Setup() {
               />
               <TextField
                 label={t('field.mobile')}
+                placeholder={t('field.mobilePlaceholder')}
                 name={`${person.id}.mobile_number`}
                 type="tel"
                 inputMode="tel"

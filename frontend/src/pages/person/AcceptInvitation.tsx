@@ -142,11 +142,11 @@ export default function AcceptInvitation() {
             <TextField
               className="span-2"
               label={t('field.mobile')}
+              placeholder={t('field.mobilePlaceholder')}
               name="mobile_number"
               type="tel"
               autoComplete="tel"
               inputMode="tel"
-              hint={t('field.mobileHint')}
               value={values.mobile_number}
               onChange={set('mobile_number')}
               error={errors.mobile_number}

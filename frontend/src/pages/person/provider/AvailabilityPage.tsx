@@ -152,13 +152,32 @@ function PeriodRow({
 
 export default function AvailabilityPage() {
   usePageTitle(t('availability.title'))
+  return (
+    <>
+      <h1>{t('availability.title')}</h1>
+      <p className="lead">{t('availability.lead')}</p>
+      <Periods />
+    </>
+  )
+}
+
+/** Availability as a part of the profile page, under its own heading. */
+export function AvailabilitySection() {
+  return (
+    <section aria-labelledby="availability-heading" className="profile-section">
+      <h2 id="availability-heading">{t('availability.title')}</h2>
+      <p className="muted">{t('availability.lead')}</p>
+      <Periods />
+    </section>
+  )
+}
+
+function Periods() {
   const query = useQuery({ queryKey: KEY, queryFn: listUnavailability })
   const [editing, setEditing] = useState<Unavailability | null>(null)
 
   return (
     <>
-      <h1>{t('availability.title')}</h1>
-      <p className="lead">{t('availability.lead')}</p>
       <QueryBoundary query={query}>
         {(periods) => (
           <div className="availability-layout">

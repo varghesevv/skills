@@ -20,6 +20,10 @@ export const getProfile = () => request<ProviderProfile>('/freelancers/me')
 export const updateProfile = (body: ProfileUpdate) =>
   request<ProviderProfile>('/freelancers/me', { method: 'PUT', body })
 
+/** Where an address most likely is on a map, or null when it cannot be found (D-61). */
+export const findPlace = (q: string) =>
+  request<components['schemas']['Pin'] | null>(`/places/find?q=${encodeURIComponent(q)}`)
+
 export const listLabels = () => request<LabelOut[]>('/labels')
 
 export const replaceLabels = (labels: LabelSelection[]) =>

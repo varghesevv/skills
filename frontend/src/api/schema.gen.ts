@@ -1611,6 +1611,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/places/find': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Find
+     * @description Where an address most likely is on a map; null when it cannot be found.
+     */
+    get: operations['find_api_v1_places_find_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/ratings': {
     parameters: {
       query?: never
@@ -2986,6 +3006,10 @@ export interface components {
     }
     /** FreelancerMe */
     FreelancerMe: {
+      /** About Me */
+      about_me: string | null
+      /** Business Address */
+      business_address: string | null
       /**
        * Created At
        * Format: date-time
@@ -3008,12 +3032,15 @@ export interface components {
       mobile_number: string
       /** Nationality */
       nationality: string | null
+      pin: components['schemas']['Pin'] | null
       /** Primary Language */
       primary_language: string | null
       /** Rate Currency */
       rate_currency: string | null
       /** Rate Per Hour */
       rate_per_hour: number | null
+      /** Travel Radius Km */
+      travel_radius_km: number | null
       /** Whatsapp Availability */
       whatsapp_availability: boolean
     }
@@ -3022,8 +3049,12 @@ export interface components {
      * @description What a SEARCHER or above sees of a provider. Never the email or the mobile number.
      */
     FreelancerPublic: {
+      /** About Me */
+      about_me: string | null
       /** Average Rating */
       average_rating: number | null
+      /** Business Address */
+      business_address: string | null
       church: components['schemas']['IdName']
       /** Full Name */
       full_name: string | null
@@ -3048,6 +3079,8 @@ export interface components {
       rate_per_hour: number | null
       /** Rating Count */
       rating_count: number
+      /** Travel Radius Km */
+      travel_radius_km: number | null
       /** Unavailable */
       unavailable: components['schemas']['UnavailabilityOut'][]
       /** Whatsapp Availability */
@@ -3058,6 +3091,10 @@ export interface components {
      * @description Replaces the editable profile fields (PUT).
      */
     FreelancerUpdate: {
+      /** About Me */
+      about_me?: string | null
+      /** Business Address */
+      business_address?: string | null
       /** Full Name */
       full_name?: string | null
       /**
@@ -3069,12 +3106,15 @@ export interface components {
       mobile_number: string
       /** Nationality */
       nationality?: string | null
+      pin?: components['schemas']['Pin'] | null
       /** Primary Language */
       primary_language?: string | null
       /** Rate Currency */
       rate_currency?: string | null
       /** Rate Per Hour */
       rate_per_hour?: number | string | null
+      /** Travel Radius Km */
+      travel_radius_km?: number | null
       /**
        * Whatsapp Availability
        * @default false
@@ -7530,6 +7570,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Placed']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  find_api_v1_places_find_get: {
+    parameters: {
+      query: {
+        q: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Pin'] | null
         }
       }
       /** @description Validation Error */

@@ -35,12 +35,24 @@ describe('validate', () => {
     expect(result).toEqual({
       ok: false,
       errors: {
-        mobile_number: 'Enter 7 to 15 digits, optionally starting with +.',
+        mobile_number: 'Start with + and the country code, such as +971 50 123 4567.',
         password: 'Use at least 10 characters.',
         home_group_name: 'Enter 2 to 200 characters.',
         home_group_area: 'Give the area in 2 to 120 characters.',
       },
     })
+  })
+
+  it('requires a mobile number to start with + and the country code', () => {
+    expect(validate(signupDetailsSchema, { ...base, mobile_number: '971500000001' })).toMatchObject(
+      {
+        ok: false,
+        errors: {
+          mobile_number: 'Start with + and the country code, such as +971 50 123 4567.',
+        },
+      },
+    )
+    expect(validate(signupDetailsSchema, { ...base, mobile_number: '+971500000001' }).ok).toBe(true)
   })
 
   it('requires a name', () => {

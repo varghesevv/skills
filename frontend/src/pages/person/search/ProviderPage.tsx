@@ -146,8 +146,27 @@ function Profile({ person, own }: { person: ProviderPublic; own: boolean }) {
             <dt>{t('detail.language')}</dt>
             <dd>{person.primary_language ?? t('common.none')}</dd>
           </div>
+          {person.business_address && (
+            <div>
+              <dt>{t('detail.businessAddress')}</dt>
+              <dd>{person.business_address}</dd>
+            </div>
+          )}
+          {person.travel_radius_km !== null && (
+            <div>
+              <dt>{t('detail.radius')}</dt>
+              <dd>{t('detail.radiusKm', { km: person.travel_radius_km })}</dd>
+            </div>
+          )}
         </dl>
       </section>
+
+      {person.about_me && (
+        <section className="card" aria-labelledby="about-heading">
+          <h2 id="about-heading">{t('detail.about')}</h2>
+          <p className="about-text">{person.about_me}</p>
+        </section>
+      )}
 
       {!own && (
         <section className="card" aria-labelledby="contact-heading">

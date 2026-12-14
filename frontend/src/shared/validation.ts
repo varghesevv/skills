@@ -20,7 +20,7 @@ const fullName = z.string().trim().min(2, 'validation.fullName').max(200, 'valid
 const mobile = z
   .string()
   .transform((value) => value.replace(/[ -]/g, ''))
-  .pipe(z.string().regex(/^\+?[0-9]{7,15}$/, 'validation.mobile'))
+  .pipe(z.string().regex(/^\+[0-9]{7,15}$/, 'validation.mobile'))
 
 const newPassword = z
   .string()
@@ -41,6 +41,13 @@ export const providerProfileSchema = z.object({
     .trim()
     .regex(/^(\d{1,8}(\.\d{1,2})?)?$/, 'validation.rate'),
   is_rate_negotiable: z.boolean(),
+  business_address: z.string().trim().max(300, 'validation.tooLong'),
+  // Whole kilometres, 1 to 500. Empty means not said.
+  travel_radius_km: z
+    .string()
+    .trim()
+    .regex(/^([1-9]\d{0,2})?$/, 'validation.radius')
+    .refine((value) => value === '' || Number(value) <= 500, 'validation.radius'),
 })
 
 export const labelNameSchema = z.object({
