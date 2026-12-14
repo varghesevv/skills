@@ -125,6 +125,7 @@ class PersonRepository {
     String? invitationToken,
     String? churchId,
     String? placementArea,
+    Map<String, Object?>? homeOffer,
   }) async {
     await _api.post(
       '/auth/signup',
@@ -135,6 +136,8 @@ class PersonRepository {
         'password': password,
         'requested_status': requestedStatus,
         'introduction': ?introduction,
+        // A home offered as they join (decision D-57).
+        'home_offer': ?homeOffer,
         if (invitationToken != null)
           'invitation_token': invitationToken
         else if (placementArea != null) ...{

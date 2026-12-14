@@ -21,7 +21,6 @@ import '../features/search/search_screen.dart';
 import '../features/leader/applicants_screen.dart';
 import '../features/leader/placements_screen.dart';
 import '../features/leader/leader_paths.dart';
-import '../features/groups/group_requests_screen.dart';
 import '../features/groups/invitations_screen.dart';
 import '../features/groups/my_group_screen.dart';
 import '../features/groups/moves_screen.dart';
@@ -37,6 +36,8 @@ import '../features/person/person_router_paths.dart';
 import '../features/person/person_sign_in_screen.dart';
 import '../features/person/sign_up_screen.dart';
 import '../features/person/vouch_screen.dart';
+import '../features/volunteers/volunteer_screen.dart';
+import '../features/volunteers/volunteers_screen.dart';
 
 const _signedOutPrefixes = [
   '/welcome',
@@ -74,11 +75,14 @@ bool personMayVisit(PersonMe person, String path) {
       path.startsWith('$chatThreadBase/') ||
       path.startsWith('$personProviders/');
   // The groups of the church are for an ADMIN or the OWNER only.
-  final isAdminPage = path == adminGroups;
+  final isAdminPage = path == adminGroups || path == adminVolunteers;
   return switch (person.status) {
     PersonStatus.revoked => false,
     PersonStatus.pending =>
-      path == personNotifications || path == personAccount,
+      path == personNotifications ||
+          path == personAccount ||
+          // An applicant may offer their home; it waits until they are admitted (D-57).
+          path == personVolunteer,
     _ =>
       (path.startsWith('$personHome/') || path == vouchLinkPath) &&
           (!isLeaderPage || person.status.isLeader) &&
@@ -214,8 +218,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const MembersScreen(),
           ),
           GoRoute(
-            path: 'group-requests',
-            builder: (context, state) => const GroupRequestsScreen(),
+            path: 'volunteer',
+            builder: (context, state) => const VolunteerScreen(),
+          ),
+          GoRoute(
+            path: 'volunteers',
+            builder: (context, state) => const VolunteersScreen(),
           ),
           GoRoute(
             path: 'moves',

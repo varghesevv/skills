@@ -1,0 +1,207 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_api.dart';
+import '../../support/test_app.dart';
+
+const _noNotes = {'items': [], 'total': 0, 'unread_count': 0};
+const _none = {
+  'host_status': 'none',
+  'leader_offer': null,
+  'home_offers': <Object?>[],
+};
+
+Map<String, Object?> _slot(String day, String starts, String ends) => {
+  'day': day,
+  'starts': starts,
+  'ends': ends,
+};
+
+Map<String, Object?> _home(String id, String area, {bool admitted = true}) => {
+  'id': id,
+  'host': {'id': 'h$id', 'name': 'Host $id'},
+  'host_admitted': admitted,
+  'location': 'Somewhere',
+  'area': area,
+  'slot': _slot('thursday', '19:30:00', '21:30:00'),
+  'capacity': 12,
+  'group': null,
+};
+
+Future<TestApp> _open(
+  WidgetTester tester,
+  Map<String, Object?> me,
+  String tile,
+  void Function(FakeAdapter adapter) arrange,
+) async {
+  final app = await pumpApp(
+    tester,
+    size: const Size(400, 1400),
+    arrange: (adapter, store) {
+      signedInAsPerson(adapter, store, me);
+      adapter.reply('GET', '/me/notifications', FakeReply(200, _noNotes));
+      arrange(adapter);
+    },
+  );
+  await tapKey(tester, tile);
+  return app;
+}
+
+Future<void> _type(WidgetTester tester, String key, String value) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.enterText(find.byKey(Key(key)), value);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _day(WidgetTester tester, String key, String label) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('a member offers to lead, saying when they are free', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      personJson(status: 'searcher', requested: null),
+      'volunteer',
+      (adapter) => adapter
+        ..reply('GET', '/me/volunteering', FakeReply(200, _none))
+        ..reply('PUT', '/me/leader-offer', FakeReply(200, <String, Object?>{})),
+    );
+    await _day(tester, 'free-0-day-0', 'Tuesday');
+    await _type(tester, 'free-0-starts', '18:00');
+    await _type(tester, 'free-0-ends', '22:00');
+    await _type(tester, 'leader-area', 'Al Barsha');
+    await _type(tester, 'travel-km', '15');
+    await tapKey(tester, 'offer-to-lead');
+    final put = app.adapter.seen.firstWhere(
+      (r) => r.method == 'PUT' && r.path == '/me/leader-offer',
+    );
+    expect(put.body, {
+      'availability': [_slot('tuesday', '18:00', '22:00')],
+      'area': 'Al Barsha',
+      'travel_km': 15,
+    });
+    expect(
+      find.textContaining('has been told', skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a member offers their home', (tester) async {
+    final app = await _open(
+      tester,
+      personJson(status: 'provider', requested: null),
+      'volunteer',
+      (adapter) => adapter
+        ..reply('GET', '/me/volunteering', FakeReply(200, _none))
+        ..reply('POST', '/me/home-offers', FakeReply(201, <String, Object?>{})),
+    );
+    await _type(tester, 'home-location', 'Marina Tower 4');
+    await _type(tester, 'home-area', 'Dubai Marina');
+    await _day(tester, 'home-day-0', 'Thursday');
+    await _type(tester, 'home-starts', '19:30');
+    await _type(tester, 'home-ends', '21:30');
+    await _type(tester, 'home-capacity', '12');
+    await tapKey(tester, 'offer-home');
+    final post = app.adapter.seen.firstWhere(
+      (r) => r.method == 'POST' && r.path == '/me/home-offers',
+    );
+    expect(post.body, {
+      'location': 'Marina Tower 4',
+      'area': 'Dubai Marina',
+      'slot': _slot('thursday', '19:30', '21:30'),
+      'capacity': 12,
+    });
+  });
+
+  testWidgets('a leader is told they lead a group already', (tester) async {
+    await _open(
+      tester,
+      personJson(
+        status: 'verifier',
+        requested: null,
+        leader: 'Nadia Applicant',
+      ),
+      'volunteer',
+      (adapter) =>
+          adapter.reply('GET', '/me/volunteering', FakeReply(200, _none)),
+    );
+    expect(find.textContaining('lead a home group already'), findsOneWidget);
+    expect(find.byKey(const Key('offer-to-lead')), findsNothing);
+    expect(find.byKey(const Key('offer-home')), findsNothing);
+  });
+
+  testWidgets('the admin starts a group from a leader and a home that fit', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      personJson(status: 'admin', requested: null, leader: 'Nadia Applicant'),
+      'admin-volunteers',
+      (adapter) => adapter
+        ..reply(
+          'GET',
+          '/volunteers',
+          FakeReply(200, {
+            'leaders': [
+              {
+                'id': 'l1',
+                'person': {'id': 'p9', 'name': 'Sam Searcher'},
+                'availability': [_slot('thursday', '19:00:00', '22:00:00')],
+                'area': 'Al Barsha',
+                'travel_km': 10,
+              },
+            ],
+            'homes': [
+              {
+                'home': _home('a', 'Dubai Marina'),
+                'leader_offer_ids': ['l1'],
+              },
+              {'home': _home('b', 'Mirdif'), 'leader_offer_ids': <String>[]},
+              {
+                'home': _home('c', 'Jumeirah', admitted: false),
+                'leader_offer_ids': ['l1'],
+              },
+            ],
+          }),
+        )
+        ..reply(
+          'POST',
+          '/volunteers/pair',
+          FakeReply(201, {
+            'group': {'id': 'g9', 'name': 'Marina'},
+          }),
+        ),
+    );
+    expect(find.textContaining('No leader is free'), findsOneWidget);
+    expect(find.textContaining('still waiting to be admitted'), findsOneWidget);
+    expect(find.byKey(const Key('pair-b')), findsNothing);
+    await _day(
+      tester,
+      'pair-leader-a',
+      'Sam Searcher · Al Barsha, up to 10 km',
+    );
+    await _type(tester, 'pair-name-a', 'Marina');
+    await tapKey(tester, 'pair-a');
+    final post = app.adapter.seen.firstWhere(
+      (r) => r.method == 'POST' && r.path == '/volunteers/pair',
+    );
+    expect(post.body, {
+      'leader_offer_id': 'l1',
+      'home_offer_id': 'a',
+      'group_name': 'Marina',
+    });
+    expect(
+      find.text(
+        'Marina was started. Sam Searcher leads it, at the home of Host a.',
+      ),
+      findsOneWidget,
+    );
+  });
+}

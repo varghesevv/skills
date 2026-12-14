@@ -35,6 +35,59 @@ _Screen _s(
   void Function(FakeAdapter adapter)? arrange,
 }) => (status: status, path: path, extra: extra, arrange: arrange);
 
+Map<String, Object?> _slot(String day) => {
+  'day': day,
+  'starts': '19:30:00',
+  'ends': '21:30:00',
+};
+
+Map<String, Object?> _home(String id, {Map<String, Object?>? group}) => {
+  'id': id,
+  'host': {'id': 'h$id', 'name': 'Mia Fatima Alexandrina Provider'},
+  'host_admitted': true,
+  'location': 'https://maps.app.goo.gl/abc',
+  'area': 'Dubai Marina, near the tram stop by the long walk',
+  'slot': _slot('thursday'),
+  'capacity': 12,
+  'group': group,
+};
+
+Map<String, Object?> _leaderOffer() => {
+  'id': 'l1',
+  'person': {'id': 'p9', 'name': 'Sam Searcher-Venkataraman'},
+  'availability': [_slot('tuesday'), _slot('thursday')],
+  'area': 'Al Barsha',
+  'travel_km': 10,
+};
+
+void _volunteering(FakeAdapter adapter) => adapter.reply(
+  'GET',
+  '/me/volunteering',
+  FakeReply(200, {
+    'host_status': 'host',
+    'leader_offer': _leaderOffer(),
+    'home_offers': [
+      _home('a', group: {'id': 'g9', 'name': 'Marina'}),
+      _home('b'),
+    ],
+  }),
+);
+
+void _board(FakeAdapter adapter) => adapter.reply(
+  'GET',
+  '/volunteers',
+  FakeReply(200, {
+    'leaders': [_leaderOffer()],
+    'homes': [
+      {
+        'home': _home('a'),
+        'leader_offer_ids': ['l1'],
+      },
+      {'home': _home('b'), 'leader_offer_ids': <String>[]},
+    ],
+  }),
+);
+
 /// The answers of the screens that take an id or a token.
 Map<String, Object?> _provider() => {
   'id': 'p1',
@@ -130,7 +183,7 @@ final _screens = [
   _s('searcher', chatThread('c1'), arrange: _chat),
   _s('searcher', personVouches),
   _s('searcher', personNotifications),
-  _s('searcher', personGroupRequests),
+  _s('searcher', personVolunteer, arrange: _volunteering),
   _s('searcher', personMoves),
   _s('provider', personProfile),
   _s('provider', personSkills),
@@ -143,6 +196,7 @@ final _screens = [
   _s('verifier', leaderInvitations),
   _s('verifier', leaderGroup),
   _s('admin', adminGroups),
+  _s('admin', adminVolunteers, arrange: _board),
   _s(
     'searcher',
     '$personProviders/p1',

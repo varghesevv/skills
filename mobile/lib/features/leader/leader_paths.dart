@@ -6,5 +6,8 @@ const leaderPeople = '/member/people';
 const leaderRevoked = '/member/revoked';
 const leaderFlagged = '/member/flagged';
 const adminGroups = '/member/groups';
+
+/// The ADMIN pairs volunteer leaders with volunteer homes (decision D-57).
+const adminVolunteers = '/member/volunteers';
 const leaderInvitations = '/member/invitations';
 const leaderGroup = '/member/group';

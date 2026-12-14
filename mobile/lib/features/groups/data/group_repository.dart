@@ -1,72 +1,16 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
-import '../../../core/meeting.dart';
 import '../../leader/data/leader_models.dart';
 import 'group_models.dart';
 
-/// The calls to start a home group (docs/specification/04-api.md).
+/// The calls about home groups: moves, stepping down, invitations and closing
+/// (docs/specification/04-api.md).
 class GroupRepository {
   GroupRepository(this._api);
 
   final ApiClient _api;
 
   static const pageSize = 50;
-
-  /// An ADMIN sees the open requests of their church (the OWNER those of every church); anyone
-  /// else their own.
-  Future<LeaderPage<GroupRequestRow>> requests({int offset = 0}) async =>
-      parseResponse(
-        await _api.get(
-          '/group-requests',
-          query: {'limit': pageSize, 'offset': offset},
-        ),
-        (json) => LeaderPage(
-          items: [
-            for (final item in json['items'] as List)
-              GroupRequestRow.fromJson(Map<String, Object?>.from(item as Map)),
-          ],
-          total: json['total'] as int,
-        ),
-      );
-
-  /// An ADMIN or the OWNER start the group at once. Throws `ApiException` (`group_name_taken`,
-  /// `request_open`, `successor_required`, `not_admitted`).
-  /// `location` is where the group will meet: a Google Maps link.
-  Future<GroupAsked> ask(
-    String name, {
-    required String location,
-    required int capacity,
-    required Meeting meeting,
-    required String area,
-    String? successorId,
-    String? leaderId,
-  }) async => parseResponse(
-    await _api.post(
-      '/group-requests',
-      body: {
-        'group_name': name,
-        'location': location,
-        'capacity': capacity,
-        'meeting': meeting.toJson(),
-        'area': area,
-        'successor_id': ?successorId,
-        // The ADMIN starts it for a member of their church, who leads it (decision D-55).
-        'leader_id': ?leaderId,
-      },
-    ),
-    GroupAsked.fromJson,
-  );
-
-  /// Throws `ApiException` (`not_open`, `leads_a_group`, `requester_unavailable`,
-  /// `group_name_taken`).
-  Future<String> approve(String id) async => parseResponse(
-    await _api.post('/group-requests/$id/approve'),
-    (json) => (json['group'] as Map)['name'] as String,
-  );
-
-  Future<void> decline(String id) async {
-    await _api.post('/group-requests/$id/decline');
-  }
 
   /// The moves that concern you, as the member or as the leader of either group, newest first.
   Future<LeaderPage<MoveRow>> moves({int offset = 0}) async => parseResponse(

@@ -166,10 +166,13 @@ void main() {
       'GET /verifier/flagged': '200',
       'PUT /verifier/people/{person_id}/status': '200',
       'POST /verifier/people/{person_id}/reconfirm': '200',
-      'GET /group-requests': '200',
-      'POST /group-requests': '201',
-      'POST /group-requests/{request_id}/approve': '200',
-      'POST /group-requests/{request_id}/decline': '204',
+      'GET /me/volunteering': '200',
+      'PUT /me/leader-offer': '200',
+      'DELETE /me/leader-offer': '204',
+      'POST /me/home-offers': '201',
+      'DELETE /me/home-offers/{offer_id}': '204',
+      'GET /volunteers': '200',
+      'POST /volunteers/pair': '201',
       'GET /move-requests': '200',
       'POST /move-requests': '201',
       'POST /move-requests/{request_id}/agree': '200',
@@ -273,7 +276,6 @@ void main() {
         'Placed',
       );
       expect(properties('PersonMeResponse'), contains('placement_area'));
-      expect(properties('GroupRequestCreate'), contains('area'));
     });
 
     test('the lists the wizard reads', () {
@@ -565,59 +567,63 @@ void main() {
       },
     );
 
-    test('the group requests have the fields the app reads and sends', () {
+    test('the volunteers have the fields the app reads and sends', () {
       expect(
-        responseSchema('GET', '/group-requests', '200'),
-        'GroupRequestList',
+        responseSchema('GET', '/me/volunteering', '200'),
+        'MyVolunteering',
       );
-      expect(properties('GroupRequestList'), {'items', 'total'});
-      expect(
-        properties('GroupRequestOut'),
-        containsAll([
-          'id',
-          'group_name',
-          'church',
-          'requester',
-          'state',
-          'created_at',
-          'requester_leads_a_group',
-          'requester_group',
-          'meeting',
-        ]),
-      );
-      expect(
-        responseSchema('POST', '/group-requests', '201'),
-        'GroupRequestCreated',
-      );
-      expect(properties('GroupRequestCreated'), {'request', 'group'});
-      expect(properties('GroupRequestCreate'), {
-        'group_name',
-        'location',
-        'capacity',
-        'meeting',
-        'area',
-        'successor_id',
-        'leader_id',
+      expect(properties('MyVolunteering'), {
+        'host_status',
+        'leader_offer',
+        'home_offers',
       });
+      expect(properties('LeaderOfferIn'), {
+        'availability',
+        'area',
+        'travel_km',
+      });
+      expect(properties('LeaderOfferOut'), {
+        'id',
+        'person',
+        'availability',
+        'area',
+        'travel_km',
+      });
+      expect(properties('HomeOfferIn'), {
+        'location',
+        'area',
+        'slot',
+        'capacity',
+      });
+      expect(properties('HomeOfferOut'), {
+        'id',
+        'host',
+        'host_admitted',
+        'location',
+        'area',
+        'slot',
+        'capacity',
+        'group',
+      });
+      expect(responseSchema('GET', '/volunteers', '200'), 'VolunteerBoard');
+      expect(properties('VolunteerBoard'), {'homes', 'leaders'});
+      expect(properties('HomeWithLeaders'), {'home', 'leader_offer_ids'});
+      expect(properties('Pairing'), {
+        'leader_offer_id',
+        'home_offer_id',
+        'group_name',
+      });
+      expect(responseSchema('POST', '/volunteers/pair', '201'), 'Paired');
+      expect(properties('Paired'), {'group'});
+      expect(refsOf('Paired', 'group'), {'IdName'});
+      expect(properties('SignupRequest'), contains('home_offer'));
+      expect(properties('PersonMeResponse'), contains('host_status'));
       expect(properties('Meeting'), {'day', 'starts', 'ends'});
-      expect(schemas.keys, isNot(contains('GroupRequestApprove')));
+      expect(properties('IdName'), {'id', 'name'});
       expect(properties('StepDownAsk'), {'reason'});
       expect(properties('StepDownCurrent'), {'request'});
       expect(properties('StepDownOut'), containsAll(['id', 'created_at']));
-      expect(
-        responseSchema('POST', '/group-requests/{request_id}/approve', '200'),
-        'GroupStarted',
-      );
-      expect(properties('GroupStarted'), {'group'});
-      // The nested names the app reads (who asks, which church, which group) are all `IdName`,
-      // which has exactly the `id` and `name` it reads.
-      expect(properties('IdName'), {'id', 'name'});
-      for (final field in ['church', 'requester', 'requester_group']) {
-        expect(refsOf('GroupRequestOut', field), {'IdName'}, reason: field);
-      }
-      expect(refsOf('GroupRequestCreated', 'group'), {'IdName'});
-      expect(refsOf('GroupRequestCreated', 'request'), {'GroupRequestOut'});
-      expect(refsOf('GroupStarted', 'group'), {'IdName'});
+      expect(schemas.keys, isNot(contains('GroupRequestCreate')));
     });
 
     test('the move requests have the fields the app reads and sends', () {

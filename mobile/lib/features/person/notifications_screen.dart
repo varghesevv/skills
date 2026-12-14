@@ -31,6 +31,10 @@ String notificationText(AppText text, NotificationItem item) {
     'group_request_declined' => text('notifications.group_request_declined', {
       'name': name,
     }),
+    'leader_volunteered' ||
+    'home_volunteered' ||
+    'home_paired' ||
+    'host_stopped' ||
     'move_requested' ||
     'move_completed' ||
     'move_cancelled' ||

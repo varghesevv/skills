@@ -10,6 +10,7 @@ import '../../shared/widgets/async_view.dart';
 import '../../shared/widgets/message_banner.dart';
 import '../../shared/widgets/password_field.dart';
 import '../auth/auth_widgets.dart';
+import '../volunteers/home_fields.dart';
 import 'data/person_repository.dart';
 import 'person_providers.dart';
 import 'places.dart';
@@ -37,6 +38,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _mobile = TextEditingController();
   final _password = TextEditingController();
   // A few words to the leader: who they are and why they would like to join the group.
+  // Offering their home as they join (decision D-57): it can be used once they are admitted.
+  bool _hosting = false;
+  final _home = HomeFields();
   final _introduction = TextEditingController();
   // Their own area, for someone asking the leaders to place them in a group near them.
   final _placementArea = TextEditingController();
@@ -65,6 +69,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     ]) {
       controller.dispose();
     }
+    _home.dispose();
     super.dispose();
   }
 
@@ -123,6 +128,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       );
       return;
     }
+    final home = _hosting ? _home.check() : null;
+    if (_hosting && home == null) return setState(() {});
     final failed = _validateDetails();
     if (failed.isNotEmpty) {
       setState(() {
@@ -145,6 +152,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             password: _password.text,
             requestedStatus: _applied,
             introduction: _introduction.text.trim(),
+            homeOffer: home?.toJson(),
             homeGroupId: invited || _placing(invited) ? null : _groupId,
             invitationToken: invited ? widget.invitationToken : null,
             churchId: _placing(invited) ? _churchId : null,
@@ -324,6 +332,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             lines: 5,
             capitalization: TextCapitalization.sentences,
           ),
+          CheckboxListTile(
+            key: const Key('signup-offer-home'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _hosting,
+            title: Text(text('volunteer.join.offer')),
+            onChanged: (value) => setState(() => _hosting = value ?? false),
+          ),
+          if (_hosting)
+            ..._home.build(context, text, onChanged: () => setState(() {})),
         ],
         // A Wrap, not a Row: at a large text size the buttons go onto two lines.
         Wrap(

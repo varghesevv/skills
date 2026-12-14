@@ -169,6 +169,12 @@ class _Member extends ConsumerWidget {
             'status': text('status.${person.status.name}'),
           }),
         ),
+        // Hosting sits beside the status, never in it (decision D-57).
+        if (person.hostStatus != 'none')
+          Text(
+            text('host.status.${person.hostStatus}'),
+            key: const Key('host-status'),
+          ),
         Text([person.church.name, ?person.homeGroup?.name].join(', ')),
         const SizedBox(height: 8),
         if (person.status.isLeader) ...[
@@ -202,6 +208,15 @@ class _Member extends ConsumerWidget {
               title: Text(text('admin.nav.groups')),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(adminGroups),
+            ),
+          if (person.status == PersonStatus.admin ||
+              person.status == PersonStatus.owner)
+            ListTile(
+              key: const Key('admin-volunteers'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(text('volunteers.nav')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(adminVolunteers),
             ),
           if (leadsOwnGroup(person))
             ListTile(
@@ -281,11 +296,11 @@ class _Member extends ConsumerWidget {
           ),
         ],
         ListTile(
-          key: const Key('group-requests'),
+          key: const Key('volunteer'),
           contentPadding: EdgeInsets.zero,
-          title: Text(text('groupRequests.link')),
+          title: Text(text('volunteer.link')),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(personGroupRequests),
+          onTap: () => context.push(personVolunteer),
         ),
         ListTile(
           key: const Key('moves'),
