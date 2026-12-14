@@ -5,10 +5,11 @@ import uuid
 from datetime import datetime, time
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, String, Time, func, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPrimaryKeyMixin
-from app.models.meeting import DAYS, MeetingColumns, meeting_constraint
+from app.models.meeting import DAYS
 
 
 class LeaderOffer(UUIDPrimaryKeyMixin, Base):
@@ -57,8 +58,9 @@ class LeaderOfferSlot(UUIDPrimaryKeyMixin, Base):
     )
 
 
-class HomeOffer(MeetingColumns, UUIDPrimaryKeyMixin, Base):
-    """Someone offering their home for a home group, at one weekly time."""
+class HomeOffer(UUIDPrimaryKeyMixin, Base):
+    """Someone offering their home for a home group: the weekdays it is free, and the window of
+    time on those days within which its group's leader chooses the meeting (D-58)."""
 
     __tablename__ = "home_offers"
 
@@ -68,6 +70,9 @@ class HomeOffer(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     location: Mapped[str] = mapped_column(String(500))
     area: Mapped[str] = mapped_column(String(120))
     capacity: Mapped[int] = mapped_column(Integer)
+    days: Mapped[list[str]] = mapped_column(ARRAY(String(9)))
+    free_starts: Mapped[time] = mapped_column(Time)
+    free_ends: Mapped[time] = mapped_column(Time)
     # The open group meeting there; None while it waits to be paired.
     group_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("home_groups.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -75,8 +80,13 @@ class HomeOffer(MeetingColumns, UUIDPrimaryKeyMixin, Base):
 
     __table_args__ = (
         CheckConstraint("capacity BETWEEN 1 AND 1000", name="capacity_range"),
-        CheckConstraint("meeting_day IS NOT NULL", name="has_slot"),
-        meeting_constraint(),
+        CheckConstraint(
+            "cardinality(days) >= 1 AND days <@ "
+            "ARRAY['monday','tuesday','wednesday','thursday','friday','saturday','sunday']"
+            "::varchar[]",
+            name="days_valid",
+        ),
+        CheckConstraint("free_ends > free_starts", name="window_valid"),
         Index(None, "host_id"),
         Index(None, "church_id"),
         Index(None, "group_id"),

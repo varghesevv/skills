@@ -3220,8 +3220,8 @@ export interface components {
     }
     /**
      * HomeOfferIn
-     * @description Your home for a home group: where it is, its public area, one weekly time, and how many
-     *     it holds.
+     * @description Your home for a home group: where it is, its public area, the weekdays and the window of
+     *     time it is free, and how many it holds.
      */
     HomeOfferIn: {
       /** Area */
@@ -3231,9 +3231,11 @@ export interface components {
        * @default 10
        */
       capacity: number
+      /** Days */
+      days: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday')[]
       /** Location */
       location: string
-      slot: components['schemas']['Meeting']
+      window: components['schemas']['TimeWindow']
     }
     /** HomeOfferOut */
     HomeOfferOut: {
@@ -3241,6 +3243,8 @@ export interface components {
       area: string
       /** Capacity */
       capacity: number
+      /** Days */
+      days: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday')[]
       group: components['schemas']['IdName'] | null
       host: components['schemas']['IdName']
       /** Host Admitted */
@@ -3252,13 +3256,13 @@ export interface components {
       id: string
       /** Location */
       location: string
-      slot: components['schemas']['Meeting']
+      window: components['schemas']['TimeWindow']
     }
     /** HomeWithLeaders */
     HomeWithLeaders: {
       home: components['schemas']['HomeOfferOut']
-      /** Leader Offer Ids */
-      leader_offer_ids: string[]
+      /** Leaders */
+      leaders: components['schemas']['LeaderMatch'][]
     }
     /**
      * Homepage
@@ -3353,6 +3357,20 @@ export interface components {
     LeaderChanged: {
       group: components['schemas']['IdName']
       leader: components['schemas']['IdName']
+    }
+    /**
+     * LeaderMatch
+     * @description A leader free on one of a home's days at a time inside its window: for each such day, the
+     *     meeting the group would start with (the longest overlap that day).
+     */
+    LeaderMatch: {
+      /**
+       * Leader Offer Id
+       * Format: uuid
+       */
+      leader_offer_id: string
+      /** Meetings */
+      meetings: components['schemas']['Meeting'][]
     }
     /**
      * LeaderOfferIn
@@ -3663,6 +3681,11 @@ export interface components {
     }
     /** Pairing */
     Pairing: {
+      /**
+       * Day
+       * @enum {string}
+       */
+      day: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
       /** Group Name */
       group_name: string
       /**
@@ -4364,6 +4387,25 @@ export interface components {
       terms: {
         [key: string]: string
       }
+    }
+    /**
+     * TimeWindow
+     * @description When a home is free on its days, such as 18:00 to 22:00: wider than a meeting, which its
+     *     group's leader chooses inside it.
+     */
+    TimeWindow: {
+      /**
+       * Ends
+       * Format: time
+       * @description Until when, after it starts, the same day
+       */
+      ends: string
+      /**
+       * Starts
+       * Format: time
+       * @description From when, 24-hour clock, such as 18:00
+       */
+      starts: string
     }
     /** ToDo */
     ToDo: {

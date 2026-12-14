@@ -1,4 +1,4 @@
-"""Volunteer leaders and volunteer homes, paired by the church's ADMIN (decision D-57)."""
+"""Volunteer leaders and volunteer homes, paired by the church's ADMIN (decisions D-57, D-58)."""
 
 import secrets
 from typing import Any
@@ -19,7 +19,11 @@ from tests.trust_helpers import World, check_rules
 pytestmark = pytest.mark.db
 
 MAP = "https://www.google.com/maps/place/Marina/@25.08,55.14,15z"
-THURSDAY = {"day": "thursday", "starts": "19:30", "ends": "21:30"}
+# Free Tuesdays and Thursdays, 18:00 to 22:00: a leader chooses the meeting inside that.
+HOME_WHEN: dict[str, Any] = {
+    "days": ["thursday", "tuesday"],
+    "window": {"starts": "18:00", "ends": "22:00"},
+}
 FREE = [
     {"day": "tuesday", "starts": "18:00", "ends": "22:00"},
     {"day": "thursday", "starts": "19:00", "ends": "22:00"},
@@ -39,19 +43,30 @@ def offer_to_lead(client: TestClient, who: Member, free: list[dict[str, str]] = 
     )
 
 
-def offer_home(client: TestClient, who: Member, slot: dict[str, str] = THURSDAY) -> Any:
+def offer_home(client: TestClient, who: Member, when: dict[str, Any] = HOME_WHEN) -> Any:
     return client.post(
         f"{API}/me/home-offers",
         headers=headers_of(client, who),
-        json={"location": MAP, "area": "Dubai Marina", "slot": slot, "capacity": 12},
+        json={"location": MAP, "area": "Dubai Marina", **when, "capacity": 12},
     )
 
 
-def pair(client: TestClient, who: Member, leader: str, home: str, name: str = "Marina") -> Any:
+def when(day: str, starts: str, ends: str) -> dict[str, Any]:
+    return {"days": [day], "window": {"starts": starts, "ends": ends}}
+
+
+def pair(
+    client: TestClient,
+    who: Member,
+    leader: str,
+    home: str,
+    name: str = "Marina",
+    day: str = "thursday",
+) -> Any:
     return client.post(
         f"{API}/volunteers/pair",
         headers=headers_of(client, who),
-        json={"leader_offer_id": leader, "home_offer_id": home, "group_name": name},
+        json={"leader_offer_id": leader, "home_offer_id": home, "day": day, "group_name": name},
     )
 
 
@@ -103,9 +118,11 @@ def test_a_member_offers_their_home_and_is_a_pending_host_until_it_is_withdrawn(
     moved = client.put(
         f"{API}/me/home-offers/{home_id}",
         headers=headers_of(client, mia),
-        json={"location": MAP, "area": "JBR", "slot": THURSDAY, "capacity": 8},
+        json={"location": MAP, "area": "JBR", **HOME_WHEN, "capacity": 8},
     )
     assert moved.status_code == 200 and moved.json()["area"] == "JBR"
+    assert moved.json()["days"] == ["tuesday", "thursday"]  # in the order of the week
+    assert moved.json()["window"] == {"starts": "18:00:00", "ends": "22:00:00"}
     gone = client.delete(f"{API}/me/home-offers/{home_id}", headers=headers_of(client, mia))
     assert gone.status_code == 204
     session.refresh(mia.person)
@@ -129,7 +146,7 @@ def test_an_applicant_offers_their_home_when_joining_and_it_waits_until_they_are
             "password": password,
             "requested_status": "searcher",
             "home_group_id": str(world.group.id),
-            "home_offer": {"location": MAP, "area": "Dubai Marina", "slot": THURSDAY},
+            "home_offer": {"location": MAP, "area": "Dubai Marina", **HOME_WHEN},
         },
     )
     assert joined.status_code == 201, joined.text
@@ -155,7 +172,16 @@ def test_the_admin_pairs_a_leader_and_a_home_into_a_new_group(
     home_id = offer_home(client, mia).json()["id"]
     board = client.get(f"{API}/volunteers", headers=headers_of(client, owner)).json()
     assert [lo["id"] for lo in board["leaders"]] == [leader_offer]
-    assert board["homes"][0]["leader_offer_ids"] == [leader_offer]
+    # Sam is free Tuesdays 18:00 to 22:00 and Thursdays 19:00 to 22:00, inside the home's window.
+    assert board["homes"][0]["leaders"] == [
+        {
+            "leader_offer_id": leader_offer,
+            "meetings": [
+                {"day": "tuesday", "starts": "18:00:00", "ends": "22:00:00"},
+                {"day": "thursday", "starts": "19:00:00", "ends": "22:00:00"},
+            ],
+        }
+    ]
     done = pair(client, owner, leader_offer, home_id)
     assert done.status_code == 201, done.text
     group = session.get(HomeGroup, done.json()["group"]["id"])
@@ -168,7 +194,13 @@ def test_the_admin_pairs_a_leader_and_a_home_into_a_new_group(
         "Dubai Marina",
         12,
     )
-    assert group.meeting_day == "thursday" and group.leader_id == sam.person.id
+    # It starts meeting for the whole overlap on the day the ADMIN chose.
+    assert (group.meeting_day, str(group.meeting_starts), str(group.meeting_ends)) == (
+        "thursday",
+        "19:00:00",
+        "22:00:00",
+    )
+    assert group.leader_id == sam.person.id
     assert group.host_id == mia.person.id
     assert sam.person.status == "verifier" and sam.person.home_group_id == group.id
     assert mia.person.status == "provider" and mia.person.home_group_id == group.id
@@ -182,19 +214,77 @@ def test_the_admin_pairs_a_leader_and_a_home_into_a_new_group(
     check_rules(session)
 
 
-def test_a_leader_is_offered_only_for_homes_at_a_time_they_are_free(
+def test_a_leader_is_offered_only_for_homes_on_a_day_they_are_free_while_it_is(
     client: TestClient, world: World
 ) -> None:
     owner = owner_member(world)
     sam = add_member(world, "searcher")
     mia = add_member(world, "provider")
     leader_offer = offer_to_lead(client, sam).json()["id"]
-    sunday = {"day": "sunday", "starts": "10:00", "ends": "12:00"}
-    home_id = offer_home(client, mia, sunday).json()["id"]
+    home_id = offer_home(client, mia, when("sunday", "10:00", "12:00")).json()["id"]
     board = client.get(f"{API}/volunteers", headers=headers_of(client, owner)).json()
-    assert board["homes"][0]["leader_offer_ids"] == []
-    refused = pair(client, owner, leader_offer, home_id)
+    assert board["homes"][0]["leaders"] == []
+    refused = pair(client, owner, leader_offer, home_id, day="sunday")
     assert refused.status_code == 409 and refused.json()["error"]["code"] == "not_free"
+
+
+def test_a_window_that_only_touches_the_leaders_time_is_no_match(
+    client: TestClient, world: World
+) -> None:
+    owner = owner_member(world)
+    sam = add_member(world, "searcher")
+    leader_offer = offer_to_lead(client, sam).json()["id"]  # Thursdays from 19:00
+    mia = add_member(world, "provider")
+    home_id = offer_home(client, mia, when("thursday", "17:00", "19:00")).json()["id"]
+    board = client.get(f"{API}/volunteers", headers=headers_of(client, owner)).json()
+    assert board["homes"][0]["leaders"] == []
+    assert pair(client, owner, leader_offer, home_id).status_code == 409
+
+
+def test_the_leader_narrows_the_meeting_inside_the_homes_days_and_window(
+    client: TestClient, session: Session, world: World
+) -> None:
+    owner = owner_member(world)
+    sam = add_member(world, "searcher")
+    mia = add_member(world, "provider")
+    home_id = offer_home(client, mia).json()["id"]
+    group_id = pair(client, owner, offer_to_lead(client, sam).json()["id"], home_id).json()[
+        "group"
+    ]["id"]
+
+    def set_meeting(day: str, starts: str, ends: str) -> Any:
+        return client.put(
+            f"{API}/home-groups/{group_id}/meeting",
+            headers=headers_of(client, sam),
+            json={"day": day, "starts": starts, "ends": ends},
+        )
+
+    assert set_meeting("thursday", "19:30", "21:30").status_code == 200
+    assert set_meeting("tuesday", "18:00", "20:00").status_code == 200  # another of its days
+    for outside in (("monday", "19:30", "21:30"), ("thursday", "17:30", "19:30")):
+        refused = set_meeting(*outside)
+        assert refused.status_code == 422
+        assert refused.json()["error"]["code"] == "outside_home_window"
+    # Once the host stops hosting, the leader sets any time.
+    client.delete(f"{API}/me/home-offers/{home_id}", headers=headers_of(client, mia))
+    assert set_meeting("monday", "19:30", "21:30").status_code == 200
+    check_rules(session)
+
+
+@pytest.mark.parametrize(
+    "days",
+    [[], ["thursday", "thursday"], ["someday"]],
+)
+def test_a_home_gives_each_of_its_days_once(
+    client: TestClient, world: World, days: list[str]
+) -> None:
+    body = {**HOME_WHEN, "days": days}
+    assert offer_home(client, add_member(world, "provider"), body).status_code == 422
+
+
+def test_a_home_window_finishes_after_it_starts(client: TestClient, world: World) -> None:
+    made = offer_home(client, add_member(world, "provider"), when("thursday", "22:00", "18:00"))
+    assert made.status_code == 422
 
 
 def test_each_church_pairs_its_own_volunteers(
@@ -244,7 +334,7 @@ def test_a_revoked_host_stops_hosting_and_their_offers_end(
     mia = add_member(world, "provider")
     home_id = offer_home(client, mia).json()["id"]
     pair(client, owner, offer_to_lead(client, sam).json()["id"], home_id)
-    spare = offer_home(client, mia, {"day": "monday", "starts": "19:00", "ends": "21:00"})
+    spare = offer_home(client, mia, when("monday", "19:00", "21:00"))
     assert spare.status_code == 201
     revoked = client.put(
         f"{API}/verifier/people/{mia.person.id}/status",

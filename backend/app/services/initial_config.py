@@ -546,8 +546,11 @@ def apply(db: Session, planned: Plan) -> str:
                 area=planned.areas[name],
                 capacity=planned.capacities[name],
                 group_id=group_ids[name],
+                # Free on the group's day for its meeting; its leader may change it inside that.
+                days=[meeting.day],
+                free_starts=meeting.starts,
+                free_ends=meeting.ends,
             )
-            set_meeting(offer, meeting)
             db.add(offer)
             db.get_one(HomeGroup, group_ids[name]).host_id = person_ids[email]
         db.flush()

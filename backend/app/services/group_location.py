@@ -6,6 +6,7 @@ leader changes it. Anyone else is told the group does not exist.
 
 import uuid
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
@@ -73,6 +74,22 @@ def set_meeting(db: Session, person: Person, group_id: uuid.UUID, meeting: Meeti
     group = read(db, person, group_id)
     if not can_edit(person, group):
         raise ApiError(403, "status_not_allowed", "You may not make this change")
+    if group.host_id is not None:
+        # While it meets in a home, on one of the home's days and inside its window (D-58).
+        from app.models.volunteers import HomeOffer
+        from app.services.volunteers import fits_home
+
+        home = db.scalar(
+            select(HomeOffer).where(
+                HomeOffer.group_id == group.id, HomeOffer.withdrawn_at.is_(None)
+            )
+        )
+        if home is not None and not fits_home(home, meeting):
+            raise ApiError(
+                422,
+                "outside_home_window",
+                "The home is free only on its days, inside its window",
+            )
     set_meeting_of(group, meeting)
     db.commit()
     return group

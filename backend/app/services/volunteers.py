@@ -2,10 +2,11 @@
 (docs/verification.md, "Volunteers"; decision D-57).
 
 Any admitted SEARCHER or PROVIDER who leads no group can offer to lead, saying when they are free
-and how far they will travel. Anyone can offer their home (an applicant when joining), for one
-weekly time. The ADMIN (the OWNER in their own church) pairs a leader with a home: in one step the
-group is created with the home's details, the leader moves in as its VERIFIER and the host moves
-in as a member. Keeping hosting in step with everything else is `hosting.py`'s.
+and how far they will travel. Anyone can offer their home (an applicant when joining), on some
+weekdays within a window of time (D-58). The ADMIN (the OWNER in their own church) pairs a leader
+with a home on one of its days: in one step the group is created with the home's details, meeting
+when both are free, the leader moves in as its VERIFIER and the host moves in as a member. Keeping
+hosting in step with everything else is `hosting.py`'s.
 """
 
 import uuid
@@ -17,18 +18,21 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
 from app.models.church import Church, HomeGroup, Person
+from app.models.meeting import DAYS
 from app.models.trust import Notification, StatusChange
 from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 from app.schemas.church import IdName
-from app.schemas.meeting import Meeting, meeting_of, set_meeting
+from app.schemas.meeting import Meeting, set_meeting
 from app.schemas.volunteers import (
     HomeOfferIn,
     HomeOfferOut,
     HomeWithLeaders,
+    LeaderMatch,
     LeaderOfferIn,
     LeaderOfferOut,
     MyVolunteering,
     Pairing,
+    TimeWindow,
     VolunteerBoard,
 )
 from app.services.hosting import settle_host_status
@@ -71,25 +75,52 @@ def _leader_view(db: Session, offer: LeaderOffer) -> LeaderOfferOut:
     )
 
 
-def _slot(offer: HomeOffer) -> Meeting:
-    """A home offer always has its time (ck_home_offers_has_slot)."""
-    slot = meeting_of(offer)
-    if slot is None:  # cannot happen
-        raise ApiError(409, "state_changed", "This offer changed meanwhile. Reload.")
-    return slot
+def week_order(days: list[str]) -> list[str]:
+    return [d for d in DAYS if d in days]
+
+
+def overlaps(home: HomeOffer, free: list[Meeting]) -> list[Meeting]:
+    """For each of the home's days on which the leader is free inside its window, the longest
+    meeting both allow: the meeting the group starts with if paired on that day."""
+    best: dict[str, Meeting] = {}
+    for slot in free:
+        if slot.day not in home.days:
+            continue
+        starts = max(slot.starts, home.free_starts)
+        ends = min(slot.ends, home.free_ends)
+        if ends <= starts:
+            continue
+        meeting = Meeting(day=slot.day, starts=starts, ends=ends)
+        old = best.get(slot.day)
+        if old is None or _minutes(meeting) > _minutes(old):
+            best[slot.day] = meeting
+    return [best[d] for d in DAYS if d in best]
+
+
+def _minutes(m: Meeting) -> int:
+    return (m.ends.hour * 60 + m.ends.minute) - (m.starts.hour * 60 + m.starts.minute)
+
+
+def fits_home(home: HomeOffer, meeting: Meeting) -> bool:
+    """A meeting on one of the home's days, inside its window (invariant 9)."""
+    return (
+        meeting.day in home.days
+        and meeting.starts >= home.free_starts
+        and meeting.ends <= home.free_ends
+    )
 
 
 def _home_view(db: Session, offer: HomeOffer) -> HomeOfferOut:
     host = db.get(Person, offer.host_id)
     group = db.get(HomeGroup, offer.group_id) if offer.group_id else None
-    slot = _slot(offer)
     return HomeOfferOut(
         id=offer.id,
         host=IdName(id=offer.host_id, name=_name(host)),
         host_admitted=host is not None and host.status in MEMBERS,
         location=offer.location,
         area=offer.area,
-        slot=slot,
+        days=week_order(offer.days),
+        window=TimeWindow(starts=offer.free_starts, ends=offer.free_ends),
         capacity=offer.capacity,
         group=IdName(id=group.id, name=group.name) if group else None,
     )
@@ -187,8 +218,8 @@ def withdraw_leader_offer(db: Session, person: Person) -> None:
 
 
 def add_home(db: Session, person: Person, body: HomeOfferIn) -> HomeOfferOut:
-    """Offer your home, at one weekly time. An applicant, a SEARCHER or a PROVIDER; not a leader,
-    because the host moves into the group that meets there."""
+    """Offer your home, on some weekdays within a window of time. An applicant, a SEARCHER or a
+    PROVIDER; not a leader, because the host moves into the group that meets there."""
     me = _me(db, person)
     if me.status not in ("pending", *MEMBERS):
         raise ApiError(403, "status_not_allowed", "A home group leader does not offer their home")
@@ -210,8 +241,14 @@ def new_home(person: Person, body: HomeOfferIn) -> HomeOffer:
         area=body.area,
         capacity=body.capacity,
     )
-    set_meeting(offer, body.slot)
+    _set_when(offer, body)
     return offer
+
+
+def _set_when(offer: HomeOffer, body: HomeOfferIn) -> None:
+    offer.days = week_order(list(body.days))
+    offer.free_starts = body.window.starts
+    offer.free_ends = body.window.ends
 
 
 def _my_home(db: Session, me: Person, offer_id: uuid.UUID) -> HomeOffer:
@@ -233,7 +270,7 @@ def change_home(
     offer.location = body.location
     offer.area = body.area
     offer.capacity = body.capacity
-    set_meeting(offer, body.slot)
+    _set_when(offer, body)
     _commit(db)
     return _home_view(db, offer)
 
@@ -261,13 +298,9 @@ def _church_of(db: Session, admin: Person) -> uuid.UUID:
     return admin.church_id
 
 
-def _fits(home: Meeting, free: list[Meeting]) -> bool:
-    return any(s.day == home.day and s.starts <= home.starts and s.ends >= home.ends for s in free)
-
-
 def board(db: Session, admin: Person) -> VolunteerBoard:
     """The open offers of the ADMIN's church: the leaders, and for each home not in use the
-    leaders free at its time."""
+    leaders free on one of its days inside its window."""
     church_id = _church_of(db, admin)
     leaders = [
         offer
@@ -299,17 +332,12 @@ def board(db: Session, admin: Person) -> VolunteerBoard:
     ).all()
     out = []
     for home in homes:
-        slot = _slot(home)
-        out.append(
-            HomeWithLeaders(
-                home=_home_view(db, home),
-                leader_offer_ids=[
-                    offer_id
-                    for offer_id, (person_id, slots) in free.items()
-                    if person_id != home.host_id and _fits(slot, slots)
-                ],
-            )
-        )
+        matches = []
+        for offer_id, (person_id, slots) in free.items():
+            meetings = overlaps(home, slots) if person_id != home.host_id else []
+            if meetings:
+                matches.append(LeaderMatch(leader_offer_id=offer_id, meetings=meetings))
+        out.append(HomeWithLeaders(home=_home_view(db, home), leaders=matches))
     return VolunteerBoard(leaders=[_leader_view(db, o) for o in leaders], homes=out)
 
 
@@ -360,9 +388,9 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
         )
     if leader.id == host.id:
         raise ApiError(422, "invalid_choice", "The leader and the host are different people")
-    slot = _slot(home)
-    if not _fits(slot, _slots(db, leader_offer)):
-        raise ApiError(409, "not_free", "The leader is not free when this home is offered")
+    meeting = next((m for m in overlaps(home, _slots(db, leader_offer)) if m.day == body.day), None)
+    if meeting is None:
+        raise ApiError(409, "not_free", "The leader is not free on that day while this home is")
     church = db.get(Church, church_id)
     if church is None or church.closed_at is not None:
         raise ApiError(409, "church_closed", "This church is closed")
@@ -379,7 +407,8 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
         capacity=home.capacity,
         host_id=host.id,
     )
-    set_meeting(group, slot)
+    # It starts meeting for the whole overlap; its leader narrows it (D-58).
+    set_meeting(group, meeting)
     db.add(group)
     db.flush()
     now = datetime.now(UTC)

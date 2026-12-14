@@ -2221,7 +2221,7 @@
         "type": "object"
       },
       "HomeOfferIn": {
-        "description": "Your home for a home group: where it is, its public area, one weekly time, and how many\nit holds.",
+        "description": "Your home for a home group: where it is, its public area, the weekdays and the window of\ntime it is free, and how many it holds.",
         "properties": {
           "area": {
             "maxLength": 120,
@@ -2236,20 +2236,39 @@
             "title": "Capacity",
             "type": "integer"
           },
+          "days": {
+            "items": {
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
           "location": {
             "maxLength": 500,
             "minLength": 1,
             "title": "Location",
             "type": "string"
           },
-          "slot": {
-            "$ref": "#/components/schemas/Meeting"
+          "window": {
+            "$ref": "#/components/schemas/TimeWindow"
           }
         },
         "required": [
           "location",
           "area",
-          "slot"
+          "days",
+          "window"
         ],
         "title": "HomeOfferIn",
         "type": "object"
@@ -2263,6 +2282,22 @@
           "capacity": {
             "title": "Capacity",
             "type": "integer"
+          },
+          "days": {
+            "items": {
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ],
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
           },
           "group": {
             "anyOf": [
@@ -2290,8 +2325,8 @@
             "title": "Location",
             "type": "string"
           },
-          "slot": {
-            "$ref": "#/components/schemas/Meeting"
+          "window": {
+            "$ref": "#/components/schemas/TimeWindow"
           }
         },
         "required": [
@@ -2300,7 +2335,8 @@
           "host_admitted",
           "location",
           "area",
-          "slot",
+          "days",
+          "window",
           "capacity",
           "group"
         ],
@@ -2312,18 +2348,17 @@
           "home": {
             "$ref": "#/components/schemas/HomeOfferOut"
           },
-          "leader_offer_ids": {
+          "leaders": {
             "items": {
-              "format": "uuid",
-              "type": "string"
+              "$ref": "#/components/schemas/LeaderMatch"
             },
-            "title": "Leader Offer Ids",
+            "title": "Leaders",
             "type": "array"
           }
         },
         "required": [
           "home",
-          "leader_offer_ids"
+          "leaders"
         ],
         "title": "HomeWithLeaders",
         "type": "object"
@@ -2532,6 +2567,29 @@
           "leader"
         ],
         "title": "LeaderChanged",
+        "type": "object"
+      },
+      "LeaderMatch": {
+        "description": "A leader free on one of a home's days at a time inside its window: for each such day, the\nmeeting the group would start with (the longest overlap that day).",
+        "properties": {
+          "leader_offer_id": {
+            "format": "uuid",
+            "title": "Leader Offer Id",
+            "type": "string"
+          },
+          "meetings": {
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
+            },
+            "title": "Meetings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leader_offer_id",
+          "meetings"
+        ],
+        "title": "LeaderMatch",
         "type": "object"
       },
       "LeaderOfferIn": {
@@ -3292,6 +3350,19 @@
       },
       "Pairing": {
         "properties": {
+          "day": {
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
           "group_name": {
             "maxLength": 200,
             "minLength": 2,
@@ -3312,6 +3383,7 @@
         "required": [
           "leader_offer_id",
           "home_offer_id",
+          "day",
           "group_name"
         ],
         "title": "Pairing",
@@ -5096,6 +5168,29 @@
           "terms"
         ],
         "title": "Terminology",
+        "type": "object"
+      },
+      "TimeWindow": {
+        "description": "When a home is free on its days, such as 18:00 to 22:00: wider than a meeting, which its\ngroup's leader chooses inside it.",
+        "properties": {
+          "ends": {
+            "description": "Until when, after it starts, the same day",
+            "format": "time",
+            "title": "Ends",
+            "type": "string"
+          },
+          "starts": {
+            "description": "From when, 24-hour clock, such as 18:00",
+            "format": "time",
+            "title": "Starts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts",
+          "ends"
+        ],
+        "title": "TimeWindow",
         "type": "object"
       },
       "ToDo": {

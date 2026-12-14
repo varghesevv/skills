@@ -8,7 +8,7 @@ the person who would make it. A call may succeed or be refused, but it must neve
 server error, and after every step:
 
 - the rules the database holds at COMMIT are checked (`check_rules`);
-- the six invariants of docs/verification.md are checked again here, in plain code, over every
+- the invariants of docs/verification.md are checked again here, in plain code, over every
   person, group and church, so a hole in a database rule shows up too;
 - the history of each person is a chain, and ends at their current status.
 
@@ -449,11 +449,8 @@ class Run:
             who,
             location="https://www.google.com/maps/@25.27,55.31,15z",
             area="Dubai Marina",
-            slot={
-                "day": self.rng.choice(["tuesday", "thursday"]),
-                "starts": "19:30",
-                "ends": "21:30",
-            },
+            days=self.rng.sample(["tuesday", "thursday"], self.rng.randint(1, 2)),
+            window={"starts": "18:00", "ends": "22:00"},
             capacity=self.rng.randint(2, 6),  # small, so groups fill up and refuse people
         )
 
@@ -499,12 +496,14 @@ class Run:
             (o, h)
             for h in homes
             for o in leaders
-            if h.id in admitted and o.person_id != h.host_id and h.meeting_day in days[o.id]
+            if h.id in admitted and o.person_id != h.host_id and set(h.days) & days[o.id]
         ]
         if fitting and self.rng.random() < 0.85:
             leader, home = self.pick(fitting) or (None, None)
         else:
             leader, home = self.pick(leaders), self.pick(homes)
+        both = sorted(set(home.days) & days[leader.id]) if leader and home else []
+        day = self.rng.choice(both or ["tuesday", "thursday"])
         self.call(
             "pair_volunteers",
             "POST",
@@ -512,6 +511,7 @@ class Run:
             actor,
             leader_offer_id=self.some_id([leader] if leader else []),
             home_offer_id=self.some_id([home] if home else []),
+            day=day,
             group_name=f"Group {secrets.token_hex(3)}",
         )
 
@@ -693,6 +693,11 @@ class Run:
             if h.group_id is not None and h.withdrawn_at is None:
                 group = groups[h.group_id]
                 assert group.closed_at is None and group.host_id == h.host_id, f"8: home {h.id}"
+                # 9: it meets on one of the home's days, inside its window.
+                assert group.meeting_day in h.days, f"9: group {group.id}"
+                assert group.meeting_starts is not None and group.meeting_ends is not None
+                assert h.free_starts <= group.meeting_starts, f"9: group {group.id}"
+                assert group.meeting_ends <= h.free_ends, f"9: group {group.id}"
 
     def _history(self, people: list[Person]) -> None:
         """Each person's changes can be put in an order that is a chain ending at their status.

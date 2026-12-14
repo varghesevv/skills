@@ -20,10 +20,11 @@ from app.core.security import hash_password, hash_token, new_opaque_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.trust import GroupInvitation, Notification, StatusChange
 from app.models.volunteers import HomeOffer
-from app.schemas.meeting import meeting_of, set_meeting
+from app.schemas.meeting import meeting_of
 from app.schemas.signup import GroupInvitationInfo
 from app.schemas.volunteers import HomeOfferIn
 from app.services.capacity import ensure_room, group_places_left
+from app.services.volunteers import week_order
 
 NEW_APPLICANT = "applicant_new"  # notification kind: a person applied to your home group
 NEW_PLACEMENT = "placement_new"  # notification kind: someone in your church asks to be placed
@@ -154,8 +155,10 @@ def sign_up(
             location=home_offer.location,
             area=home_offer.area,
             capacity=home_offer.capacity,
+            days=week_order(list(home_offer.days)),
+            free_starts=home_offer.window.starts,
+            free_ends=home_offer.window.ends,
         )
-        set_meeting(offer, home_offer.slot)
         db.add(offer)
         person.host_status = "pending_host"
     if group is not None:

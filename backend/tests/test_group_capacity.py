@@ -126,14 +126,20 @@ def test_a_paired_group_starts_with_the_capacity_of_its_home(
         json={
             "location": "https://maps.google.com/x",
             "area": "JBR",
-            "slot": MEETING,
+            "days": [MEETING["day"]],
+            "window": {"starts": MEETING["starts"], "ends": MEETING["ends"]},
             "capacity": 8,
         },
     ).json()["id"]
     paired = client.post(
         f"{API}/volunteers/pair",
         headers=headers_of(client, owner_member(world)),
-        json={"leader_offer_id": offer, "home_offer_id": home, "group_name": "Hilltop"},
+        json={
+            "leader_offer_id": offer,
+            "home_offer_id": home,
+            "day": MEETING["day"],
+            "group_name": "Hilltop",
+        },
     )
     assert paired.status_code == 201, paired.text
     group = world.session.get(HomeGroup, paired.json()["group"]["id"])
@@ -143,7 +149,12 @@ def test_a_paired_group_starts_with_the_capacity_of_its_home(
 
 def test_a_home_offers_10_and_allows_at_most_1000(client: TestClient, world: World) -> None:
     host = add_member(world, "searcher")
-    body: dict[str, Any] = {"location": "https://maps.google.com/x", "area": "JBR", "slot": MEETING}
+    body: dict[str, Any] = {
+        "location": "https://maps.google.com/x",
+        "area": "JBR",
+        "days": [MEETING["day"]],
+        "window": {"starts": MEETING["starts"], "ends": MEETING["ends"]},
+    }
     too_many = client.post(
         f"{API}/me/home-offers", headers=headers_of(client, host), json={**body, "capacity": 1001}
     )

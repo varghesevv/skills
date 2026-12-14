@@ -1,13 +1,14 @@
 """Volunteer leaders and volunteer homes (docs/verification.md, "Volunteers"; D-57)."""
 
 import uuid
-from typing import Annotated, Literal
+from datetime import time
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from app.schemas.area import Area
 from app.schemas.church import IdName
-from app.schemas.meeting import Meeting
+from app.schemas.meeting import Day, Meeting
 
 HostStatus = Literal["none", "pending_host", "host"]
 GroupName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -33,14 +34,35 @@ class LeaderOfferOut(BaseModel):
     travel_km: int
 
 
+class TimeWindow(BaseModel):
+    """When a home is free on its days, such as 18:00 to 22:00: wider than a meeting, which its
+    group's leader chooses inside it."""
+
+    starts: time = Field(description="From when, 24-hour clock, such as 18:00")
+    ends: time = Field(description="Until when, after it starts, the same day")
+
+    @model_validator(mode="after")
+    def _ends_after_it_starts(self) -> Self:
+        if self.ends <= self.starts:
+            raise ValueError("ends must be after starts")
+        return self
+
+
 class HomeOfferIn(BaseModel):
-    """Your home for a home group: where it is, its public area, one weekly time, and how many
-    it holds."""
+    """Your home for a home group: where it is, its public area, the weekdays and the window of
+    time it is free, and how many it holds."""
 
     location: HomeLocation
     area: Area
-    slot: Meeting
+    days: list[Day] = Field(min_length=1, max_length=7)
+    window: TimeWindow
     capacity: int = Field(default=10, ge=1, le=1000)
+
+    @model_validator(mode="after")
+    def _each_day_once(self) -> Self:
+        if len(set(self.days)) != len(self.days):
+            raise ValueError("each day once")
+        return self
 
 
 class HomeOfferOut(BaseModel):
@@ -49,7 +71,8 @@ class HomeOfferOut(BaseModel):
     host_admitted: bool  # an applicant's home waits until they are admitted
     location: str
     area: str
-    slot: Meeting
+    days: list[Day]  # in the order of the week
+    window: TimeWindow
     capacity: int
     group: IdName | None  # the group meeting there; None while it waits to be paired
 
@@ -60,9 +83,17 @@ class MyVolunteering(BaseModel):
     home_offers: list[HomeOfferOut]
 
 
+class LeaderMatch(BaseModel):
+    """A leader free on one of a home's days at a time inside its window: for each such day, the
+    meeting the group would start with (the longest overlap that day)."""
+
+    leader_offer_id: uuid.UUID
+    meetings: list[Meeting]
+
+
 class HomeWithLeaders(BaseModel):
     home: HomeOfferOut
-    leader_offer_ids: list[uuid.UUID]  # the open leader offers free at its time
+    leaders: list[LeaderMatch]  # the open leader offers free when it is
 
 
 class VolunteerBoard(BaseModel):
@@ -75,6 +106,7 @@ class VolunteerBoard(BaseModel):
 class Pairing(BaseModel):
     leader_offer_id: uuid.UUID
     home_offer_id: uuid.UUID
+    day: Day  # one of the home's days on which the leader is free
     group_name: GroupName
 
 
