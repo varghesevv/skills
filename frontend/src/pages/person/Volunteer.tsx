@@ -110,9 +110,6 @@ export default function Volunteer() {
                         </section>
                         <section aria-labelledby="your-homes">
                           <h3 id="your-homes">{t('volunteer.home.yours')}</h3>
-                          {data.home_offers.length === 0 && (
-                            <p className="muted">{t('volunteer.home.none')}</p>
-                          )}
                           <Homes homes={data.home_offers} pending={pending} />
                         </section>
                       </div>
