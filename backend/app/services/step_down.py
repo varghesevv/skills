@@ -1,7 +1,8 @@
 """A VERIFIER asks to step down (docs/verification.md, "Succession", point 5).
 
 A VERIFIER never stops leading on their own: they ask the ADMIN of their church, with an optional
-reason, and keep leading until it is decided. The ADMIN (or the OWNER) appoints a successor, a
+reason, and keep leading until it is decided. The ADMIN (the OWNER only in their own church)
+appoints a successor, a
 member of the group or a member of another group of the church who moves in to lead it, and the
 VERIFIER stays in the group as a PROVIDER (or a SEARCHER); or declines, and they keep leading. The
 VERIFIER can withdraw the request while it is open. The request can wait as long as it takes: the
@@ -23,6 +24,7 @@ from app.schemas.church import IdName
 from app.schemas.step_down import StepDownOut
 from app.services import moves, succession
 from app.services.locks import lock_people
+from app.services.permissions import appoints_leaders_in
 
 STEP_DOWN_REQUESTED = "step_down_requested"  # to the ADMIN: a leader asks to step down
 STEP_DOWN_DECLINED = "step_down_declined"  # to the leader: the ADMIN declined
@@ -125,27 +127,23 @@ def current(db: Session, leader: Person) -> StepDownRequest | None:
 
 
 def open_requests(db: Session, person: Person) -> list[StepDownRequest]:
-    """An ADMIN decides those of their church, the OWNER those of every church; oldest first."""
-    query = _still_leads()
-    if person.status != "owner":
-        query = query.where(StepDownRequest.church_id == person.church_id)
+    """The ADMIN decides those of their church (the OWNER those of their own); oldest first."""
+    query = _still_leads().where(StepDownRequest.church_id == person.church_id)
     return list(db.scalars(query.order_by(StepDownRequest.created_at, StepDownRequest.id)))
 
 
 def open_query(person: Person) -> Select[tuple[uuid.UUID]]:
     """The ids of the open requests the person decides (for the small numbers on the Admin tab)."""
-    query = _still_leads().with_only_columns(StepDownRequest.id)
-    if person.status != "owner":
-        query = query.where(StepDownRequest.church_id == person.church_id)
-    return query
+    return (
+        _still_leads()
+        .with_only_columns(StepDownRequest.id)
+        .where(StepDownRequest.church_id == person.church_id)
+    )
 
 
 def _found(db: Session, actor: Person, request_id: uuid.UUID) -> StepDownRequest:
     found = db.get(StepDownRequest, request_id)
-    in_scope = found is not None and (
-        actor.status == "owner" or (actor.status == "admin" and found.church_id == actor.church_id)
-    )
-    if found is None or not in_scope:
+    if found is None or not appoints_leaders_in(actor, found.church_id):
         raise ApiError(404, "not_found", "There is no such request")
     if found.outcome is not None:
         raise ApiError(409, "not_open", "This request has been decided")
@@ -165,12 +163,7 @@ def _decider(people: dict[uuid.UUID, Person], actor: Person, church_id: uuid.UUI
     """The actor, read again from the locked row: an ADMIN revoked or changed at this moment
     decides nothing."""
     me = people.get(actor.id)
-    if (
-        me is None
-        or me.closed_at is not None
-        or me.status not in ("admin", "owner")
-        or (me.status == "admin" and me.church_id != church_id)
-    ):
+    if me is None or not appoints_leaders_in(me, church_id):
         raise ApiError(403, "forbidden", "You are not allowed to do this")
     return me
 

@@ -35,6 +35,7 @@ const DEFAULT_CAPACITY = '10'
 
 /** Where a request needs other words than the shared ones. */
 const WORDS: ErrorWords = {
+  leader_unavailable: 'groupRequests.error.leader',
   group_name_taken: 'groupRequests.error.taken',
   request_open: 'groupRequests.error.open',
   successor_required: 'groupRequests.error.successor',
@@ -43,9 +44,10 @@ const WORDS: ErrorWords = {
   requester_unavailable: 'groupRequests.error.gone',
 }
 
-/** Start a home group: a member asks, and the ADMIN of the church (or the OWNER) decides. An ADMIN
- *  or the OWNER start one at once, and say who leads the group they lead now. A VERIFIER who leads
- *  a group steps down from it first (docs/verification.md, "Home group leaders", step 2). */
+/** Start a home group: a member asks, and the ADMIN of the church decides (the OWNER only in their
+ *  own church). An ADMIN or the OWNER start one at once, led by themselves or by a member of their
+ *  church they name, and say who leads the group they lead now. A VERIFIER who leads a group steps
+ *  down from it first (docs/verification.md, "Home group leaders", step 2; decision D-55). */
 export default function GroupRequests() {
   const person = usePerson()
   usePageTitle(t('groupRequests.title'))
@@ -81,6 +83,24 @@ export function NewGroupRequests() {
   return <Requests decides />
 }
 
+/** The admitted members of the caller's church who could be named to lead a new group: searchers
+ *  and providers lead no group (from the first page of each list). */
+function useNewLeaders(enabled: boolean, churchId: string) {
+  return useQuery({
+    queryKey: ['members', 'new-leaders', churchId],
+    queryFn: async () => {
+      const [searchers, providers] = await Promise.all([
+        fetchMembers(1, 'searcher', undefined, churchId),
+        fetchMembers(1, 'provider', undefined, churchId),
+      ])
+      return [...searchers.items, ...providers.items].sort((a, b) =>
+        a.full_name.localeCompare(b.full_name),
+      )
+    },
+    enabled,
+  })
+}
+
 /** The members in the caller's scope who could lead a group, from the first page of the list. */
 function useCandidates(enabled: boolean, groupId?: string) {
   return useQuery({
@@ -113,10 +133,14 @@ function AskForm({ decides }: { decides: boolean }) {
   const [meeting, setMeeting] = useState<MeetingDraft>(EMPTY_MEETING)
   const [meetingError, setMeetingError] = useState<string | undefined>()
   const [successor, setSuccessor] = useState('')
+  // Who leads the new group: '' for themselves, or a member of their church (the ADMIN only).
+  const [leader, setLeader] = useState('')
   const [done, setDone] = useState<string | null>(null)
-  // The group they lead: an ADMIN or the OWNER may belong to a group someone else leads.
-  const leads = decides && leadsOwnGroup(person)
-  const candidates = useCandidates(leads, person.home_group?.id)
+  const newLeaders = useNewLeaders(decides, person.church.id)
+  // The group they lead: an ADMIN or the OWNER may belong to a group someone else leads. When they
+  // name someone else to lead the new group, they stay where they are.
+  const leads = decides && !leader && leadsOwnGroup(person)
+  const candidates = useCandidates(decides && leadsOwnGroup(person), person.home_group?.id)
   const ask = useMutation({
     mutationFn: (when: Meeting) =>
       askForGroup(
@@ -126,6 +150,7 @@ function AskForm({ decides }: { decides: boolean }) {
         when,
         area.trim(),
         leads && successor ? successor : undefined,
+        leader || undefined,
       ),
     onSuccess: async (result) => {
       setName('')
@@ -134,9 +159,13 @@ function AskForm({ decides }: { decides: boolean }) {
       setCapacity(DEFAULT_CAPACITY)
       setMeeting(EMPTY_MEETING)
       setSuccessor('')
+      const named = (newLeaders.data ?? []).find((m) => m.id === leader)
+      setLeader('')
       await queryClient.invalidateQueries({ queryKey: ['group-requests'] })
       await queryClient.invalidateQueries({ queryKey: ['members'] })
-      if (result.group) {
+      if (result.group && named) {
+        setDone(t('groupRequests.startedFor', { name: result.group.name, leader: named.full_name }))
+      } else if (result.group) {
         setDone(t('groupRequests.started', { name: result.group.name }))
         // The group exists now: a failure to refresh who I am must not look like a failed start.
         try {
@@ -213,6 +242,22 @@ function AskForm({ decides }: { decides: boolean }) {
         hint={t('groupRequests.capacityHint')}
         error={capacityError}
       />
+      {decides && (
+        <SelectField
+          label={t('groupRequests.leader')}
+          name="leader"
+          value={leader}
+          onChange={setLeader}
+          hint={t('groupRequests.leaderHint')}
+          options={[
+            { value: '', label: t('groupRequests.leaderMe') },
+            ...(newLeaders.data ?? []).map((m) => ({
+              value: m.id,
+              label: m.home_group ? `${m.full_name} · ${m.home_group.name}` : m.full_name,
+            })),
+          ]}
+        />
+      )}
       {leads && candidates.isError && (
         <Alert kind="error">
           <p>{errorMessage(candidates.error)}</p>

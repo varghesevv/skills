@@ -1977,6 +1977,18 @@
             "title": "Group Name",
             "type": "string"
           },
+          "leader_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Id"
+          },
           "location": {
             "maxLength": 500,
             "minLength": 1,
@@ -7429,7 +7441,7 @@
         ]
       },
       "post": {
-        "description": "Ask to start a home group. A VERIFIER who leads a group asks to step down first\n(`409 leads_a_group`). An ADMIN or the OWNER start it at once, and the answer holds the group;\nif they lead a group now, `successor_id` names who leads it from now on (or it closes when they\nare its only member: `409 successor_required` otherwise).",
+        "description": "Ask to start a home group. A VERIFIER who leads a group asks to step down first\n(`409 leads_a_group`). An ADMIN or the OWNER start it at once, and the answer holds the group;\nif they lead a group now, `successor_id` names who leads it from now on (or it closes when they\nare its only member: `409 successor_required` otherwise). With `leader_id`, the ADMIN starts it\nfor a member of their church, who moves in and leads it (`409 leader_unavailable` when that\nmember is not admitted in the church or already leads a group).",
         "operationId": "ask_api_v1_group_requests_post",
         "requestBody": {
           "content": {

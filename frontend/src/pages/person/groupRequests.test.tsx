@@ -250,6 +250,47 @@ describe('an ADMIN decides', () => {
     expect(await screen.findByText(/Harbour was started and you lead it/)).toBeVisible()
     expect(api.count('GET /me')).toBeGreaterThan(1)
   })
+
+  it('starts a group led by a member of their church, chosen from its searchers and providers', async () => {
+    const user = userEvent.setup({ delay: null })
+    const row = (id: string, name: string, status: string) => ({
+      id,
+      full_name: name,
+      status,
+      home_group: { id: 'group-1', name: 'Riverside' },
+      status_set_by: null,
+      flagged_for_recheck: false,
+    })
+    const api = signedInAs(undefined, {
+      ...as('admin'),
+      [LIST]: () => json(200, { items: [], total: 0 }),
+      [OWN_MEMBERS]: () => json(200, { items: [], total: 0 }),
+      'GET /verifier/members?limit=50&offset=0&status=searcher&church_id=church-1': () =>
+        json(200, { items: [row('p5', 'Sam Searcher', 'searcher')], total: 1 }),
+      'GET /verifier/members?limit=50&offset=0&status=provider&church_id=church-1': () =>
+        json(200, { items: [row('p6', 'Pia Provider', 'provider')], total: 1 }),
+      'POST /group-requests': () =>
+        json(201, {
+          request: { ...REQUEST, state: 'approved' },
+          group: { id: 'g2', name: 'Harbour' },
+        }),
+    })
+    renderApp('/member/group-requests')
+    await user.type(await screen.findByLabelText(/^Name of the/), 'Harbour')
+    await user.type(screen.getByLabelText('Google Maps link'), MAP)
+    await user.type(screen.getByLabelText('Its area, in a few words'), AREA)
+    await whenItMeets(user)
+    const who = screen.getByLabelText('Who leads it')
+    expect(within(who).getByRole('option', { name: 'I lead it myself' })).toBeInTheDocument()
+    await screen.findByRole('option', { name: 'Sam Searcher · Riverside' })
+    await user.selectOptions(who, 'p5')
+    await user.click(screen.getByRole('button', { name: 'Create it' }))
+    expect(await screen.findByText(/Harbour was started, and Sam Searcher leads it/)).toBeVisible()
+    expect(api.calls.find((c) => c.key === 'POST /group-requests')?.body).toMatchObject({
+      group_name: 'Harbour',
+      leader_id: 'p5',
+    })
+  })
 })
 
 describe('the capacity of a requested group', () => {

@@ -1,6 +1,7 @@
 """Starting a home group (docs/verification.md, "Home group leaders", step 2).
 
-Any admitted member can ask to start a home group. The church's ADMIN (or the OWNER) approves, and
+Any admitted member can ask to start a home group. The church's ADMIN approves (the OWNER only in
+their own church, where they are its ADMIN), and
 in one step the group is created and the member moves into it as its leader (a VERIFIER, unless
 they already hold a higher status). An ADMIN or the OWNER starts a group for themselves without
 approval; if they lead a group then, they hand it on to a member of it in the same step (or it
@@ -24,6 +25,7 @@ from app.schemas.group_requests import GroupRequestOut
 from app.schemas.meeting import Meeting, meeting_of, set_meeting
 from app.services import succession
 from app.services.locks import lock_people
+from app.services.permissions import appoints_leaders_in
 
 GROUP_REQUEST_NEW = "group_request_new"  # notification kind: a member of your church asks
 GROUP_REQUEST_APPROVED = "group_request_approved"  # your request was approved
@@ -113,10 +115,16 @@ def request_group(
     capacity: int | None = None,
     meeting: Meeting | None = None,
     area: str | None = None,
+    leader_id: uuid.UUID | None = None,
 ) -> tuple[GroupRequest, HomeGroup | None]:
     """Ask to start a home group. An ADMIN or the OWNER start it at once, and if they lead a group
-    now it passes to `successor_id` (or closes, if they are its only member)."""
+    now it passes to `successor_id` (or closes, if they are its only member). With `leader_id`,
+    the ADMIN starts it for a member of their church instead, who moves in and leads it."""
     own = person.status in ("admin", "owner")
+    if leader_id is not None:
+        return _start_for(
+            db, person, leader_id, group_name, successor_id, location, capacity, meeting, area
+        )
     also = [successor_id] if own and successor_id else []
     if also:
         lock_people(db, [person.id, *also])
@@ -163,6 +171,64 @@ def request_group(
             Notification(person_id=church.admin_id, kind=GROUP_REQUEST_NEW, subject_id=person.id)
         )
     db.add(request)
+    _commit(db)
+    return request, group
+
+
+def _start_for(
+    db: Session,
+    admin: Person,
+    leader_id: uuid.UUID,
+    group_name: str,
+    successor_id: uuid.UUID | None,
+    location: str | None,
+    capacity: int | None,
+    meeting: Meeting | None,
+    area: str | None,
+) -> tuple[GroupRequest, HomeGroup]:
+    """The ADMIN of a church (the OWNER in their own) starts a home group for one of its admitted
+    members, who moves into it and leads it, as a VERIFIER set by the ADMIN (decision D-55)."""
+    if successor_id is not None:
+        raise ApiError(422, "invalid_choice", "Name a leader or a successor, not both")
+    people = lock_people(db, [admin.id, leader_id])
+    me = people.get(admin.id)
+    if me is None or not appoints_leaders_in(me, me.church_id):
+        db.rollback()
+        raise ApiError(403, "forbidden", "Only the ADMIN of the church appoints its leaders")
+    leader = people.get(leader_id)
+    if (
+        leader is None
+        or leader.id == me.id
+        or leader.closed_at is not None
+        or leader.church_id != me.church_id
+        or leader.status not in ("searcher", "provider")
+        or _leads_a_group(db, leader)
+    ):
+        db.rollback()
+        raise ApiError(
+            409,
+            "leader_unavailable",
+            "The leader must be an admitted member of the church who leads no home group",
+        )
+    church = _open_church(db, me.church_id)
+    if _name_taken(db, church.id, group_name):
+        db.rollback()
+        raise ApiError(409, "group_name_taken", "A home group with this name already exists")
+    request = GroupRequest(
+        requester_id=leader.id,
+        church_id=church.id,
+        group_name=group_name,
+        location=location,
+        area=area,
+        capacity=capacity,
+        state="approved",
+        decided_by_id=me.id,
+        decided_at=datetime.now(UTC),
+    )
+    set_meeting(request, meeting)
+    group = _start(db, leader, group_name, me, location, capacity, meeting, area)
+    db.add(request)
+    db.add(Notification(person_id=leader.id, kind=succession.LEADER_APPOINTED, subject_id=me.id))
     _commit(db)
     return request, group
 
@@ -233,12 +299,10 @@ def view(db: Session, request: GroupRequest) -> GroupRequestOut:
 def listing(
     db: Session, person: Person, *, limit: int, offset: int
 ) -> tuple[list[GroupRequestOut], int]:
-    """An ADMIN's church (the OWNER's every church) sees the open requests; everyone else their
-    own, newest first. Returns one page and the total."""
+    """An ADMIN (the OWNER as ADMIN of their own church) sees the open requests of their church;
+    everyone else their own, newest first. Returns one page and the total."""
     query = select(GroupRequest)
-    if person.status == "owner":
-        query = query.where(GroupRequest.state == "open")
-    elif person.status == "admin":
+    if person.status in ("admin", "owner"):
         query = query.where(
             GroupRequest.state == "open", GroupRequest.church_id == person.church_id
         )
@@ -260,18 +324,12 @@ def _decidable(
 ) -> tuple[GroupRequest, Person]:
     """Lock the actor and the requester, and return the open request the actor may decide."""
     found = db.get(GroupRequest, request_id)
-    in_scope = found is not None and (actor.status == "owner" or found.church_id == actor.church_id)
-    if found is None or not in_scope:
+    if found is None or not appoints_leaders_in(actor, found.church_id):
         raise ApiError(404, "not_found", "There is no such request")
     people = lock_people(db, [actor.id, found.requester_id, *(also or [])])
     locked_actor = people.get(actor.id)
     # Read again from the locked row: an ADMIN revoked or changed at this moment decides nothing.
-    if (
-        locked_actor is None
-        or locked_actor.closed_at is not None
-        or locked_actor.status not in ("admin", "owner")
-        or (locked_actor.status == "admin" and locked_actor.church_id != found.church_id)
-    ):
+    if locked_actor is None or not appoints_leaders_in(locked_actor, found.church_id):
         raise ApiError(403, "forbidden", "You are not allowed to do this")
     request = db.get(GroupRequest, request_id, with_for_update=True, populate_existing=True)
     requester = people.get(found.requester_id)

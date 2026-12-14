@@ -23,7 +23,7 @@ from app.models.church import Church, HomeGroup, Person
 from app.models.enums import STATUS_RANK
 from app.models.trust import GroupInvitation, Notification, StatusChange
 from app.services.locks import lock_people
-from app.services.permissions import can_set_status
+from app.services.permissions import LastChange, appoints_leaders_in, can_set_status
 from app.services.status_history import last_change
 
 LEADER_APPOINTED = "leader_appointed"  # notification kind: you now lead a home group
@@ -145,23 +145,19 @@ def replace_leader(
     successor_id: uuid.UUID,
     former_leader_status: str,
 ) -> HomeGroup:
-    """An ADMIN (of the group's church) or the OWNER replaces the leader of a group, or hands on
-    their own group, in one transaction. The commit is the caller's."""
+    """The ADMIN of the group's church (the OWNER only in their own church) replaces the leader of
+    a group, or hands on their own group, in one transaction. The commit is the caller's."""
     group = db.get(HomeGroup, group_id)
     if (
         group is None
         or group.closed_at is not None
-        or (actor.status == "admin" and group.church_id != actor.church_id)
+        or not appoints_leaders_in(actor, group.church_id)
     ):
         raise ApiError(404, "not_found", "There is no such home group")
     people = lock_people(db, [actor.id, group.leader_id, successor_id])
     locked_actor = people.get(actor.id)
     # Read again from the locked rows: an ADMIN revoked or changed at this moment decides nothing.
-    if (
-        locked_actor is None
-        or locked_actor.closed_at is not None
-        or locked_actor.status not in ("admin", "owner")
-    ):
+    if locked_actor is None or not appoints_leaders_in(locked_actor, group.church_id):
         raise ApiError(403, "forbidden", "You are not allowed to do this")
     # Locked after the people (the order of locks in services/locks.py).
     group = db.get(HomeGroup, group_id, with_for_update=True, populate_existing=True)
@@ -171,7 +167,7 @@ def replace_leader(
     if leader.status == "verifier":
         if former_leader_status not in ("provider", "searcher"):
             raise ApiError(422, "invalid_choice", "A VERIFIER stays as a provider or a searcher")
-        if not can_set_status(actor, leader, former_leader_status, last_change(db, leader)):
+        if not can_set_status(actor, leader, former_leader_status, _unless_appointed(db, leader)):
             raise ApiError(403, "status_not_allowed", "You may not make this change")
     else:  # an ADMIN or the OWNER who leads their own group hands it on
         if former_leader_status != "keep":
@@ -187,6 +183,14 @@ def replace_leader(
     stand_down(db, leader, actor, former_leader_status)
     appoint(db, group, successor, actor)
     return group
+
+
+def _unless_appointed(db: Session, leader: Person) -> LastChange | None:
+    """The leader's last change, for the check that a lower verifier does not undo a higher one's
+    work. Appointing leaders is the church ADMIN's alone (D-55), so an appointment made by someone
+    else before then (the OWNER) does not stop the ADMIN from appointing the next leader."""
+    change = last_change(db, leader)
+    return None if change is not None and change.kind == "appoint" else change
 
 
 def end_commit(db: Session) -> None:

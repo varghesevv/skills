@@ -39,6 +39,7 @@ class GroupRepository {
     required Meeting meeting,
     required String area,
     String? successorId,
+    String? leaderId,
   }) async => parseResponse(
     await _api.post(
       '/group-requests',
@@ -49,6 +50,8 @@ class GroupRepository {
         'meeting': meeting.toJson(),
         'area': area,
         'successor_id': ?successorId,
+        // The ADMIN starts it for a member of their church, who leads it (decision D-55).
+        'leader_id': ?leaderId,
       },
     ),
     GroupAsked.fromJson,

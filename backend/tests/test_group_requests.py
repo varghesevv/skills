@@ -281,7 +281,7 @@ def test_who_may_decide_and_see_the_open_requests(client: TestClient, world: Wor
     assert decide(client, other, request_id, "approve").status_code == 404
     unknown = "00000000-0000-4000-8000-000000000000"
     assert decide(client, owner_member(world), unknown, "approve").status_code == 404
-    # The church's ADMIN (here the OWNER) sees it, the OWNER sees every church's.
+    # The church's ADMIN (here the OWNER) sees it.
     seen = client.get(URL, headers=headers_of(client, owner_member(world))).json()["items"]
     assert [r["id"] for r in seen] == [request_id]
 
@@ -462,3 +462,142 @@ def test_a_request_says_when_the_group_will_meet_and_the_group_gets_it(
         "19:30:00",
         "21:30:00",
     )
+
+
+# --- the ADMIN appoints the leaders of their church (D-55) --------------------------------------
+
+
+def _start_for(client: TestClient, who: Member, leader_id: object, name: str = "Marina") -> Any:
+    return client.post(
+        URL,
+        headers=headers_of(client, who),
+        json={
+            "group_name": name,
+            "location": MAP,
+            "meeting": MEETING,
+            "area": "Dubai Marina",
+            "capacity": 8,
+            "leader_id": str(leader_id),
+        },
+    )
+
+
+def _member_of(world: World, church: Any, group: HomeGroup, status: str) -> Member:
+    password = secrets.token_urlsafe(16)
+    person = make_person(church, group, status, password_hash=hash_password(password))
+    world.session.add(person)
+    world.session.flush()
+    return Member(person, password)
+
+
+def test_the_admin_starts_a_group_with_a_member_as_its_leader(
+    client: TestClient, session: Session, world: World
+) -> None:
+    sam = add_member(world, "searcher")  # in the OWNER's church, whose ADMIN the OWNER is
+    owner = owner_member(world)
+    response = _start_for(client, owner, sam.person.id)
+    assert response.status_code == 201, response.text
+    group = session.get(HomeGroup, uuid.UUID(response.json()["group"]["id"]))
+    session.refresh(sam.person)
+    assert group is not None and group.leader_id == sam.person.id
+    assert group.capacity == 8 and group.area == "Dubai Marina"
+    assert sam.person.home_group_id == group.id and sam.person.status == "verifier"
+    assert sam.person.status_set_by_id == world.owner.id
+    change = session.scalars(
+        select(StatusChange).where(StatusChange.person_id == sam.person.id)
+    ).one()
+    assert (change.kind, change.to_status, change.changed_by_id) == (
+        "appoint",
+        "verifier",
+        world.owner.id,
+    )
+    assert "leader_appointed" in kinds(session, sam)
+    # The OWNER stays where they were.
+    session.refresh(world.owner)
+    assert world.owner.home_group_id == world.group.id
+    check_rules(session)
+
+
+def test_the_admin_of_another_church_appoints_its_leaders_and_the_owner_does_not(
+    client: TestClient, session: Session, world: World
+) -> None:
+    church, group, admin_row = world.add_church("Hope Church")
+    password = secrets.token_urlsafe(16)
+    admin_row.password_hash = hash_password(password)
+    admin = Member(admin_row, password)
+    pia = _member_of(world, church, group, "provider")
+    owner = owner_member(world)
+    refused = _start_for(client, owner, pia.person.id)
+    assert refused.status_code == 409 and refused.json()["error"]["code"] == "leader_unavailable"
+    assert _start_for(client, admin, pia.person.id).status_code == 201
+    session.refresh(pia.person)
+    assert pia.person.status == "verifier"
+    check_rules(session)
+
+
+def test_the_owner_does_not_decide_another_churchs_requests(
+    client: TestClient, world: World
+) -> None:
+    church, group, admin_row = world.add_church("Hope Church")
+    password = secrets.token_urlsafe(16)
+    admin_row.password_hash = hash_password(password)
+    admin = Member(admin_row, password)
+    member = _member_of(world, church, group, "provider")
+    request_id = ask(client, member).json()["request"]["id"]
+    owner = owner_member(world)
+    assert client.get(URL, headers=headers_of(client, owner)).json()["items"] == []
+    assert decide(client, owner, request_id, "approve").status_code == 404
+    seen = client.get(URL, headers=headers_of(client, admin)).json()["items"]
+    assert [r["id"] for r in seen] == [request_id]
+    assert decide(client, admin, request_id, "approve").status_code == 200
+
+
+@pytest.mark.parametrize("who", ["pending", "verifier", "self", "closed"])
+def test_the_leader_named_is_an_admitted_member_who_leads_nothing(
+    client: TestClient, session: Session, world: World, who: str
+) -> None:
+    owner = owner_member(world)
+    if who == "self":
+        target: Any = world.owner.id
+    elif who == "verifier":
+        lead, _ = leader(world)
+        target = lead.person.id
+    else:
+        person = add_member(world, "pending" if who == "pending" else "provider").person
+        if who == "closed":
+            from datetime import UTC, datetime
+
+            person.closed_at = datetime.now(UTC)
+            person.home_group_id = None
+            person.full_name = person.email = person.mobile_number = None
+            person.password_hash = None
+            session.flush()
+        target = person.id
+    response = _start_for(client, owner, target)
+    assert response.status_code == 409, response.text
+    assert response.json()["error"]["code"] == "leader_unavailable"
+
+
+@pytest.mark.parametrize("status", ["searcher", "provider", "verifier"])
+def test_only_the_admin_names_a_leader(client: TestClient, world: World, status: str) -> None:
+    asker = leader(world)[0] if status == "verifier" else add_member(world, status)
+    other = add_member(world, "provider")
+    response = _start_for(client, asker, other.person.id)
+    assert response.status_code == 403
+
+
+def test_a_leader_and_a_successor_are_not_named_together(client: TestClient, world: World) -> None:
+    sam = add_member(world, "searcher")
+    response = client.post(
+        URL,
+        headers=headers_of(client, owner_member(world)),
+        json={
+            "group_name": "Marina",
+            "location": MAP,
+            "meeting": MEETING,
+            "area": "Dubai Marina",
+            "leader_id": str(sam.person.id),
+            "successor_id": str(sam.person.id),
+        },
+    )
+    assert response.status_code == 422

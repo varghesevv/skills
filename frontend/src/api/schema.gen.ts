@@ -740,7 +740,9 @@ export interface paths {
      * @description Ask to start a home group. A VERIFIER who leads a group asks to step down first
      *     (`409 leads_a_group`). An ADMIN or the OWNER start it at once, and the answer holds the group;
      *     if they lead a group now, `successor_id` names who leads it from now on (or it closes when they
-     *     are its only member: `409 successor_required` otherwise).
+     *     are its only member: `409 successor_required` otherwise). With `leader_id`, the ADMIN starts it
+     *     for a member of their church, who moves in and leads it (`409 leader_unavailable` when that
+     *     member is not admitted in the church or already leads a group).
      */
     post: operations['ask_api_v1_group_requests_post']
     delete?: never
@@ -3064,6 +3066,8 @@ export interface components {
       capacity: number
       /** Group Name */
       group_name: string
+      /** Leader Id */
+      leader_id?: string | null
       /** Location */
       location: string
       meeting: components['schemas']['Meeting']

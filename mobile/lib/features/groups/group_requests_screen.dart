@@ -29,6 +29,8 @@ String _problem(AppText text, Object error) {
         return text('groupRequests.error.decided');
       case 'requester_unavailable':
         return text('groupRequests.error.gone');
+      case 'leader_unavailable':
+        return text('groupRequests.error.leader');
       case 'successor_not_member':
         return text('groupRequests.error.member');
       case 'not_admitted':
@@ -38,7 +40,8 @@ String _problem(AppText text, Object error) {
   return text.error(error);
 }
 
-/// Start a home group: a member asks, and the ADMIN of the church (or the OWNER) decides. An ADMIN
+/// Start a home group: a member asks, and the ADMIN of the church decides (the OWNER only in their
+/// own church, decision D-55). The ADMIN may name a member of their church to lead it. An ADMIN
 /// or the OWNER start one at once. Whoever leads a group now says who leads it from now on.
 class GroupRequestsScreen extends ConsumerStatefulWidget {
   const GroupRequestsScreen({super.key});
@@ -308,6 +311,9 @@ class _AskFormState extends ConsumerState<_AskForm> {
   final _ends = TextEditingController();
   String? _meetingProblem;
   String _successor = '';
+  // Who leads the new group: '' for themselves, or a member of their church (the ADMIN only).
+  String _leader = '';
+  List<MemberRow> _newLeaders = const [];
   bool _needsSuccessor = false;
   bool _busy = false;
   String? _error;
@@ -324,7 +330,34 @@ class _AskFormState extends ConsumerState<_AskForm> {
     super.dispose();
   }
 
-  bool get _leads => widget.decides && leadsOwnGroup(widget.person);
+  // When they name someone else to lead the new group, they stay where they are.
+  bool get _leads =>
+      widget.decides && _leader.isEmpty && leadsOwnGroup(widget.person);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.decides) _loadNewLeaders();
+  }
+
+  /// The admitted members of their church who lead no group: its searchers and providers (the
+  /// first page of each).
+  Future<void> _loadNewLeaders() async {
+    final repository = ref.read(leaderRepositoryProvider);
+    final church = widget.person.church.id;
+    try {
+      final pages = await Future.wait([
+        repository.members(status: 'searcher', churchId: church),
+        repository.members(status: 'provider', churchId: church),
+      ]);
+      if (!mounted) return;
+      final rows = [for (final page in pages) ...page.items]
+        ..sort((a, b) => a.fullName.compareTo(b.fullName));
+      setState(() => _newLeaders = rows);
+    } catch (_) {
+      // Without the list they can still start a group they lead themselves.
+    }
+  }
 
   bool get _capacityValid {
     final holds = int.tryParse(_capacity.text.trim());
@@ -351,8 +384,10 @@ class _AskFormState extends ConsumerState<_AskForm> {
             meeting: meeting,
             area: _area.text.trim(),
             successorId: _leads && _successor.isNotEmpty ? _successor : null,
+            leaderId: _leader.isEmpty ? null : _leader,
           );
       if (!mounted) return;
+      final named = _newLeaders.where((m) => m.id == _leader).firstOrNull;
       _name.clear();
       _location.clear();
       _area.clear();
@@ -362,9 +397,18 @@ class _AskFormState extends ConsumerState<_AskForm> {
       setState(() {
         _day = null;
         _successor = '';
+        _leader = '';
         _generation++;
       });
-      if (answer.groupName != null) {
+      if (answer.groupName != null && named != null) {
+        widget.onAsked(
+          text('groupRequests.startedFor', {
+            'name': answer.groupName!,
+            'leader': named.fullName,
+          }),
+        );
+        if (widget.decides) _loadNewLeaders();
+      } else if (answer.groupName != null) {
         widget.onAsked(
           text('groupRequests.started', {'name': answer.groupName!}),
         );
@@ -479,6 +523,33 @@ class _AskFormState extends ConsumerState<_AskForm> {
           ),
           onChanged: (_) => setState(() {}),
         ),
+        if (widget.decides)
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            key: Key('new-group-leader-$_generation'),
+            initialValue: _leader,
+            decoration: InputDecoration(
+              labelText: text('groupRequests.leader'),
+              helperText: text('groupRequests.leaderHint'),
+              helperMaxLines: 4,
+            ),
+            items: [
+              DropdownMenuItem(
+                value: '',
+                child: Text(text('groupRequests.leaderMe')),
+              ),
+              for (final m in _newLeaders)
+                DropdownMenuItem(
+                  value: m.id,
+                  child: Text(
+                    m.homeGroupName == null
+                        ? m.fullName
+                        : '${m.fullName} · ${m.homeGroupName}',
+                  ),
+                ),
+            ],
+            onChanged: (id) => setState(() => _leader = id ?? ''),
+          ),
         if (_leads && group != null)
           _Members(
             key: ValueKey('own-$_generation'),

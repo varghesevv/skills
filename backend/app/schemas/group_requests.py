@@ -28,6 +28,9 @@ class GroupRequestCreate(BaseModel):
     meeting: Meeting  # when it will meet; becomes the group's
     # An ADMIN or the OWNER who lead a group now and start another at once: who leads the old one.
     successor_id: uuid.UUID | None = None
+    # The ADMIN (the OWNER in their own church) may start the group for a member of their church
+    # instead: that member moves in and leads it (decision D-55). Not with `successor_id`.
+    leader_id: uuid.UUID | None = None
 
 
 class GroupRequestOut(BaseModel):

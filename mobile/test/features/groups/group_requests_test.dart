@@ -489,7 +489,8 @@ void main() {
             ),
         );
         final members = app.adapter.seen.firstWhere(
-          (r) => r.path == '/verifier/members',
+          (r) =>
+              r.path == '/verifier/members' && r.query['home_group_id'] != null,
         );
         expect(members.query['home_group_id'], 'group-1');
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
@@ -542,7 +543,15 @@ void main() {
           ),
         );
         expect(find.byKey(const Key('own-successor')), findsNothing);
-        expect(app.adapter.count('GET', '/verifier/members'), 0);
+        // Only the members who could lead the new group are asked for, not a successor.
+        expect(
+          app.adapter.seen.where(
+            (r) =>
+                r.path == '/verifier/members' &&
+                r.query['home_group_id'] != null,
+          ),
+          isEmpty,
+        );
         await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
         await tester.enterText(find.byKey(const Key('group-location')), map);
         await tester.enterText(
@@ -566,6 +575,71 @@ void main() {
         });
       },
     );
+  });
+
+  group('the ADMIN appoints the leaders of their church', () {
+    Map<String, Object?> row(String id, String name, String status) => {
+      'id': id,
+      'full_name': name,
+      'status': status,
+      'home_group': {'id': 'group-1', 'name': 'Riverside'},
+      'status_set_by': null,
+      'flagged_for_recheck': false,
+    };
+
+    testWidgets('starts a group led by a member of their church', (
+      tester,
+    ) async {
+      final app = await _open(
+        tester,
+        _admin(leads: false),
+        arrange: (a) => a
+          ..reply(
+            'GET',
+            '/verifier/members',
+            FakeReply(200, {
+              'items': [row('p5', 'Sam Searcher', 'searcher')],
+              'total': 1,
+            }),
+          )
+          ..reply(
+            'GET',
+            '/verifier/members',
+            FakeReply(200, {
+              'items': [row('p6', 'Pia Provider', 'provider')],
+              'total': 1,
+            }),
+          )
+          ..reply(
+            'POST',
+            '/group-requests',
+            FakeReply(201, {
+              'request': _request(state: 'approved'),
+              'group': {'id': 'g2', 'name': 'Harbour'},
+            }),
+          ),
+      );
+      final asked = app.adapter.seen
+          .where((r) => r.path == '/verifier/members')
+          .map((r) => r.query['status'])
+          .toSet();
+      expect(asked, {'searcher', 'provider'});
+      await tester.enterText(find.byKey(const Key('group-name')), 'Harbour');
+      await tester.enterText(find.byKey(const Key('group-location')), map);
+      await tester.enterText(find.byKey(const Key('group-area')), 'Al Barsha');
+      await tester.enterText(find.byKey(const Key('group-capacity')), '12');
+      await _meets(tester);
+      await _choose(tester, 'new-group-leader-0', 'Sam Searcher · Riverside');
+      await tapKey(tester, 'ask');
+      final post = app.adapter.seen.firstWhere(
+        (r) => r.path == '/group-requests' && r.method == 'POST',
+      );
+      expect((post.body as Map)['leader_id'], 'p5');
+      expect(
+        find.textContaining('Harbour was started, and Sam Searcher leads it'),
+        findsOneWidget,
+      );
+    });
   });
 
   group('notifications about group requests', () {

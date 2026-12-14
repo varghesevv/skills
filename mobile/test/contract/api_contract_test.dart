@@ -597,6 +597,7 @@ void main() {
         'meeting',
         'area',
         'successor_id',
+        'leader_id',
       });
       expect(properties('Meeting'), {'day', 'starts', 'ends'});
       expect(schemas.keys, isNot(contains('GroupRequestApprove')));

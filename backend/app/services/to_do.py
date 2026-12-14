@@ -69,9 +69,11 @@ def counts(db: Session, person: Person) -> ToDo:
     )
     admin = 0
     if rank >= STATUS_RANK["admin"]:
-        requests = select(GroupRequest.id).where(GroupRequest.state == "open")
+        # Only the ADMIN of a church decides its group requests (the OWNER in their own church).
+        requests = select(GroupRequest.id).where(
+            GroupRequest.state == "open", GroupRequest.church_id == person.church_id
+        )
         if person.status == "admin":
-            requests = requests.where(GroupRequest.church_id == person.church_id)
             offered = select(HandoverRequest.id).where(
                 HandoverRequest.new_owner_id == person.id,
                 HandoverRequest.accepted_at.is_(None),

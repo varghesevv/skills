@@ -580,7 +580,7 @@ const stringsEn = <String, String>{
   'groupRequests.link': 'Create {homegroup}',
   'groupRequests.title': 'Create {homegroup}',
   'groupRequests.lead': 'Ask to start a new {homegroup} in your {organisation}. The {admin} of your {organisation} decides, and you lead it if they agree.',
-  'groupRequests.leadOwn': 'You can start a new {homegroup} at once. If you lead one now, choose who leads it from now on.',
+  'groupRequests.leadOwn': 'You can start a new {homegroup} at once, and lead it yourself or choose a member to lead it. If you lead one now and lead the new one yourself, choose who leads your current one from now on.',
   'groupRequests.name': 'Name of the {homegroup}',
   'groupRequests.location': 'Google Maps link',
   'groupRequests.capacity': 'How many people it can hold',
@@ -595,6 +595,12 @@ const stringsEn = <String, String>{
       'Your request was sent. You will be told when it is decided.',
   'groupRequests.started':
       'The {homegroup} {name} was started and you lead it.',
+  'groupRequests.startedFor':
+      'The {homegroup} {name} was started, and {leader} leads it.',
+  'groupRequests.leader': 'Who leads it',
+  'groupRequests.leaderMe': 'I lead it myself',
+  'groupRequests.leaderHint': 'As the {admin}, you appoint the leaders of your {organisation}. The member you choose moves into the new {homegroup} and leads it.',
+  'groupRequests.error.leader': 'That member cannot lead it: they must be an admitted member of your {organisation} who leads no {homegroup}.',
   'groupRequests.yours': 'Your requests',
   'groupRequests.open': 'Requests waiting',
   'groupRequests.none': 'No requests.',

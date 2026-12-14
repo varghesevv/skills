@@ -245,6 +245,7 @@ export function askForGroup(
   meeting: Meeting,
   area: string,
   successorId?: string,
+  leaderId?: string,
 ) {
   return request<GroupRequestCreated>('/group-requests', {
     method: 'POST',
@@ -255,6 +256,8 @@ export function askForGroup(
       meeting,
       area,
       ...(successorId ? { successor_id: successorId } : {}),
+      // The ADMIN starts it for a member of their church, who leads it (decision D-55).
+      ...(leaderId ? { leader_id: leaderId } : {}),
     },
   })
 }
