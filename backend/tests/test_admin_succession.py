@@ -131,10 +131,9 @@ def test_the_owner_replaces_an_admin_who_is_alone_in_their_group(
         session, second.admin
     )
     check_rules(session)
-    # The new ADMIN decides group requests of the church; the old one no longer does.
+    # The old ADMIN no longer pairs the church's volunteers.
     assert (
-        client.get(f"{API}/group-requests", headers=headers_of(client, second.admin)).status_code
-        == 200
+        client.get(f"{API}/volunteers", headers=headers_of(client, second.admin)).status_code == 403
     )
     me = client.get(f"{API}/me", headers=headers_of(client, second.admin)).json()
     assert me["status"] == "verifier"

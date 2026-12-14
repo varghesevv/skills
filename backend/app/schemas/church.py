@@ -56,6 +56,9 @@ class PersonMeResponse(BaseModel):
     status_set_by: NameRef | None  # none for a new applicant
     flagged_for_recheck: bool
     vouch_count: Annotated[int, Field(ge=0)]  # live vouches received
+    # Beside the status (decision D-57): "pending_host" with a home offered, "host" while a group
+    # meets in their home.
+    host_status: Literal["none", "pending_host", "host"] = "none"
 
 
 class CloseAccountRequest(BaseModel):

@@ -110,58 +110,43 @@ def test_nobody_moves_into_a_full_group(client: TestClient, world: World) -> Non
     assert moved.status_code == 409 and moved.json()["error"]["code"] == "group_full"
 
 
-def test_a_requested_group_starts_with_its_capacity(client: TestClient, world: World) -> None:
-    member = add_member(world, "searcher")
-    asked = client.post(
-        f"{API}/group-requests",
-        headers=headers_of(client, member),
-        json={
-            "group_name": "Hilltop",
-            "location": "https://maps.google.com/x",
-            "meeting": MEETING,
-            "area": "Al Barsha",
-            "capacity": 8,
-        },
-    )
-    assert asked.status_code == 201, asked.text
-    assert asked.json()["request"]["capacity"] == 8
-    approved = client.post(
-        f"{API}/group-requests/{asked.json()['request']['id']}/approve",
-        headers=headers_of(client, owner_member(world)),
-        json={},
-    )
-    assert approved.status_code == 200, approved.text
-    group = world.session.get(HomeGroup, member.person.home_group_id)
-    world.session.refresh(group)
-    assert group is not None and group.capacity == 8
-    assert places_in_list(client, world, group) == 7
-
-
-def test_asking_for_a_group_offers_10_and_allows_at_most_1000(
+def test_a_paired_group_starts_with_the_capacity_of_its_home(
     client: TestClient, world: World
 ) -> None:
-    member = add_member(world, "searcher")
-    too_many = client.post(
-        f"{API}/group-requests",
-        headers=headers_of(client, member),
+    lead = add_member(world, "searcher")
+    host = add_member(world, "provider")
+    offer = client.put(
+        f"{API}/me/leader-offer",
+        headers=headers_of(client, lead),
+        json={"availability": [MEETING], "area": "Al Barsha", "travel_km": 5},
+    ).json()["id"]
+    home = client.post(
+        f"{API}/me/home-offers",
+        headers=headers_of(client, host),
         json={
-            "group_name": "Hilltop",
             "location": "https://maps.google.com/x",
-            "meeting": MEETING,
-            "area": "Al Barsha",
-            "capacity": 1001,
+            "area": "JBR",
+            "slot": MEETING,
+            "capacity": 8,
         },
+    ).json()["id"]
+    paired = client.post(
+        f"{API}/volunteers/pair",
+        headers=headers_of(client, owner_member(world)),
+        json={"leader_offer_id": offer, "home_offer_id": home, "group_name": "Hilltop"},
+    )
+    assert paired.status_code == 201, paired.text
+    group = world.session.get(HomeGroup, paired.json()["group"]["id"])
+    assert group is not None and group.capacity == 8
+    assert places_in_list(client, world, group) == 6  # its leader and its host are in it
+
+
+def test_a_home_offers_10_and_allows_at_most_1000(client: TestClient, world: World) -> None:
+    host = add_member(world, "searcher")
+    body: dict[str, Any] = {"location": "https://maps.google.com/x", "area": "JBR", "slot": MEETING}
+    too_many = client.post(
+        f"{API}/me/home-offers", headers=headers_of(client, host), json={**body, "capacity": 1001}
     )
     assert too_many.status_code == 422
-    asked = client.post(
-        f"{API}/group-requests",
-        headers=headers_of(client, member),
-        json={
-            "group_name": "Hilltop",
-            "location": "https://maps.google.com/x",
-            "meeting": MEETING,
-            "area": "Al Barsha",
-        },
-    )
-    assert asked.status_code == 201, asked.text
-    assert asked.json()["request"]["capacity"] == 10
+    made = client.post(f"{API}/me/home-offers", headers=headers_of(client, host), json=body)
+    assert made.status_code == 201 and made.json()["capacity"] == 10

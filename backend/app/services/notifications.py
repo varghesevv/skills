@@ -25,12 +25,8 @@ from app.services.admin_handover import (
 from app.services.admission import ADMITTED
 from app.services.church_invitations import CHURCH_CREATED
 from app.services.closing import GROUP_CLOSED
-from app.services.group_requests import (
-    GROUP_REQUEST_APPROVED,
-    GROUP_REQUEST_DECLINED,
-    GROUP_REQUEST_NEW,
-)
 from app.services.handover import HANDOVER_CANCELLED, HANDOVER_REQUESTED
+from app.services.hosting import HOST_STOPPED
 from app.services.moves import (
     MEMBER_MOVED_IN,
     MEMBER_MOVED_OUT,
@@ -53,7 +49,14 @@ from app.services.succession import (
     LEADER_APPOINTED,
     LEADER_STEPPED_DOWN,
 )
+from app.services.volunteers import HOME_PAIRED, HOME_VOLUNTEERED, LEADER_VOLUNTEERED
 from app.services.vouching import VOUCH_RECEIVED
+
+# Asking to start a home group is retired (decision D-57), but the notifications it wrote are
+# still read.
+GROUP_REQUEST_NEW = "group_request_new"
+GROUP_REQUEST_APPROVED = "group_request_approved"
+GROUP_REQUEST_DECLINED = "group_request_declined"
 
 # The events the model names (FR-C-12) that exist so far. Later slices add their kinds here:
 # the re-check flag when a leader is revoked (4.3), requests to agree to a move or a handover
@@ -91,6 +94,10 @@ KINDS = (
     STEP_DOWN_WITHDRAWN,
     OWNER_APPOINTED,
     OWNER_HANDED_OVER,
+    LEADER_VOLUNTEERED,
+    HOME_VOLUNTEERED,
+    HOME_PAIRED,
+    HOST_STOPPED,
 )
 
 

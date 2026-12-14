@@ -19,8 +19,10 @@ from app.core.errors import ApiError
 from app.core.security import hash_password, hash_token, new_opaque_token
 from app.models.church import Church, HomeGroup, Person
 from app.models.trust import GroupInvitation, Notification, StatusChange
-from app.schemas.meeting import meeting_of
+from app.models.volunteers import HomeOffer
+from app.schemas.meeting import meeting_of, set_meeting
 from app.schemas.signup import GroupInvitationInfo
+from app.schemas.volunteers import HomeOfferIn
 from app.services.capacity import ensure_room, group_places_left
 
 NEW_APPLICANT = "applicant_new"  # notification kind: a person applied to your home group
@@ -90,6 +92,7 @@ def sign_up(
     introduction: str | None = None,
     church_id: uuid.UUID | None = None,
     placement_area: str | None = None,
+    home_offer: HomeOfferIn | None = None,
 ) -> Person:
     # Hash first: a taken address and a free one then cost the same time.
     password_hash = hash_password(password)
@@ -144,6 +147,17 @@ def sign_up(
             kind="signup",
         )
     )
+    if home_offer is not None:
+        offer = HomeOffer(
+            host_id=person.id,
+            church_id=church.id,
+            location=home_offer.location,
+            area=home_offer.area,
+            capacity=home_offer.capacity,
+        )
+        set_meeting(offer, home_offer.slot)
+        db.add(offer)
+        person.host_status = "pending_host"
     if group is not None:
         _notify_leader(db, group, person.id)
     else:

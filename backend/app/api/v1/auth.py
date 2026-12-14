@@ -42,6 +42,7 @@ def signup(
         church_id=body.church_id,
         placement_area=body.placement_area,
         introduction=body.introduction,
+        home_offer=body.home_offer,
     )
     return SignupResponse(id=person.id)
 

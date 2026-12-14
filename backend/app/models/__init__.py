@@ -30,6 +30,7 @@ from app.models.trust import (
     Vouch,
     VouchLink,
 )
+from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 
 __all__ = [
     "AdminInvitation",
@@ -67,4 +68,10 @@ __all__ = [
     "ReportRun",
     "ReportSchedule",
     "Rating",
+    "HomeOffer",
+    "LeaderOffer",
+    "LeaderOfferSlot",
 ]
+
+# Keeps hosting in step with moves, closings and revocations, before every flush (D-57).
+import app.services.hosting  # noqa: E402, F401

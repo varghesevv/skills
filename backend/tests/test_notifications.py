@@ -180,6 +180,11 @@ def test_the_events_so_far_all_write_a_known_kind(
         "group_request_new",
         "group_request_approved",
         "group_request_declined",
+        # Volunteers (tests/test_volunteers.py).
+        "leader_volunteered",
+        "home_volunteered",
+        "home_paired",
+        "host_stopped",
         "church_created",
         "leader_appointed",
         "leader_stepped_down",

@@ -10,7 +10,6 @@ from app.api.v1 import (
     churches,
     freelancers,
     group_invitations,
-    group_requests,
     home_groups,
     labels,
     me,
@@ -24,6 +23,7 @@ from app.api.v1 import (
     step_down,
     trust_model,
     verifier,
+    volunteers,
     vouching,
     workhosts,
 )
@@ -38,7 +38,6 @@ ROUTERS = (
     chat_moderation,
     churches,
     group_invitations,
-    group_requests,
     home_groups,
     me,
     move_requests,
@@ -54,6 +53,7 @@ ROUTERS = (
     step_down,
     trust_model,
     verifier,
+    volunteers,
     vouching,
 )
 for module in ROUTERS:

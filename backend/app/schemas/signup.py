@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app.schemas.area import Area
 from app.schemas.auth import Email, Mobile, NewPassword, PersonName
 from app.schemas.meeting import Meeting
+from app.schemas.volunteers import HomeOfferIn
 
 AppliedStatus = Literal["searcher", "provider"]
 
@@ -27,6 +28,9 @@ class SignupRequest(BaseModel):
     # A few words to the leader of the group: who they are and why they would like to join. The
     # apps ask for it; it is optional here so that older apps can still sign people up.
     introduction: Annotated[str, Field(max_length=2000)] | None = None
+    # Offering their home for a home group as they join (decision D-57): they are a PENDING_HOST
+    # from the start, and the home can be used once they are admitted.
+    home_offer: HomeOfferIn | None = None
 
     @field_validator("introduction")
     @classmethod

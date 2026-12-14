@@ -29,7 +29,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
-from app.models.enums import REQUESTED_STATUSES, STATUSES, sql_in
+from app.models.enums import HOST_STATUSES, REQUESTED_STATUSES, STATUSES, sql_in
 from app.models.meeting import MeetingColumns, meeting_constraint
 
 
@@ -72,6 +72,11 @@ class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     # The most people it holds, its leader and applicants included; None: no limit. Only its
     # leader changes it (docs/verification.md, "Home group leaders", step 6).
     capacity: Mapped[int | None] = mapped_column(Integer)
+    # The member whose home it meets in (a HOST, and a member of the group); None for a group
+    # started without a volunteer home, or once its host stops hosting (decision D-57).
+    host_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("people.id", use_alter=True, name="fk_home_groups_host_id_people")
+    )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     closed_at: Mapped[datetime | None] = mapped_column()
 
@@ -87,6 +92,7 @@ class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
             postgresql_where=text("closed_at IS NULL"),
         ),
         Index(None, "church_id"),
+        Index(None, "host_id"),
     )
 
 
@@ -120,6 +126,9 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     flagged_for_recheck: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
     )
+    # Beside the status, never part of it (decision D-57): "pending_host" with an open home offer
+    # not in use, "host" while a group meets in their home.
+    host_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none")
 
     # Provider profile.
     whatsapp_availability: Mapped[bool] = mapped_column(
@@ -147,6 +156,7 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             name="fk_people_last_home_group_id_home_groups",
         ),
         CheckConstraint(sql_in("status", STATUSES), name="status_valid"),
+        CheckConstraint(sql_in("host_status", HOST_STATUSES), name="host_status_valid"),
         CheckConstraint(
             "requested_status IS NULL OR " + sql_in("requested_status", REQUESTED_STATUSES),
             name="requested_status_valid",

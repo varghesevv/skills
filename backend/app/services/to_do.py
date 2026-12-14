@@ -9,14 +9,16 @@ from sqlalchemy.orm import Session
 
 from app.models.church import HomeGroup, Person
 from app.models.enums import STATUS_RANK
-from app.models.trust import AdminHandoverRequest, GroupRequest, HandoverRequest, MoveRequest
+from app.models.trust import AdminHandoverRequest, HandoverRequest, MoveRequest
+from app.models.volunteers import HomeOffer
 from app.services import step_down, verifier_views
 
 
 class ToDo(BaseModel):
     leader: int  # applicants and provider requests to decide, people to re-check, moves to agree,
     # and people in the church waiting to be placed in a group
-    admin: int  # home group and step-down requests to decide; for an ADMIN, an OWNER handover
+    admin: int  # volunteer homes to pair and step-down requests to decide; for an ADMIN, an
+    # OWNER handover
     owner: int  # the ADMINs' requests to hand over
 
 
@@ -69,9 +71,18 @@ def counts(db: Session, person: Person) -> ToDo:
     )
     admin = 0
     if rank >= STATUS_RANK["admin"]:
-        # Only the ADMIN of a church decides its group requests (the OWNER in their own church).
-        requests = select(GroupRequest.id).where(
-            GroupRequest.state == "open", GroupRequest.church_id == person.church_id
+        # Only the ADMIN of a church pairs its volunteers (the OWNER in their own church): the
+        # homes of admitted members waiting for a leader.
+        requests = (
+            select(HomeOffer.id)
+            .join(Person, Person.id == HomeOffer.host_id)
+            .where(
+                HomeOffer.church_id == person.church_id,
+                HomeOffer.group_id.is_(None),
+                HomeOffer.withdrawn_at.is_(None),
+                Person.closed_at.is_(None),
+                Person.status.in_(("searcher", "provider")),
+            )
         )
         if person.status == "admin":
             offered = select(HandoverRequest.id).where(

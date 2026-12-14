@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import HomeGroup, Notification, Person
+from app.models import Notification, Person
 from tests.api_helpers import API, MEETING
 from tests.test_admission import headers_of, leader, owner_member
 from tests.test_person_auth import Member, add_member
@@ -141,32 +141,19 @@ def test_only_a_verifier_who_leads_asks(client: TestClient, world: World) -> Non
     assert ask(client, searcher).status_code == 403
 
 
-def test_a_leader_asks_to_step_down_before_asking_for_a_new_group(
+def test_a_leader_steps_down_before_offering_to_lead_another_group(
     client: TestClient, session: Session, world: World
 ) -> None:
     admin = owner_member(world)
     lena, group = leader(world)
     priya = add_member(world, "provider", group=group)
-    body = {
-        "group_name": "Jumeirah",
-        "location": "https://maps.google.com/x",
-        "meeting": MEETING,
-        "area": "Al Barsha",
-    }
-    refused = client.post(f"{API}/group-requests", headers=headers_of(client, lena), json=body)
-    assert refused.json()["error"]["code"] == "leads_a_group"
+    body = {"availability": [MEETING], "area": "Al Barsha", "travel_km": 5}
+    refused = client.put(f"{API}/me/leader-offer", headers=headers_of(client, lena), json=body)
+    assert refused.status_code == 403
     request_id = ask(client, lena).json()["id"]
     assert appoint(client, admin, request_id, priya.person).status_code == 204
-    asked = client.post(f"{API}/group-requests", headers=headers_of(client, lena), json=body)
-    assert asked.status_code == 201, asked.text
-    approved = client.post(
-        f"{API}/group-requests/{asked.json()['request']['id']}/approve",
-        headers=headers_of(client, admin),
-    )
-    assert approved.status_code == 200, approved.text
-    session.refresh(lena.person)
-    new = session.get(HomeGroup, lena.person.home_group_id)
-    assert new is not None and new.name == "Jumeirah" and new.leader_id == lena.person.id
+    offered = client.put(f"{API}/me/leader-offer", headers=headers_of(client, lena), json=body)
+    assert offered.status_code == 200, offered.text
     check_rules(session)
 
 
