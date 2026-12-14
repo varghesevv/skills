@@ -2230,3 +2230,10 @@ a.toolbar-group {
   transform: rotate(-45deg);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
+
+/* On the Home tab the days run down the right-hand column, one per line. */
+.home-split .weekday-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
