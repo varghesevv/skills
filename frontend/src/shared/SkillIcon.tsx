@@ -126,6 +126,13 @@ const SHAPES: Record<string, ReactNode> = {
       <path d="M5 17v2M19 17v2" />
     </>
   ),
+  // A computer screen on its stand.
+  it: (
+    <>
+      <rect x="2" y="4" width="20" height="13" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </>
+  ),
   'real estate': (
     <>
       <path d="M3 10.5 12 3l9 7.5" />

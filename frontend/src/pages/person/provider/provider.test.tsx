@@ -109,7 +109,7 @@ describe('the provider pages', () => {
         ]),
     })
     renderApp('/member/availability')
-    expect(await screen.findByRole('heading', { name: /Availability/ })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /Periods away/ })).toBeVisible()
   })
 
   it('lists the ratings the person received', async () => {

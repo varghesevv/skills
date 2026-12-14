@@ -1,7 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
-import { getProfile, listLabels, replaceLabels } from '../../../api/provider'
+import {
+  getProfile,
+  listLabels,
+  listMySuggestions,
+  replaceLabels,
+  suggestSkill,
+  withdrawSuggestion,
+} from '../../../api/provider'
 import type { ProviderProfile, LabelOut, LabelType } from '../../../api/types'
 import { t, type StringKey } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
@@ -12,6 +19,9 @@ import { usePageTitle } from '../../../shared/usePageTitle'
 import { PROFILE_KEY } from './ProfilePage'
 
 export const LABELS_KEY = ['labels'] as const
+
+/** A group of this many skills or more opens and closes as a panel. */
+const PANEL_FROM = 4
 
 type GroupType = Exclude<LabelType, 'skill_level'>
 
@@ -70,14 +80,29 @@ function LabelsForm({
       if (isSkill(id) && chosen[id] === null) chosen[id] = firstLevel
     return chosen
   })
+  // One level for all the provider's skills: the one most of their skills have, else the first.
+  const [level, setLevelState] = useState<string | null>(() => {
+    const counts = new Map<string, number>()
+    for (const [id, chosen] of Object.entries(selection))
+      if (isSkill(id) && chosen) counts.set(chosen, (counts.get(chosen) ?? 0) + 1)
+    let best = firstLevel
+    let most = 0
+    for (const candidate of levels)
+      if ((counts.get(candidate.id) ?? 0) > most) {
+        best = candidate.id
+        most = counts.get(candidate.id) ?? 0
+      }
+    return best
+  })
   const [formError, setFormError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   const save = useMutation({
     mutationFn: () => {
+      // Every skill is saved at the one level chosen at the bottom.
       const chosen = Object.entries(selection).map(([label_id, level_label_id]) => ({
         label_id,
-        level_label_id,
+        level_label_id: isSkill(label_id) ? level : level_label_id,
       }))
       // Saving replaces every label, so the kinds saved from the other panels go along as they
       // were last saved.
@@ -117,36 +142,137 @@ function LabelsForm({
             {isSkill ? skillPart(label.label_name) : label.label_name}
           </label>
         </div>
-        {isSkill && checked && levels.length > 0 && (
-          <select
-            aria-label={t('labels.level', { skill: label.label_name })}
-            value={selection[label.id] ?? firstLevel ?? ''}
-            onChange={(event) => setLevel(label.id, event.target.value)}
-          >
-            {levels.map((level) => (
-              <option key={level.id} value={level.id}>
-                {level.label_name}
-              </option>
-            ))}
-          </select>
-        )}
       </li>
     )
   }
+
+  const skillEntries = groupSkills(
+    labels.filter((label) => label.label_type === 'skill'),
+    (label) => label.label_name,
+  )
+
+  // A group of up to three skills (Real estate) is a row of ticks; a bigger one (IT) is a panel
+  // that opens and closes, open from the start when one of its skills is ticked.
+  const isPanel = (entry: (typeof skillEntries)[number]) =>
+    entry.group !== null && entry.items.length > PANEL_FROM - 1
+  const [openPanels, setOpenPanels] = useState<Set<string>>(
+    () =>
+      new Set(
+        skillEntries
+          .filter((entry) => isPanel(entry) && entry.items.some((label) => label.id in selection))
+          .map((entry) => entry.group ?? ''),
+      ),
+  )
+
+  // The suggest box, last in the list, is as wide as the first row group (Real estate).
+  const firstGroup = skillEntries.find((entry) => entry.group !== null && !isPanel(entry))
+  const groupRef = useRef<HTMLLIElement>(null)
+  const [groupWidth, setGroupWidth] = useState<number>()
+  useLayoutEffect(() => {
+    const node = groupRef.current
+    if (!node) return
+    const measure = () => setGroupWidth(node.getBoundingClientRect().width)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  function skillGroup(entry: (typeof skillEntries)[number], Tag: 'li') {
+    const group = entry.group ?? ''
+    if (isPanel(entry)) {
+      const chosen = entry.items.filter((label) => label.id in selection).length
+      return (
+        <li
+          key={group}
+          className="skill-panel"
+          style={groupWidth ? { width: groupWidth } : undefined}
+        >
+          <details
+            open={openPanels.has(group)}
+            onToggle={(event) => {
+              const open = event.currentTarget.open
+              setOpenPanels((current) => {
+                const next = new Set(current)
+                if (open) next.add(group)
+                else next.delete(group)
+                return next
+              })
+            }}
+          >
+            <summary className="skill-option skill-group-name">
+              <SkillIcon name={group} />
+              {group}
+              <span className="muted skill-panel-count">
+                {chosen > 0
+                  ? t('labels.panelChosen', { chosen, count: entry.items.length })
+                  : t('labels.panelCount', { count: entry.items.length })}
+              </span>
+              <svg
+                className="skill-panel-chevron"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul className="plain-list check-grid skill-panel-list">
+              {entry.items.map((label) => item(label, false))}
+            </ul>
+          </details>
+        </li>
+      )
+    }
+    return (
+      <Tag
+        key={entry.group}
+        className="skill-group"
+        ref={entry === firstGroup ? groupRef : undefined}
+      >
+        <span className="skill-option skill-group-name">
+          <SkillIcon name={entry.group ?? ''} />
+          {entry.group}
+        </span>
+        <ul className="plain-list skill-group-list">
+          {entry.items.map((label) => item(label, false))}
+        </ul>
+      </Tag>
+    )
+  }
+
+  const skillsOnly = types.length === 1 && types[0] === 'skill'
+  const timingsOnly = types.length === 1 && types[0] === 'timing'
+  const saveButton = (
+    <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+      {save.isPending ? t('common.saving') : t('common.save')}
+    </button>
+  )
 
   function toggle(id: string, checked: boolean) {
     setSaved(false)
     setSelection((current) => {
       const next = { ...current }
-      if (checked) next[id] = isSkill(id) ? firstLevel : null
+      // A provider offers one skill (D-64): ticking a skill unticks any other.
+      if (checked && isSkill(id))
+        for (const other of Object.keys(next)) if (isSkill(other)) delete next[other]
+      if (checked) next[id] = isSkill(id) ? level : null
       else delete next[id]
       return next
     })
   }
 
-  function setLevel(id: string, level: string) {
+  function setLevel(chosen: string) {
     setSaved(false)
-    setSelection((current) => ({ ...current, [id]: level === '' ? null : level }))
+    setLevelState(chosen === '' ? null : chosen)
   }
 
   return (
@@ -184,33 +310,58 @@ function LabelsForm({
                 <p className="muted">{t('labels.empty')}</p>
               ) : (
                 <ul className="check-grid">
-                  {group.type === 'skill'
-                    ? groupSkills(items, (label) => label.label_name).map((entry) =>
-                        entry.group === null ? (
-                          item(entry.items[0], true)
-                        ) : (
-                          <li key={entry.group} className="skill-group">
-                            <span className="skill-option skill-group-name">
-                              <SkillIcon name={entry.group} />
-                              {entry.group}
-                            </span>
-                            <ul className="plain-list skill-group-list">
-                              {entry.items.map((label) => item(label, false))}
-                            </ul>
-                          </li>
-                        ),
-                      )
-                    : items.map((label) => item(label, false))}
+                  {group.type === 'skill' ? (
+                    <>
+                      {/* The single skills first, then the groups (Real estate, IT) below them. */}
+                      {skillEntries
+                        .filter((entry) => entry.group === null)
+                        .map((entry) => item(entry.items[0], true))}
+                      {skillEntries
+                        .filter((entry) => entry.group !== null)
+                        .sort((a, b) => Number(isPanel(a)) - Number(isPanel(b)))
+                        .map((entry) => skillGroup(entry, 'li'))}
+                      {/* Last, a box to suggest a skill missing from the list (D-63). */}
+                      <li
+                        className="suggest-skill-item"
+                        style={groupWidth ? { width: groupWidth } : undefined}
+                      >
+                        <SuggestSkill />
+                      </li>
+                    </>
+                  ) : (
+                    items.map((label) => item(label, false))
+                  )}
                 </ul>
               )}
+              {/* One level for every skill ticked, always shown below them. */}
+              {group.type === 'skill' && levels.length > 0 && (
+                <div className="skill-level-row">
+                  <div className="field skill-level-field">
+                    <label htmlFor="skill-level">{t('labels.skillLevel')}</label>
+                    <select
+                      id="skill-level"
+                      value={level ?? ''}
+                      onChange={(event) => setLevel(event.target.value)}
+                    >
+                      {levels.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.label_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* In the skills panel alone, its Save sits beside the level. */}
+                  {skillsOnly && saveButton}
+                </div>
+              )}
+              {/* In the timings panel alone, its Save sits inside the panel, below the ticks. */}
+              {timingsOnly && <div className="panel-save">{saveButton}</div>}
             </fieldset>
           </div>
         )
       })}
 
-      <button type="submit" className="btn btn-primary" disabled={save.isPending}>
-        {save.isPending ? t('common.saving') : t('common.save')}
-      </button>
+      {!(skillsOnly && levels.length > 0) && !timingsOnly && saveButton}
     </form>
   )
 }
@@ -261,5 +412,95 @@ function LabelsChoice({ types = ALL_TYPES }: { types?: readonly GroupType[] }) {
         )}
       </QueryBoundary>
     </>
+  )
+}
+
+const SUGGESTIONS_KEY = ['skill-suggestions'] as const
+
+/** A box to suggest a skill missing from the list, and the ones still waiting for the OWNER
+ *  (D-63). It sits inside the skills form, so Enter suggests rather than saving the form. */
+function SuggestSkill() {
+  const queryClient = useQueryClient()
+  const waiting = useQuery({ queryKey: SUGGESTIONS_KEY, queryFn: listMySuggestions })
+  const [name, setName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const suggest = useMutation({
+    mutationFn: () => suggestSkill(name.trim()),
+    onSuccess: async () => {
+      setName('')
+      await queryClient.invalidateQueries({ queryKey: SUGGESTIONS_KEY })
+    },
+    onError: (failure) => setError(errorMessage(failure)),
+  })
+  const withdraw = useMutation({
+    mutationFn: withdrawSuggestion,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SUGGESTIONS_KEY }),
+  })
+
+  function send() {
+    setError(null)
+    if (name.trim().length < 2) return
+    suggest.mutate()
+  }
+
+  return (
+    <div className="suggest-skill">
+      <div className="suggest-skill-row">
+        <label htmlFor="suggest-skill" className="suggest-skill-label">
+          {t('labels.suggest')}
+        </label>
+        <input
+          id="suggest-skill"
+          type="text"
+          value={name}
+          maxLength={100}
+          placeholder={t('labels.suggestPlaceholder')}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'suggest-skill-error' : undefined}
+          onChange={(event) => {
+            setName(event.target.value)
+            setError(null)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              send()
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="btn btn-quiet"
+          disabled={suggest.isPending || name.trim().length < 2}
+          onClick={send}
+        >
+          {t('labels.suggestButton')}
+        </button>
+      </div>
+      {error && (
+        <p id="suggest-skill-error" className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      {(waiting.data ?? []).length > 0 && (
+        <ul className="suggest-waiting">
+          {(waiting.data ?? []).map((suggestion) => (
+            <li key={suggestion.id}>
+              <span>
+                {suggestion.name} <span className="muted">({t('labels.suggestWaiting')})</span>
+              </span>
+              <button
+                type="button"
+                aria-label={t('labels.suggestWithdraw', { name: suggestion.name })}
+                title={t('labels.suggestWithdraw', { name: suggestion.name })}
+                onClick={() => withdraw.mutate(suggestion.id)}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

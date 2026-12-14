@@ -161,13 +161,42 @@ export default function AvailabilityPage() {
   )
 }
 
-/** Availability as a part of the profile page, under its own heading. */
+/** Availability as a part of the profile page: a panel that opens and closes, closed at first,
+ *  with the number of periods away on its heading. */
 export function AvailabilitySection() {
+  const query = useQuery({ queryKey: KEY, queryFn: listUnavailability })
+  const count = query.data?.length ?? 0
   return (
     <section aria-labelledby="availability-heading" className="profile-section">
-      <h2 id="availability-heading">{t('availability.title')}</h2>
-      <p className="muted">{t('availability.lead')}</p>
-      <Periods />
+      <details className="card section-panel">
+        <summary>
+          <h2 id="availability-heading">{t('availability.title')}</h2>
+          {query.data && (
+            <span className="muted section-panel-count">
+              {count === 1 ? t('availability.countOne') : t('availability.count', { count })}
+            </span>
+          )}
+          <svg
+            className="section-panel-chevron"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="section-panel-body">
+          <p className="muted">{t('availability.lead')}</p>
+          <Periods />
+        </div>
+      </details>
     </section>
   )
 }

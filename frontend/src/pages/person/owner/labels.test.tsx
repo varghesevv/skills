@@ -8,6 +8,7 @@ import { ALL_LABELS } from '../provider/testData'
 const ui = () => userEvent.setup({ delay: null })
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
+  'GET /labels/suggestions': () => json(200, []),
 }
 /** The OWNER, who manages the labels. */
 function asOwner(routes: Record<string, () => Response> = {}) {
@@ -98,5 +99,62 @@ describe('label management', () => {
     await user.click(screen.getByRole('button', { name: 'Activate: old' }))
     await waitFor(() => expect(api.count('PATCH /labels/sk3')).toBe(1))
     expect(api.last('PATCH /labels/sk3')?.body).toEqual({ is_active: true })
+  })
+})
+
+describe('suggested skills (D-63)', () => {
+  const LIST = 'GET /labels?include_inactive=true'
+  const waiting = [
+    {
+      id: 's1',
+      name: 'Pet sitting',
+      created_at: '2026-12-15T08:00:00Z',
+      person: { id: 'p1', name: 'Tess Provider' },
+      church: { id: 'c1', name: 'Icthus' },
+    },
+  ]
+
+  it('shows nothing when no skill is waiting', async () => {
+    asOwner({ [LIST]: () => json(200, ALL_LABELS) })
+    renderApp('/member/labels')
+    expect(await screen.findByRole('heading', { name: 'plumbing' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /Suggested skills/ })).toBeNull()
+  })
+
+  it('approves a suggestion under a corrected name', async () => {
+    const user = ui()
+    const api = asOwner({
+      [LIST]: () => json(200, ALL_LABELS),
+      'GET /labels/suggestions': () => json(200, waiting),
+      'POST /labels/suggestions/s1/approve': () =>
+        json(200, { ...ALL_LABELS[0], id: 'new', label_name: 'Pet care' }),
+    })
+    renderApp('/member/labels')
+    expect(await screen.findByRole('heading', { name: /Suggested skills/ })).toBeVisible()
+    expect(screen.getByText('Suggested by Tess Provider, Icthus')).toBeVisible()
+    const name = screen.getByLabelText('Name of the skill')
+    expect(name).toHaveValue('Pet sitting')
+    await user.clear(name)
+    await user.type(name, 'Pet care')
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
+    await waitFor(() =>
+      expect(api.last('POST /labels/suggestions/s1/approve')?.body).toEqual({
+        label_name: 'Pet care',
+      }),
+    )
+  })
+
+  it('declines a suggestion', async () => {
+    const user = ui()
+    const api = asOwner({
+      [LIST]: () => json(200, ALL_LABELS),
+      'GET /labels/suggestions': () => json(200, waiting),
+      'POST /labels/suggestions/s1/decline': () => new Response(null, { status: 204 }),
+    })
+    renderApp('/member/labels')
+    await user.click(await screen.findByRole('button', { name: 'Decline' }))
+    await waitFor(() =>
+      expect(api.calls.some((c) => c.key === 'POST /labels/suggestions/s1/decline')).toBe(true),
+    )
   })
 })

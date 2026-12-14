@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useContext, useState } from 'react'
 
-import { createLabel, listAllLabels, updateLabel } from '../../../api/labels'
+import {
+  approveSuggestion,
+  createLabel,
+  declineSuggestion,
+  listAllLabels,
+  listSuggestions,
+  updateLabel,
+  type WaitingSuggestion,
+} from '../../../api/labels'
 import type { LabelOut, LabelType } from '../../../api/types'
 import { t, type StringKey } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
@@ -158,6 +166,95 @@ function AddLabel({ type }: { type: LabelType }) {
   )
 }
 
+const SUGGESTIONS_KEY = ['member', 'skill-suggestions'] as const
+
+/** One suggested skill: its name, which the OWNER may correct, who suggested it, and Approve or
+ *  Decline (D-63). */
+function SuggestionRow({ item }: { item: WaitingSuggestion }) {
+  const queryClient = useQueryClient()
+  const [name, setName] = useState(item.name)
+  const [nameError, setNameError] = useState<string | undefined>()
+  const [error, setError] = useState<string | null>(null)
+  // The skills list and the number on the Owner tab change too.
+  const refresh = () => queryClient.invalidateQueries()
+  const approve = useMutation({
+    mutationFn: (labelName: string) => approveSuggestion(item.id, labelName),
+    onSuccess: refresh,
+    onError: (failure) => setError(errorMessage(failure)),
+  })
+  const decline = useMutation({
+    mutationFn: () => declineSuggestion(item.id),
+    onSuccess: refresh,
+    onError: (failure) => setError(errorMessage(failure)),
+  })
+  const busy = approve.isPending || decline.isPending
+
+  function onApprove(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    const result = validate(labelNameSchema, { label_name: name })
+    if (!result.ok) {
+      setNameError(result.errors.label_name)
+      return
+    }
+    setNameError(undefined)
+    approve.mutate(result.data.label_name)
+  }
+
+  return (
+    <li className="card">
+      {error && <Alert kind="error">{error}</Alert>}
+      <form onSubmit={onApprove} noValidate className="form-grid">
+        <TextField
+          label={t('adminLabels.suggestedName')}
+          name={`suggestion-${item.id}`}
+          value={name}
+          onChange={setName}
+          error={nameError}
+        />
+        <p className="muted">
+          {t('adminLabels.suggestedBy', { name: item.person.name, church: item.church.name })}
+        </p>
+        <div className="row-actions">
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {t('adminLabels.approve')}
+          </button>
+          <button
+            type="button"
+            className="btn btn-quiet"
+            disabled={busy}
+            onClick={() => {
+              setError(null)
+              decline.mutate()
+            }}
+          >
+            {t('adminLabels.decline')}
+          </button>
+        </div>
+      </form>
+    </li>
+  )
+}
+
+/** The suggested skills waiting for the OWNER; nothing is shown when there are none. */
+function Suggestions() {
+  const query = useQuery({ queryKey: SUGGESTIONS_KEY, queryFn: listSuggestions })
+  const items = query.data ?? []
+  if (items.length === 0) return null
+  return (
+    <section aria-labelledby="suggested-heading" className="stack">
+      <h2 id="suggested-heading">
+        {t('adminLabels.suggested')} <span className="muted">({items.length})</span>
+      </h2>
+      <ul className="stack plain-list">
+        {items.map((item) => (
+          <SuggestionRow key={item.id} item={item} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function AdminLabelsPage() {
   usePageTitle(t('adminLabels.title'))
   // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
@@ -169,6 +266,7 @@ export default function AdminLabelsPage() {
     <>
       <h1>{t('adminLabels.title')}</h1>
       {!embedded && <p className="lead">{t('adminLabels.lead')}</p>}
+      <Suggestions />
       <SelectField
         label={t('adminLabels.kind')}
         name="label_type"

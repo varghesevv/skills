@@ -321,7 +321,7 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
         </div>
         <div className="form-grid">
           <WeekdayTimes
-            legend={t('volunteer.home.when')}
+            legend={t('volunteer.lead.when')}
             hint={t('volunteer.home.whenHint')}
             startsLabel={t('volunteer.home.earliest')}
             endsLabel={t('volunteer.home.latest')}
