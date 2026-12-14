@@ -385,7 +385,7 @@ const en = {
     'A {homegroup} can meet in your home once a week. You join the {homegroup} that meets there.',
   'volunteer.home.leader':
     'A {verifier} does not offer their home, because the host joins the {homegroup} that meets there.',
-  'volunteer.home.location': 'Where your home is',
+  'volunteer.home.location': 'Address',
   'volunteer.home.locationHint':
     'An address or a Google Maps link. Only the {admin} sees it until a {homegroup} meets there.',
   'volunteer.home.area': 'Its area, in a few words',
