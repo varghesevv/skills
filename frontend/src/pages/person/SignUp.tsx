@@ -8,6 +8,7 @@ import type { AppliedStatus, InvitationInfo } from '../../api/types'
 import { t } from '../../i18n'
 import { PERSON_SIGN_IN, PERSON_SIGN_UP } from '../../portals/config'
 import { errorMessage, serverFieldErrors } from '../../shared/errors'
+import { GroupsMap } from '../../shared/GroupsMap'
 import { isFull, placesLeft } from '../../shared/places'
 import { formatMeeting } from '../../shared/meeting'
 import {
@@ -313,6 +314,7 @@ export default function SignUp() {
               {groups.isPending && <LoadingScreen />}
               {groups.data?.items.length === 0 && <p>{t('signup.none.group')}</p>}
               {groups.isError && <Alert kind="error">{errorMessage(groups.error)}</Alert>}
+              {groups.data && <GroupsMap groups={groups.data.items} />}
               {groups.data?.items.map((group) => (
                 <label key={group.id} className="choice">
                   <input

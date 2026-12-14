@@ -568,6 +568,47 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/communities/at': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * At
+     * @description The community a pin falls in, such as "Al Barsha 1"; `null` when it is in none we know.
+     */
+    get: operations['at_api_v1_communities_at_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/communities/outlines': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Outlines Of
+     * @description The outlines of the named communities, to shade them on a map. Unknown names are left
+     *     out.
+     */
+    get: operations['outlines_of_api_v1_communities_outlines_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/freelancers/me': {
     parameters: {
       query?: never
@@ -856,6 +897,28 @@ export interface paths {
      *     someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
      */
     put: operations['change_meeting_api_v1_home_groups__group_id__meeting_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/home-groups/{group_id}/pin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change Pin
+     * @description Set, move or clear where a home group meets on a map (`pin: null` clears it). Seen by the
+     *     same people as its location. Only the group's leader; someone who may only see it gets
+     *     `403 status_not_allowed`, anyone else `404`.
+     */
+    put: operations['change_pin_api_v1_home_groups__group_id__pin_put']
     post?: never
     delete?: never
     options?: never
@@ -2757,6 +2820,28 @@ export interface components {
        */
       password: string
     }
+    /** CommunityAt */
+    CommunityAt: {
+      /** Community */
+      community: string | null
+    }
+    /** CommunityOutline */
+    CommunityOutline: {
+      /** Name */
+      name: string
+      /** Polygons */
+      polygons: [number, number][][][]
+    }
+    /** CommunityOutlines */
+    CommunityOutlines: {
+      /**
+       * Attribution
+       * @default © OpenStreetMap contributors
+       */
+      attribution: string
+      /** Items */
+      items: components['schemas']['CommunityOutline'][]
+    }
     /** ContactViewList */
     ContactViewList: {
       /** Items */
@@ -3116,11 +3201,30 @@ export interface components {
       can_edit: boolean
       /** Capacity */
       capacity?: number | null
+      /** Community */
+      community?: string | null
       /** Location */
       location: string | null
       meeting?: components['schemas']['Meeting'] | null
+      pin?: components['schemas']['Pin'] | null
       /** Places Left */
       places_left?: number | null
+    }
+    /**
+     * GroupPin
+     * @description An open group of the church, for the ADMIN's map.
+     */
+    GroupPin: {
+      /** Area */
+      area: string | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      pin: components['schemas']['Pin']
     }
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -3205,6 +3309,8 @@ export interface components {
     HomeGroupSummary: {
       /** Area */
       area?: string | null
+      /** Community */
+      community?: string | null
       /**
        * Id
        * Format: uuid
@@ -3235,6 +3341,7 @@ export interface components {
       days: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday')[]
       /** Location */
       location: string
+      pin?: components['schemas']['Pin'] | null
       window: components['schemas']['TimeWindow']
     }
     /** HomeOfferOut */
@@ -3256,6 +3363,7 @@ export interface components {
       id: string
       /** Location */
       location: string
+      pin?: components['schemas']['Pin'] | null
       window: components['schemas']['TimeWindow']
     }
     /** HomeWithLeaders */
@@ -3364,6 +3472,8 @@ export interface components {
      *     meeting the group would start with (the longest overlap that day).
      */
     LeaderMatch: {
+      /** Km */
+      km?: number | null
       /**
        * Leader Offer Id
        * Format: uuid
@@ -3381,6 +3491,7 @@ export interface components {
       area: string
       /** Availability */
       availability: components['schemas']['Meeting'][]
+      pin?: components['schemas']['Pin'] | null
       /** Travel Km */
       travel_km: number
     }
@@ -3396,6 +3507,7 @@ export interface components {
        */
       id: string
       person: components['schemas']['IdName']
+      pin?: components['schemas']['Pin'] | null
       /** Travel Km */
       travel_km: number
     }
@@ -3787,6 +3899,27 @@ export interface components {
       full_name?: string | null
       /** Mobile Number */
       mobile_number?: string | null
+    }
+    /** Pin */
+    Pin: {
+      /**
+       * Lat
+       * @description Latitude in degrees, such as 25.2048
+       */
+      lat: number
+      /**
+       * Lng
+       * @description Longitude in degrees, such as 55.2708
+       */
+      lng: number
+    }
+    /**
+     * PinChange
+     * @description Where the group meets on a map; null clears it. Seen by the same people as the location
+     *     (decision D-59).
+     */
+    PinChange: {
+      pin?: components['schemas']['Pin'] | null
     }
     /**
      * Placed
@@ -4497,6 +4630,11 @@ export interface components {
      * @description The open offers of a church, for its ADMIN to pair.
      */
     VolunteerBoard: {
+      /**
+       * Groups
+       * @default []
+       */
+      groups: components['schemas']['GroupPin'][]
       /** Homes */
       homes: components['schemas']['HomeWithLeaders'][]
       /** Leaders */
@@ -5575,6 +5713,69 @@ export interface operations {
       }
     }
   }
+  at_api_v1_communities_at_get: {
+    parameters: {
+      query: {
+        lat: number
+        lng: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CommunityAt']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  outlines_of_api_v1_communities_outlines_get: {
+    parameters: {
+      query: {
+        name: string[]
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CommunityOutlines']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   get_me_api_v1_freelancers_me_get: {
     parameters: {
       query?: never
@@ -6129,6 +6330,41 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['Meeting']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_pin_api_v1_home_groups__group_id__pin_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PinChange']
       }
     }
     responses: {

@@ -336,3 +336,44 @@ describe('the capacity of my group', () => {
     expect(await screen.findByRole('option', { name: 'Harbour · 0 places left' })).toBeDisabled()
   })
 })
+
+describe('the pin of my group', () => {
+  const at = (pin: { lat: number; lng: number } | null, community: string | null) => () =>
+    json(200, { location: 'Al Rigga Road', pin, community, area: 'Deira', can_edit: true })
+
+  it('shows the leader its pin and community, and removes the pin', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': at({ lat: 25.27, lng: 55.31 }, 'Naif'),
+      'PUT /home-groups/group-1/pin': at(null, null),
+    })
+    renderApp('/member/group')
+    expect(
+      await screen.findByRole('application', { name: 'Where it meets, on the map' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('In Naif')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Remove the pin' }))
+    expect(api.last('PUT /home-groups/group-1/pin')?.body).toEqual({ pin: null })
+    expect(await screen.findByText('The pin was saved.')).toBeVisible()
+  })
+
+  it('shows a member the pin but no way to move it', async () => {
+    signedInAs(undefined, {
+      ...quiet,
+      'GET /me': () => json(200, makePerson({ status: 'searcher' })),
+      [GROUPS]: TWO,
+      'GET /home-groups/group-1/location': () =>
+        json(200, {
+          location: 'Al Rigga Road',
+          pin: { lat: 25.27, lng: 55.31 },
+          community: 'Naif',
+          can_edit: false,
+        }),
+    })
+    renderApp('/member')
+    expect(await screen.findByText('In Naif')).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Where it meets, on the map' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Remove the pin' })).toBeNull()
+  })
+})

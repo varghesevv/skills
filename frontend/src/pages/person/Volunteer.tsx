@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useId, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
 import {
   fetchMyVolunteering,
   offerHome,
+  communityAt,
   offerToLead,
   withdrawHome,
   withdrawLeaderOffer,
@@ -230,12 +231,15 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
   const [starts, setStarts] = useState(first ? clock(first.starts) : '')
   const [ends, setEnds] = useState(first ? clock(first.ends) : '')
   const [area, setArea] = useState(offer?.area ?? '')
+  const [areaFromPin, setAreaFromPin] = useState('')
+  const [pin, setPin] = useState<Pin | null>(offer?.pin ?? null)
+  const named = useAreaFromPin()
   const [km, setKm] = useState(offer ? String(offer.travel_km) : '10')
   const [timeError, setTimeError] = useState<string | undefined>()
   const [kmError, setKmError] = useState<string | undefined>()
   const [done, setDone] = useState<string | null>(null)
   const save = useMutation({
-    mutationFn: (free: Meeting[]) => offerToLead(free, area.trim(), Number(km)),
+    mutationFn: (free: Meeting[]) => offerToLead(free, area.trim(), Number(km), pin),
     onSuccess: async () => {
       setDone(offer ? t('volunteer.lead.changed') : t('volunteer.lead.made'))
       await queryClient.invalidateQueries({ queryKey: ['volunteering'] })
@@ -249,6 +253,7 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
       setStarts('')
       setEnds('')
       setArea('')
+      setPin(null)
       setKm('10')
       await queryClient.invalidateQueries({ queryKey: ['volunteering'] })
     },
@@ -298,8 +303,27 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
         value={area}
         onChange={setArea}
         maxLength={120}
-        hint={t('volunteer.lead.areaHint')}
+        hint={
+          areaFromPin && area === areaFromPin
+            ? t('volunteer.home.areaFromPin')
+            : t('volunteer.lead.areaHint')
+        }
       />
+      <div className="field span-2">
+        <p className="field-label">{t('volunteer.lead.pin')}</p>
+        <p className="field-hint">{t('volunteer.lead.pinHint')}</p>
+        <PinMap
+          value={pin}
+          onChange={(next) => {
+            setPin(next)
+            named(next, area, areaFromPin, (found) => {
+              setArea(found)
+              setAreaFromPin(found)
+            })
+          }}
+          label={t('volunteer.lead.pin')}
+        />
+      </div>
       <TextField
         label={t('volunteer.lead.km')}
         name="travel_km"
@@ -457,6 +481,24 @@ function Counter({
   )
 }
 
+/** Fills in an area from a dropped pin: the community it falls in, unless the person typed
+ *  their own area (an empty one, or one the last pin filled in, is replaced). */
+export function useAreaFromPin() {
+  const asked = useRef(0)
+  return (pin: Pin, area: string, fromPin: string, fill: (area: string) => void) => {
+    if (area.trim() !== '' && area !== fromPin) return
+    const ask = ++asked.current
+    communityAt(pin)
+      .then((community) => {
+        // Only the latest pin counts, and only a named one.
+        if (community && ask === asked.current) fill(community)
+      })
+      .catch(() => {
+        /* no name: the person types their area */
+      })
+  }
+}
+
 /** The fields of a home offer, also asked when joining. */
 export function HomeFields({
   value,
@@ -472,6 +514,9 @@ export function HomeFields({
 }) {
   const place = part !== 'when'
   const when = part !== 'place'
+  const latest = useRef(value)
+  latest.current = value
+  const named = useAreaFromPin()
   return (
     <>
       {place && (
@@ -488,7 +533,13 @@ export function HomeFields({
             <p className="field-hint">{t('volunteer.home.pinHint')}</p>
             <PinMap
               value={value.pin}
-              onChange={(pin) => onChange({ ...value, pin })}
+              onChange={(pin) => {
+                onChange({ ...latest.current, pin })
+                // Names the community on our own server; the host can still change it (D-59).
+                named(pin, latest.current.area, latest.current.areaFromPin, (area) =>
+                  onChange({ ...latest.current, area, areaFromPin: area }),
+                )
+              }}
               label={t('volunteer.home.pin')}
             />
           </div>
@@ -498,7 +549,11 @@ export function HomeFields({
             value={value.area}
             onChange={(area) => onChange({ ...value, area })}
             maxLength={120}
-            hint={t('area.hint.new')}
+            hint={
+              value.areaFromPin && value.area === value.areaFromPin
+                ? t('volunteer.home.areaFromPin')
+                : t('area.hint.new')
+            }
           />
         </>
       )}
@@ -535,9 +590,11 @@ export function HomeFields({
 
 export type HomeDraft = {
   location: string
-  /** Where on the map; not sent yet (the server keeps only the address for now). */
+  /** Where on the map; seen by the same people as the address (D-59). */
   pin: Pin | null
   area: string
+  /** The community the pin named, while the area still says it; not sent. */
+  areaFromPin: string
   days: Day[]
   starts: string
   ends: string
@@ -547,6 +604,7 @@ export const EMPTY_HOME: HomeDraft = {
   location: '',
   pin: null,
   area: '',
+  areaFromPin: '',
   days: [],
   // Offered unless the host changes them.
   starts: '20:00',
@@ -570,6 +628,7 @@ export function checkHome(draft: HomeDraft) {
       ready && 'meetings' in when
         ? {
             location: draft.location.trim(),
+            pin: draft.pin,
             area: draft.area.trim(),
             days: when.meetings.map((m) => m.day),
             window: { starts: draft.starts, ends: draft.ends },

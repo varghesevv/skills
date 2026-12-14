@@ -37,6 +37,7 @@ describe('a member volunteers', () => {
       availability: [slot('tuesday', '18:00', '22:00'), slot('thursday', '18:00', '22:00')],
       area: 'Al Barsha',
       travel_km: 15,
+      pin: null, // no pin dropped: it is optional
     })
   })
 
@@ -73,6 +74,7 @@ describe('a member volunteers', () => {
     expect(await screen.findByText(/^Thank you. The .* has been told.$/)).toBeVisible()
     expect(api.last('POST /me/home-offers')?.body).toEqual({
       location: 'Marina Tower 4',
+      pin: null, // no pin dropped: it is optional
       area: 'Dubai Marina',
       days: ['tuesday', 'thursday'], // in the order of the week
       window: { starts: '18:00', ends: '22:00' },
@@ -187,6 +189,49 @@ describe('the admin pairs volunteers', () => {
       day: 'thursday',
       group_name: 'Marina',
     })
+  })
+
+  it('lists the nearest leader first, with how far they live from the home, and maps them', async () => {
+    const near = { ...leader, id: 'l2', person: { id: 'p2', name: 'Priya Provider' }, area: 'JLT' }
+    signedInAs(
+      { status: 'admin' },
+      {
+        ...quiet,
+        'GET /volunteers': () =>
+          json(200, {
+            leaders: [
+              { ...leader, pin: { lat: 25.11, lng: 55.2 } },
+              { ...near, pin: { lat: 25.07, lng: 55.14 } },
+            ],
+            homes: [
+              {
+                home: { ...home('a', 'Dubai Marina', true), pin: { lat: 25.08, lng: 55.14 } },
+                leaders: [
+                  { ...match, leader_offer_id: 'l2', km: 1.2 },
+                  { ...match, km: 6.8 },
+                ],
+              },
+            ],
+            groups: [
+              { id: 'g1', name: 'Riverside', area: 'Deira', pin: { lat: 25.27, lng: 55.31 } },
+            ],
+          }),
+      },
+    )
+    renderApp('/member/volunteers')
+    const form = await screen.findByRole('form', { name: 'Start a home group in Dubai Marina' })
+    const options = within(within(form).getByLabelText('Leader and day')).getAllByRole('option')
+    expect(options.map((o) => o.textContent)).toEqual([
+      'Choose a leader and a day…',
+      'Priya Provider · Thursdays, 19:00 to 22:00 · JLT, up to 10 km · 1.2 km away',
+      'Sam Searcher · Thursdays, 19:00 to 22:00 · Al Barsha, up to 10 km · 6.8 km away',
+    ])
+    expect(
+      screen.getByRole('application', { name: 'Homes, leaders and home groups of your church' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Home offered')).toBeVisible()
+    expect(screen.getByText('Leader offering')).toBeVisible()
+    expect(screen.getByText('Home group')).toBeVisible()
   })
 })
 

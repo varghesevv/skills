@@ -1,6 +1,7 @@
 import { request } from './http'
 import type { components } from './schema.gen'
 import type { Day } from '../shared/meeting'
+import type { Pin } from '../shared/PinMap'
 import type {
   AdminAccepted,
   AdminChanged,
@@ -242,10 +243,32 @@ export function fetchMyVolunteering() {
 }
 
 /** Offer to lead a home group, or change the open offer. */
-export function offerToLead(availability: Meeting[], area: string, travelKm: number) {
+export function offerToLead(
+  availability: Meeting[],
+  area: string,
+  travelKm: number,
+  pin: Pin | null,
+) {
   return request<LeaderOffer>('/me/leader-offer', {
     method: 'PUT',
-    body: { availability, area, travel_km: travelKm },
+    body: { availability, area, travel_km: travelKm, pin },
+  })
+}
+
+/** The community a pin falls in, named on our own server (D-59); null when in none it knows. */
+export async function communityAt(pin: Pin): Promise<string | null> {
+  const params = new URLSearchParams({ lat: String(pin.lat), lng: String(pin.lng) })
+  const found = await request<components['schemas']['CommunityAt']>(`/communities/at?${params}`, {
+    auth: false,
+  })
+  return found.community ?? null
+}
+
+/** The outlines of the named communities, to shade on a map. */
+export function communityOutlines(names: string[]) {
+  const params = new URLSearchParams(names.map((name) => ['name', name]))
+  return request<components['schemas']['CommunityOutlines']>(`/communities/outlines?${params}`, {
+    auth: false,
   })
 }
 
@@ -488,6 +511,14 @@ export function saveGroupArea(groupId: string, area: string) {
   return request<GroupLocation>(`/home-groups/${groupId}/area`, {
     method: 'PUT',
     body: { area },
+  })
+}
+
+/** Where the group meets on a map; null removes it. Only its leader (D-59). */
+export function saveGroupPin(groupId: string, pin: Pin | null) {
+  return request<GroupLocation>(`/home-groups/${groupId}/pin`, {
+    method: 'PUT',
+    body: { pin },
   })
 }
 

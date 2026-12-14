@@ -72,7 +72,11 @@ export default function MyGroup() {
       <div className="card">
         <h1>{t('myGroup.title')}</h1>
         {group && !leadsOwnGroup(person) && (
-          <p className="lead">{t('myGroup.notLeader', { group: group.name })}</p>
+          <>
+            <p className="lead">{t('myGroup.notLeader', { group: group.name })}</p>
+            {/* Its members see where it meets, pin included, but cannot change it (D-59). */}
+            <LocationPanel group={group} />
+          </>
         )}
         {group && leadsOwnGroup(person) && (
           <>

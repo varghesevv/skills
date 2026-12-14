@@ -7,6 +7,7 @@ import {
   saveGroupCapacity,
   saveGroupLocation,
   saveGroupMeeting,
+  saveGroupPin,
 } from '../../../api/person'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
@@ -18,6 +19,7 @@ import {
   type MeetingDraft,
   MeetingFields,
 } from '../../../shared/meeting'
+import { PinMap } from '../../../shared/PinMap'
 import { placesLeft } from '../../../shared/places'
 import { Alert, QueryBoundary } from '../../../shared/ui'
 
@@ -46,7 +48,20 @@ export function LocationPanel({ group }: { group: GroupRef }) {
       <QueryBoundary query={where}>
         {(data) => (
           <>
-            {data.location ? (
+            <GroupPin
+              group={group}
+              pin={data.pin ?? null}
+              community={data.community ?? null}
+              canEdit={data.can_edit}
+            />
+            {data.location && data.pin ? (
+              // The pin already shows where it meets: one map is enough, and the link opens it.
+              <p>
+                <a href={mapLink(data.location)} target="_blank" rel="noreferrer noopener">
+                  {placeName(data.location) ?? t('admin.groups.openMap')}
+                </a>
+              </p>
+            ) : data.location ? (
               <>
                 <iframe
                   className="group-map"
@@ -111,6 +126,57 @@ export function LocationPanel({ group }: { group: GroupRef }) {
         )}
       </QueryBoundary>
     </section>
+  )
+}
+
+/** The group's pin on a map: its members see it; its leader drags it, and each move is saved
+ *  (D-59). */
+function GroupPin({
+  group,
+  pin,
+  community,
+  canEdit,
+}: {
+  group: GroupRef
+  pin: { lat: number; lng: number } | null
+  community: string | null
+  canEdit: boolean
+}) {
+  const queryClient = useQueryClient()
+  const key = ['group-location', group.id]
+  const save = useMutation({
+    mutationFn: (next: { lat: number; lng: number } | null) => saveGroupPin(group.id, next),
+    onSuccess: (result) => queryClient.setQueryData(key, result),
+  })
+  if (!pin && !canEdit) return null
+  return (
+    <div className="field group-pin">
+      <p className="field-label">{t('group.pin')}</p>
+      {canEdit && <p className="field-hint">{t('group.pinHint')}</p>}
+      <PinMap
+        value={pin}
+        readOnly={!canEdit}
+        onChange={(next) => save.mutate(next)}
+        label={t('group.pin')}
+      />
+      {community && <p className="muted">{t('group.community', { community })}</p>}
+      {save.isSuccess && (
+        <p className="muted" role="status">
+          {t('group.pinSaved')}
+        </p>
+      )}
+      {save.error && <Alert kind="error">{errorMessage(save.error)}</Alert>}
+      {canEdit && pin && (
+        <button
+          type="button"
+          className="btn btn-quiet"
+          disabled={save.isPending}
+          onClick={() => save.mutate(null)}
+        >
+          {t('group.pinClear')}
+        </button>
+      )}
+    </div>
   )
 }
 
