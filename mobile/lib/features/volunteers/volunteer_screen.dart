@@ -80,17 +80,15 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
     final pending = status == PersonStatus.pending;
     final mine = _mine;
     final title = Theme.of(context).textTheme.titleMedium;
-    return Scaffold(
-      appBar: AppBar(title: Text(text('volunteer.title'))),
-      body: SafeArea(
-        child: RefreshIndicator(
+
+    /// One tab's list: the shared messages, then that tab's own part.
+    Widget tab(List<Widget> Function(MyVolunteering mine) part) =>
+        RefreshIndicator(
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              Text(text('volunteer.lead')),
-              const SizedBox(height: 8),
               if (_notice != null)
                 MessageBanner(_notice!, kind: BannerKind.success),
               if (_failure != null) MessageBanner(_failure!),
@@ -109,45 +107,72 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                     child: const CircularProgressIndicator(),
                   ),
                 ),
-              if (mine != null) ...[
-                Semantics(
-                  header: true,
-                  child: Text(text('volunteer.lead.title'), style: title),
-                ),
-                if (member)
-                  _LeaderForm(
-                    key: ValueKey(mine.leaderOffer?.id ?? 'none'),
-                    offer: mine.leaderOffer,
-                    onDone: _done,
-                    onFailed: _failed,
-                  )
-                else
-                  Text(
-                    pending
-                        ? text('volunteer.lead.pending')
-                        : text('volunteer.lead.leader'),
+              if (mine != null) ...part(mine),
+            ],
+          ),
+        );
+
+    // An applicant can only offer a home, so theirs opens on Home.
+    return DefaultTabController(
+      length: 2,
+      initialIndex: pending ? 1 : 0,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(text('volunteer.title')),
+          bottom: TabBar(
+            tabs: [
+              Tab(key: const Key('tab-lead'), text: text('volunteer.tab.lead')),
+              Tab(key: const Key('tab-home'), text: text('volunteer.tab.home')),
+            ],
+          ),
+        ),
+        body: SafeArea(
+          child: TabBarView(
+            children: [
+              tab(
+                (mine) => [
+                  Semantics(
+                    header: true,
+                    child: Text(text('volunteer.lead.title'), style: title),
                   ),
-                const SizedBox(height: 24),
-                Semantics(
-                  header: true,
-                  child: Text(text('volunteer.home.title'), style: title),
-                ),
-                if (!member && !pending)
-                  Text(text('volunteer.home.leader'))
-                else ...[
-                  Text(text('volunteer.home.text')),
-                  for (final home in mine.homeOffers)
-                    _HomeTile(
-                      key: Key('home-${home.id}'),
-                      home: home,
-                      pending: pending,
+                  if (member)
+                    _LeaderForm(
+                      key: ValueKey(mine.leaderOffer?.id ?? 'none'),
+                      offer: mine.leaderOffer,
                       onDone: _done,
                       onFailed: _failed,
+                    )
+                  else
+                    Text(
+                      pending
+                          ? text('volunteer.lead.pending')
+                          : text('volunteer.lead.leader'),
                     ),
-                  const SizedBox(height: 16),
-                  _HomeForm(onDone: _done, onFailed: _failed),
                 ],
-              ],
+              ),
+              tab(
+                (mine) => [
+                  Semantics(
+                    header: true,
+                    child: Text(text('volunteer.home.title'), style: title),
+                  ),
+                  if (!member && !pending)
+                    Text(text('volunteer.home.leader'))
+                  else ...[
+                    Text(text('volunteer.home.text')),
+                    for (final home in mine.homeOffers)
+                      _HomeTile(
+                        key: Key('home-${home.id}'),
+                        home: home,
+                        pending: pending,
+                        onDone: _done,
+                        onFailed: _failed,
+                      ),
+                    const SizedBox(height: 16),
+                    _HomeForm(onDone: _done, onFailed: _failed),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

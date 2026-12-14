@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
 import {
@@ -32,44 +33,89 @@ const DEFAULT_CAPACITY = '10'
 
 /** Volunteer to lead a home group, or offer your home for one; the church's ADMIN pairs leaders
  *  with homes (docs/verification.md, "Volunteers"; decision D-57). */
+type Tab = 'lead' | 'home'
+const TABS: readonly Tab[] = ['lead', 'home']
+
 export default function Volunteer() {
   const person = usePerson()
   usePageTitle(t('volunteer.title'))
   const mine = useQuery({ queryKey: ['volunteering'], queryFn: fetchMyVolunteering })
   const member = person.status === 'searcher' || person.status === 'provider'
-  const leads = !member && person.status !== 'pending'
+  const pending = person.status === 'pending'
+  const leads = !member && !pending
+  // The tab is in the address (?tab=home), so a link or a reload opens the same one. An applicant
+  // can only offer a home, so theirs opens on Home.
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('tab')
+  const tab: Tab = asked === 'lead' || asked === 'home' ? asked : pending ? 'home' : 'lead'
+  const choose = (next: Tab) => setParams(next === 'lead' ? {} : { tab: next }, { replace: true })
   return (
     <div className="container">
       <div className="card">
         <h1>{t('volunteer.title')}</h1>
         <p className="lead">{t('volunteer.lead')}</p>
+        <div
+          className="segmented volunteer-tabs"
+          role="tablist"
+          aria-label={t('volunteer.title')}
+          onKeyDown={(event) => {
+            // Left and right arrows move between the tabs, as for any tab list.
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            const next = TABS[(TABS.indexOf(tab) + 1) % TABS.length]
+            choose(next)
+            document.getElementById(`volunteer-tab-${next}`)?.focus()
+          }}
+        >
+          {TABS.map((value) => (
+            <button
+              key={value}
+              id={`volunteer-tab-${value}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              aria-controls={`volunteer-panel-${value}`}
+              tabIndex={tab === value ? 0 : -1}
+              onClick={() => choose(value)}
+            >
+              {t(`volunteer.tab.${value}`)}
+            </button>
+          ))}
+        </div>
       </div>
       <QueryBoundary query={mine}>
         {(data) => (
-          <>
-            <div className="card">
-              <h2>{t('volunteer.lead.title')}</h2>
-              {member ? (
-                <LeaderForm offer={data.leader_offer} />
-              ) : (
-                <p className="muted">
-                  {leads ? t('volunteer.lead.leader') : t('volunteer.lead.pending')}
-                </p>
-              )}
-            </div>
-            <div className="card">
-              <h2>{t('volunteer.home.title')}</h2>
-              {leads ? (
-                <p className="muted">{t('volunteer.home.leader')}</p>
-              ) : (
-                <>
-                  <p className="muted">{t('volunteer.home.text')}</p>
-                  <Homes homes={data.home_offers} pending={person.status === 'pending'} />
-                  <HomeForm />
-                </>
-              )}
-            </div>
-          </>
+          <div
+            className="card"
+            role="tabpanel"
+            id={`volunteer-panel-${tab}`}
+            aria-labelledby={`volunteer-tab-${tab}`}
+          >
+            {tab === 'lead' ? (
+              <>
+                <h2>{t('volunteer.lead.title')}</h2>
+                {member ? (
+                  <LeaderForm offer={data.leader_offer} />
+                ) : (
+                  <p className="muted">
+                    {leads ? t('volunteer.lead.leader') : t('volunteer.lead.pending')}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <h2>{t('volunteer.home.title')}</h2>
+                {leads ? (
+                  <p className="muted">{t('volunteer.home.leader')}</p>
+                ) : (
+                  <>
+                    <p className="muted">{t('volunteer.home.text')}</p>
+                    <Homes homes={data.home_offers} pending={pending} />
+                    <HomeForm />
+                  </>
+                )}
+              </>
+            )}
+          </div>
         )}
       </QueryBoundary>
     </div>

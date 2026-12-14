@@ -354,6 +354,8 @@ const en = {
   'volunteer.title': 'Volunteer',
   'volunteer.lead':
     'Offer to lead a {homegroup}, or offer your home for one to meet in. The {admin} of your {organisation} puts leaders and homes together to start new {homegroups}.',
+  'volunteer.tab.lead': 'Lead',
+  'volunteer.tab.home': 'Home',
   'volunteer.lead.title': 'Lead a {homegroup}',
   'volunteer.lead.text': 'Say when you are free each week, and how far you will travel.',
   'volunteer.lead.open':

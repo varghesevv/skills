@@ -106,6 +106,8 @@ void main() {
         ..reply('GET', '/me/volunteering', FakeReply(200, _none))
         ..reply('POST', '/me/home-offers', FakeReply(201, <String, Object?>{})),
     );
+    await tester.tap(find.byKey(const Key('tab-home')));
+    await tester.pumpAndSettle();
     await _type(tester, 'home-location', 'Marina Tower 4');
     await _type(tester, 'home-area', 'Dubai Marina');
     await _day(tester, 'home-day-0', 'Thursday');
@@ -139,6 +141,24 @@ void main() {
     expect(find.textContaining('lead a home group already'), findsOneWidget);
     expect(find.byKey(const Key('offer-to-lead')), findsNothing);
     expect(find.byKey(const Key('offer-home')), findsNothing);
+  });
+
+  testWidgets('Lead and Home are tabs, and Home holds the home form', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      personJson(status: 'searcher', requested: null),
+      'volunteer',
+      (adapter) =>
+          adapter.reply('GET', '/me/volunteering', FakeReply(200, _none)),
+    );
+    expect(find.byKey(const Key('offer-to-lead')), findsOneWidget);
+    expect(find.byKey(const Key('home-location')), findsNothing);
+    await tester.tap(find.byKey(const Key('tab-home')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-location')), findsOneWidget);
+    expect(find.byKey(const Key('offer-to-lead')), findsNothing);
   });
 
   testWidgets('the admin starts a group from a leader and a home that fit', (

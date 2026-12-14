@@ -1823,7 +1823,8 @@ a.toolbar-group {
 .segmented button:hover {
   background: var(--bg);
 }
-.segmented button[aria-pressed='true'] {
+.segmented button[aria-pressed='true'],
+.segmented button[aria-selected='true'] {
   background: var(--accent-bg);
   color: var(--accent-bg-ink);
   font-weight: 600;
@@ -1930,6 +1931,9 @@ a.toolbar-group {
 .home-offer p,
 .volunteer-home p {
   margin: 0 0 0.35rem;
+}
+.volunteer-tabs {
+  margin-block: 1rem 0;
 }
 .weekday-row {
   display: flex;

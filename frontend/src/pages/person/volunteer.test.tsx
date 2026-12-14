@@ -51,6 +51,7 @@ describe('a member volunteers', () => {
       },
     )
     renderApp('/member/volunteer')
+    await user.click(await screen.findByRole('tab', { name: 'Home' }))
     await user.type(await screen.findByLabelText('Where your home is'), 'Marina Tower 4')
     await user.type(screen.getByLabelText('Its area, in a few words'), 'Dubai Marina')
     const when = screen.getByRole('group', { name: 'When a home group can meet there' })
@@ -95,7 +96,7 @@ describe('a member volunteers', () => {
         'DELETE /me/home-offers/h1': () => json(204),
       },
     )
-    renderApp('/member/volunteer')
+    renderApp('/member/volunteer?tab=home')
     expect(await screen.findByText('Marina meets here.')).toBeVisible()
     expect(screen.getByText(/Host/, { selector: '.toolbar-status' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Stop hosting' }))
@@ -186,5 +187,30 @@ describe('the times a leader is free', () => {
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Tick at least one day/)).toBeVisible()
     expect(api.count('PUT /me/leader-offer')).toBe(0)
+  })
+})
+
+describe('the Volunteer tabs', () => {
+  it('show Lead first, and Home in its own tab', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
+    renderApp('/member/volunteer')
+    const lead = await screen.findByRole('tab', { name: 'Lead' })
+    expect(lead).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('tabpanel', { name: 'Lead' })).toBeVisible()
+    expect(screen.queryByLabelText('Where your home is')).toBeNull()
+    await user.click(screen.getByRole('tab', { name: 'Home' }))
+    expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByLabelText('Where your home is')).toBeVisible()
+    expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
+  })
+
+  it('open on Home for an applicant, who can only offer a home', async () => {
+    signedInAs({ status: 'pending' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
+    renderApp('/member/volunteer')
+    expect(await screen.findByRole('tab', { name: 'Home' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
   })
 })
