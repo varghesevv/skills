@@ -394,7 +394,7 @@ const en = {
   'volunteer.home.when': 'When your home is free',
   'volunteer.home.whenHint':
     'Give the widest times you can. The leader of the {homegroup} chooses its meeting within them.',
-  'volunteer.home.capacity': 'How many people it can hold',
+  'volunteer.home.capacity': 'Seating capacity',
   'volunteer.home.capacityHint': 'Everyone in the {homegroup}, the leader and you included.',
   'volunteer.home.capacityError': 'Enter a number from 1 to 1000.',
   'volunteer.home.offer': 'Offer my home',
