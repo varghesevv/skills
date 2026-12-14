@@ -485,7 +485,7 @@ export const EMPTY_HOME: HomeDraft = {
   pin: null,
   area: '',
   days: [],
-  starts: '',
+  starts: '20:00', // the earliest start offered unless the host changes it
   ends: '',
   capacity: DEFAULT_CAPACITY,
 }
