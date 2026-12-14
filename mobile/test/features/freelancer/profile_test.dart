@@ -464,7 +464,7 @@ void main() {
       },
     );
 
-    testWidgets('links to her availability', (tester) async {
+    testWidgets('links to her periods away', (tester) async {
       final app = await openProfile(tester);
       app.adapter.reply(
         'GET',
@@ -472,7 +472,7 @@ void main() {
         FakeReply(200, <Object?>[]),
       );
       await tapOnPage(tester, 'open-availability');
-      expect(find.text('Availability'), findsWidgets);
+      expect(find.text('Periods away'), findsWidgets);
     });
 
     testWidgets(

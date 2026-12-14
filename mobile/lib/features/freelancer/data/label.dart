@@ -67,3 +67,14 @@ List<Label> sortLevels(List<Label> levels) {
   });
   return sorted;
 }
+
+/// A skill a provider suggested, waiting for the OWNER (D-63).
+class SkillSuggestion {
+  const SkillSuggestion({required this.id, required this.name});
+
+  factory SkillSuggestion.fromJson(Map<String, Object?> json) =>
+      SkillSuggestion(id: json['id']! as String, name: json['name']! as String);
+
+  final String id;
+  final String name;
+}

@@ -336,7 +336,7 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
           context,
           text,
           prefix: 'free',
-          legend: text('volunteer.home.when'),
+          legend: text('volunteer.lead.when'),
           hint: text('volunteer.home.whenHint'),
           generation: 0,
           onChanged: () => setState(() {}),

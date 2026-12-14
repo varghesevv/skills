@@ -85,6 +85,9 @@ class _LabelsFormState extends ConsumerState<LabelsForm> {
 
   String? get _firstLevel => _levels.isEmpty ? null : _levels.first.id;
 
+  /// One level for the provider's skill (D-64): the one most of their saved skills have.
+  late String? _level;
+
   bool _shown(String? type) => widget.kinds.contains(type);
 
   bool _isSkill(String id) =>
@@ -105,20 +108,38 @@ class _LabelsFormState extends ConsumerState<LabelsForm> {
                     : _firstLevel)
               : null,
     };
+    final counts = <String, int>{};
+    for (final entry in _selection.entries) {
+      if (_isSkill(entry.key) && entry.value != null) {
+        counts[entry.value!] = (counts[entry.value!] ?? 0) + 1;
+      }
+    }
+    _level = _firstLevel;
+    var most = 0;
+    for (final level in _levels) {
+      if ((counts[level.id] ?? 0) > most) {
+        _level = level.id;
+        most = counts[level.id]!;
+      }
+    }
   }
 
   void _toggle(String id, bool checked) => setState(() {
     _saved = false;
+    // A provider offers one skill (D-64): ticking a skill unticks any other.
+    if (checked && _isSkill(id)) {
+      _selection.removeWhere((key, _) => _isSkill(key));
+    }
     if (checked) {
-      _selection[id] = _isSkill(id) ? _firstLevel : null;
+      _selection[id] = _isSkill(id) ? _level : null;
     } else {
       _selection.remove(id);
     }
   });
 
-  void _setLevel(String id, String? level) => setState(() {
+  void _setLevel(String? level) => setState(() {
     _saved = false;
-    _selection[id] = (level == null || level.isEmpty) ? null : level;
+    _level = (level == null || level.isEmpty) ? null : level;
   });
 
   Future<void> _save() async {
@@ -136,7 +157,11 @@ class _LabelsFormState extends ConsumerState<LabelsForm> {
       final selection = [
         for (final label in widget.labels)
           if (_selection.containsKey(label.id))
-            LabelSelection(labelId: label.id, levelId: _selection[label.id]),
+            LabelSelection(
+              labelId: label.id,
+              // Every skill is saved at the one level chosen below the skills.
+              levelId: label.type == 'skill' ? _level : _selection[label.id],
+            ),
         for (final item in current.labels)
           if (!_shown(item.label.type) && active.contains(item.label.id))
             LabelSelection(
@@ -217,27 +242,19 @@ class _LabelsFormState extends ConsumerState<LabelsForm> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(text('labels.empty')),
                 ),
-              for (final label in items) ...[
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _selection.containsKey(label.id),
-                  onChanged: _busy
-                      ? null
-                      : (v) => _toggle(label.id, v ?? false),
-                  title: Text(label.name),
-                ),
-                if (type == 'skill' &&
-                    _selection.containsKey(label.id) &&
-                    levels.isNotEmpty)
+              if (type == 'skill') ...[
+                ..._skills(text, theme, items),
+                const SizedBox(height: 8),
+                const SuggestSkill(),
+                if (levels.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(left: 40, bottom: 8),
+                    padding: const EdgeInsets.only(top: 12),
                     child: DropdownButtonFormField<String>(
-                      key: Key('level-${label.id}'),
-                      initialValue: _selection[label.id],
+                      key: const Key('skill-level'),
+                      initialValue: _level,
                       isExpanded: true,
                       decoration: InputDecoration(
-                        labelText: text('labels.level', {'skill': label.name}),
+                        labelText: text('labels.skillLevel'),
                         border: const OutlineInputBorder(),
                       ),
                       items: [
@@ -247,14 +264,201 @@ class _LabelsFormState extends ConsumerState<LabelsForm> {
                             child: Text(level.name),
                           ),
                       ],
-                      onChanged: _busy ? null : (v) => _setLevel(label.id, v),
+                      onChanged: _busy ? null : _setLevel,
                     ),
                   ),
-              ],
+              ] else
+                for (final label in items) _tick(label, label.name),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _tick(Label label, String title) => CheckboxListTile(
+    key: Key('label-${label.id}'),
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    value: _selection.containsKey(label.id),
+    onChanged: _busy ? null : (v) => _toggle(label.id, v ?? false),
+    title: Text(title),
+  );
+
+  /// The single skills first, then each group ("Real estate: Renting") under its name. A group
+  /// of four or more (IT) is a panel that opens and closes, open when one of its skills is ticked.
+  List<Widget> _skills(AppText text, ThemeData theme, List<Label> items) {
+    final singles = <Label>[];
+    final groups = <String, List<Label>>{};
+    for (final label in items) {
+      final colon = label.name.indexOf(':');
+      if (colon > 0) {
+        groups
+            .putIfAbsent(label.name.substring(0, colon).trim(), () => [])
+            .add(label);
+      } else {
+        singles.add(label);
+      }
+    }
+    String part(Label label) =>
+        label.name.substring(label.name.indexOf(':') + 1).trim();
+    final rows = groups.entries.where((g) => g.value.length < panelFrom);
+    final panels = groups.entries.where((g) => g.value.length >= panelFrom);
+    return [
+      for (final label in singles) _tick(label, label.name),
+      for (final group in rows) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(group.key, style: theme.textTheme.titleSmall),
+        ),
+        for (final label in group.value) _tick(label, part(label)),
+      ],
+      for (final group in panels)
+        Builder(
+          builder: (context) {
+            final chosen = group.value
+                .where((l) => _selection.containsKey(l.id))
+                .length;
+            return ExpansionTile(
+              key: Key('skill-panel-${group.key}'),
+              tilePadding: EdgeInsets.zero,
+              initiallyExpanded: chosen > 0,
+              title: Text(group.key, style: theme.textTheme.titleSmall),
+              subtitle: Text(
+                chosen > 0
+                    ? text('labels.panelChosen', {
+                        'chosen': '$chosen',
+                        'count': '${group.value.length}',
+                      })
+                    : text('labels.panelCount', {
+                        'count': '${group.value.length}',
+                      }),
+              ),
+              children: [
+                for (final label in group.value) _tick(label, part(label)),
+              ],
+            );
+          },
+        ),
+    ];
+  }
+}
+
+/// A group of this many skills or more opens and closes as a panel.
+const panelFrom = 4;
+
+/// A box to suggest a skill missing from the list, and the suggestions still waiting for the
+/// OWNER, each of which can be withdrawn (D-63).
+class SuggestSkill extends ConsumerStatefulWidget {
+  const SuggestSkill({super.key});
+
+  @override
+  ConsumerState<SuggestSkill> createState() => _SuggestSkillState();
+}
+
+class _SuggestSkillState extends ConsumerState<SuggestSkill> {
+  final _name = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final name = _name.text.trim();
+    if (name.length < 2) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(freelancerRepositoryProvider).suggestSkill(name);
+      _name.clear();
+      ref.invalidate(mySuggestionsProvider);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = ref.read(appTextProvider).error(error));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _withdraw(String id) async {
+    try {
+      await ref.read(freelancerRepositoryProvider).withdrawSuggestion(id);
+      ref.invalidate(mySuggestionsProvider);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = ref.read(appTextProvider).error(error));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = ref.watch(appTextProvider);
+    final waiting =
+        ref.watch(mySuggestionsProvider).value ?? const <SkillSuggestion>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('suggest-skill'),
+                controller: _name,
+                maxLength: 100,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _send(),
+                onChanged: (_) => setState(() => _error = null),
+                decoration: InputDecoration(
+                  labelText: text('labels.suggest'),
+                  hintText: text('labels.suggestPlaceholder'),
+                  errorText: _error,
+                  counterText: '',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: OutlinedButton(
+                key: const Key('suggest-send'),
+                onPressed: _busy || _name.text.trim().length < 2 ? null : _send,
+                child: Text(text('labels.suggestButton')),
+              ),
+            ),
+          ],
+        ),
+        if (waiting.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final suggestion in waiting)
+                  InputChip(
+                    key: Key('suggestion-${suggestion.id}'),
+                    label: Text(
+                      '${suggestion.name} (${text('labels.suggestWaiting')})',
+                    ),
+                    onDeleted: () => _withdraw(suggestion.id),
+                    deleteButtonTooltipMessage: text('labels.suggestWithdraw', {
+                      'name': suggestion.name,
+                    }),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

@@ -39,6 +39,25 @@ class FreelancerRepository {
     return [for (final item in data) parseResponse(item, Label.fromJson)];
   }
 
+  /// The skills I suggested that still wait for the OWNER (D-63).
+  Future<List<SkillSuggestion>> mySuggestions() async {
+    final data = await _api.get('/freelancers/me/skill-suggestions');
+    if (data is! List) throw const ApiException.badResponse();
+    return [
+      for (final item in data) parseResponse(item, SkillSuggestion.fromJson),
+    ];
+  }
+
+  /// Suggests a skill missing from the list; the OWNER approves or declines it.
+  Future<SkillSuggestion> suggestSkill(String name) async => parseResponse(
+    await _api.post('/freelancers/me/skill-suggestions', body: {'name': name}),
+    SkillSuggestion.fromJson,
+  );
+
+  Future<void> withdrawSuggestion(String id) async {
+    await _api.delete('/freelancers/me/skill-suggestions/$id');
+  }
+
   /// Replaces the whole label set (`PUT /freelancers/me/labels`).
   Future<List<ProfileLabel>> replaceLabels(
     List<LabelSelection> selection,
