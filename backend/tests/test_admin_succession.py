@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.models import Church, GroupInvitation, HomeGroup, Notification, Person, StatusChange
+from app.models import Church, HomeGroup, Notification, StatusChange
 from app.services import notifications
 from tests.api_helpers import API
 from tests.test_admission import headers_of, owner_member
@@ -140,48 +140,55 @@ def test_the_owner_replaces_an_admin_who_is_alone_in_their_group(
     assert me["status"] == "verifier"
 
 
-def test_the_group_of_the_old_admin_passes_to_a_member_and_they_become_a_provider(
+def test_the_old_admin_keeps_leading_their_group_and_the_new_admin_may_appoint_another(
     client: TestClient, session: Session, world: World
 ) -> None:
     second = Second(world)
     _, other_group = second.second_group()
     heir = second.person("searcher", other_group)
     keeper = second.person("provider")  # a member of the old ADMIN's group
-    client.post(f"{API}/verifier/group-invitations", headers=headers_of(client, second.admin))
-    refused = replace(client, owner_member(world), second.church, heir)
-    assert refused.status_code == 409 and refused.json()["error"]["code"] == "successor_required"
-    session.refresh(second.church)
-    assert second.church.admin_id == second.admin.person.id  # nothing changed
+    # The OWNER names only the new ADMIN, never a group's leader (D-56): a leader named anyway
+    # is not read.
     done = replace(client, owner_member(world), second.church, heir, "searcher", keeper)
-    assert done.status_code == 200 and done.json()["former_admin_keeps_leading"] is False
+    assert done.status_code == 200 and done.json()["former_admin_keeps_leading"] is True
     for person in (second.admin, keeper, heir):
         session.refresh(person.person)
     session.refresh(second.group)
-    assert second.admin.person.status == "searcher"
-    assert (second.group.leader_id, keeper.person.status) == (keeper.person.id, "verifier")
-    assert second.admin.person.home_group_id == second.group.id  # they stay in their group
-    links = session.scalars(
-        select(GroupInvitation).where(GroupInvitation.home_group_id == second.group.id)
-    ).all()
-    assert links and all(link.revoked_at is not None for link in links)
+    assert heir.person.status == "admin"
+    assert second.admin.person.status == "verifier"
+    assert second.group.leader_id == second.admin.person.id
+    assert keeper.person.status == "provider"
+    check_rules(session)
+    # The new ADMIN appoints the next leader of that group, in the usual way.
+    new_admin = Member(heir.person, secrets.token_urlsafe(16))
+    heir.person.password_hash = hash_password(new_admin.password)
+    session.flush()
+    changed = client.put(
+        f"{API}/home-groups/{second.group.id}/leader",
+        headers=headers_of(client, new_admin),
+        json={"successor_id": str(keeper.person.id), "former_leader_status": "provider"},
+    )
+    assert changed.status_code == 200, changed.text
+    session.refresh(second.group)
+    assert second.group.leader_id == keeper.person.id
     check_rules(session)
 
 
-def test_the_new_admin_may_also_take_the_group(
+def test_the_owner_does_not_replace_the_leader_the_old_admin_keeps(
     client: TestClient, session: Session, world: World
 ) -> None:
     second = Second(world)
-    heir = second.person("provider")  # a member of the old ADMIN's own group
-    done = replace(client, owner_member(world), second.church, heir, "provider", heir)
-    assert done.status_code == 200, done.text
-    session.refresh(heir.person)
+    heir = second.person("provider")
+    keeper = second.person("provider")
+    assert replace(client, owner_member(world), second.church, heir).status_code == 200
+    refused = client.put(
+        f"{API}/home-groups/{second.group.id}/leader",
+        headers=headers_of(client, owner_member(world)),
+        json={"successor_id": str(keeper.person.id), "former_leader_status": "provider"},
+    )
+    assert refused.status_code == 404
     session.refresh(second.group)
-    assert heir.person.status == "admin" and second.group.leader_id == heir.person.id
-    # One promotion, not two.
-    assert [h for h in history(session, heir) if h[0] == "appoint"] == [
-        ("appoint", "provider", "admin")
-    ]
-    check_rules(session)
+    assert second.group.leader_id == second.admin.person.id
 
 
 def test_a_successor_who_leads_a_group_keeps_leading_it(
@@ -189,8 +196,7 @@ def test_a_successor_who_leads_a_group_keeps_leading_it(
 ) -> None:
     second = Second(world)
     lead, group = second.second_group()
-    keeper = second.person("provider")
-    done = replace(client, owner_member(world), second.church, lead, "provider", keeper)
+    done = replace(client, owner_member(world), second.church, lead, "provider")
     assert done.status_code == 200, done.text
     session.refresh(lead.person)
     session.refresh(group)
@@ -212,16 +218,9 @@ def test_the_successors_must_belong_where_they_are_named(
         assert (
             refused.status_code == 409 and refused.json()["error"]["code"] == "successor_not_member"
         )
-    heir = second.person("provider")
-    stranger = second.person("provider", second.second_group()[1])
-    bad_group = replace(client, owner, second.church, heir, "provider", stranger)
-    assert (
-        bad_group.status_code == 409 and bad_group.json()["error"]["code"] == "successor_not_member"
-    )
     # Nothing is half done: read through queries (which flush anything pending).
     admin_id = session.scalar(select(Church.admin_id).where(Church.id == second.church.id))
     assert admin_id == second.admin.person.id
-    assert session.scalar(select(Person.status).where(Person.id == heir.person.id)) == "provider"
 
 
 def test_a_group_successor_is_for_an_admin_who_leads(
@@ -239,8 +238,6 @@ def test_a_group_successor_is_for_an_admin_who_leads(
         ).status_code
         == 200
     )
-    refused = replace(client, owner_member(world), second.church, heir, "provider", keeper)
-    assert refused.status_code == 422 and refused.json()["error"]["code"] == "invalid_choice"
     assert replace(client, owner_member(world), second.church, heir).status_code == 200
     session.refresh(second.admin.person)
     assert second.admin.person.status == "provider"  # they led nothing: no group to keep
@@ -400,25 +397,37 @@ def test_nobody_but_the_owner_may_replace_an_admin(
     assert response.json()["error"]["code"] == "not_admitted"
 
 
-def test_one_person_never_leads_two_groups_through_a_succession(
+def test_a_new_admin_who_leads_a_group_does_not_take_the_old_admins_too(
     client: TestClient, session: Session, world: World
 ) -> None:
     second = Second(world)
     lead, group = second.second_group()  # a VERIFIER who leads another group
-    keeper = second.person("provider")  # in the ADMIN's own group
-    # The new ADMIN already leads a group; naming them for the old ADMIN's group too would give
-    # them two. They do not belong to that group, so they cannot be its successor.
-    refused = replace(client, owner_member(world), second.church, lead, "provider", lead)
-    assert refused.status_code == 409 and refused.json()["error"]["code"] == "successor_not_member"
-    admin_id = session.scalar(select(Church.admin_id).where(Church.id == second.church.id))
-    assert admin_id == second.admin.person.id  # nothing changed
+    second.person("provider")  # in the ADMIN's own group
+    assert replace(client, owner_member(world), second.church, lead, "provider").status_code == 200
+    session.refresh(second.group)
+    assert second.group.leader_id == second.admin.person.id  # the old ADMIN keeps it
     assert (
         session.scalar(select(HomeGroup.leader_id).where(HomeGroup.id == group.id))
         == lead.person.id
     )
-    # Another member can take it.
-    assert (
-        replace(client, owner_member(world), second.church, lead, "provider", keeper).status_code
-        == 200
-    )
+    check_rules(session)
+
+
+def test_only_the_churchs_admin_revokes_its_home_group_leaders(
+    client: TestClient, session: Session, world: World
+) -> None:
+    second = Second(world)
+    lead, group = second.second_group()
+    keeper = second.person("provider", group)
+    member = second.person("provider")
+    # Revoking a leader names their successor: the OWNER does not appoint leaders in another
+    # church (D-56), but still revokes its ordinary members.
+    refused = revoke(client, owner_member(world), lead, keeper)
+    assert refused.status_code == 403
+    session.refresh(lead.person)
+    assert lead.person.status == "verifier"
+    assert revoke(client, owner_member(world), member).status_code == 200
+    assert revoke(client, second.admin, lead, keeper).status_code == 200
+    session.refresh(group)
+    assert group.leader_id == keeper.person.id
     check_rules(session)

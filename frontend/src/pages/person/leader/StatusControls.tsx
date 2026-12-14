@@ -48,7 +48,10 @@ export default function StatusControls({
   const actor = usePerson()
   const name = person.full_name
   const isVerifier = person.status === 'verifier'
-  const actorIsAdmin = actor.status === 'admin' || actor.status === 'owner'
+  // Revoking a leader appoints their successor, which only the ADMIN of their church does: the
+  // OWNER too, but only in their own church (D-55, D-56).
+  const actorIsAdmin =
+    (actor.status === 'admin' || actor.status === 'owner') && actor.church.id === person.church.id
   const refresh = async () => {
     for (const key of REVOCATION_KEYS) await queryClient.invalidateQueries({ queryKey: [key] })
   }

@@ -29,10 +29,8 @@ class AdminChange(BaseModel):
 
     successor_id: uuid.UUID  # a member of the church; becomes its ADMIN directly
     former_admin_status: Literal["provider", "searcher"]
-    # If the old ADMIN leads a home group: the member who leads it from now on (it may be the new
-    # ADMIN). Without one, the call is refused when the group has other members; an ADMIN who is
-    # alone in it keeps leading it, as a VERIFIER.
-    group_successor_id: uuid.UUID | None = None
+    # No leader is named for a group the old ADMIN leads: they keep leading it, as a VERIFIER.
+    # The OWNER does not appoint home group leaders (D-56); the new ADMIN may later.
 
 
 class AdminChanged(BaseModel):

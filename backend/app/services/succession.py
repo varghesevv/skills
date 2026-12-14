@@ -235,9 +235,9 @@ def hand_church_on(
     the ADMIN directly (if they lead a group they keep leading it), in the same transaction.
 
     If the old ADMIN leads a home group, it passes to `group_successor_id` (a member of it, who
-    may be the new ADMIN). With no one to hand it to and other members in it, the call is refused;
-    if the old ADMIN is its only member it closes when they are revoked, and when they only step
-    down they keep leading it as a VERIFIER (the rule for a leader nobody can succeed). Returns
+    may be the new ADMIN). When they are revoked, a group with other members needs one (the one
+    case the OWNER names a group's leader, D-56), and a group they are alone in closes. When they
+    are only replaced, no successor is named and they keep leading it, as a VERIFIER. Returns
     whether the old ADMIN keeps leading their group. Their own status is the caller's to change.
     """
     successor = pick_church_successor(db, church, admin, successor_id)
@@ -251,7 +251,7 @@ def hand_church_on(
         if not leads or group is None:
             raise ApiError(422, "invalid_choice", "There is no group to hand on")
         pick_successor(db, group, admin, group_successor_id)
-    elif leads and group is not None and other_members(db, group, admin.id):
+    elif revoking and leads and group is not None and other_members(db, group, admin.id):
         raise ApiError(
             409, "successor_required", "Choose a successor from the members of their home group"
         )
@@ -283,10 +283,13 @@ def replace_admin(
     church_id: uuid.UUID,
     successor_id: uuid.UUID,
     former_admin_status: str,
-    group_successor_id: uuid.UUID | None,
+    group_successor_id: uuid.UUID | None = None,
 ) -> tuple[Church, bool]:
-    """The OWNER replaces the ADMIN of another church. The commit is the caller's. Returns the
-    church and whether the old ADMIN keeps leading their group (as a VERIFIER)."""
+    """The OWNER replaces the ADMIN of another church. The OWNER names no leader for a group the
+    old ADMIN leads (D-56): it passes only to the leader the outgoing ADMIN named in their own
+    handover request (`group_successor_id`); otherwise they keep leading it, as a VERIFIER. The
+    commit is the caller's. Returns the church and whether the old ADMIN keeps leading their
+    group."""
     church = db.get(Church, church_id)
     if church is None or church.closed_at is not None:
         raise ApiError(404, "not_found", "There is no such church")

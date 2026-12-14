@@ -375,15 +375,10 @@ export function replaceAdmin(
   churchId: string,
   successorId: string,
   formerAdminStatus: 'provider' | 'searcher',
-  groupSuccessorId?: string,
 ) {
   return request<AdminChanged>(`/churches/${churchId}/admin`, {
     method: 'PUT',
-    body: {
-      successor_id: successorId,
-      former_admin_status: formerAdminStatus,
-      ...(groupSuccessorId ? { group_successor_id: groupSuccessorId } : {}),
-    },
+    body: { successor_id: successorId, former_admin_status: formerAdminStatus },
   })
 }
 

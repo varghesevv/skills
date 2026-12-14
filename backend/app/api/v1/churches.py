@@ -62,11 +62,11 @@ def change_admin(
     """The OWNER replaces the ADMIN of another church with one of its members, in one
     transaction: the successor becomes the ADMIN directly (keeping any group they lead), the old
     ADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old
-    ADMIN leads a home group it passes to `group_successor_id`, or they keep leading it as a
-    VERIFIER when they are alone in it. The OWNER's own church changes ADMIN only by a handover
-    (`409 owner_church`)."""
+    ADMIN leads a home group they keep leading it, as a VERIFIER: the OWNER does not appoint home
+    group leaders (D-56), and the new ADMIN may appoint another later. The OWNER's own church
+    changes ADMIN only by a handover (`409 owner_church`)."""
     church, keeps_group = succession.replace_admin(
-        db, owner, church_id, body.successor_id, body.former_admin_status, body.group_successor_id
+        db, owner, church_id, body.successor_id, body.former_admin_status
     )
     succession.end_commit(db)
     admin = db.get(Person, church.admin_id)

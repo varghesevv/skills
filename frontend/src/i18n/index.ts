@@ -715,8 +715,8 @@ const en = {
   'owner.admin.successor': 'New {admin}',
   'owner.admin.choose': 'Choose a member…',
   'owner.admin.former': 'The old {admin} becomes',
-  'owner.admin.group': 'Leads the {homegroup} the old {admin} led',
-  'owner.admin.groupNone': 'Nobody: they keep leading it (only if they are alone in it)',
+  'owner.admin.keepsGroup':
+    '{old} keeps leading their {homegroup}. The new {admin} can choose another {verifier} for it later.',
   'owner.admin.submit': 'Replace the {admin}',
   'owner.admin.done': '{name} is the {admin} of {church} now.',
   'owner.admin.keeps': '{old} keeps leading their {homegroup}.',

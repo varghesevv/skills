@@ -17,7 +17,7 @@ import { t } from '../../../i18n'
 import { INVITE_LINK_PREFIX } from '../../../portals/config'
 import { formatDate } from '../../../shared/dates'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
-import { SuccessorPicker, successorOptions, useSuccessors } from '../../../shared/SuccessorPicker'
+import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, Pager, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
 import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 
@@ -334,7 +334,6 @@ function ReplaceAdmin({
 }) {
   const queryClient = useQueryClient()
   const [successor, setSuccessor] = useState('')
-  const [groupSuccessor, setGroupSuccessor] = useState('')
   const [former, setFormer] = useState<'provider' | 'searcher'>('provider')
   // The old ADMIN is not a choice for the new one.
   const members = useSuccessors({
@@ -343,12 +342,10 @@ function ReplaceAdmin({
     enabled: open,
   })
   const replace = useMutation({
-    mutationFn: () =>
-      replaceAdmin(church.id, successor, former, groupSuccessor ? groupSuccessor : undefined),
+    mutationFn: () => replaceAdmin(church.id, successor, former),
     onSuccess: async (result) => {
       setOpen(false)
       setSuccessor('')
-      setGroupSuccessor('')
       setFormer('provider')
       onDone(
         t('owner.admin.done', { name: result.admin.name, church: result.church.name }) +
@@ -364,18 +361,11 @@ function ReplaceAdmin({
   const close = () => {
     replace.reset()
     setSuccessor('')
-    setGroupSuccessor('')
     setFormer('provider')
     setOpen(false)
   }
+  // The OWNER names no leader for the old ADMIN's group: they keep leading it (D-56).
   const others = members.choices
-  // The leader of their group is one of its members: the old ADMIN's row says which group.
-  const oldAdmin = members.replaced
-  // Without their row (a long list is cut at the first page) nobody is offered: the server
-  // refuses a leader from another group, and "nobody" is what an ADMIN alone in it needs.
-  const inTheirGroup = oldAdmin?.home_group
-    ? others.filter((m) => m.home_group?.id === oldAdmin.home_group?.id)
-    : []
   if (!open) {
     return (
       <button type="button" className="btn btn-quiet" onClick={() => setOpen(true)}>
@@ -420,13 +410,9 @@ function ReplaceAdmin({
               { value: 'searcher', label: t('admin.groups.former.searcher') },
             ]}
           />
-          <SelectField
-            label={t('owner.admin.group')}
-            name={`group-${church.id}`}
-            value={groupSuccessor}
-            onChange={setGroupSuccessor}
-            options={successorOptions(inTheirGroup, t('owner.admin.groupNone'))}
-          />
+          <p className="muted span-2">
+            {t('owner.admin.keepsGroup', { old: church.admin_name ?? '' })}
+          </p>
           <div className="form-actions span-2">
             <button
               type="submit"

@@ -536,9 +536,9 @@ export interface paths {
      * @description The OWNER replaces the ADMIN of another church with one of its members, in one
      *     transaction: the successor becomes the ADMIN directly (keeping any group they lead), the old
      *     ADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old
-     *     ADMIN leads a home group it passes to `group_successor_id`, or they keep leading it as a
-     *     VERIFIER when they are alone in it. The OWNER's own church changes ADMIN only by a handover
-     *     (`409 owner_church`).
+     *     ADMIN leads a home group they keep leading it, as a VERIFIER: the OWNER does not appoint home
+     *     group leaders (D-56), and the new ADMIN may appoint another later. The OWNER's own church
+     *     changes ADMIN only by a handover (`409 owner_church`).
      */
     put: operations['change_admin_api_v1_churches__church_id__admin_put']
     post?: never
@@ -2314,8 +2314,6 @@ export interface components {
        * @enum {string}
        */
       former_admin_status: 'provider' | 'searcher'
-      /** Group Successor Id */
-      group_successor_id?: string | null
       /**
        * Successor Id
        * Format: uuid

@@ -37,18 +37,6 @@
             "title": "Former Admin Status",
             "type": "string"
           },
-          "group_successor_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Group Successor Id"
-          },
           "successor_id": {
             "format": "uuid",
             "title": "Successor Id",
@@ -6765,7 +6753,7 @@
     },
     "/api/v1/churches/{church_id}/admin": {
       "put": {
-        "description": "The OWNER replaces the ADMIN of another church with one of its members, in one\ntransaction: the successor becomes the ADMIN directly (keeping any group they lead), the old\nADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old\nADMIN leads a home group it passes to `group_successor_id`, or they keep leading it as a\nVERIFIER when they are alone in it. The OWNER's own church changes ADMIN only by a handover\n(`409 owner_church`).",
+        "description": "The OWNER replaces the ADMIN of another church with one of its members, in one\ntransaction: the successor becomes the ADMIN directly (keeping any group they lead), the old\nADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old\nADMIN leads a home group they keep leading it, as a VERIFIER: the OWNER does not appoint home\ngroup leaders (D-56), and the new ADMIN may appoint another later. The OWNER's own church\nchanges ADMIN only by a handover (`409 owner_church`).",
         "operationId": "change_admin_api_v1_churches__church_id__admin_put",
         "parameters": [
           {

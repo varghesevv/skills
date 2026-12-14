@@ -159,10 +159,13 @@ class _StatusControlsState extends ConsumerState<StatusControls> {
     final name = {'name': _name};
     final revoked = detail.status == 'revoked';
     final actor = ref.watch(personProvider);
+    // Revoking a leader appoints their successor, which only the ADMIN of their church does: the
+    // OWNER too, but only in their own church (D-55, D-56).
     final actorIsAdmin =
         actor != null &&
         (actor.status == PersonStatus.admin ||
-            actor.status == PersonStatus.owner);
+            actor.status == PersonStatus.owner) &&
+        actor.church.id == detail.churchId;
     final canRevoke =
         !revoked &&
         detail.status != 'pending' &&
