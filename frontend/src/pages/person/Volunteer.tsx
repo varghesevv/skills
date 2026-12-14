@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
@@ -154,6 +154,7 @@ export function checkWeekdays(
 function WeekdayTimes({
   legend,
   hint,
+  after,
   prefix,
   days,
   starts,
@@ -169,6 +170,8 @@ function WeekdayTimes({
   ends: string
   error?: string
   onChange: (value: { days: Day[]; starts: string; ends: string }) => void
+  /** More fields below Finishes, in the same column. */
+  after?: ReactNode
 }) {
   const value = { days: [...days], starts, ends }
   return (
@@ -208,6 +211,7 @@ function WeekdayTimes({
             options={[{ value: '', label: t('meeting.chooseTime') }, ...ENDS.map(asOption)]}
             error={error}
           />
+          {after}
         </div>
       </div>
     </fieldset>
@@ -440,16 +444,18 @@ export function HomeFields({
             ends={value.ends}
             error={errors.slot}
             onChange={(when) => onChange({ ...value, ...when })}
-          />
-          <TextField
-            label={t('volunteer.home.capacity')}
-            name="home_capacity"
-            value={value.capacity}
-            onChange={(capacity) => onChange({ ...value, capacity })}
-            inputMode="numeric"
-            maxLength={4}
-            hint={t('volunteer.home.capacityHint')}
-            error={errors.capacity}
+            after={
+              <TextField
+                label={t('volunteer.home.capacity')}
+                name="home_capacity"
+                value={value.capacity}
+                onChange={(capacity) => onChange({ ...value, capacity })}
+                inputMode="numeric"
+                maxLength={4}
+                hint={t('volunteer.home.capacityHint')}
+                error={errors.capacity}
+              />
+            }
           />
         </>
       )}
