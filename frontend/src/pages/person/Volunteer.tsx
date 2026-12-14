@@ -102,10 +102,7 @@ export default function Volunteer() {
                   ) : (
                     <>
                       <p className="muted">{t('volunteer.home.text')}</p>
-                      <section aria-labelledby="offer-a-home">
-                        <h3 id="offer-a-home">{t('volunteer.home.new')}</h3>
-                        <HomeForm />
-                      </section>
+                      <HomeForm />
                       {data.home_offers.length > 0 && (
                         <section aria-labelledby="your-homes" className="your-homes">
                           <h3 id="your-homes">{t('volunteer.home.yours')}</h3>

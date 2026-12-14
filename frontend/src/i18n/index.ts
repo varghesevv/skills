@@ -382,7 +382,6 @@ const en = {
   'volunteer.lead.withdrawn': 'Your offer to lead was withdrawn.',
   'volunteer.home.title': 'Offer your home',
   'volunteer.home.yours': 'Your homes',
-  'volunteer.home.new': 'Offer a home',
   'volunteer.home.text':
     'A {homegroup} can meet in your home once a week. You join the {homegroup} that meets there.',
   'volunteer.home.leader':
