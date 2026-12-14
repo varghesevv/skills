@@ -47,7 +47,8 @@ Map<String, Object?> _home(String id, {Map<String, Object?>? group}) => {
   'host_admitted': true,
   'location': 'https://maps.app.goo.gl/abc',
   'area': 'Dubai Marina, near the tram stop by the long walk',
-  'slot': _slot('thursday'),
+  'days': ['thursday'],
+  'window': {'starts': '18:00:00', 'ends': '22:00:00'},
   'capacity': 12,
   'group': group,
 };
@@ -81,9 +82,14 @@ void _board(FakeAdapter adapter) => adapter.reply(
     'homes': [
       {
         'home': _home('a'),
-        'leader_offer_ids': ['l1'],
+        'leaders': [
+          {
+            'leader_offer_id': 'l1',
+            'meetings': [_slot('thursday')],
+          },
+        ],
       },
-      {'home': _home('b'), 'leader_offer_ids': <String>[]},
+      {'home': _home('b'), 'leaders': <Object?>[]},
     ],
   }),
 );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/meeting.dart';
 import '../../core/strings/app_text.dart';
 import '../../shared/widgets/message_banner.dart';
 import 'data/volunteer_models.dart';
@@ -112,7 +113,10 @@ class _VolunteersScreenState extends ConsumerState<VolunteersScreen> {
                     key: Key('volunteer-home-${item.home.id}'),
                     home: item.home,
                     fitting: [
-                      for (final id in item.leaderOfferIds) ?leaders[id],
+                      for (final match in item.leaders)
+                        if (leaders[match.leaderOfferId] case final offer?)
+                          for (final meeting in match.meetings)
+                            (offer: offer, meeting: meeting),
                     ],
                     onPaired: (message) {
                       setState(() => _notice = message);
@@ -156,12 +160,18 @@ class _HomeCard extends ConsumerStatefulWidget {
   });
 
   final HomeOffer home;
-  final List<LeaderOffer> fitting;
+
+  /// Each leader free on one of the home's days while it is, with the meeting the group would
+  /// start with that day (D-58).
+  final List<({LeaderOffer offer, Meeting meeting})> fitting;
   final void Function(String message) onPaired;
 
   @override
   ConsumerState<_HomeCard> createState() => _HomeCardState();
 }
+
+String _key(({LeaderOffer offer, Meeting meeting}) fit) =>
+    '${fit.offer.id}|${fit.meeting.day}';
 
 class _HomeCardState extends ConsumerState<_HomeCard> {
   final _name = TextEditingController();
@@ -176,7 +186,8 @@ class _HomeCardState extends ConsumerState<_HomeCard> {
   }
 
   Future<void> _pair() async {
-    final leader = widget.fitting.firstWhere((l) => l.id == _leader);
+    final fit = widget.fitting.firstWhere((f) => _key(f) == _leader);
+    final leader = fit.offer;
     final text = ref.read(appTextProvider);
     setState(() {
       _busy = true;
@@ -185,7 +196,7 @@ class _HomeCardState extends ConsumerState<_HomeCard> {
     try {
       final group = await ref
           .read(volunteerRepositoryProvider)
-          .pair(leader.id, widget.home.id, _name.text.trim());
+          .pair(leader.id, widget.home.id, fit.meeting.day, _name.text.trim());
       widget.onPaired(
         text('volunteers.paired', {
           'group': group,
@@ -214,7 +225,7 @@ class _HomeCardState extends ConsumerState<_HomeCard> {
             Text(
               [
                 home.area,
-                home.slot.describe(text),
+                home.describe(text),
                 text('volunteer.home.holds', {'n': '${home.capacity}'}),
               ].join(' · '),
               style: const TextStyle(fontWeight: FontWeight.w600),
@@ -245,14 +256,17 @@ class _HomeCardState extends ConsumerState<_HomeCard> {
                 initialValue: _leader,
                 decoration: InputDecoration(
                   labelText: text('volunteers.leader'),
+                  helperText: text('volunteers.leaderHint'),
+                  helperMaxLines: 3,
                 ),
                 hint: Text(text('volunteers.chooseLeader')),
                 items: [
-                  for (final offer in widget.fitting)
+                  for (final fit in widget.fitting)
                     DropdownMenuItem(
-                      value: offer.id,
+                      value: _key(fit),
                       child: Text(
-                        '${offer.person.name} · ${_travels(text, offer)}',
+                        '${fit.offer.person.name} · ${fit.meeting.describe(text)} · '
+                        '${_travels(text, fit.offer)}',
                       ),
                     ),
                 ],

@@ -592,7 +592,8 @@ void main() {
       expect(properties('HomeOfferIn'), {
         'location',
         'area',
-        'slot',
+        'days',
+        'window',
         'capacity',
       });
       expect(properties('HomeOfferOut'), {
@@ -601,15 +602,19 @@ void main() {
         'host_admitted',
         'location',
         'area',
-        'slot',
+        'days',
+        'window',
         'capacity',
         'group',
       });
       expect(responseSchema('GET', '/volunteers', '200'), 'VolunteerBoard');
       expect(properties('VolunteerBoard'), {'homes', 'leaders'});
-      expect(properties('HomeWithLeaders'), {'home', 'leader_offer_ids'});
+      expect(properties('HomeWithLeaders'), {'home', 'leaders'});
+      expect(properties('LeaderMatch'), {'leader_offer_id', 'meetings'});
+      expect(properties('TimeWindow'), {'starts', 'ends'});
       expect(properties('Pairing'), {
         'leader_offer_id',
+        'day',
         'home_offer_id',
         'group_name',
       });

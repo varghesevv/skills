@@ -1,4 +1,5 @@
 import '../../../core/meeting.dart';
+import '../../../core/strings/app_text.dart';
 
 /// A name the app shows, with its id.
 class Ref {
@@ -42,7 +43,8 @@ class LeaderOffer {
   final int travelKm;
 }
 
-/// A home offered for a home group: where, when and how many it holds. [group] is the group that
+/// A home offered for a home group: where, the weekdays and the window of time it is free (its
+/// group's leader chooses the meeting inside it, D-58), and how many it holds. [group] is the group that
 /// meets there, once the ADMIN has paired it with a leader.
 class HomeOffer {
   const HomeOffer({
@@ -51,7 +53,9 @@ class HomeOffer {
     required this.hostAdmitted,
     required this.location,
     required this.area,
-    required this.slot,
+    required this.days,
+    required this.starts,
+    required this.ends,
     required this.capacity,
     required this.group,
   });
@@ -62,7 +66,9 @@ class HomeOffer {
     hostAdmitted: json['host_admitted'] as bool,
     location: json['location'] as String,
     area: json['area'] as String,
-    slot: Meeting.fromJson(Map<String, Object?>.from(json['slot'] as Map)),
+    days: [for (final day in json['days'] as List) day as String],
+    starts: clock((json['window'] as Map)['starts'] as String),
+    ends: clock((json['window'] as Map)['ends'] as String),
     capacity: json['capacity'] as int,
     group: json['group'] == null ? null : Ref.fromJson(json['group']),
   );
@@ -72,9 +78,23 @@ class HomeOffer {
   final bool hostAdmitted;
   final String location;
   final String area;
-  final Meeting slot;
+  final List<String> days;
+  final String starts;
+  final String ends;
   final int capacity;
   final Ref? group;
+
+  /// "Tuesdays and Thursdays, free 18:00 to 22:00".
+  String describe(AppText text) {
+    final names = [for (final day in days) text('meeting.days.$day')];
+    final list = names.length > 1
+        ? text('common.and', {
+            'first': names.sublist(0, names.length - 1).join(', '),
+            'last': names.last,
+          })
+        : names.join();
+    return text('meeting.free', {'days': list, 'starts': starts, 'ends': ends});
+  }
 }
 
 /// A home to offer, as sent.
@@ -82,19 +102,24 @@ class HomeOfferDraft {
   const HomeOfferDraft({
     required this.location,
     required this.area,
-    required this.slot,
+    required this.days,
+    required this.starts,
+    required this.ends,
     required this.capacity,
   });
 
   final String location;
   final String area;
-  final Meeting slot;
+  final List<String> days;
+  final String starts;
+  final String ends;
   final int capacity;
 
   Map<String, Object?> toJson() => {
     'location': location,
     'area': area,
-    'slot': slot.toJson(),
+    'days': days,
+    'window': {'starts': starts, 'ends': ends},
     'capacity': capacity,
   };
 }
@@ -125,12 +150,21 @@ class MyVolunteering {
   final List<HomeOffer> homeOffers;
 }
 
+/// A leader free on some of a home's days while it is free: for each such day, the meeting the
+/// group would start with.
+class LeaderMatch {
+  const LeaderMatch(this.leaderOfferId, this.meetings);
+
+  final String leaderOfferId;
+  final List<Meeting> meetings;
+}
+
 /// A home waiting for a leader, with the offers to lead that are free when it is.
 class HomeWithLeaders {
-  const HomeWithLeaders(this.home, this.leaderOfferIds);
+  const HomeWithLeaders(this.home, this.leaders);
 
   final HomeOffer home;
-  final List<String> leaderOfferIds;
+  final List<LeaderMatch> leaders;
 }
 
 /// The ADMIN's view of the volunteers of their church.
@@ -144,7 +178,13 @@ class VolunteerBoard {
           HomeOffer.fromJson(
             Map<String, Object?>.from((item as Map)['home'] as Map),
           ),
-          [for (final id in item['leader_offer_ids'] as List) id as String],
+          [
+            for (final match in item['leaders'] as List)
+              LeaderMatch((match as Map)['leader_offer_id'] as String, [
+                for (final m in match['meetings'] as List)
+                  Meeting.fromJson(Map<String, Object?>.from(m as Map)),
+              ]),
+          ],
         ),
     ],
     leaders: [

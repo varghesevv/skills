@@ -198,21 +198,9 @@ class _LeaderForm extends ConsumerStatefulWidget {
 }
 
 class _LeaderFormState extends ConsumerState<_LeaderForm> {
-  /// The weekdays a leader may offer; one start and finish time for all of them.
-  static const _weekdays = [
-    'monday',
-    'tuesday',
-    'wednesday',
-    'thursday',
-    'friday',
-  ];
-
-  final Set<String> _days = {};
-  final _starts = TextEditingController();
-  final _ends = TextEditingController();
+  final _when = WeekdayTimes();
   final _area = TextEditingController();
   final _km = TextEditingController(text: '10');
-  String? _timeProblem;
   bool _busy = false;
 
   @override
@@ -220,10 +208,12 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
     super.initState();
     final offer = widget.offer;
     if (offer != null) {
-      _days.addAll(offer.availability.map((m) => m.day));
       if (offer.availability.isNotEmpty) {
-        _starts.text = clock(offer.availability.first.starts);
-        _ends.text = clock(offer.availability.first.ends);
+        _when.show(
+          offer.availability.map((m) => m.day),
+          clock(offer.availability.first.starts),
+          clock(offer.availability.first.ends),
+        );
       }
       _area.text = offer.area;
       _km.text = '${offer.travelKm}';
@@ -232,8 +222,6 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
 
   @override
   void dispose() {
-    _starts.dispose();
-    _ends.dispose();
     _area.dispose();
     _km.dispose();
     super.dispose();
@@ -245,25 +233,21 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
   }
 
   Future<void> _offer() async {
-    // One weekly time for each day ticked, in the order of the week.
-    final checked = [
-      for (final day in _weekdays.where(_days.contains))
-        checkMeeting(day, _starts.text, _ends.text),
-    ];
-    setState(() {
-      _timeProblem = checked.isEmpty
-          ? 'volunteer.lead.timeNeeded'
-          : checked.first.problem;
-    });
+    final ready = _when.check();
+    setState(() {});
     final km = _distance;
-    if (_timeProblem != null || km == null) return;
+    if (!ready || km == null) return;
     final text = ref.read(appTextProvider);
     setState(() => _busy = true);
     try {
       await ref
           .read(volunteerRepositoryProvider)
           .offerToLead(
-            [for (final c in checked) c.meeting!],
+            // One weekly time for each day ticked, in the order of the week.
+            [
+              for (final day in _when.ticked)
+                Meeting(day: day, starts: _when.starts!, ends: _when.ends!),
+            ],
             _area.text.trim(),
             km,
           );
@@ -305,44 +289,13 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
               : text('volunteer.lead.open'),
         ),
         const SizedBox(height: 8),
-        Text(
-          text('volunteer.lead.when'),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        for (final day in _weekdays)
-          CheckboxListTile(
-            key: Key('free-$day'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: _days.contains(day),
-            title: Text(text('meeting.day.$day')),
-            onChanged: (on) =>
-                setState(() => on == true ? _days.add(day) : _days.remove(day)),
-          ),
-        TextField(
-          key: const Key('free-starts'),
-          controller: _starts,
-          maxLength: 5,
-          keyboardType: TextInputType.datetime,
-          decoration: InputDecoration(
-            labelText: text('meeting.starts'),
-            helperText: text('meeting.clockHint'),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        TextField(
-          key: const Key('free-ends'),
-          controller: _ends,
-          maxLength: 5,
-          keyboardType: TextInputType.datetime,
-          decoration: InputDecoration(
-            labelText: text('meeting.ends'),
-            helperText: text('meeting.clockHint'),
-            errorText: _timeProblem == null ? null : text(_timeProblem!),
-            errorMaxLines: 3,
-          ),
-          onChanged: (_) => setState(() {}),
+        ..._when.build(
+          context,
+          text,
+          prefix: 'free',
+          legend: text('volunteer.lead.when'),
+          generation: 0,
+          onChanged: () => setState(() {}),
         ),
         TextField(
           key: const Key('leader-area'),
@@ -447,7 +400,7 @@ class _HomeTileState extends ConsumerState<_HomeTile> {
             Text(
               [
                 home.area,
-                home.slot.describe(text),
+                home.describe(text),
                 text('volunteer.home.holds', {'n': '${home.capacity}'}),
               ].join(' · '),
               style: const TextStyle(fontWeight: FontWeight.w600),

@@ -53,6 +53,7 @@ class VolunteerRepository {
   Future<String> pair(
     String leaderOfferId,
     String homeOfferId,
+    String day,
     String groupName,
   ) async => parseResponse(
     await _api.post(
@@ -60,6 +61,7 @@ class VolunteerRepository {
       body: {
         'leader_offer_id': leaderOfferId,
         'home_offer_id': homeOfferId,
+        'day': day,
         'group_name': groupName,
       },
     ),

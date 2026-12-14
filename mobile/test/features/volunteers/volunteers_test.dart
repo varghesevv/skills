@@ -23,9 +23,16 @@ Map<String, Object?> _home(String id, String area, {bool admitted = true}) => {
   'host_admitted': admitted,
   'location': 'Somewhere',
   'area': area,
-  'slot': _slot('thursday', '19:30:00', '21:30:00'),
+  'days': ['tuesday', 'thursday'],
+  'window': {'starts': '18:00:00', 'ends': '22:00:00'},
   'capacity': 12,
   'group': null,
+};
+
+// Sam is free Thursdays 19:00 to 22:00, inside the home's window (D-58).
+final _match = {
+  'leader_offer_id': 'l1',
+  'meetings': [_slot('thursday', '19:00:00', '22:00:00')],
 };
 
 Future<TestApp> _open(
@@ -75,8 +82,8 @@ void main() {
     );
     await tapKey(tester, 'free-tuesday');
     await tapKey(tester, 'free-thursday');
-    await _type(tester, 'free-starts', '18:00');
-    await _type(tester, 'free-ends', '22:00');
+    await _day(tester, 'free-starts-0', '18:00');
+    await _day(tester, 'free-ends-0', '22:00');
     await _type(tester, 'leader-area', 'Al Barsha');
     await _type(tester, 'travel-km', '15');
     await tapKey(tester, 'offer-to-lead');
@@ -110,9 +117,10 @@ void main() {
     await tester.pumpAndSettle();
     await _type(tester, 'home-location', 'Marina Tower 4');
     await _type(tester, 'home-area', 'Dubai Marina');
-    await _day(tester, 'home-day-0', 'Thursday');
-    await _type(tester, 'home-starts', '19:30');
-    await _type(tester, 'home-ends', '21:30');
+    await tapKey(tester, 'home-thursday');
+    await tapKey(tester, 'home-tuesday');
+    await _day(tester, 'home-starts-0', '18:00');
+    await _day(tester, 'home-ends-0', '22:00');
     await _type(tester, 'home-capacity', '12');
     await tapKey(tester, 'offer-home');
     final post = app.adapter.seen.firstWhere(
@@ -121,7 +129,8 @@ void main() {
     expect(post.body, {
       'location': 'Marina Tower 4',
       'area': 'Dubai Marina',
-      'slot': _slot('thursday', '19:30', '21:30'),
+      'days': ['tuesday', 'thursday'], // in the order of the week
+      'window': {'starts': '18:00', 'ends': '22:00'},
       'capacity': 12,
     });
   });
@@ -185,12 +194,12 @@ void main() {
             'homes': [
               {
                 'home': _home('a', 'Dubai Marina'),
-                'leader_offer_ids': ['l1'],
+                'leaders': [_match],
               },
-              {'home': _home('b', 'Mirdif'), 'leader_offer_ids': <String>[]},
+              {'home': _home('b', 'Mirdif'), 'leaders': <Object?>[]},
               {
                 'home': _home('c', 'Jumeirah', admitted: false),
-                'leader_offer_ids': ['l1'],
+                'leaders': [_match],
               },
             ],
           }),
@@ -209,7 +218,7 @@ void main() {
     await _day(
       tester,
       'pair-leader-a',
-      'Sam Searcher · Al Barsha, up to 10 km',
+      'Sam Searcher · Thursdays, 19:00 to 22:00 · Al Barsha, up to 10 km',
     );
     await _type(tester, 'pair-name-a', 'Marina');
     await tapKey(tester, 'pair-a');
@@ -219,6 +228,7 @@ void main() {
     expect(post.body, {
       'leader_offer_id': 'l1',
       'home_offer_id': 'a',
+      'day': 'thursday',
       'group_name': 'Marina',
     });
     expect(

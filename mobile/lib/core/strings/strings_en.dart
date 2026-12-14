@@ -130,6 +130,9 @@ const stringsEn = <String, String>{
   'meeting.ends': 'Finishes',
   'meeting.clockHint': '24-hour clock, such as 19:30',
   'meeting.when': '{days}, {starts} to {ends}',
+  'meeting.free': '{days}, free {starts} to {ends}',
+  'meeting.chooseTime': 'Choose…',
+  'common.and': '{first} and {last}',
   'meeting.needed': 'Choose the day, and when it starts and finishes.',
   'meeting.clock': 'Give the times on the 24-hour clock, such as 19:30.',
   'meeting.endsFirst': 'It must finish after it starts.',
@@ -586,8 +589,8 @@ const stringsEn = <String, String>{
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
   'volunteer.lead.when': 'When you are free',
-  'volunteer.lead.timeNeeded':
-      'Tick at least one day, and give when you are free from and until.',
+  'volunteer.timeNeeded':
+      'Tick at least one day, and give the start and finish times.',
   'volunteer.lead.area': 'Where you live, in a few words',
   'volunteer.lead.areaHint':
       'Such as "Al Barsha, near the Mall of the Emirates". Never your address.',
@@ -605,7 +608,8 @@ const stringsEn = <String, String>{
   'volunteer.home.location': 'Where your home is',
   'volunteer.home.locationHint': 'An address or a Google Maps link. Only the {admin} sees it until a {homegroup} meets there.',
   'volunteer.home.area': 'Its area, in a few words',
-  'volunteer.home.when': 'When a {homegroup} can meet there',
+  'volunteer.home.when': 'When your home is free',
+  'volunteer.home.whenHint': 'Give the widest times you can. The leader of the {homegroup} chooses its meeting within them.',
   'volunteer.home.capacity': 'How many people it can hold',
   'volunteer.home.capacityHint':
       'Everyone in the {homegroup}, the leader and you included.',
@@ -633,11 +637,12 @@ const stringsEn = <String, String>{
   'volunteers.noLeaders': 'Nobody has offered to lead.',
   'volunteers.host': 'Host: {name}.',
   'volunteers.hostPending': 'The host is still waiting to be admitted.',
-  'volunteers.nobodyFree': 'No leader is free at this time yet.',
+  'volunteers.nobodyFree': 'No leader is free while this home is, yet.',
   'volunteers.travels': '{area}, up to {km} km',
   'volunteers.pairFor': 'Start a {homegroup} in {area}',
-  'volunteers.leader': 'Leader',
-  'volunteers.chooseLeader': 'Choose a leader…',
+  'volunteers.leader': 'Leader and day',
+  'volunteers.leaderHint': 'The {homegroup} first meets for the whole time both are free. Its leader can then narrow it.',
+  'volunteers.chooseLeader': 'Choose a leader and a day…',
   'volunteers.groupName': 'Name of the {homegroup}',
   'volunteers.start': 'Start the {homegroup}',
   'volunteers.paired':
