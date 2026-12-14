@@ -529,13 +529,6 @@ class _HomeFormState extends ConsumerState<_HomeForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            text('volunteer.home.add'),
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        ),
         ..._home.build(context, text, onChanged: () => setState(() {})),
         FilledButton(
           key: const Key('offer-home'),

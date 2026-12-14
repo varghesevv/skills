@@ -438,7 +438,6 @@ function HomeForm() {
         if (checked.home) add.mutate(checked.home)
       }}
     >
-      <h3 className="span-2">{t('volunteer.home.add')}</h3>
       {done && (
         <Alert kind="success" focus>
           {done}
