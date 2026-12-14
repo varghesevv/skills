@@ -101,8 +101,21 @@ export default function Volunteer() {
                   ) : (
                     <>
                       <p className="muted">{t('volunteer.home.text')}</p>
-                      <Homes homes={data.home_offers} pending={pending} />
-                      <HomeForm />
+                      {/* Two columns on a wide screen: the homes offered, and the form to offer
+                          one; one above the other on a narrow one. */}
+                      <div className="home-split">
+                        <section aria-labelledby="your-homes">
+                          <h3 id="your-homes">{t('volunteer.home.yours')}</h3>
+                          {data.home_offers.length === 0 && (
+                            <p className="muted">{t('volunteer.home.none')}</p>
+                          )}
+                          <Homes homes={data.home_offers} pending={pending} />
+                        </section>
+                        <section aria-labelledby="offer-a-home">
+                          <h3 id="offer-a-home">{t('volunteer.home.new')}</h3>
+                          <HomeForm />
+                        </section>
+                      </div>
                     </>
                   )}
                 </>

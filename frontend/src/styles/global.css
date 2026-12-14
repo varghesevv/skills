@@ -2192,3 +2192,22 @@ a.toolbar-group {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   align-items: start;
 }
+
+/* The Home tab: the homes offered beside the form to offer one, split by a line. */
+.home-split {
+  display: grid;
+  gap: 2rem;
+  margin-block-start: 1.5rem;
+}
+.home-split > section > h3 {
+  margin-block-start: 0;
+}
+@media (min-width: 60rem) {
+  .home-split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .home-split > section + section {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 2rem;
+  }
+}
