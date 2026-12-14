@@ -1035,7 +1035,7 @@ const en = {
   'common.next': 'Next',
   'common.page': 'Page {page} of {pages}',
   'common.none': 'Not set',
-  'profile.title': 'Your profile',
+  'profile.title': 'Your Skill Profile',
   'profile.lead': '{Workhosts} see your name, rate and details when they find you.',
   'profile.rateSection': 'Hourly rate',
   'profile.whatsappLink': 'WhatsApp',

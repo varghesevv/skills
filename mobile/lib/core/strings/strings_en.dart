@@ -53,7 +53,7 @@ const stringsEn = <String, String>{
   'labels.empty': 'No labels of this kind are available yet.',
   'labels.selected': '{count} selected',
   'validation.rate': 'Enter an amount such as 45 or 45.50.',
-  'profile.title': 'Your profile',
+  'profile.title': 'Your Skill Profile',
   'profile.lead':
       '{Workhosts} see your name, rate and details when they find you.',
   'profile.contact': 'About you',
