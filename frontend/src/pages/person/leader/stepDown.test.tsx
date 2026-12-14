@@ -68,7 +68,7 @@ describe('a group leader asks to step down', () => {
     renderApp('/member/volunteer')
     expect(await screen.findByText('You lead a home group already.')).toBeVisible()
     expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
-    expect(screen.queryByLabelText(/^Where your home is/)).toBeNull()
+    expect(screen.queryByLabelText(/^Address/)).toBeNull()
   })
 })
 
