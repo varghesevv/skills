@@ -1919,10 +1919,20 @@ a.toolbar-group {
 }
 
 /* The new home group requests, under the groups in the Home groups panel. */
-.group-requests-section {
-  margin-block-start: 2rem;
-  padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--line);
+/* Volunteers (decision D-57): each home offered is a small panel of its own. */
+.home-offer,
+.volunteer-home {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.home-offer p,
+.volunteer-home p {
+  margin: 0 0 0.35rem;
+}
+.volunteer-leaders li {
+  margin-bottom: 0.5rem;
 }
 
 /* A leader asks to step down, under how many the group holds. */

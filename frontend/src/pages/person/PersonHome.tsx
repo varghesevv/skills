@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { applyForProvider } from '../../api/person'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
-import { PERSON_GROUP_REQUESTS, PERSON_SKILLS } from '../../portals/config'
+import { PERSON_SKILLS, PERSON_VOLUNTEER } from '../../portals/config'
 import { errorMessage } from '../../shared/errors'
 import { takeFlash } from '../../shared/flash'
 import { Alert } from '../../shared/ui'
@@ -36,7 +36,7 @@ function RevokedHome() {
 /** The places a person goes most, first the ones of their status (docs/design-system.md, 2.6). */
 function tiles(): { to: string; label: string }[] {
   const all: { to: string; label: string; show: boolean }[] = [
-    { to: PERSON_GROUP_REQUESTS, label: t('groupRequests.link'), show: true },
+    { to: PERSON_VOLUNTEER, label: t('volunteer.link'), show: true },
   ]
   return all.filter((tile) => tile.show)
 }

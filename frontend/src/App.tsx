@@ -46,7 +46,8 @@ import LeadHome from './pages/person/LeadHome'
 import Flagged from './pages/person/leader/Flagged'
 import AcceptInvitation from './pages/person/AcceptInvitation'
 import Moves from './pages/person/Moves'
-import GroupRequests from './pages/person/GroupRequests'
+import Volunteer from './pages/person/Volunteer'
+import Volunteers from './pages/person/leader/Volunteers'
 import Members from './pages/person/leader/Members'
 import PersonDetail from './pages/person/leader/PersonDetail'
 import Revoked from './pages/person/leader/Revoked'
@@ -91,7 +92,8 @@ import {
   LEADER_MEMBERS,
   LEADER_REVOKED,
   LEADER_PERSON,
-  PERSON_GROUP_REQUESTS,
+  PERSON_VOLUNTEER,
+  ADMIN_VOLUNTEERS,
   PERSON_MOVES,
   PERSON_HOME,
   PERSON_NOTIFICATIONS,
@@ -126,7 +128,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<PersonLayout />}>
             <Route path={PERSON_HOME.slice(1)} element={<PersonHome />} />
-            <Route path={PERSON_GROUP_REQUESTS.slice(1)} element={<GroupRequests />} />
+            <Route path={PERSON_VOLUNTEER.slice(1)} element={<Volunteer />} />
             <Route path={PERSON_MOVES.slice(1)} element={<Moves />} />
             <Route path={PERSON_VOUCHES.slice(1)} element={<MyVouches />} />
             <Route path={PERSON_NOTIFICATIONS.slice(1)} element={<Notifications />} />
@@ -177,6 +179,9 @@ export default function App() {
               <Route path={LEADER_MEMBERS.slice(1)} element={<Members />} />
               <Route path={ADMIN_GROUPS.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<Groups />} />
+              </Route>
+              <Route path={ADMIN_VOLUNTEERS.slice(1)} element={<RequireAdmin />}>
+                <Route index element={<Volunteers />} />
               </Route>
               <Route path={ADMIN_STEP_DOWNS.slice(1)} element={<RequireAdmin />}>
                 <Route index element={<StepDownRequests />} />

@@ -6,6 +6,7 @@ import { t } from '../../i18n'
 import {
   ADMIN_GROUPS,
   ADMIN_STEP_DOWNS,
+  ADMIN_VOLUNTEERS,
   ADMIN_HANDOVER,
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
@@ -40,6 +41,7 @@ import HandoverPage from './owner/Handover'
 import AdminLabelsPage from './owner/Labels'
 import Reports from './owner/reports/Reports'
 import Views from './owner/Views'
+import Volunteers from './leader/Volunteers'
 
 /** The screen each item opens in its panel: the same as at its own address. */
 const SCREENS: Record<string, ComponentType> = {
@@ -51,6 +53,7 @@ const SCREENS: Record<string, ComponentType> = {
   [LEADER_INVITATIONS]: GroupInvitations,
   [PERSON_MOVES]: Moves,
   [ADMIN_GROUPS]: Groups,
+  [ADMIN_VOLUNTEERS]: Volunteers,
   [ADMIN_STEP_DOWNS]: StepDownRequests,
   [ADMIN_REPORTS]: Reports,
   [ADMIN_HANDOVER]: AdminHandoverPage,
@@ -64,6 +67,7 @@ const SCREENS: Record<string, ComponentType> = {
 /** A sentence that explains a screen, shown on hovering (or focusing) the info icon by its name. */
 const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_GROUPS]: () => t('admin.groups.note'),
+  [ADMIN_VOLUNTEERS]: () => t('volunteers.lead'),
   [ADMIN_STEP_DOWNS]: () => t('stepDowns.lead'),
   [LEADER_APPLICANTS]: () => t('leader.applicants.lead'),
   [LEADER_PLACEMENTS]: () => t('placements.lead'),

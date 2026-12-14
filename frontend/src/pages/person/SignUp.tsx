@@ -10,10 +10,18 @@ import { PERSON_SIGN_IN, PERSON_SIGN_UP } from '../../portals/config'
 import { errorMessage, serverFieldErrors } from '../../shared/errors'
 import { isFull, placesLeft } from '../../shared/places'
 import { formatMeeting } from '../../shared/meeting'
-import { Alert, LoadingScreen, PasswordField, TextAreaField, TextField } from '../../shared/ui'
+import {
+  Alert,
+  CheckboxField,
+  LoadingScreen,
+  PasswordField,
+  TextAreaField,
+  TextField,
+} from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { signupDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
 import { applyTerms } from '../../terminology/terms'
+import { checkHome, EMPTY_HOME, HomeFields, type HomeDraft } from './Volunteer'
 
 type Step = 'details' | 'church' | 'group' | 'status'
 
@@ -58,6 +66,10 @@ export default function SignUp() {
   const [applied, setApplied] = useState<AppliedStatus>('searcher')
   // A few words to the leader: who they are and why they would like to join the group.
   const [introduction, setIntroduction] = useState('')
+  // Offering their home as they join (decision D-57): it can be used once they are admitted.
+  const [hosting, setHosting] = useState(false)
+  const [home, setHome] = useState<HomeDraft>(EMPTY_HOME)
+  const [homeErrors, setHomeErrors] = useState<{ slot?: string; capacity?: string }>({})
   // Their own area, for someone asking the leaders to place them in a group near them.
   const [placementArea, setPlacementArea] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -149,6 +161,11 @@ export default function SignUp() {
       setErrors({ introduction: t('signup.introduce.required') })
       return
     }
+    const offered = hosting ? checkHome(home) : null
+    if (offered) {
+      setHomeErrors(offered.errors)
+      if (!offered.home) return
+    }
     const result = validate(signupDetailsSchema, details)
     if (!result.ok) {
       setErrors(result.errors)
@@ -162,6 +179,7 @@ export default function SignUp() {
         ...result.data,
         requested_status: applied,
         introduction: introduction.trim(),
+        ...(offered?.home ? { home_offer: offered.home } : {}),
         ...(token && invited
           ? { invitation_token: token }
           : placing
@@ -396,6 +414,17 @@ export default function SignUp() {
                 error={errors.introduction}
               />
               <p className="hint">{t('signup.introduce.hint')}</p>
+              <CheckboxField
+                label={t('volunteer.join.offer')}
+                name="offer_home"
+                checked={hosting}
+                onChange={setHosting}
+              />
+              {hosting && (
+                <div className="form-grid">
+                  <HomeFields value={home} onChange={setHome} errors={homeErrors} />
+                </div>
+              )}
             </div>
           )}
           <div className="form-actions span-2">

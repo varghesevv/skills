@@ -39,6 +39,11 @@ export function notificationText(item: NotificationItem): string {
       return t('notifications.group_request_approved', { name })
     case 'group_request_declined':
       return t('notifications.group_request_declined', { name })
+    case 'leader_volunteered':
+    case 'home_volunteered':
+    case 'home_paired':
+    case 'host_stopped':
+      return t(`notifications.${item.kind}`, { name })
     case 'reinstated':
       return t('notifications.reinstated', { name })
     case 'move_requested':

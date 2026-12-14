@@ -66,6 +66,11 @@ const MESSAGES = {
   not_open: 'error.generic',
   requester_unavailable: 'error.generic',
   leader_unavailable: 'error.generic',
+  // Volunteers (decision D-57).
+  offer_closed: 'error.generic',
+  host_not_admitted: 'error.generic',
+  not_free: 'error.generic',
+  home_in_use: 'error.generic',
   already_agreed: 'error.generic',
   request_stale: 'error.generic',
   move_not_agreed: 'error.generic',

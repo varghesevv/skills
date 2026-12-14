@@ -15,9 +15,11 @@ import type {
   ContactView,
   FlaggedRow,
   GroupClosed,
-  GroupRequest,
-  GroupRequestCreated,
-  GroupStarted,
+  HomeOffer,
+  HomeOfferIn,
+  LeaderOffer,
+  MyVolunteering,
+  VolunteerBoard,
   AdminHandover,
   StepDown,
   Handover,
@@ -233,41 +235,43 @@ export function reconfirmPerson(id: string) {
   return request<StatusResult>(`/verifier/people/${id}/reconfirm`, { method: 'POST' })
 }
 
-export function fetchGroupRequests(page: number) {
-  return request<Paged<GroupRequest>>(`/group-requests?${paging(page)}`)
+/** Your host status, your open offer to lead and your home offers (decision D-57). */
+export function fetchMyVolunteering() {
+  return request<MyVolunteering>('/me/volunteering')
 }
 
-/** An ADMIN or the OWNER start the group at once; for anyone else this is a request. */
-export function askForGroup(
-  groupName: string,
-  location: string,
-  capacity: number,
-  meeting: Meeting,
-  area: string,
-  successorId?: string,
-  leaderId?: string,
-) {
-  return request<GroupRequestCreated>('/group-requests', {
-    method: 'POST',
-    body: {
-      group_name: groupName,
-      location,
-      capacity,
-      meeting,
-      area,
-      ...(successorId ? { successor_id: successorId } : {}),
-      // The ADMIN starts it for a member of their church, who leads it (decision D-55).
-      ...(leaderId ? { leader_id: leaderId } : {}),
-    },
+/** Offer to lead a home group, or change the open offer. */
+export function offerToLead(availability: Meeting[], area: string, travelKm: number) {
+  return request<LeaderOffer>('/me/leader-offer', {
+    method: 'PUT',
+    body: { availability, area, travel_km: travelKm },
   })
 }
 
-export function approveGroupRequest(id: string) {
-  return request<GroupStarted>(`/group-requests/${id}/approve`, { method: 'POST' })
+export function withdrawLeaderOffer() {
+  return request<void>('/me/leader-offer', { method: 'DELETE' })
 }
 
-export function declineGroupRequest(id: string) {
-  return request<void>(`/group-requests/${id}/decline`, { method: 'POST' })
+export function offerHome(home: HomeOfferIn) {
+  return request<HomeOffer>('/me/home-offers', { method: 'POST', body: home })
+}
+
+/** Withdraw a home offer; if a group meets there, stop hosting it. */
+export function withdrawHome(id: string) {
+  return request<void>(`/me/home-offers/${id}`, { method: 'DELETE' })
+}
+
+/** The open offers of the ADMIN's church. */
+export function fetchVolunteerBoard() {
+  return request<VolunteerBoard>('/volunteers')
+}
+
+/** Start a home group from a volunteer leader and a volunteer home. */
+export function pairVolunteers(leaderOfferId: string, homeOfferId: string, groupName: string) {
+  return request<{ group: { id: string; name: string } }>('/volunteers/pair', {
+    method: 'POST',
+    body: { leader_offer_id: leaderOfferId, home_offer_id: homeOfferId, group_name: groupName },
+  })
 }
 
 export function fetchMoves(page: number) {

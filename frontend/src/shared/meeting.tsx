@@ -52,18 +52,24 @@ export function MeetingFields({
   value,
   onChange,
   error,
+  legend = t('meeting.legend'),
+  prefix = 'meeting',
 }: {
   value: MeetingDraft
   onChange: (value: MeetingDraft) => void
   error?: string
+  /** What the times are of: the group's meeting unless said otherwise. */
+  legend?: string
+  /** Field names, unique on the page when there are several. */
+  prefix?: string
 }) {
   return (
     <fieldset className="span-2 meeting-fields">
-      <legend>{t('meeting.legend')}</legend>
+      <legend>{legend}</legend>
       <div className="meeting-row">
         <SelectField
           label={t('meeting.day')}
-          name="meeting_day"
+          name={`${prefix}_day`}
           value={value.day}
           onChange={(day) => onChange({ ...value, day: day as Day | '' })}
           options={[
@@ -73,14 +79,14 @@ export function MeetingFields({
         />
         <TextField
           label={t('meeting.starts')}
-          name="meeting_starts"
+          name={`${prefix}_starts`}
           type="time"
           value={value.starts}
           onChange={(starts) => onChange({ ...value, starts })}
         />
         <TextField
           label={t('meeting.ends')}
-          name="meeting_ends"
+          name={`${prefix}_ends`}
           type="time"
           value={value.ends}
           onChange={(ends) => onChange({ ...value, ends })}

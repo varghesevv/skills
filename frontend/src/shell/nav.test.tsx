@@ -321,8 +321,8 @@ describe('the pages of the Leader, Admin and Owner tabs', () => {
 
 describe('the tiles of the member home', () => {
   it.each([
-    ['searcher', ['+\u00a0Create home group']],
-    ['provider', ['+\u00a0Create home group']],
+    ['searcher', ['+\u00a0Volunteer']],
+    ['provider', ['+\u00a0Volunteer']],
   ] as const)('are only what the bars do not have, for a %s', async (status, first) => {
     as(status)
     renderApp('/member')

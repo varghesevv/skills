@@ -388,6 +388,10 @@ export default function PersonLayout() {
         status:
           person.status === 'pending' ? t('status.pending.short') : t(`status.${person.status}`),
       })}
+      {/* Hosting sits beside the status, never in it (decision D-57). */}
+      {person.host_status && person.host_status !== 'none' && (
+        <> · {t(`host.status.${person.host_status}`)}</>
+      )}
       {person.home_group && (
         <>
           {' · '}

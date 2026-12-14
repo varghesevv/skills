@@ -6,13 +6,12 @@ import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../.
 import type { HomeGroupSummary, MemberRow } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
-import { PERSON_GROUP_REQUESTS } from '../../../portals/config'
+import { ADMIN_VOLUNTEERS } from '../../../portals/config'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { placesLeft } from '../../../shared/places'
-import { NewGroupRequests } from '../GroupRequests'
 import { GroupPlace, LocationPanel } from './GroupLocation'
 
 /** Where a change of leader needs other words than the shared ones. */
@@ -67,7 +66,7 @@ export default function Groups() {
                       ))}
                     </ul>
                   )}
-                  <Link className="group-add" to={PERSON_GROUP_REQUESTS}>
+                  <Link className="group-add" to={ADMIN_VOLUNTEERS}>
                     {t('admin.groups.add')}
                   </Link>
                 </div>
@@ -83,11 +82,6 @@ export default function Groups() {
             )
           }}
         </QueryBoundary>
-        <section className="group-requests-section" aria-labelledby="new-group-requests">
-          <h2 id="new-group-requests">{t('admin.nav.groupRequests')}</h2>
-          <p className="muted">{t('groupRequests.panelLead')}</p>
-          <NewGroupRequests />
-        </section>
       </div>
     </div>
   )

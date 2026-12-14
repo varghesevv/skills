@@ -9,7 +9,6 @@ const quiet = {
   'GET /churches/church-1/home-groups': () =>
     json(200, { items: [{ id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader' }] }),
   'GET /home-groups/group-1/location': () => json(200, { location: null, can_edit: true }),
-  'GET /group-requests?limit=50&offset=0': () => json(200, { items: [], total: 0 }),
 }
 const LENA = () => json(200, makePerson({ status: 'verifier', full_name: 'Lena Leader' }))
 const REQUEST = {
@@ -59,17 +58,17 @@ describe('a group leader asks to step down', () => {
     expect(api.count('POST /step-down-requests/s1/withdraw')).toBe(1)
   })
 
-  it('cannot ask for a new group while leading one', async () => {
+  it('cannot offer to lead or to host while leading a group', async () => {
     signedInAs(undefined, {
       ...quiet,
       'GET /me': LENA,
+      'GET /me/volunteering': () =>
+        json(200, { host_status: 'none', leader_offer: null, home_offers: [] }),
     })
-    renderApp('/member/group-requests')
-    expect(
-      await screen.findByText(/You lead Riverside. To start a new home group, first ask to step/),
-    ).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Go to My home group' })).toBeVisible()
-    expect(screen.queryByLabelText(/^Name of the/)).toBeNull()
+    renderApp('/member/volunteer')
+    expect(await screen.findByText('You lead a home group already.')).toBeVisible()
+    expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
+    expect(screen.queryByLabelText(/^Where your home is/)).toBeNull()
   })
 })
 
