@@ -2277,3 +2277,24 @@ a.toolbar-group {
 .home-split .when-split .meeting-row input {
   width: 9rem;
 }
+
+/* A number with − and + either side. */
+.counter {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  width: max-content;
+}
+.counter .btn {
+  min-width: 2.75rem;
+  padding-inline: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.counter input {
+  width: 4rem;
+  text-align: center;
+}
+.home-split .when-split .meeting-row .counter input {
+  width: 3.5rem;
+}

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { fetchMe } from '../../api/auth'
@@ -393,6 +393,70 @@ function Homes({ homes, pending }: { homes: HomeOffer[]; pending: boolean }) {
   )
 }
 
+/** A number with a − and a + button either side; the number can also be typed. */
+function Counter({
+  label,
+  name,
+  value,
+  onChange,
+  min,
+  max,
+  error,
+}: {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  min: number
+  max: number
+  error?: string
+}) {
+  const id = useId()
+  const now = Number(value)
+  const step = (by: number) =>
+    onChange(String(Math.min(max, Math.max(min, (Number.isFinite(now) ? now : min) + by))))
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="counter">
+        <button
+          type="button"
+          className="btn"
+          aria-label={t('common.less', { what: label })}
+          onClick={() => step(-1)}
+          disabled={now <= min}
+        >
+          −
+        </button>
+        <input
+          id={id}
+          name={name}
+          value={value}
+          inputMode="numeric"
+          maxLength={4}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+        <button
+          type="button"
+          className="btn"
+          aria-label={t('common.more', { what: label })}
+          onClick={() => step(1)}
+          disabled={now >= max}
+        >
+          +
+        </button>
+      </div>
+      {error && (
+        <p className="field-error" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** The fields of a home offer, also asked when joining. */
 export function HomeFields({
   value,
@@ -452,13 +516,13 @@ export function HomeFields({
             error={errors.slot}
             onChange={(when) => onChange({ ...value, ...when })}
             after={
-              <TextField
+              <Counter
                 label={t('volunteer.home.capacity')}
                 name="home_capacity"
                 value={value.capacity}
                 onChange={(capacity) => onChange({ ...value, capacity })}
-                inputMode="numeric"
-                maxLength={4}
+                min={1}
+                max={1000}
                 error={errors.capacity}
               />
             }

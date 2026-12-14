@@ -280,6 +280,8 @@ const en = {
   'meeting.starts': 'Starts',
   'meeting.ends': 'Finishes',
   'common.and': '{first} and {last}',
+  'common.less': 'Fewer: {what}',
+  'common.more': 'More: {what}',
   'meeting.when': '{days}, {starts} to {ends}',
   'meeting.free': '{days}, free {starts} to {ends}',
   'meeting.error.outsideHome':
