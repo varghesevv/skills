@@ -7,7 +7,7 @@ from app.models import Label, ReportSchedule
 pytestmark = pytest.mark.db
 
 EXPECTED_LABEL_COUNTS = {
-    "skill": 21,  # 5 seeded, 16 more in migrations 0031, 0032, 0034 and 0035
+    "skill": 26,  # 5 seeded, 16 more in migrations 0031, 0032, 0034 and 0035, 5 IT in 0051
     "timing": 5,  # Mornings, Office hours, Evenings, Weekends, Any time (migration 0028)
     "language": 6,  # 3 seeded, Arabic, French and Russian in migration 0047
     "skill_level": 3,

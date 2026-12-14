@@ -103,8 +103,8 @@ SKILL_BIAS = {
     "philippines": {"Patientcare": 6, "Assistance": 4},
     "keralite": {"Patientcare": 4, "Electrical": 2},
     "bangla": {"Plumbing": 4},
-    "tamil": {"Electrical": 3, "Networking": 3},
-    "indian": {"Networking": 2, "Plumbing": 2},
+    "tamil": {"Electrical": 3, "IT: Networking": 3},
+    "indian": {"IT: Networking": 2, "Plumbing": 2},
     "srilankan": {"Assistance": 3},
 }
 

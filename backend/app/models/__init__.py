@@ -11,7 +11,7 @@ from app.models.chat import (
     PushOutbox,
 )
 from app.models.church import Church, HomeGroup, Person
-from app.models.labels import Label, PersonLabel
+from app.models.labels import Label, PersonLabel, SkillSuggestion
 from app.models.ratings import Rating
 from app.models.reports import ReportRun, ReportSchedule
 from app.models.reveals import PhoneReveal
@@ -59,6 +59,7 @@ __all__ = [
     "VouchLink",
     "Base",
     "PersonLabel",
+    "SkillSuggestion",
     "PersonUnavailability",
     "Label",
     "LoginHistory",

@@ -19,6 +19,7 @@ from app.core.security import verify_dummy, verify_password
 from app.models.auth import LoginHistory, PasswordResetToken, RefreshToken
 from app.models.chat import DeviceToken, PushOutbox
 from app.models.church import Person
+from app.models.labels import SkillSuggestion
 from app.models.trust import GroupInvitation, VouchLink
 from app.services.auth import check_throttle, clean_ip, record_attempt
 
@@ -70,6 +71,8 @@ def clear_accounts(db: Session, people: list[Person], now: datetime) -> None:
             )
             .values(used_at=now)
         )
+        # A skill they suggested no longer waits for the OWNER (decision D-63).
+        db.execute(delete(SkillSuggestion).where(SkillSuggestion.person_id.in_(chunk)))
         db.execute(
             update(VouchLink)
             .where(VouchLink.person_id.in_(chunk), VouchLink.revoked_at.is_(None))

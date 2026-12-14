@@ -27,10 +27,12 @@ from app.schemas.profiles import (
     PublicRating,
     RevealedMobile,
     RevealRequest,
+    SkillSuggestionIn,
+    SkillSuggestionOut,
     UnavailabilityIn,
     UnavailabilityOut,
 )
-from app.services import app_config
+from app.services import app_config, skill_suggestions
 from app.services.locks import lock_people
 from app.services.profiles import (
     person_labels,
@@ -118,6 +120,33 @@ def update_me(
     return _me_response(db, provider)
 
 
+@router.get("/me/skill-suggestions")
+def my_skill_suggestions(
+    provider: SkillsOwner, db: Session = Depends(get_session)
+) -> list[SkillSuggestionOut]:
+    """The skills I have suggested that still wait for the OWNER (decision D-63)."""
+    return [
+        SkillSuggestionOut(id=s.id, name=s.name, created_at=s.created_at)
+        for s in skill_suggestions.mine(db, provider)
+    ]
+
+
+@router.post("/me/skill-suggestions", status_code=status.HTTP_201_CREATED)
+def suggest_skill(
+    body: SkillSuggestionIn, provider: SkillsOwner, db: Session = Depends(get_session)
+) -> SkillSuggestionOut:
+    """Suggests a skill missing from the list; the OWNER approves or declines it."""
+    s = skill_suggestions.suggest(db, provider, body.name)
+    return SkillSuggestionOut(id=s.id, name=s.name, created_at=s.created_at)
+
+
+@router.delete("/me/skill-suggestions/{suggestion_id}", status_code=status.HTTP_204_NO_CONTENT)
+def withdraw_skill_suggestion(
+    suggestion_id: uuid.UUID, provider: SkillsOwner, db: Session = Depends(get_session)
+) -> None:
+    skill_suggestions.withdraw(db, provider, suggestion_id)
+
+
 @router.put("/me/labels")
 def replace_labels(
     body: LabelsUpdate, provider: SkillsOwner, db: Session = Depends(get_session)
@@ -146,6 +175,19 @@ def replace_labels(
             )
     # One replacement at a time per person: a double submit waits instead of failing on the key.
     lock_people(db, [provider.id])
+    # A provider offers one skill (decision D-64). Someone who chose several before keeps them
+    # while they save their other labels, until they change their skill.
+    skills = {s.label_id for s in body.labels if found[s.label_id].label_type == "skill"}
+    if len(skills) > 1:
+        current = set(
+            db.scalars(
+                select(PersonLabel.label_id)
+                .join(Label, Label.id == PersonLabel.label_id)
+                .where(PersonLabel.person_id == provider.id, Label.label_type == "skill")
+            )
+        )
+        if skills != current:
+            raise ApiError(422, "one_skill", "Choose one skill")
     db.execute(delete(PersonLabel).where(PersonLabel.person_id == provider.id))
     db.add_all(
         PersonLabel(person_id=provider.id, label_id=s.label_id, level_label_id=s.level_label_id)

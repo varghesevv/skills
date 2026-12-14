@@ -150,6 +150,34 @@ class LabelCreate(BaseModel):
     label_type: Literal["skill", "language", "timing", "skill_level"]
 
 
+class SkillSuggestionIn(BaseModel):
+    """A skill the provider cannot find in the list (decision D-63)."""
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+
+
+class SkillSuggestionOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    created_at: AwareDatetime
+
+
+class SkillSuggestionWaiting(SkillSuggestionOut):
+    """A suggestion as the OWNER sees it: who made it, and in which church."""
+
+    person: IdName
+    church: IdName
+
+
+class SkillApproval(BaseModel):
+    """The name to add the skill under, if the OWNER corrects it; else the suggested one."""
+
+    label_name: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+        | None
+    ) = None
+
+
 class LabelUpdate(BaseModel):
     label_name: Annotated[str, Field(min_length=1, max_length=100)] | None = None
     is_active: bool | None = None
