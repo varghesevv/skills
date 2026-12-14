@@ -29,6 +29,16 @@ export function formatMeeting(meeting: Meeting): string {
   })
 }
 
+/** "Tuesdays and Thursdays, free 18:00 to 22:00": when a home is free (D-58). */
+export function formatFree(days: readonly Day[], window: { starts: string; ends: string }): string {
+  const names = DAYS.filter((d) => days.includes(d)).map((d) => t(`meeting.days.${d}` as StringKey))
+  const list =
+    names.length > 1
+      ? t('common.and', { first: names.slice(0, -1).join(', '), last: names[names.length - 1] })
+      : (names[0] ?? '')
+  return t('meeting.free', { days: list, starts: clock(window.starts), ends: clock(window.ends) })
+}
+
 /** What a form holds while the day and times are being chosen. */
 export type MeetingDraft = { day: Day | ''; starts: string; ends: string }
 

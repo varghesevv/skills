@@ -15,17 +15,8 @@ import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t, type StringKey } from '../../i18n'
 import { errorMessage } from '../../shared/errors'
 import { mapLink } from '../../shared/googleMap'
-import {
-  checkMeeting,
-  clock,
-  type Day,
-  EMPTY_MEETING,
-  formatMeeting,
-  type Meeting,
-  type MeetingDraft,
-  MeetingFields,
-} from '../../shared/meeting'
-import { Alert, CheckboxField, QueryBoundary, TextField } from '../../shared/ui'
+import { clock, type Day, formatFree, type Meeting } from '../../shared/meeting'
+import { Alert, CheckboxField, QueryBoundary, SelectField, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 
 /** Offered for a home; the host may change it (1 to 1000). */
@@ -124,8 +115,96 @@ export default function Volunteer() {
   )
 }
 
-/** The weekdays a leader may offer; one start and finish time for all of them. */
+/** The weekdays a leader or a home may offer; one start and finish time for all of them. */
 const WEEKDAYS: readonly Day[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']
+
+/** Every half hour from one clock time to another, both included: ["18:00", "18:30", ...]. */
+function halfHours(from: number, to: number): string[] {
+  return Array.from({ length: (to - from) * 2 + 1 }, (_, i) => {
+    const minutes = from * 60 + i * 30
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${minutes % 60 ? '30' : '00'}`
+  })
+}
+
+/** Evening times only: a start from 18:00 to 21:00 and a finish from 19:00 to 22:00. */
+const STARTS = halfHours(18, 21)
+const ENDS = halfHours(19, 22)
+const asOption = (time: string) => ({ value: time, label: time })
+
+/** One weekly time for each day ticked, in the order of the week, or why it cannot be sent. */
+export function checkWeekdays(
+  days: readonly Day[],
+  starts: string,
+  ends: string,
+): { meetings: Meeting[] } | { error: string } {
+  if (days.length === 0 || !starts || !ends) return { error: t('volunteer.timeNeeded') }
+  if (ends <= starts) return { error: t('meeting.endsFirst') }
+  return {
+    meetings: WEEKDAYS.filter((d) => days.includes(d)).map((day) => ({ day, starts, ends })),
+  }
+}
+
+/** Monday to Friday tick boxes, then one start and finish time. */
+function WeekdayTimes({
+  legend,
+  hint,
+  prefix,
+  days,
+  starts,
+  ends,
+  error,
+  onChange,
+}: {
+  legend: string
+  hint?: string
+  prefix: string
+  days: readonly Day[]
+  starts: string
+  ends: string
+  error?: string
+  onChange: (value: { days: Day[]; starts: string; ends: string }) => void
+}) {
+  const value = { days: [...days], starts, ends }
+  return (
+    <fieldset className="span-2 meeting-fields">
+      <legend>{legend}</legend>
+      {hint && <p className="hint">{hint}</p>}
+      <div className="weekday-row">
+        {WEEKDAYS.map((day) => (
+          <CheckboxField
+            key={day}
+            label={t(`meeting.day.${day}` as StringKey)}
+            name={`${prefix}_${day}`}
+            checked={days.includes(day)}
+            onChange={(on) =>
+              onChange({
+                ...value,
+                days: on ? [...days, day] : days.filter((d) => d !== day),
+              })
+            }
+          />
+        ))}
+      </div>
+      <div className="meeting-row">
+        <SelectField
+          label={t('meeting.starts')}
+          name={`${prefix}_starts`}
+          value={starts}
+          onChange={(next) => onChange({ ...value, starts: next })}
+          options={[{ value: '', label: t('meeting.chooseTime') }, ...STARTS.map(asOption)]}
+        />
+        <SelectField
+          label={t('meeting.ends')}
+          name={`${prefix}_ends`}
+          value={ends}
+          onChange={(next) => onChange({ ...value, ends: next })}
+          options={[{ value: '', label: t('meeting.chooseTime') }, ...ENDS.map(asOption)]}
+          error={error}
+        />
+      </div>
+    </fieldset>
+  )
+}
 
 function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
   const queryClient = useQueryClient()
@@ -164,23 +243,12 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
       onSubmit={(event) => {
         event.preventDefault()
         setDone(null)
-        const timeOk = days.length > 0 && starts !== '' && ends !== '' && ends > starts
-        setTimeError(
-          timeOk
-            ? undefined
-            : days.length === 0 || !starts || !ends
-              ? t('volunteer.lead.timeNeeded')
-              : t('meeting.endsFirst'),
-        )
+        const when = checkWeekdays(days, starts, ends)
+        setTimeError('error' in when ? when.error : undefined)
         const distance = Number(km)
         const kmOk = /^\d+$/.test(km.trim()) && distance >= 1 && distance <= 100
         setKmError(kmOk ? undefined : t('volunteer.lead.kmError'))
-        if (timeOk && kmOk && area.trim().length >= 2) {
-          // One weekly time for each day ticked, in the order of the week.
-          save.mutate(
-            WEEKDAYS.filter((d) => days.includes(d)).map((day) => ({ day, starts, ends })),
-          )
-        }
+        if ('meetings' in when && kmOk && area.trim().length >= 2) save.mutate(when.meetings)
       }}
     >
       {done && (
@@ -194,37 +262,19 @@ function LeaderForm({ offer }: { offer: LeaderOffer | null }) {
         </Alert>
       )}
       <p className="muted span-2">{offer ? t('volunteer.lead.open') : t('volunteer.lead.text')}</p>
-      <fieldset className="span-2 meeting-fields">
-        <legend>{t('volunteer.lead.when')}</legend>
-        <div className="weekday-row">
-          {WEEKDAYS.map((day) => (
-            <CheckboxField
-              key={day}
-              label={t(`meeting.day.${day}` as StringKey)}
-              name={`free_${day}`}
-              checked={days.includes(day)}
-              onChange={(on) => setDays(on ? [...days, day] : days.filter((d) => d !== day))}
-            />
-          ))}
-        </div>
-        <div className="meeting-row">
-          <TextField
-            label={t('meeting.starts')}
-            name="free_starts"
-            type="time"
-            value={starts}
-            onChange={setStarts}
-          />
-          <TextField
-            label={t('meeting.ends')}
-            name="free_ends"
-            type="time"
-            value={ends}
-            onChange={setEnds}
-            error={timeError}
-          />
-        </div>
-      </fieldset>
+      <WeekdayTimes
+        legend={t('volunteer.lead.when')}
+        prefix="free"
+        days={days}
+        starts={starts}
+        ends={ends}
+        error={timeError}
+        onChange={(next) => {
+          setDays(next.days)
+          setStarts(next.starts)
+          setEnds(next.ends)
+        }}
+      />
       <TextField
         label={t('volunteer.lead.area')}
         name="leader_area"
@@ -298,7 +348,7 @@ function Homes({ homes, pending }: { homes: HomeOffer[]; pending: boolean }) {
         {homes.map((home) => (
           <li key={home.id} className="home-offer">
             <p>
-              <strong>{home.area}</strong> · {formatMeeting(home.slot)} ·{' '}
+              <strong>{home.area}</strong> · {formatFree(home.days, home.window)} ·{' '}
               {t('volunteer.home.holds', { n: String(home.capacity) })}
             </p>
             <p className="muted">
@@ -354,12 +404,15 @@ export function HomeFields({
         maxLength={120}
         hint={t('area.hint.new')}
       />
-      <MeetingFields
+      <WeekdayTimes
         legend={t('volunteer.home.when')}
+        hint={t('volunteer.home.whenHint')}
         prefix="home"
-        value={value.slot}
-        onChange={(slot) => onChange({ ...value, slot })}
+        days={value.days}
+        starts={value.starts}
+        ends={value.ends}
         error={errors.slot}
+        onChange={(when) => onChange({ ...value, ...when })}
       />
       <TextField
         label={t('volunteer.home.capacity')}
@@ -375,11 +428,20 @@ export function HomeFields({
   )
 }
 
-export type HomeDraft = { location: string; area: string; slot: MeetingDraft; capacity: string }
+export type HomeDraft = {
+  location: string
+  area: string
+  days: Day[]
+  starts: string
+  ends: string
+  capacity: string
+}
 export const EMPTY_HOME: HomeDraft = {
   location: '',
   area: '',
-  slot: EMPTY_MEETING,
+  days: [],
+  starts: '',
+  ends: '',
   capacity: DEFAULT_CAPACITY,
 }
 
@@ -387,21 +449,21 @@ export const EMPTY_HOME: HomeDraft = {
 export function checkHome(draft: HomeDraft) {
   const holds = Number(draft.capacity)
   const capacityOk = /^\d+$/.test(draft.capacity.trim()) && holds >= 1 && holds <= 1000
-  const when = checkMeeting(draft.slot)
+  const when = checkWeekdays(draft.days, draft.starts, draft.ends)
   const errors = {
     slot: 'error' in when ? when.error : undefined,
     capacity: capacityOk ? undefined : t('volunteer.home.capacityError'),
   }
-  const ready =
-    draft.location.trim() !== '' && draft.area.trim().length >= 2 && capacityOk && 'meeting' in when
+  const ready = draft.location.trim() !== '' && draft.area.trim().length >= 2 && capacityOk
   return {
     errors,
     home:
-      ready && 'meeting' in when
+      ready && 'meetings' in when
         ? {
             location: draft.location.trim(),
             area: draft.area.trim(),
-            slot: when.meeting,
+            days: when.meetings.map((m) => m.day),
+            window: { starts: draft.starts, ends: draft.ends },
             capacity: holds,
           }
         : null,

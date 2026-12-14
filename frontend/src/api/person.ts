@@ -1,5 +1,6 @@
 import { request } from './http'
 import type { components } from './schema.gen'
+import type { Day } from '../shared/meeting'
 import type {
   AdminAccepted,
   AdminChanged,
@@ -267,10 +268,20 @@ export function fetchVolunteerBoard() {
 }
 
 /** Start a home group from a volunteer leader and a volunteer home. */
-export function pairVolunteers(leaderOfferId: string, homeOfferId: string, groupName: string) {
+export function pairVolunteers(
+  leaderOfferId: string,
+  homeOfferId: string,
+  day: Day,
+  groupName: string,
+) {
   return request<{ group: { id: string; name: string } }>('/volunteers/pair', {
     method: 'POST',
-    body: { leader_offer_id: leaderOfferId, home_offer_id: homeOfferId, group_name: groupName },
+    body: {
+      leader_offer_id: leaderOfferId,
+      home_offer_id: homeOfferId,
+      day,
+      group_name: groupName,
+    },
   })
 }
 

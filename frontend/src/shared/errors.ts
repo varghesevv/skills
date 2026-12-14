@@ -71,6 +71,7 @@ const MESSAGES = {
   host_not_admitted: 'error.generic',
   not_free: 'error.generic',
   home_in_use: 'error.generic',
+  outside_home_window: 'meeting.error.outsideHome',
   already_agreed: 'error.generic',
   request_stale: 'error.generic',
   move_not_agreed: 'error.generic',

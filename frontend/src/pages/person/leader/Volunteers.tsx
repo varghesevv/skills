@@ -6,7 +6,7 @@ import type { HomeOffer, LeaderOffer } from '../../../api/types'
 import { t } from '../../../i18n'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { mapLink } from '../../../shared/googleMap'
-import { formatMeeting } from '../../../shared/meeting'
+import { type Day, formatFree, formatMeeting, type Meeting } from '../../../shared/meeting'
 import { Alert, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 
@@ -49,11 +49,14 @@ export default function Volunteers() {
                   <p className="muted">{t('volunteers.noHomes')}</p>
                 ) : (
                   <ul className="plain-list volunteer-homes">
-                    {data.homes.map(({ home, leader_offer_ids }) => (
+                    {data.homes.map(({ home, leaders: matches }) => (
                       <HomeRow
                         key={home.id}
                         home={home}
-                        fitting={leader_offer_ids.flatMap((id) => leaders.get(id) ?? [])}
+                        fitting={matches.flatMap((match) => {
+                          const offer = leaders.get(match.leader_offer_id)
+                          return offer ? match.meetings.map((meeting) => ({ offer, meeting })) : []
+                        })}
                         onDone={setDone}
                       />
                     ))}
@@ -86,26 +89,32 @@ export default function Volunteers() {
   )
 }
 
+/** A leader free on one of a home's days while it is free, and the meeting the group would
+ *  start with that day. */
+type Fit = { offer: LeaderOffer; meeting: Meeting }
+const fitKey = (fit: Fit) => `${fit.offer.id}|${fit.meeting.day}`
+
 function HomeRow({
   home,
   fitting,
   onDone,
 }: {
   home: HomeOffer
-  fitting: LeaderOffer[]
+  fitting: Fit[]
   onDone: (message: string) => void
 }) {
   const queryClient = useQueryClient()
-  const [leader, setLeader] = useState('')
+  const [choice, setChoice] = useState('')
   const [name, setName] = useState('')
+  const chosen = fitting.find((fit) => fitKey(fit) === choice)
   const pair = useMutation({
-    mutationFn: () => pairVolunteers(leader, home.id, name.trim()),
-    onSuccess: async (result) => {
-      const chosen = fitting.find((l) => l.id === leader)
+    mutationFn: (fit: Fit) =>
+      pairVolunteers(fit.offer.id, home.id, fit.meeting.day as Day, name.trim()),
+    onSuccess: async (result, fit) => {
       onDone(
         t('volunteers.paired', {
           group: result.group.name,
-          leader: chosen?.person.name ?? '',
+          leader: fit.offer.person.name,
           host: home.host.name,
         }),
       )
@@ -116,7 +125,7 @@ function HomeRow({
   return (
     <li className="volunteer-home">
       <p>
-        <strong>{home.area}</strong> · {formatMeeting(home.slot)} ·{' '}
+        <strong>{home.area}</strong> · {formatFree(home.days, home.window)} ·{' '}
         {t('volunteer.home.holds', { n: String(home.capacity) })}
       </p>
       <p className="muted">
@@ -135,7 +144,7 @@ function HomeRow({
           aria-label={t('volunteers.pairFor', { area: home.area })}
           onSubmit={(event) => {
             event.preventDefault()
-            if (leader && name.trim().length >= 2) pair.mutate()
+            if (chosen && name.trim().length >= 2) pair.mutate(chosen)
           }}
         >
           {pair.error && (
@@ -146,16 +155,17 @@ function HomeRow({
           <SelectField
             label={t('volunteers.leader')}
             name={`leader-${home.id}`}
-            value={leader}
-            onChange={setLeader}
+            value={choice}
+            onChange={setChoice}
+            hint={t('volunteers.leaderHint')}
             options={[
               { value: '', label: t('volunteers.chooseLeader') },
-              ...fitting.map((offer) => ({
-                value: offer.id,
-                label: `${offer.person.name} · ${t('volunteers.travels', {
-                  area: offer.area,
-                  km: String(offer.travel_km),
-                })}`,
+              ...fitting.map((fit) => ({
+                value: fitKey(fit),
+                label: `${fit.offer.person.name} · ${formatMeeting(fit.meeting)} · ${t(
+                  'volunteers.travels',
+                  { area: fit.offer.area, km: String(fit.offer.travel_km) },
+                )}`,
               })),
             ]}
           />
@@ -170,7 +180,7 @@ function HomeRow({
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={pair.isPending || !leader || name.trim().length < 2}
+              disabled={pair.isPending || !chosen || name.trim().length < 2}
             >
               {t('volunteers.start')}
             </button>

@@ -92,6 +92,7 @@ export function SelectField(
 ) {
   const id = useId()
   const errorId = `${id}-error`
+  const hintId = `${id}-hint`
   return (
     <div className={`field ${props.className ?? ''}`.trim()}>
       <label htmlFor={id}>{props.label}</label>
@@ -101,7 +102,7 @@ export function SelectField(
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
         aria-invalid={props.error ? true : undefined}
-        aria-describedby={describedBy(props.error && errorId)}
+        aria-describedby={describedBy(props.hint && hintId, props.error && errorId)}
       >
         {props.options.map((option) => (
           <option key={option.value} value={option.value} disabled={option.disabled}>
@@ -109,6 +110,11 @@ export function SelectField(
           </option>
         ))}
       </select>
+      {props.hint && (
+        <p className="field-hint" id={hintId}>
+          {props.hint}
+        </p>
+      )}
       {props.error && (
         <p className="field-error" id={errorId}>
           {props.error}

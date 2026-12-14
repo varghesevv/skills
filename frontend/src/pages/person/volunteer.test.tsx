@@ -26,8 +26,8 @@ describe('a member volunteers', () => {
     const free = screen.getByRole('group', { name: 'When you are free' })
     await user.click(within(free).getByRole('checkbox', { name: 'Tuesday' }))
     await user.click(within(free).getByRole('checkbox', { name: 'Thursday' }))
-    await user.type(within(free).getByLabelText('Starts'), '18:00')
-    await user.type(within(free).getByLabelText('Finishes'), '22:00')
+    await user.selectOptions(within(free).getByLabelText('Starts'), '18:00')
+    await user.selectOptions(within(free).getByLabelText('Finishes'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
     await user.clear(screen.getByLabelText('How far you will travel (km)'))
     await user.type(screen.getByLabelText('How far you will travel (km)'), '15')
@@ -54,10 +54,11 @@ describe('a member volunteers', () => {
     await user.click(await screen.findByRole('tab', { name: 'Home' }))
     await user.type(await screen.findByLabelText('Where your home is'), 'Marina Tower 4')
     await user.type(screen.getByLabelText('Its area, in a few words'), 'Dubai Marina')
-    const when = screen.getByRole('group', { name: 'When a home group can meet there' })
-    await user.selectOptions(within(when).getByLabelText('Day'), 'thursday')
-    await user.type(within(when).getByLabelText('Starts'), '19:30')
-    await user.type(within(when).getByLabelText('Finishes'), '21:30')
+    const when = screen.getByRole('group', { name: 'When your home is free' })
+    await user.click(within(when).getByRole('checkbox', { name: 'Thursday' }))
+    await user.click(within(when).getByRole('checkbox', { name: 'Tuesday' }))
+    await user.selectOptions(within(when).getByLabelText('Starts'), '18:00')
+    await user.selectOptions(within(when).getByLabelText('Finishes'), '22:00')
     await user.clear(screen.getByLabelText('How many people it can hold'))
     await user.type(screen.getByLabelText('How many people it can hold'), '12')
     await user.click(screen.getByRole('button', { name: 'Offer my home' }))
@@ -65,7 +66,8 @@ describe('a member volunteers', () => {
     expect(api.last('POST /me/home-offers')?.body).toEqual({
       location: 'Marina Tower 4',
       area: 'Dubai Marina',
-      slot: slot('thursday', '19:30', '21:30'),
+      days: ['tuesday', 'thursday'], // in the order of the week
+      window: { starts: '18:00', ends: '22:00' },
       capacity: 12,
     })
   })
@@ -87,7 +89,8 @@ describe('a member volunteers', () => {
                 host_admitted: true,
                 location: 'Marina Tower 4',
                 area: 'Dubai Marina',
-                slot: slot('thursday', '19:30:00', '21:30:00'),
+                days: ['tuesday', 'thursday'],
+                window: { starts: '18:00:00', ends: '22:00:00' },
                 capacity: 12,
                 group: { id: 'g9', name: 'Marina' },
               },
@@ -98,6 +101,7 @@ describe('a member volunteers', () => {
     )
     renderApp('/member/volunteer?tab=home')
     expect(await screen.findByText('Marina meets here.')).toBeVisible()
+    expect(screen.getByText(/Tuesdays and Thursdays, free 18:00 to 22:00/)).toBeVisible()
     expect(screen.getByText(/Host/, { selector: '.toolbar-status' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Stop hosting' }))
     expect(await screen.findByText(/^You no longer host./)).toBeVisible()
@@ -119,12 +123,16 @@ describe('the admin pairs volunteers', () => {
     host_admitted: admitted,
     location: 'Somewhere',
     area,
-    slot: slot('thursday', '19:30:00', '21:30:00'),
+    days: ['tuesday', 'thursday'],
+    window: { starts: '18:00:00', ends: '22:00:00' },
     capacity: 12,
     group: null,
   })
 
-  it('starts a group from a leader and a home that fit', async () => {
+  // Sam is free Thursdays 19:00 to 22:00, inside the homes' window.
+  const match = { leader_offer_id: 'l1', meetings: [slot('thursday', '19:00:00', '22:00:00')] }
+
+  it('starts a group from a leader, a day and a home that fit', async () => {
     const user = userEvent.setup({ delay: null })
     let paired = false
     const api = signedInAs(
@@ -135,11 +143,11 @@ describe('the admin pairs volunteers', () => {
           json(200, {
             leaders: paired ? [] : [leader],
             homes: paired
-              ? [{ home: home('b', 'Mirdif', true), leader_offer_ids: [] }]
+              ? [{ home: home('b', 'Mirdif', true), leaders: [] }]
               : [
-                  { home: home('a', 'Dubai Marina', true), leader_offer_ids: ['l1'] },
-                  { home: home('b', 'Mirdif', true), leader_offer_ids: [] },
-                  { home: home('c', 'Jumeirah', false), leader_offer_ids: ['l1'] },
+                  { home: home('a', 'Dubai Marina', true), leaders: [match] },
+                  { home: home('b', 'Mirdif', true), leaders: [] },
+                  { home: home('c', 'Jumeirah', false), leaders: [match] },
                 ],
           }),
         'POST /volunteers/pair': () => {
@@ -150,10 +158,16 @@ describe('the admin pairs volunteers', () => {
     )
     renderApp('/member/volunteers')
     const form = await screen.findByRole('form', { name: 'Start a home group in Dubai Marina' })
-    expect(screen.getByText('No leader is free at this time yet.')).toBeVisible()
+    expect(screen.getByText('No leader is free while this home is, yet.')).toBeVisible()
     expect(screen.getByText('The host is still waiting to be admitted.')).toBeVisible()
     expect(screen.getAllByRole('form')).toHaveLength(1)
-    await user.selectOptions(within(form).getByLabelText('Leader'), 'l1')
+    const choice = within(form).getByLabelText('Leader and day')
+    expect(
+      within(choice).getByRole('option', {
+        name: 'Sam Searcher · Thursdays, 19:00 to 22:00 · Al Barsha, up to 10 km',
+      }),
+    ).toBeInTheDocument()
+    await user.selectOptions(choice, 'l1|thursday')
     await user.type(within(form).getByLabelText('Name of the home group'), 'Marina')
     await user.click(within(form).getByRole('button', { name: 'Start the home group' }))
     expect(
@@ -162,6 +176,7 @@ describe('the admin pairs volunteers', () => {
     expect(api.last('POST /volunteers/pair')?.body).toEqual({
       leader_offer_id: 'l1',
       home_offer_id: 'a',
+      day: 'thursday',
       group_name: 'Marina',
     })
   })
@@ -181,12 +196,44 @@ describe('the times a leader is free', () => {
         .getAllByRole('checkbox')
         .map((box) => box.getAttribute('name')),
     ).toEqual(['free_monday', 'free_tuesday', 'free_wednesday', 'free_thursday', 'free_friday'])
-    await user.type(within(free).getByLabelText('Starts'), '18:00')
-    await user.type(within(free).getByLabelText('Finishes'), '22:00')
+    await user.selectOptions(within(free).getByLabelText('Starts'), '18:00')
+    await user.selectOptions(within(free).getByLabelText('Finishes'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Tick at least one day/)).toBeVisible()
     expect(api.count('PUT /me/leader-offer')).toBe(0)
+  })
+})
+
+describe('the times on offer', () => {
+  it('are every half hour: a start from 18:00 to 21:00, a finish from 19:00 to 22:00', async () => {
+    signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
+    renderApp('/member/volunteer')
+    const free = await screen.findByRole('group', { name: 'When you are free' })
+    const values = (label: string) =>
+      within(within(free).getByLabelText(label))
+        .getAllByRole('option')
+        .map((option) => option.getAttribute('value'))
+    expect(values('Starts')).toEqual([
+      '',
+      '18:00',
+      '18:30',
+      '19:00',
+      '19:30',
+      '20:00',
+      '20:30',
+      '21:00',
+    ])
+    expect(values('Finishes')).toEqual([
+      '',
+      '19:00',
+      '19:30',
+      '20:00',
+      '20:30',
+      '21:00',
+      '21:30',
+      '22:00',
+    ])
   })
 })
 
