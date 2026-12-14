@@ -14,6 +14,8 @@ from app.models.church import HomeGroup, Person
 from app.models.enums import STATUS_RANK
 from app.schemas.meeting import Meeting
 from app.schemas.meeting import set_meeting as set_meeting_of
+from app.schemas.pin import Pin
+from app.schemas.pin import set_pin as set_pin_of
 
 
 def _open_group(db: Session, group_id: uuid.UUID) -> HomeGroup:
@@ -55,6 +57,16 @@ def set_location(
     if not can_edit(person, group):
         raise ApiError(403, "status_not_allowed", "You may not make this change")
     group.location = location
+    db.commit()
+    return group
+
+
+def set_pin(db: Session, person: Person, group_id: uuid.UUID, pin: Pin | None) -> HomeGroup:
+    """Only the leader, like the location; seen by the same people (decision D-59)."""
+    group = read(db, person, group_id)
+    if not can_edit(person, group):
+        raise ApiError(403, "status_not_allowed", "You may not make this change")
+    set_pin_of(group, pin)
     db.commit()
     return group
 

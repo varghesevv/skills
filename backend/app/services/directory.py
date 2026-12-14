@@ -16,7 +16,9 @@ from app.schemas.church import (
 )
 from app.schemas.church_invitations import ChurchSummaryOwner
 from app.schemas.meeting import meeting_of
+from app.schemas.pin import pin_of
 from app.services.capacity import people_in, places_left
+from app.services.communities import community_at
 from app.services.permissions import live_vouches
 
 # The number of churches and groups is small and set by the operators; this is a safety net so the
@@ -49,6 +51,8 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
             HomeGroup.meeting_starts,
             HomeGroup.meeting_ends,
             HomeGroup.capacity,
+            HomeGroup.pin_lat,
+            HomeGroup.pin_lng,
             Person.full_name,
         )
         .join(Person, Person.id == HomeGroup.leader_id)
@@ -63,6 +67,7 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
             name=row.name,
             leader_name=row.full_name or "",
             area=row.area,
+            community=community_at(pin_of(row)),
             meeting=meeting_of(row),
             places_left=places_left(row.capacity, counts.get(row.id, 0)),
         )

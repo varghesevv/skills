@@ -153,6 +153,8 @@ def sign_up(
             host_id=person.id,
             church_id=church.id,
             location=home_offer.location,
+            pin_lat=home_offer.pin.lat if home_offer.pin else None,
+            pin_lng=home_offer.pin.lng if home_offer.pin else None,
             area=home_offer.area,
             capacity=home_offer.capacity,
             days=week_order(list(home_offer.days)),

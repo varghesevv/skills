@@ -224,9 +224,10 @@ def test_home_groups_show_names_leaders_areas_and_meetings_and_nothing_else(
             "name",
             "leader_name",
             "area",
+            "community",
             "meeting",
             "places_left",
-        }  # never the location
+        }  # never the location, nor its pin
     assert leader.email not in response.text and leader.mobile_number not in response.text
 
 

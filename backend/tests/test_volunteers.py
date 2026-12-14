@@ -180,6 +180,7 @@ def test_the_admin_pairs_a_leader_and_a_home_into_a_new_group(
                 {"day": "tuesday", "starts": "18:00:00", "ends": "22:00:00"},
                 {"day": "thursday", "starts": "19:00:00", "ends": "22:00:00"},
             ],
+            "km": None,  # neither dropped a pin
         }
     ]
     done = pair(client, owner, leader_offer, home_id)
@@ -208,7 +209,7 @@ def test_the_admin_pairs_a_leader_and_a_home_into_a_new_group(
     assert "leader_appointed" in kinds(session, sam.person)
     assert "home_paired" in kinds(session, mia.person)
     board = client.get(f"{API}/volunteers", headers=headers_of(client, owner)).json()
-    assert board == {"leaders": [], "homes": []}
+    assert board == {"leaders": [], "homes": [], "groups": []}
     mine = client.get(f"{API}/me/volunteering", headers=headers_of(client, mia)).json()
     assert mine["host_status"] == "host" and mine["home_offers"][0]["group"]["name"] == "Marina"
     check_rules(session)
@@ -302,6 +303,7 @@ def test_each_church_pairs_its_own_volunteers(
     assert client.get(f"{API}/volunteers", headers=headers_of(client, owner)).json() == {
         "leaders": [],
         "homes": [],
+        "groups": [],
     }
     assert pair(client, owner, leader_offer, home_id).status_code == 404
     assert pair(client, hope_admin, leader_offer, home_id).status_code == 201

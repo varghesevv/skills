@@ -40,6 +40,8 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     assert response.status_code == 200, response.text
     assert response.json() == {
         "location": "Al Rigga Road, Deira",
+        "pin": None,
+        "community": None,
         "area": None,
         "meeting": None,
         "can_edit": True,
@@ -50,6 +52,8 @@ def test_the_leader_sets_it_and_a_member_sees_it(client: TestClient, world: Worl
     assert seen.status_code == 200
     assert seen.json() == {
         "location": "Al Rigga Road, Deira",
+        "pin": None,
+        "community": None,
         "area": None,
         "meeting": None,
         "can_edit": False,
@@ -77,6 +81,8 @@ def test_only_the_leader_changes_it_and_an_empty_one_clears_it(
     assert refused.json()["error"]["code"] == "status_not_allowed"
     assert get(client, owner, group).json() == {
         "location": "Deira",
+        "pin": None,
+        "community": None,
         "area": None,
         "meeting": None,
         "can_edit": False,
@@ -94,6 +100,8 @@ def test_an_admin_changes_the_location_of_the_group_they_lead(
     admin, own_group = second_church_admin(world)
     assert put(client, admin, own_group, "Hope Hall").json() == {
         "location": "Hope Hall",
+        "pin": None,
+        "community": None,
         "area": None,
         "meeting": None,
         "can_edit": True,

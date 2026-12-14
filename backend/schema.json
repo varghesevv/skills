@@ -106,6 +106,18 @@
           "title": "Name",
           "type": "string"
         },
+        "pin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the group meets on a map: its latitude and longitude in degrees (for example {\"lat\": 25.0805, \"lng\": 55.1403}). Seen by the same people as the location. Optional. Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app (D-59)."
+        },
         "verifier": {
           "$ref": "#/$defs/PersonEntry",
           "description": "The group's leader. May be the organisation's ADMIN (same email)."
@@ -366,6 +378,30 @@
         "mobile"
       ],
       "title": "PersonEntry",
+      "type": "object"
+    },
+    "Pin": {
+      "properties": {
+        "lat": {
+          "description": "Latitude in degrees, such as 25.2048",
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "description": "Longitude in degrees, such as 55.2708",
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "title": "Pin",
       "type": "object"
     }
   },
