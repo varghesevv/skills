@@ -14,9 +14,10 @@ const _groups = [
   ('language', 'labels.language'),
   ('timing', 'labels.timing'),
 ];
+const allLabelKinds = ['skill', 'language', 'timing'];
 
-/// Choose skills (with a level), languages and timings. Saving replaces the whole
-/// selection, as on the web.
+/// Choose skills (with a level), languages and timings: the screen of a searcher who has asked
+/// to offer their skills. A provider chooses them on their profile, a panel for each kind.
 class FreelancerLabelsScreen extends ConsumerWidget {
   const FreelancerLabelsScreen({super.key});
 
@@ -34,8 +35,14 @@ class FreelancerLabelsScreen extends ConsumerWidget {
           builder: (me) => AsyncView<List<Label>>(
             value: catalog,
             onRetry: () => ref.invalidate(labelCatalogProvider),
-            builder: (labels) =>
-                _LabelsForm(key: ValueKey(me.id), profile: me, labels: labels),
+            builder: (labels) => ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(text('labels.lead')),
+                const SizedBox(height: 16),
+                LabelsForm(key: ValueKey(me.id), profile: me, labels: labels),
+              ],
+            ),
           ),
         ),
       ),
@@ -43,22 +50,45 @@ class FreelancerLabelsScreen extends ConsumerWidget {
   }
 }
 
-class _LabelsForm extends ConsumerStatefulWidget {
-  const _LabelsForm({super.key, required this.profile, required this.labels});
+/// The ticks of some kinds of label, with their own Save. Saving replaces every label, so the
+/// kinds not shown here go back as they were last saved.
+class LabelsForm extends ConsumerStatefulWidget {
+  const LabelsForm({
+    super.key,
+    required this.profile,
+    required this.labels,
+    this.kinds = allLabelKinds,
+    this.saveKey = const Key('labels-save'),
+  });
 
   final FreelancerProfile profile;
   final List<Label> labels;
+  final List<String> kinds;
+  final Key saveKey;
 
   @override
-  ConsumerState<_LabelsForm> createState() => _LabelsFormState();
+  ConsumerState<LabelsForm> createState() => _LabelsFormState();
 }
 
-class _LabelsFormState extends ConsumerState<_LabelsForm> {
+class _LabelsFormState extends ConsumerState<LabelsForm> {
   /// label id -> chosen level id (or null)
   late final Map<String, String?> _selection;
   String? _formError;
   bool _busy = false;
   bool _saved = false;
+
+  /// Standard, High, Expert first: every skill has one, the first until another is chosen.
+  late final List<Label> _levels = sortLevels([
+    for (final l in widget.labels)
+      if (l.type == 'skill_level') l,
+  ]);
+
+  String? get _firstLevel => _levels.isEmpty ? null : _levels.first.id;
+
+  bool _shown(String? type) => widget.kinds.contains(type);
+
+  bool _isSkill(String id) =>
+      widget.labels.any((l) => l.id == id && l.type == 'skill');
 
   @override
   void initState() {
@@ -67,14 +97,12 @@ class _LabelsFormState extends ConsumerState<_LabelsForm> {
     final active = {for (final label in widget.labels) label.id};
     _selection = {
       for (final item in widget.profile.labels)
-        if (active.contains(item.label.id))
-          // A level belongs to a skill only; one on any other kind is not kept (it could not be
-          // seen or cleared on this screen).
-          item.label.id:
-              item.label.type == 'skill' &&
-                  item.level != null &&
-                  active.contains(item.level!.id)
-              ? item.level!.id
+        if (active.contains(item.label.id) && _shown(item.label.type))
+          // A level belongs to a skill only; a skill without one starts at the first level.
+          item.label.id: item.label.type == 'skill'
+              ? (item.level != null && active.contains(item.level!.id)
+                    ? item.level!.id
+                    : _firstLevel)
               : null,
     };
   }
@@ -82,7 +110,7 @@ class _LabelsFormState extends ConsumerState<_LabelsForm> {
   void _toggle(String id, bool checked) => setState(() {
     _saved = false;
     if (checked) {
-      _selection[id] = null;
+      _selection[id] = _isSkill(id) ? _firstLevel : null;
     } else {
       _selection.remove(id);
     }
@@ -100,11 +128,23 @@ class _LabelsFormState extends ConsumerState<_LabelsForm> {
       _saved = false;
     });
     try {
+      // The kinds saved from other panels go back as they were last saved.
+      final current =
+          ref.read(freelancerProfileProvider).value ?? widget.profile;
+      final active = {for (final label in widget.labels) label.id};
       // In the catalogue's order, so the request is the same for the same choice.
       final selection = [
         for (final label in widget.labels)
           if (_selection.containsKey(label.id))
             LabelSelection(labelId: label.id, levelId: _selection[label.id]),
+        for (final item in current.labels)
+          if (!_shown(item.label.type) && active.contains(item.label.id))
+            LabelSelection(
+              labelId: item.label.id,
+              levelId: item.level != null && active.contains(item.level!.id)
+                  ? item.level!.id
+                  : null,
+            ),
       ];
       await ref.read(freelancerRepositoryProvider).replaceLabels(selection);
       ref.invalidate(freelancerProfileProvider);
@@ -122,17 +162,11 @@ class _LabelsFormState extends ConsumerState<_LabelsForm> {
   Widget build(BuildContext context) {
     final text = ref.watch(appTextProvider);
     final theme = Theme.of(context);
-    final levels = sortLevels([
-      for (final l in widget.labels)
-        if (l.type == 'skill_level') l,
-    ]);
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(text('labels.lead')),
-        const SizedBox(height: 16),
         for (final (type, titleKey) in _groups)
-          _group(text, theme, type, titleKey, levels),
+          if (_shown(type)) _group(text, theme, type, titleKey, _levels),
         // Next to the button that was just pressed, so the result is seen on a long list.
         if (_formError != null) ...[
           MessageBanner(_formError!),
@@ -143,7 +177,7 @@ class _LabelsFormState extends ConsumerState<_LabelsForm> {
           const SizedBox(height: 16),
         ],
         FilledButton(
-          key: const Key('labels-save'),
+          key: widget.saveKey,
           onPressed: _busy ? null : _save,
           child: Text(_busy ? text('common.saving') : text('common.save')),
         ),
@@ -193,22 +227,20 @@ class _LabelsFormState extends ConsumerState<_LabelsForm> {
                       : (v) => _toggle(label.id, v ?? false),
                   title: Text(label.name),
                 ),
-                if (type == 'skill' && _selection.containsKey(label.id))
+                if (type == 'skill' &&
+                    _selection.containsKey(label.id) &&
+                    levels.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(left: 40, bottom: 8),
                     child: DropdownButtonFormField<String>(
                       key: Key('level-${label.id}'),
-                      initialValue: _selection[label.id] ?? '',
+                      initialValue: _selection[label.id],
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: text('labels.level', {'skill': label.name}),
                         border: const OutlineInputBorder(),
                       ),
                       items: [
-                        DropdownMenuItem(
-                          value: '',
-                          child: Text(text('labels.noLevel')),
-                        ),
                         for (final level in levels)
                           DropdownMenuItem(
                             value: level.id,

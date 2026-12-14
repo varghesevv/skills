@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skills_app/features/freelancer/data/label.dart';
+import 'package:skills_app/features/person/person_router_paths.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
@@ -79,7 +80,7 @@ Future<TestApp> openLabels(
         );
     },
   );
-  await tapKey(tester, 'provider-skills');
+  await openAt(tester, personSkills);
   return app;
 }
 
@@ -129,7 +130,7 @@ void main() {
   });
 
   group('labels screen', () {
-    testWidgets('is reached from the member home and shows the saved choice', (
+    testWidgets('opens at its address and shows the saved choice', (
       tester,
     ) async {
       await openLabels(tester);
@@ -176,48 +177,35 @@ void main() {
     );
 
     testWidgets(
-      'levels are offered with "No level" first, then Standard, High, Expert',
+      'levels are offered Standard, High, Expert, then any other, with no "No level"',
       (tester) async {
         await openLabels(tester);
         await tester.tap(find.byKey(const Key('level-s3')));
         await tester.pumpAndSettle();
-        final shown = tester.widgetList<Text>(
-          find.descendant(
-            of: find.byType(Scrollable).last,
-            matching: find.byType(Text),
-          ),
-        );
-        final names = shown
+        final menu = tester
+            .widget<DropdownButtonFormField<String>>(
+              find.byKey(const Key('level-s3')),
+            )
+            .initialValue;
+        expect(menu, 'v3'); // the saved level, Expert
+        final names = tester
+            .widgetList<Text>(
+              find.descendant(
+                of: find.byType(Scrollable).last,
+                matching: find.byType(Text),
+              ),
+            )
             .map((t) => t.data)
             .whereType<String>()
             .where(
-              (t) => [
-                'No level',
-                'Standard',
-                'High',
-                'Expert',
-                'Apprentice',
-              ].contains(t),
+              (t) => ['Standard', 'High', 'Expert', 'Apprentice'].contains(t),
             )
             .toList();
-        // The open menu lists them in order (the closed field repeats the chosen "Expert").
         expect(
-          names
-              .where(
-                (n) =>
-                    n != 'Expert' ||
-                    names.indexOf(n) == names.lastIndexOf(n) ||
-                    true,
-              )
-              .toList(),
-          containsAllInOrder([
-            'No level',
-            'Standard',
-            'High',
-            'Expert',
-            'Apprentice',
-          ]),
+          names,
+          containsAllInOrder(['Standard', 'High', 'Expert', 'Apprentice']),
         );
+        expect(find.text('No level'), findsNothing);
       },
     );
 
@@ -238,7 +226,8 @@ void main() {
             app.adapter.seen.firstWhere((r) => r.method == 'PUT').body! as Map;
         expect(body, {
           'labels': [
-            {'label_id': 's1', 'level_label_id': null},
+            // A skill ticked starts at the first level, Standard.
+            {'label_id': 's1', 'level_label_id': 'v1'},
             {'label_id': 's3', 'level_label_id': 'v3'},
             {'label_id': 'l1', 'level_label_id': null},
           ],
@@ -247,11 +236,11 @@ void main() {
       },
     );
 
-    testWidgets('a level can be changed and cleared', (tester) async {
+    testWidgets('a level can be changed', (tester) async {
       final app = await openLabels(tester);
       await tester.tap(find.byKey(const Key('level-s3')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('No level').last);
+      await tester.tap(find.text('High').last);
       await tester.pumpAndSettle();
       app.adapter.reply(
         'PUT',
@@ -263,8 +252,28 @@ void main() {
           app.adapter.seen.firstWhere((r) => r.method == 'PUT').body! as Map;
       expect((body['labels'] as List).first, {
         'label_id': 's3',
-        'level_label_id': null,
+        'level_label_id': 'v2',
       });
+    });
+
+    testWidgets('a saved skill without a level is given the first one', (
+      tester,
+    ) async {
+      final app = await openLabels(
+        tester,
+        labels: [chosen(label('s3', 'Plumbing', 'skill'))],
+      );
+      app.adapter.reply(
+        'PUT',
+        '/freelancers/me/labels',
+        FakeReply(200, <Object?>[]),
+      );
+      await tapKey(tester, 'labels-save');
+      final body =
+          app.adapter.seen.firstWhere((r) => r.method == 'PUT').body! as Map;
+      expect(body['labels'], [
+        {'label_id': 's3', 'level_label_id': 'v1'},
+      ]);
     });
 
     testWidgets(
@@ -395,31 +404,6 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
-    });
-  });
-
-  group('navigation to the labels screen', () {
-    testWidgets('the Profile screen links to it, and Back returns', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        size: const Size(400, 900),
-        arrange: (adapter, store) {
-          signedInAsProvider(adapter, store);
-          adapter
-            ..reply('GET', '/freelancers/me', FakeReply(200, withLabels([])))
-            ..reply('GET', '/labels', FakeReply(200, catalog));
-        },
-      );
-      await tapKey(tester, 'provider-profile');
-      await tester.tap(find.byKey(const Key('open-labels')));
-      await tester.pumpAndSettle();
-      expect(find.text('Skills (0 selected)'), findsOneWidget);
-      // Back returns to the profile.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('open-labels')), findsOneWidget);
     });
   });
 }

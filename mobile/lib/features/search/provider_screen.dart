@@ -53,6 +53,10 @@ class ProviderScreen extends ConsumerWidget {
             children: [
               _Facts(provider: p, text: text),
               const SizedBox(height: 16),
+              if (p.aboutMe != null) ...[
+                _About(text: text, about: p.aboutMe!),
+                const SizedBox(height: 16),
+              ],
               if (!own) ...[
                 _Message(provider: p),
                 const SizedBox(height: 8),
@@ -143,11 +147,47 @@ class _Facts extends StatelessWidget {
               text('detail.whatsapp'),
               p.whatsapp ? text('common.yes') : text('common.no'),
             ),
+            if (p.businessAddress != null)
+              fact(text('detail.businessAddress'), p.businessAddress!),
+            if (p.travelRadiusKm != null)
+              fact(
+                text('detail.radius'),
+                text('detail.radiusKm', {'km': '${p.travelRadiusKm}'}),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The provider's own words about themself (D-62).
+class _About extends StatelessWidget {
+  const _About({required this.text, required this.about});
+
+  final AppText text;
+  final String about;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              text('detail.about'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(about),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Starts (or opens) the conversation with this provider.

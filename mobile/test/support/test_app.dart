@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skills_app/app/app.dart';
@@ -162,6 +163,12 @@ Future<TestApp> pumpApp(
   );
   await tester.pumpAndSettle();
   return TestApp(adapter, store);
+}
+
+/// Opens a screen at its address, as a link from elsewhere in the app would.
+Future<void> openAt(WidgetTester tester, String path) async {
+  GoRouter.of(tester.element(find.byType(Scaffold).first)).push(path);
+  await tester.pumpAndSettle();
 }
 
 /// Types into the field with this label.

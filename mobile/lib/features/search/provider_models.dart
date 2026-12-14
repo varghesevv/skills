@@ -49,6 +49,9 @@ class ProviderPublic {
     required this.homeGroup,
     required this.unavailable,
     required this.myRating,
+    this.travelRadiusKm,
+    this.businessAddress,
+    this.aboutMe,
   });
 
   factory ProviderPublic.fromJson(Map<String, Object?> json) => ProviderPublic(
@@ -79,6 +82,9 @@ class ProviderPublic {
         : GivenRating.fromJson(
             Map<String, Object?>.from(json['my_rating'] as Map),
           ),
+    travelRadiusKm: json['travel_radius_km'] as int?,
+    businessAddress: json['business_address'] as String?,
+    aboutMe: json['about_me'] as String?,
   );
 
   final String id;
@@ -96,4 +102,7 @@ class ProviderPublic {
   final NamedRef homeGroup;
   final List<Unavailability> unavailable;
   final GivenRating? myRating;
+  final int? travelRadiusKm;
+  final String? businessAddress;
+  final String? aboutMe;
 }

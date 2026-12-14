@@ -2,6 +2,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/paged.dart';
 import '../../../core/api/parse.dart';
+import '../../../core/pin.dart';
 import 'freelancer_profile.dart';
 import 'label.dart';
 import 'received_rating.dart';
@@ -26,6 +27,10 @@ class FreelancerRepository {
     await _api.put('/freelancers/me', body: update.toJson()),
     FreelancerProfile.fromJson,
   );
+
+  /// Where an address most likely is on the map, or null when it cannot be found (D-61).
+  Future<Pin?> findPlace(String address) async =>
+      Pin.fromJson(await _api.get('/places/find', query: {'q': address}));
 
   /// Every active label (`GET /labels`): the choices on the labels screen.
   Future<List<Label>> labelCatalog() async {
