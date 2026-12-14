@@ -396,7 +396,6 @@ const en = {
   'volunteer.home.earliest': 'Earliest start',
   'volunteer.home.latest': 'Latest finish',
   'volunteer.home.capacity': 'Seating capacity',
-  'volunteer.home.capacityHint': 'Everyone in the {homegroup}, the leader and you included.',
   'volunteer.home.capacityError': 'Enter a number from 1 to 1000.',
   'volunteer.home.offer': 'Offer my home',
   'volunteer.home.made': 'Thank you. The {admin} has been told.',

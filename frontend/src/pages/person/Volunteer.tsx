@@ -459,7 +459,6 @@ export function HomeFields({
                 onChange={(capacity) => onChange({ ...value, capacity })}
                 inputMode="numeric"
                 maxLength={4}
-                hint={t('volunteer.home.capacityHint')}
                 error={errors.capacity}
               />
             }
