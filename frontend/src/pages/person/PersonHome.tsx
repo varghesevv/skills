@@ -11,8 +11,6 @@ import { takeFlash } from '../../shared/flash'
 import { Alert } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import ApplicantHome from './ApplicantHome'
-import { LocationPanel } from './leader/GroupLocation'
-import { leadsOwnGroup } from './leads'
 import ProfilePage from './provider/ProfilePage'
 import VouchShare from './VouchShare'
 
@@ -78,12 +76,6 @@ function MemberHome() {
           ))}
         </ul>
       </div>
-      {/* A member sees where their group meets, its pin included; its leader sees it on My group. */}
-      {person.home_group && !leadsOwnGroup(person) && (
-        <div className="card">
-          <LocationPanel group={person.home_group} />
-        </div>
-      )}
       {person.status === 'searcher' && <Upgrade />}
     </div>
   )

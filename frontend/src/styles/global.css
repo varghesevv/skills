@@ -436,11 +436,6 @@ main:focus {
 .group-grid .group-list button {
   border-radius: 0;
 }
-.group-grid .group-add {
-  display: block;
-  margin: 0;
-  padding: 0.625rem 0.75rem;
-}
 .groups-split {
   display: grid;
   grid-template-columns: 200px auto;
@@ -488,12 +483,6 @@ main:focus {
 .group-list button[aria-pressed='true'] {
   background: var(--accent-bg);
   color: var(--accent-bg-ink);
-  font-weight: 650;
-}
-.group-add {
-  display: inline-block;
-  margin-block-start: 0.5rem;
-  padding: 0.5rem 0.75rem;
   font-weight: 650;
 }
 .member-list li {

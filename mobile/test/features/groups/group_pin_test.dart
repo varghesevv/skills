@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:skills_app/features/person/person_router_paths.dart';
+
 import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
 
@@ -20,28 +22,37 @@ Map<String, Object?> _where({required bool canEdit, bool pinned = true}) => {
 };
 
 void main() {
-  testWidgets('a member sees where their group meets, and cannot move it', (
-    tester,
-  ) async {
-    await pumpApp(
-      tester,
-      arrange: (adapter, store) {
-        signedInAsPerson(adapter, store, personJson(status: 'searcher'));
-        adapter
-          ..reply('GET', '/me/notifications', FakeReply(200, _noNotes))
-          ..reply(
-            'GET',
-            '/home-groups/group-1/location',
-            FakeReply(200, _where(canEdit: false)),
-          );
-      },
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('group-pin')), findsOneWidget);
-    expect(find.text('Where it meets, on the map'), findsOneWidget);
-    expect(find.text('In Naif'), findsOneWidget);
-    expect(find.byKey(const Key('group-pin-clear')), findsNothing);
-  });
+  testWidgets(
+    'a member sees where their group meets on My account, and cannot move it',
+    (tester) async {
+      await pumpApp(
+        tester,
+        arrange: (adapter, store) {
+          signedInAsPerson(adapter, store, personJson(status: 'searcher'));
+          adapter
+            ..reply('GET', '/me/notifications', FakeReply(200, _noNotes))
+            ..reply(
+              'GET',
+              '/home-groups/group-1/location',
+              FakeReply(200, _where(canEdit: false)),
+            );
+        },
+      );
+      await tester.pumpAndSettle();
+      // Not on the home page: it is on My account.
+      expect(find.byKey(const Key('group-pin')), findsNothing);
+      await openAt(tester, personAccount);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('group-pin')),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byKey(const Key('group-pin')), findsOneWidget);
+      expect(find.text('Where it meets, on the map'), findsOneWidget);
+      expect(find.text('In Naif'), findsOneWidget);
+      expect(find.byKey(const Key('group-pin-clear')), findsNothing);
+    },
+  );
 
   testWidgets('a member whose group has no pin sees no map', (tester) async {
     await pumpApp(
@@ -58,6 +69,7 @@ void main() {
       },
     );
     await tester.pumpAndSettle();
+    await openAt(tester, personAccount);
     expect(find.byKey(const Key('group-pin')), findsNothing);
   });
 

@@ -36,10 +36,8 @@ describe('who sees the groups', () => {
     renderApp('/member/groups')
     expect(await screen.findByRole('button', { name: 'Riverside' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Harbour' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Start from volunteers +' })).toHaveAttribute(
-      'href',
-      '/member/volunteers',
-    )
+    // New groups start from the Volunteers page, which has its own tab.
+    expect(screen.queryByRole('link', { name: /Start from volunteers/ })).toBeNull()
     expect(screen.getByRole('link', { name: /^Admin/ })).toHaveAttribute('aria-current', 'page')
   })
 

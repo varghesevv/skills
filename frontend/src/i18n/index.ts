@@ -777,7 +777,6 @@ const en = {
   'admin.groups.title': '{Homegroups}',
   'admin.groups.none': 'There is no open {homegroup}.',
   'admin.groups.leader': 'Leader: {name}',
-  'admin.groups.add': 'Start from volunteers +',
   'admin.groups.place': 'Location:',
   'admin.groups.noPlace': 'not set yet',
   'admin.groups.location': 'Where {group} meets',

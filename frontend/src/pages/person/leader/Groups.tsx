@@ -1,12 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 
 import { fetchHomeGroups, replaceLeader, type FormerLeaderStatus } from '../../../api/person'
 import type { HomeGroupSummary, MemberRow } from '../../../api/types'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
-import { ADMIN_VOLUNTEERS } from '../../../portals/config'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
@@ -66,9 +64,6 @@ export default function Groups() {
                       ))}
                     </ul>
                   )}
-                  <Link className="group-add" to={ADMIN_VOLUNTEERS}>
-                    {t('admin.groups.add')}
-                  </Link>
                 </div>
                 <div>
                   {group && (
