@@ -8,15 +8,26 @@ export type Pin = { lat: number; lng: number }
 /** Central Dubai, where the map opens when no pin is set yet. */
 export const DUBAI: Pin = { lat: 25.2048, lng: 55.2708 }
 
-/** An OpenStreetMap map with one pin, moved by dragging it or tapping the map. */
+/** The OpenStreetMap pictures under every map, with the credit their licence asks for. */
+export function addTiles(map: L.Map) {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors',
+  }).addTo(map)
+}
+
+/** An OpenStreetMap map with one pin, moved by dragging it or tapping the map. Read-only, it only
+ *  shows where the pin is. */
 export function PinMap({
   value,
   onChange,
   label,
+  readOnly = false,
 }: {
   value: Pin | null
-  onChange: (pin: Pin) => void
+  onChange?: (pin: Pin) => void
   label: string
+  readOnly?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const marker = useRef<L.Marker | null>(null)
@@ -30,25 +41,24 @@ export function PinMap({
       [start.lat, start.lng],
       value ? 15 : 11,
     )
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(map)
+    addTiles(map)
     const pin = L.marker([start.lat, start.lng], {
-      draggable: true,
+      draggable: !readOnly,
       keyboard: true,
       title: label,
       alt: label,
       icon: L.divIcon({ className: 'map-pin', iconSize: [24, 24], iconAnchor: [12, 24] }),
     }).addTo(map)
-    pin.on('dragend', () => {
-      const at = pin.getLatLng()
-      changed.current({ lat: at.lat, lng: at.lng })
-    })
-    map.on('click', (event: L.LeafletMouseEvent) => {
-      pin.setLatLng(event.latlng)
-      changed.current({ lat: event.latlng.lat, lng: event.latlng.lng })
-    })
+    if (!readOnly) {
+      pin.on('dragend', () => {
+        const at = pin.getLatLng()
+        changed.current?.({ lat: at.lat, lng: at.lng })
+      })
+      map.on('click', (event: L.LeafletMouseEvent) => {
+        pin.setLatLng(event.latlng)
+        changed.current?.({ lat: event.latlng.lat, lng: event.latlng.lng })
+      })
+    }
     marker.current = pin
     return () => {
       map.remove()
@@ -62,5 +72,7 @@ export function PinMap({
     if (value && marker.current) marker.current.setLatLng([value.lat, value.lng])
   }, [value])
 
-  return <div ref={box} className="pin-map" role="application" aria-label={label} />
+  return (
+    <div ref={box} className="pin-map" role={readOnly ? 'img' : 'application'} aria-label={label} />
+  )
 }

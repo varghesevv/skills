@@ -18,6 +18,7 @@ import { formatDate } from '../../shared/dates'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { groupOption } from '../../shared/places'
 import { Alert, Pager, QueryBoundary, SelectField } from '../../shared/ui'
+import { GroupsMap } from '../../shared/GroupsMap'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
 
@@ -110,6 +111,9 @@ function AskForm() {
           {errorMessage(ask.error, WORDS)}
         </Alert>
       )}
+      <div className="span-2">
+        <GroupsMap groups={others} />
+      </div>
       <SelectField
         label={t('moves.ask.to')}
         name="move-to"

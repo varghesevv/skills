@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { fetchVolunteerBoard, pairVolunteers } from '../../../api/person'
-import type { HomeOffer, LeaderOffer } from '../../../api/types'
+import type { HomeOffer, LeaderOffer, VolunteerBoard } from '../../../api/types'
 import { t } from '../../../i18n'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { mapLink } from '../../../shared/googleMap'
+import { type Place, PlacesMap } from '../../../shared/maps'
 import { type Day, formatFree, formatMeeting, type Meeting } from '../../../shared/meeting'
 import { Alert, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
@@ -42,8 +43,10 @@ export default function Volunteers() {
         <QueryBoundary query={board}>
           {(data) => {
             const leaders = new Map(data.leaders.map((l) => [l.id, l]))
+            const places = placesOf(data)
             return (
               <>
+                {places.length > 0 && <PlacesMap places={places} label={t('volunteers.map')} />}
                 <h2>{t('volunteers.homes')}</h2>
                 {data.homes.length === 0 ? (
                   <p className="muted">{t('volunteers.noHomes')}</p>
@@ -55,7 +58,9 @@ export default function Volunteers() {
                         home={home}
                         fitting={matches.flatMap((match) => {
                           const offer = leaders.get(match.leader_offer_id)
-                          return offer ? match.meetings.map((meeting) => ({ offer, meeting })) : []
+                          return offer
+                            ? match.meetings.map((meeting) => ({ offer, meeting, km: match.km }))
+                            : []
                         })}
                         onDone={setDone}
                       />
@@ -91,7 +96,23 @@ export default function Volunteers() {
 
 /** A leader free on one of a home's days while it is free, and the meeting the group would
  *  start with that day. */
-type Fit = { offer: LeaderOffer; meeting: Meeting }
+type Fit = { offer: LeaderOffer; meeting: Meeting; km?: number | null }
+
+/** Every pin of the board, for the ADMIN's map: homes waiting, leaders offering, and groups. */
+function placesOf(data: VolunteerBoard): Place[] {
+  const places: Place[] = []
+  for (const { home } of data.homes) {
+    if (home.pin)
+      places.push({ pin: home.pin, label: `${home.area} · ${home.host.name}`, kind: 'home' })
+  }
+  for (const offer of data.leaders) {
+    if (offer.pin) places.push({ pin: offer.pin, label: offer.person.name, kind: 'leader' })
+  }
+  for (const group of data.groups ?? []) {
+    places.push({ pin: group.pin, label: group.name, kind: 'group' })
+  }
+  return places
+}
 const fitKey = (fit: Fit) => `${fit.offer.id}|${fit.meeting.day}`
 
 function HomeRow({
@@ -162,10 +183,15 @@ function HomeRow({
               { value: '', label: t('volunteers.chooseLeader') },
               ...fitting.map((fit) => ({
                 value: fitKey(fit),
-                label: `${fit.offer.person.name} · ${formatMeeting(fit.meeting)} · ${t(
-                  'volunteers.travels',
-                  { area: fit.offer.area, km: String(fit.offer.travel_km) },
-                )}`,
+                label: [
+                  fit.offer.person.name,
+                  formatMeeting(fit.meeting),
+                  t('volunteers.travels', {
+                    area: fit.offer.area,
+                    km: String(fit.offer.travel_km),
+                  }),
+                  ...(fit.km != null ? [t('volunteers.away', { km: String(fit.km) })] : []),
+                ].join(' · '),
               })),
             ]}
           />

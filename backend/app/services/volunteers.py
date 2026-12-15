@@ -23,7 +23,9 @@ from app.models.trust import Notification, StatusChange
 from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 from app.schemas.church import IdName
 from app.schemas.meeting import Meeting, set_meeting
+from app.schemas.pin import km_between, pin_of, set_pin
 from app.schemas.volunteers import (
+    GroupPin,
     HomeOfferIn,
     HomeOfferOut,
     HomeWithLeaders,
@@ -72,6 +74,7 @@ def _leader_view(db: Session, offer: LeaderOffer) -> LeaderOfferOut:
         availability=_slots(db, offer),
         area=offer.area,
         travel_km=offer.travel_km,
+        pin=pin_of(offer),
     )
 
 
@@ -118,6 +121,7 @@ def _home_view(db: Session, offer: HomeOffer) -> HomeOfferOut:
         host=IdName(id=offer.host_id, name=_name(host)),
         host_admitted=host is not None and host.status in MEMBERS,
         location=offer.location,
+        pin=pin_of(offer),
         area=offer.area,
         days=week_order(offer.days),
         window=TimeWindow(starts=offer.free_starts, ends=offer.free_ends),
@@ -197,6 +201,7 @@ def offer_to_lead(db: Session, person: Person, body: LeaderOfferIn) -> LeaderOff
         db.add(offer)
     offer.area = body.area
     offer.travel_km = body.travel_km
+    set_pin(offer, body.pin)
     db.flush()
     for old in db.scalars(select(LeaderOfferSlot).where(LeaderOfferSlot.offer_id == offer.id)):
         db.delete(old)
@@ -241,6 +246,7 @@ def new_home(person: Person, body: HomeOfferIn) -> HomeOffer:
         area=body.area,
         capacity=body.capacity,
     )
+    set_pin(offer, body.pin)
     _set_when(offer, body)
     return offer
 
@@ -268,6 +274,7 @@ def change_home(
     if offer.group_id is not None:
         raise ApiError(409, "home_in_use", "A group meets here: its leader changes its details")
     offer.location = body.location
+    set_pin(offer, body.pin)
     offer.area = body.area
     offer.capacity = body.capacity
     _set_when(offer, body)
@@ -317,7 +324,7 @@ def board(db: Session, admin: Person) -> VolunteerBoard:
         ).all()
         if person is not None
     ]
-    free = {offer.id: (offer.person_id, _slots(db, offer)) for offer in leaders}
+    free = {offer.id: (offer.person_id, _slots(db, offer), pin_of(offer)) for offer in leaders}
     homes = db.scalars(
         select(HomeOffer)
         .join(Person, Person.id == HomeOffer.host_id)
@@ -333,12 +340,25 @@ def board(db: Session, admin: Person) -> VolunteerBoard:
     out = []
     for home in homes:
         matches = []
-        for offer_id, (person_id, slots) in free.items():
+        at = pin_of(home)
+        for offer_id, (person_id, slots, lives) in free.items():
             meetings = overlaps(home, slots) if person_id != home.host_id else []
             if meetings:
-                matches.append(LeaderMatch(leader_offer_id=offer_id, meetings=meetings))
+                km = km_between(at, lives) if at and lives else None
+                matches.append(LeaderMatch(leader_offer_id=offer_id, meetings=meetings, km=km))
+        # Nearest first; leaders with no distance keep their order, after them (D-59).
+        matches.sort(key=lambda m: (m.km is None, m.km or 0))
         out.append(HomeWithLeaders(home=_home_view(db, home), leaders=matches))
-    return VolunteerBoard(leaders=[_leader_view(db, o) for o in leaders], homes=out)
+    groups = [
+        GroupPin(id=g.id, name=g.name, area=g.area, pin=pin)
+        for g in db.scalars(
+            select(HomeGroup)
+            .where(HomeGroup.church_id == church_id, HomeGroup.closed_at.is_(None))
+            .order_by(HomeGroup.name)
+        )
+        if (pin := pin_of(g)) is not None
+    ]
+    return VolunteerBoard(leaders=[_leader_view(db, o) for o in leaders], homes=out, groups=groups)
 
 
 def _name_taken(db: Session, church_id: uuid.UUID, name: str) -> bool:
@@ -380,9 +400,19 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
         or home.withdrawn_at is not None
     ):
         raise ApiError(409, "offer_closed", "This offer is no longer open. Reload.")
-    if leader is None or leader.closed_at is not None or leader.status not in MEMBERS:
+    if (
+        leader is None
+        or leader.closed_at is not None
+        or leader.status not in MEMBERS
+        or leader.church_id != church_id
+    ):
         raise ApiError(409, "leader_unavailable", "The leader can no longer lead a group")
-    if host is None or host.closed_at is not None or host.status not in MEMBERS:
+    if (
+        host is None
+        or host.closed_at is not None
+        or host.status not in MEMBERS
+        or host.church_id != church_id
+    ):
         raise ApiError(
             409, "host_not_admitted", "The host must be an admitted member of the church"
         )
@@ -403,6 +433,8 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
         name=body.group_name,
         leader_id=leader.id,
         location=home.location,
+        pin_lat=home.pin_lat,
+        pin_lng=home.pin_lng,
         area=home.area,
         capacity=home.capacity,
         host_id=host.id,

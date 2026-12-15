@@ -31,6 +31,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from app.models.enums import HOST_STATUSES, REQUESTED_STATUSES, STATUSES, sql_in
 from app.models.meeting import MeetingColumns, meeting_constraint
+from app.models.pin import PinColumns, pin_constraint
 
 
 class Church(UUIDPrimaryKeyMixin, Base):
@@ -54,7 +55,7 @@ class Church(UUIDPrimaryKeyMixin, Base):
     )
 
 
-class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
+class HomeGroup(MeetingColumns, PinColumns, UUIDPrimaryKeyMixin, Base):
     __tablename__ = "home_groups"
 
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
@@ -65,6 +66,7 @@ class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     )
     # Where the group meets: an address, place name or Google Maps link. Only its members, its
     # leader, the church's ADMIN and the OWNER see it (docs/verification.md, "Home group leaders").
+    # Its pin (PinColumns) is seen by the same people, and set only by its leader (D-59).
     location: Mapped[str | None] = mapped_column(String(500))
     # The area it meets in, in a few words ("Al Barsha, Thursday evenings"). Public: anyone
     # choosing a group sees it, unlike the location. Only its leader changes it.
@@ -84,6 +86,7 @@ class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
         UniqueConstraint("id", "church_id"),  # target of the composite key on people
         CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
         meeting_constraint(),
+        pin_constraint(),
         Index(
             "uq_home_groups_open_name",
             "church_id",

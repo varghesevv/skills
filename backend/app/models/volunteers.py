@@ -10,11 +10,12 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPrimaryKeyMixin
 from app.models.meeting import DAYS
+from app.models.pin import PinColumns, pin_constraint
 
 
-class LeaderOffer(UUIDPrimaryKeyMixin, Base):
+class LeaderOffer(PinColumns, UUIDPrimaryKeyMixin, Base):
     """An admitted member offering to lead a home group: when they are free, and how far they
-    will travel from their own public area."""
+    will travel from their own public area. Their pin, if any, only the ADMIN and the OWNER see."""
 
     __tablename__ = "leader_offers"
 
@@ -30,6 +31,7 @@ class LeaderOffer(UUIDPrimaryKeyMixin, Base):
     __table_args__ = (
         CheckConstraint("travel_km BETWEEN 1 AND 100", name="travel_range"),
         CheckConstraint("group_id IS NULL OR closed_at IS NOT NULL", name="paired_is_closed"),
+        pin_constraint(),
         Index(
             "uq_leader_offers_one_open",
             "person_id",
@@ -58,7 +60,7 @@ class LeaderOfferSlot(UUIDPrimaryKeyMixin, Base):
     )
 
 
-class HomeOffer(UUIDPrimaryKeyMixin, Base):
+class HomeOffer(PinColumns, UUIDPrimaryKeyMixin, Base):
     """Someone offering their home for a home group: the weekdays it is free, and the window of
     time on those days within which its group's leader chooses the meeting (D-58)."""
 
@@ -66,7 +68,8 @@ class HomeOffer(UUIDPrimaryKeyMixin, Base):
 
     host_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
-    # The address or a Google Maps link: only the ADMIN and the OWNER see it while it is open.
+    # The address or a Google Maps link: only the ADMIN and the OWNER see it while it is open,
+    # and so its pin (PinColumns), which becomes the group's when paired.
     location: Mapped[str] = mapped_column(String(500))
     area: Mapped[str] = mapped_column(String(120))
     capacity: Mapped[int] = mapped_column(Integer)
@@ -87,6 +90,7 @@ class HomeOffer(UUIDPrimaryKeyMixin, Base):
             name="days_valid",
         ),
         CheckConstraint("free_ends > free_starts", name="window_valid"),
+        pin_constraint(),
         Index(None, "host_id"),
         Index(None, "church_id"),
         Index(None, "group_id"),

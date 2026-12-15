@@ -1,5 +1,6 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
+import '../../../core/pin.dart';
 import '../../leader/data/leader_models.dart';
 import 'group_models.dart';
 
@@ -126,4 +127,32 @@ class GroupRepository {
       (json['joined_group'] as Map)['name'] as String,
     ),
   );
+
+  /// Where the group meets on the map, the community it is in, and whether you may move it.
+  /// Its members, its leader, the ADMIN and the OWNER see it (D-59).
+  Future<GroupPinView> pin(String groupId) async => parseResponse(
+    await _api.get('/home-groups/$groupId/location'),
+    GroupPinView.fromJson,
+  );
+
+  /// The leader moves the pin, or removes it with null.
+  Future<GroupPinView> savePin(String groupId, Pin? pin) async => parseResponse(
+    await _api.put('/home-groups/$groupId/pin', body: {'pin': pin?.toJson()}),
+    GroupPinView.fromJson,
+  );
+}
+
+/// A group's pin as its people see it.
+class GroupPinView {
+  const GroupPinView({this.pin, this.community, required this.canEdit});
+
+  factory GroupPinView.fromJson(Map<String, Object?> json) => GroupPinView(
+    pin: Pin.fromJson(json['pin']),
+    community: json['community'] as String?,
+    canEdit: json['can_edit'] as bool? ?? false,
+  );
+
+  final Pin? pin;
+  final String? community;
+  final bool canEdit;
 }

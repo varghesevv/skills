@@ -23,20 +23,37 @@ describe('a member volunteers', () => {
     )
     renderApp('/member/volunteer')
     await screen.findByRole('heading', { name: 'Lead a home group' })
-    const free = screen.getByRole('group', { name: 'When you are free' })
+    const free = screen.getByRole('group', { name: 'Availability' })
     await user.click(within(free).getByRole('checkbox', { name: 'Tuesday' }))
     await user.click(within(free).getByRole('checkbox', { name: 'Thursday' }))
-    await user.selectOptions(within(free).getByLabelText('Starts'), '18:00')
-    await user.selectOptions(within(free).getByLabelText('Finishes'), '22:00')
+    // As for a home: the times open at 20:00 to 22:00, and the leader widens them.
+    expect(within(free).getByLabelText('Earliest start')).toHaveValue('20:00')
+    expect(within(free).getByLabelText('Latest finish')).toHaveValue('22:00')
+    await user.selectOptions(within(free).getByLabelText('Earliest start'), '18:00')
+    await user.selectOptions(within(free).getByLabelText('Latest finish'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
-    await user.clear(screen.getByLabelText('How far you will travel (km)'))
-    await user.type(screen.getByLabelText('How far you will travel (km)'), '15')
+    // The distance starts at 10 and steps with - and +; it can also be typed.
+    const km = within(free).getByLabelText('How far you will travel (km)')
+    expect(km).toHaveValue('10')
+    await user.click(
+      within(free).getByRole('button', { name: 'More: How far you will travel (km)' }),
+    )
+    await user.click(
+      within(free).getByRole('button', { name: 'Fewer: How far you will travel (km)' }),
+    )
+    await user.click(
+      within(free).getByRole('button', { name: 'More: How far you will travel (km)' }),
+    )
+    expect(km).toHaveValue('11')
+    await user.clear(km)
+    await user.type(km, '15')
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Thank you. The .* has been told.$/)).toBeVisible()
     expect(api.last('PUT /me/leader-offer')?.body).toEqual({
       availability: [slot('tuesday', '18:00', '22:00'), slot('thursday', '18:00', '22:00')],
       area: 'Al Barsha',
       travel_km: 15,
+      pin: null, // no pin dropped: it is optional
     })
   })
 
@@ -73,6 +90,7 @@ describe('a member volunteers', () => {
     expect(await screen.findByText(/^Thank you. The .* has been told.$/)).toBeVisible()
     expect(api.last('POST /me/home-offers')?.body).toEqual({
       location: 'Marina Tower 4',
+      pin: null, // no pin dropped: it is optional
       area: 'Dubai Marina',
       days: ['tuesday', 'thursday'], // in the order of the week
       window: { starts: '18:00', ends: '22:00' },
@@ -188,6 +206,49 @@ describe('the admin pairs volunteers', () => {
       group_name: 'Marina',
     })
   })
+
+  it('lists the nearest leader first, with how far they live from the home, and maps them', async () => {
+    const near = { ...leader, id: 'l2', person: { id: 'p2', name: 'Priya Provider' }, area: 'JLT' }
+    signedInAs(
+      { status: 'admin' },
+      {
+        ...quiet,
+        'GET /volunteers': () =>
+          json(200, {
+            leaders: [
+              { ...leader, pin: { lat: 25.11, lng: 55.2 } },
+              { ...near, pin: { lat: 25.07, lng: 55.14 } },
+            ],
+            homes: [
+              {
+                home: { ...home('a', 'Dubai Marina', true), pin: { lat: 25.08, lng: 55.14 } },
+                leaders: [
+                  { ...match, leader_offer_id: 'l2', km: 1.2 },
+                  { ...match, km: 6.8 },
+                ],
+              },
+            ],
+            groups: [
+              { id: 'g1', name: 'Riverside', area: 'Deira', pin: { lat: 25.27, lng: 55.31 } },
+            ],
+          }),
+      },
+    )
+    renderApp('/member/volunteers')
+    const form = await screen.findByRole('form', { name: 'Start a home group in Dubai Marina' })
+    const options = within(within(form).getByLabelText('Leader and day')).getAllByRole('option')
+    expect(options.map((o) => o.textContent)).toEqual([
+      'Choose a leader and a day…',
+      'Priya Provider · Thursdays, 19:00 to 22:00 · JLT, up to 10 km · 1.2 km away',
+      'Sam Searcher · Thursdays, 19:00 to 22:00 · Al Barsha, up to 10 km · 6.8 km away',
+    ])
+    expect(
+      screen.getByRole('application', { name: 'Homes, leaders and home groups of your church' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Home offered')).toBeVisible()
+    expect(screen.getByText('Leader offering')).toBeVisible()
+    expect(screen.getByText('Home group')).toBeVisible()
+  })
 })
 
 describe('the times a leader is free', () => {
@@ -198,14 +259,14 @@ describe('the times a leader is free', () => {
       { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
     )
     renderApp('/member/volunteer')
-    const free = await screen.findByRole('group', { name: 'When you are free' })
+    const free = await screen.findByRole('group', { name: 'Availability' })
     expect(
       within(free)
         .getAllByRole('checkbox')
         .map((box) => box.getAttribute('name')),
     ).toEqual(['free_monday', 'free_tuesday', 'free_wednesday', 'free_thursday', 'free_friday'])
-    await user.selectOptions(within(free).getByLabelText('Starts'), '18:00')
-    await user.selectOptions(within(free).getByLabelText('Finishes'), '22:00')
+    await user.selectOptions(within(free).getByLabelText('Earliest start'), '18:00')
+    await user.selectOptions(within(free).getByLabelText('Latest finish'), '22:00')
     await user.type(screen.getByLabelText('Where you live, in a few words'), 'Al Barsha')
     await user.click(screen.getByRole('button', { name: 'Offer to lead' }))
     expect(await screen.findByText(/^Tick at least one day/)).toBeVisible()
@@ -217,12 +278,12 @@ describe('the times on offer', () => {
   it('are every half hour: a start from 18:00 to 21:00, a finish from 19:00 to 22:00', async () => {
     signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
     renderApp('/member/volunteer')
-    const free = await screen.findByRole('group', { name: 'When you are free' })
+    const free = await screen.findByRole('group', { name: 'Availability' })
     const values = (label: string) =>
       within(within(free).getByLabelText(label))
         .getAllByRole('option')
         .map((option) => option.getAttribute('value'))
-    expect(values('Starts')).toEqual([
+    expect(values('Earliest start')).toEqual([
       '',
       '18:00',
       '18:30',
@@ -232,7 +293,7 @@ describe('the times on offer', () => {
       '20:30',
       '21:00',
     ])
-    expect(values('Finishes')).toEqual([
+    expect(values('Latest finish')).toEqual([
       '',
       '19:00',
       '19:30',
@@ -260,12 +321,17 @@ describe('the Volunteer tabs', () => {
     expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
   })
 
-  it('open on Home for an applicant, who can only offer a home', async () => {
+  it('open on Home for an applicant, who can still open Lead', async () => {
+    const user = userEvent.setup({ delay: null })
     signedInAs({ status: 'pending' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
     renderApp('/member/volunteer')
     expect(await screen.findByRole('tab', { name: 'Home' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
+    // Clicking Lead once did nothing: it dropped ?tab, and an applicant's page opens on Home.
+    await user.click(screen.getByRole('tab', { name: 'Lead' }))
+    expect(screen.getByRole('tab', { name: 'Lead' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('heading', { name: 'Lead a home group' })).toBeVisible()
   })
 })

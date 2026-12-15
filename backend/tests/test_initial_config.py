@@ -810,3 +810,30 @@ def test_the_host_hosts_their_group_from_the_start(
     assert response.status_code == 204, response.text
     links = [r for r in caplog.records if hasattr(r, "reset_link")]
     assert len(links) == 2  # Hal and Hana each choose their own password
+
+
+@pytest.mark.db
+def test_a_group_may_give_its_pin_and_a_later_start_fills_a_missing_one(empty: Session) -> None:
+    pin = {"lat": 25.2711, "lng": 55.3075}
+    data = _edit(lambda d: d["organisation"]["homegroups"][0].__setitem__("pin", pin))
+    apply_or_check(empty, parse(json.dumps(data)))
+    group = empty.scalar(select(HomeGroup).where(HomeGroup.name == "Riverside"))
+    assert group is not None and (group.pin_lat, group.pin_lng) == (25.2711, 55.3075)
+    setup = empty.get(InitialSetup, 1)
+    assert setup is not None
+    setup.code_hash, setup.completed_at = None, setup.created_at
+    group.pin_lat = group.pin_lng = None
+    empty.commit()
+    assert apply_or_check(empty, parse(json.dumps(data))).outcome == "matches"
+    empty.refresh(group)
+    assert (group.pin_lat, group.pin_lng) == (25.2711, 55.3075)
+    with pytest.raises(InitialConfigError):
+        parse(
+            json.dumps(
+                _edit(
+                    lambda d: d["organisation"]["homegroups"][0].__setitem__(
+                        "pin", {"lat": 95, "lng": 55}
+                    )
+                )
+            )
+        )

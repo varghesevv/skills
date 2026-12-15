@@ -12,6 +12,7 @@ const base = {
   [NOTES]: () => json(200, { items: [], total: 0, unread_count: 0 }),
   'GET /me/vouch-link': () => json(200, { token: LINK }),
   'GET /me/vouches': () => json(200, { items: [] }),
+  'GET /home-groups/group-1/location': () => json(200, { location: null, can_edit: false }),
 }
 const searcher = (extra = {}) =>
   makePerson({ status: 'searcher', requested_status: null, ...extra })

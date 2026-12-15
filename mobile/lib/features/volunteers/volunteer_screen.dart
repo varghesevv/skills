@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/person_me.dart';
 import '../../core/meeting.dart';
+import '../../core/pin.dart';
 import '../../core/providers.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/strings/app_text.dart';
+import '../../shared/widgets/maps.dart';
 import '../../shared/widgets/message_banner.dart';
 import 'data/volunteer_models.dart';
 import 'home_fields.dart';
@@ -198,9 +200,14 @@ class _LeaderForm extends ConsumerStatefulWidget {
 }
 
 class _LeaderFormState extends ConsumerState<_LeaderForm> {
-  final _when = WeekdayTimes();
+  // As for a home: offered at 20:00 to 22:00 unless the leader changes them.
+  final _when = WeekdayTimes(opens: '20:00', closes: '22:00');
   final _area = TextEditingController();
   final _km = TextEditingController(text: '10');
+  late final _named = AreaFromPin(
+    (pin) => ref.read(volunteerRepositoryProvider).communityAt(pin),
+  );
+  Pin? _pin;
   bool _busy = false;
 
   @override
@@ -217,6 +224,7 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
       }
       _area.text = offer.area;
       _km.text = '${offer.travelKm}';
+      _pin = offer.pin;
     }
   }
 
@@ -250,6 +258,7 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
             ],
             _area.text.trim(),
             km,
+            _pin,
           );
       await widget.onDone(
         widget.offer == null
@@ -289,37 +298,63 @@ class _LeaderFormState extends ConsumerState<_LeaderForm> {
               : text('volunteer.lead.open'),
         ),
         const SizedBox(height: 8),
-        ..._when.build(
-          context,
-          text,
-          prefix: 'free',
-          legend: text('volunteer.lead.when'),
-          generation: 0,
-          onChanged: () => setState(() {}),
+        Text(
+          text('volunteer.lead.pin'),
+          style: Theme.of(context).textTheme.titleSmall,
         ),
+        Text(
+          text('volunteer.lead.pinHint'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 4),
+        PinMap(
+          key: const Key('leader-pin'),
+          label: text('volunteer.lead.pin'),
+          pin: _pin,
+          kind: 'leader',
+          onChanged: (dropped) {
+            setState(() => _pin = dropped);
+            _named.drop(dropped, _area, () => setState(() {}));
+          },
+        ),
+        const SizedBox(height: 12),
         TextField(
           key: const Key('leader-area'),
           controller: _area,
           maxLength: 120,
           decoration: InputDecoration(
             labelText: text('volunteer.lead.area'),
-            helperText: text('volunteer.lead.areaHint'),
+            helperText: _area.text.isNotEmpty && _area.text == _named.filled
+                ? text('volunteer.home.areaFromPin')
+                : text('volunteer.lead.areaHint'),
             helperMaxLines: 3,
           ),
           onChanged: (_) => setState(() {}),
         ),
-        TextField(
-          key: const Key('travel-km'),
-          controller: _km,
-          maxLength: 3,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: text('volunteer.lead.km'),
-            errorText: _distance == null
-                ? text('volunteer.lead.kmError')
-                : null,
-          ),
-          onChanged: (_) => setState(() {}),
+        // As the Home tab: where they live, then when they are free in one panel.
+        ..._when.build(
+          context,
+          text,
+          prefix: 'free',
+          legend: text('volunteer.home.when'),
+          hint: text('volunteer.home.whenHint'),
+          generation: 0,
+          onChanged: () => setState(() {}),
+          startsLabel: text('volunteer.home.earliest'),
+          endsLabel: text('volunteer.home.latest'),
+          boxed: true,
+          after: [
+            Counter(
+              name: 'travel-km',
+              label: text('volunteer.lead.km'),
+              controller: _km,
+              min: 1,
+              max: 100,
+              error: _distance == null ? text('volunteer.lead.kmError') : null,
+              onChanged: () => setState(() {}),
+              text: text,
+            ),
+          ],
         ),
         Wrap(
           spacing: 8,
@@ -450,7 +485,9 @@ class _HomeForm extends ConsumerStatefulWidget {
 }
 
 class _HomeFormState extends ConsumerState<_HomeForm> {
-  final _home = HomeFields();
+  late final _home = HomeFields(
+    (pin) => ref.read(volunteerRepositoryProvider).communityAt(pin),
+  );
   bool _busy = false;
 
   @override

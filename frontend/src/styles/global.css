@@ -2298,3 +2298,51 @@ a.toolbar-group {
 .home-split .when-split .meeting-row .counter input {
   width: 3.5rem;
 }
+
+/* Maps of pins and communities (D-59). Each kind of pin has its own colour, named in the key. */
+.map-pin-home {
+  background: var(--accent);
+}
+.map-pin-leader {
+  background: #b45309;
+}
+.map-pin-group {
+  background: var(--success);
+}
+.places-map,
+.community-map {
+  margin: 0 0 1.5rem;
+}
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.map-key-dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  margin-inline-end: 0.4rem;
+  vertical-align: -0.05rem;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.community-shade {
+  stroke: var(--accent);
+  fill: var(--accent);
+  fill-opacity: 0.3;
+}
+.leaflet-tooltip.community-label {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  box-shadow: none;
+}
+.group-pin {
+  margin-block-end: 1rem;
+}

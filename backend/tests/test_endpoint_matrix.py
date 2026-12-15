@@ -47,6 +47,8 @@ MATRIX: dict[tuple[str, str], str] = {
     ("POST", "/setup/complete"): PUBLIC,
     ("GET", "/churches"): PUBLIC,
     ("GET", "/churches/{church_id}/home-groups"): PUBLIC,
+    ("GET", "/communities/at"): PUBLIC,
+    ("GET", "/communities/outlines"): PUBLIC,
     ("POST", "/group-invitations/lookup"): PUBLIC,
     # ---- the person's own account ------------------------------------------------------------
     ("GET", "/me"): ANY,
@@ -101,6 +103,7 @@ MATRIX: dict[tuple[str, str], str] = {
     ("GET", "/home-groups/{group_id}/location"): "searcher",
     ("PUT", "/home-groups/{group_id}/location"): "searcher",
     ("PUT", "/home-groups/{group_id}/area"): "searcher",
+    ("PUT", "/home-groups/{group_id}/pin"): "searcher",
     ("PUT", "/home-groups/{group_id}/meeting"): "searcher",
     ("PUT", "/home-groups/{group_id}/capacity"): "searcher",
     # ---- a PROVIDER or above -------------------------------------------------------------------

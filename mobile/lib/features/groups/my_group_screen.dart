@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/strings/app_text.dart';
 import '../../shared/widgets/message_banner.dart';
+import 'group_pin_panel.dart';
 import '../person/leads.dart';
 import '../person/person_providers.dart';
 import '../person/person_router_paths.dart';
@@ -137,6 +138,7 @@ class _MyGroupScreenState extends ConsumerState<MyGroupScreen> {
           children: [
             Text(text('myGroup.lead', name)),
             const SizedBox(height: 8),
+            GroupPinPanel(groupId: group.id),
             if (person.status.name == 'verifier') ...[
               const _StepDown(),
               const SizedBox(height: 16),

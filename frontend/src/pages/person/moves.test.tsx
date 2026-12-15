@@ -343,3 +343,38 @@ describe('notifications about moves', () => {
     expect(screen.queryByText('Something happened')).toBeNull()
   })
 })
+
+describe('the map of where groups meet', () => {
+  it('shades each community with a group, says how many, and never shows a pin', async () => {
+    const ring = [
+      [55.1, 25.1],
+      [55.2, 25.1],
+      [55.2, 25.2],
+      [55.1, 25.1],
+    ]
+    const api = signedInAs(undefined, {
+      ...as('searcher'),
+      [GROUPS]: () =>
+        json(200, {
+          items: [
+            { id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader', community: 'Naif' },
+            { id: 'g2', name: 'Harbour', leader_name: 'Hal', community: 'Mirdif' },
+            { id: 'g3', name: 'Lakes', leader_name: 'Lee', community: 'Mirdif' },
+            { id: 'g4', name: 'Hall', leader_name: 'Hana' },
+          ],
+        }),
+      [LIST]: () => json(200, { items: [], total: 0 }),
+      'GET /communities/outlines?name=Mirdif': () =>
+        json(200, {
+          items: [{ name: 'Mirdif', polygons: [[ring]] }],
+          attribution: '© OpenStreetMap contributors',
+        }),
+    })
+    renderApp('/member/moves')
+    const map = await screen.findByRole('img', { name: 'Where the home groups meet' })
+    expect(map.closest('figure')).toHaveTextContent('2 home groups in Mirdif')
+    // Only the other groups are shown, so only Mirdif is asked for; no pin is drawn.
+    expect(api.last('GET /communities/outlines?name=Mirdif')).toBeTruthy()
+    expect(document.querySelector('.map-pin')).toBeNull()
+  })
+})

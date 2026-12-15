@@ -22,6 +22,7 @@ class HomeGroupSummary {
     this.area,
     this.meeting,
     this.placesLeft,
+    this.community,
   });
 
   factory HomeGroupSummary.fromJson(Map<String, Object?> json) =>
@@ -32,6 +33,7 @@ class HomeGroupSummary {
         area: json['area'] as String?,
         meeting: Meeting.maybe(json['meeting']),
         placesLeft: json['places_left'] as int?,
+        community: json['community'] as String?,
       );
 
   final String id;
@@ -47,6 +49,9 @@ class HomeGroupSummary {
   /// How many more people it can take; null: no limit. A full group (0) cannot be chosen.
   final int? placesLeft;
   bool get isFull => placesLeft == 0;
+
+  /// The community its pin falls in, for shading on the map; never the pin itself (D-59).
+  final String? community;
 }
 
 /// What an invitation link leads to, for the sign-up screen.

@@ -84,6 +84,7 @@ Future<void> _choose(WidgetTester tester, String key, String label) async {
 }
 
 void main() {
+  _mapTests();
   group('asking to move', () {
     testWidgets('sends the chosen group and says the leaders were asked', (
       tester,
@@ -481,4 +482,74 @@ void main() {
       expect(find.text('Something happened'), findsNothing);
     });
   });
+}
+
+void _mapTests() {
+  testWidgets(
+    'shades the communities of the other groups, says how many, and shows no pin',
+    (tester) async {
+      final app = await _open(
+        tester,
+        personJson(status: 'searcher', requested: null),
+        arrange: (adapter) => adapter
+          ..setReply(
+            'GET',
+            '/churches/church-1/home-groups',
+            FakeReply(200, {
+              'items': [
+                {
+                  'id': 'group-1',
+                  'name': 'Riverside',
+                  'leader_name': 'Lena Leader',
+                  'community': 'Naif',
+                },
+                {
+                  'id': 'g2',
+                  'name': 'Harbour',
+                  'leader_name': 'Hal',
+                  'community': 'Mirdif',
+                },
+                {
+                  'id': 'g3',
+                  'name': 'Lakes',
+                  'leader_name': 'Lee',
+                  'community': 'Mirdif',
+                },
+              ],
+            }),
+          )
+          ..reply(
+            'GET',
+            '/communities/outlines',
+            FakeReply(200, {
+              'items': [
+                {
+                  'name': 'Mirdif',
+                  'polygons': [
+                    [
+                      [
+                        [55.40, 25.21],
+                        [55.44, 25.21],
+                        [55.44, 25.24],
+                        [55.40, 25.21],
+                      ],
+                    ],
+                  ],
+                },
+              ],
+              'attribution': '© OpenStreetMap contributors',
+            }),
+          ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('groups-map')), findsOneWidget);
+      expect(find.text('2 home groups in Mirdif'), findsOneWidget);
+      // Only the other groups' communities are asked for: never your own group's.
+      final asked = app.adapter.seen.lastWhere(
+        (r) => r.path == '/communities/outlines',
+      );
+      expect(asked.query['name'], ['Mirdif']);
+      expect(find.byIcon(Icons.location_on), findsNothing);
+    },
+  );
 }

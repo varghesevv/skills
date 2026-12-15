@@ -12,6 +12,7 @@ import '../../shared/widgets/password_field.dart';
 import '../auth/auth_widgets.dart';
 import '../volunteers/home_fields.dart';
 import 'data/person_repository.dart';
+import 'groups_map.dart';
 import 'person_providers.dart';
 import 'places.dart';
 
@@ -40,7 +41,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   // A few words to the leader: who they are and why they would like to join the group.
   // Offering their home as they join (decision D-57): it can be used once they are admitted.
   bool _hosting = false;
-  final _home = HomeFields();
+  late final _home = HomeFields(
+    (pin) => ref.read(volunteerRepositoryProvider).communityAt(pin),
+  );
   final _introduction = TextEditingController();
   // Their own area, for someone asking the leaders to place them in a group near them.
   final _placementArea = TextEditingController();
@@ -439,6 +442,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     text('signup.group.choose'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  const SizedBox(height: 8),
+                  GroupsMap(groups: groups),
                   for (final group in groups)
                     RadioListTile<String>(
                       key: Key('group-${group.id}'),

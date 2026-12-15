@@ -17,10 +17,13 @@ from app.schemas.home_groups import (
     LeaderChange,
     LeaderChanged,
     LocationChange,
+    PinChange,
 )
 from app.schemas.meeting import Meeting, meeting_of
+from app.schemas.pin import pin_of
 from app.services import closing, group_location, succession
 from app.services.capacity import group_places_left
+from app.services.communities import community_at
 from app.services.succession import end_commit
 
 router = APIRouter(prefix="/home-groups", tags=["home-groups"])
@@ -104,6 +107,20 @@ def change_location(
     return _details(db, group, can_edit=True)
 
 
+@router.put("/{group_id}/pin")
+def change_pin(
+    group_id: uuid.UUID,
+    body: PinChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set, move or clear where a home group meets on a map (`pin: null` clears it). Seen by the
+    same people as its location. Only the group's leader; someone who may only see it gets
+    `403 status_not_allowed`, anyone else `404`."""
+    group = group_location.set_pin(db, member, group_id, body.pin)
+    return _details(db, group, can_edit=True)
+
+
 @router.put("/{group_id}/area")
 def change_area(
     group_id: uuid.UUID,
@@ -149,6 +166,8 @@ def change_capacity(
 def _details(db: Session, group: HomeGroup, *, can_edit: bool) -> GroupLocation:
     return GroupLocation(
         location=group.location,
+        pin=(pin := pin_of(group)),
+        community=community_at(pin),
         area=group.area,
         meeting=meeting_of(group),
         can_edit=can_edit,

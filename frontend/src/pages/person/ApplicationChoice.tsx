@@ -6,6 +6,7 @@ import type { AppliedStatus } from '../../api/types'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { errorMessage } from '../../shared/errors'
+import { GroupsMap } from '../../shared/GroupsMap'
 import { formatMeeting } from '../../shared/meeting'
 import { groupOption } from '../../shared/places'
 import { Alert, LoadingScreen, SelectField } from '../../shared/ui'
@@ -143,6 +144,11 @@ function ChangeChoice({
           }}
           options={(churches.data?.items ?? []).map((c) => ({ value: c.id, label: c.name }))}
         />
+        {churchId && groups.data && (
+          <div className="span-2">
+            <GroupsMap groups={groups.data.items} />
+          </div>
+        )}
         <SelectField
           className="span-2"
           label={t('applicant.group')}

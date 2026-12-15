@@ -952,6 +952,84 @@
         "title": "CloseAccountRequest",
         "type": "object"
       },
+      "CommunityAt": {
+        "properties": {
+          "community": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community"
+          }
+        },
+        "required": [
+          "community"
+        ],
+        "title": "CommunityAt",
+        "type": "object"
+      },
+      "CommunityOutline": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "polygons": {
+            "items": {
+              "items": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Polygons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "polygons"
+        ],
+        "title": "CommunityOutline",
+        "type": "object"
+      },
+      "CommunityOutlines": {
+        "properties": {
+          "attribution": {
+            "default": "© OpenStreetMap contributors",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CommunityOutline"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CommunityOutlines",
+        "type": "object"
+      },
       "ContactViewList": {
         "properties": {
           "items": {
@@ -1904,6 +1982,17 @@
             ],
             "title": "Capacity"
           },
+          "community": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community"
+          },
           "location": {
             "anyOf": [
               {
@@ -1919,6 +2008,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
               },
               {
                 "type": "null"
@@ -1942,6 +2041,42 @@
           "can_edit"
         ],
         "title": "GroupLocation",
+        "type": "object"
+      },
+      "GroupPin": {
+        "description": "An open group of the church, for the ADMIN's map.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pin": {
+            "$ref": "#/components/schemas/Pin"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "area",
+          "pin"
+        ],
+        "title": "GroupPin",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -2177,6 +2312,17 @@
             ],
             "title": "Area"
           },
+          "community": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2260,6 +2406,16 @@
             "title": "Location",
             "type": "string"
           },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "window": {
             "$ref": "#/components/schemas/TimeWindow"
           }
@@ -2324,6 +2480,16 @@
           "location": {
             "title": "Location",
             "type": "string"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "window": {
             "$ref": "#/components/schemas/TimeWindow"
@@ -2572,6 +2738,17 @@
       "LeaderMatch": {
         "description": "A leader free on one of a home's days at a time inside its window: for each such day, the\nmeeting the group would start with (the longest overlap that day).",
         "properties": {
+          "km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km"
+          },
           "leader_offer_id": {
             "format": "uuid",
             "title": "Leader Offer Id",
@@ -2610,6 +2787,16 @@
             "title": "Availability",
             "type": "array"
           },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "travel_km": {
             "maximum": 100.0,
             "minimum": 1.0,
@@ -2645,6 +2832,16 @@
           },
           "person": {
             "$ref": "#/components/schemas/IdName"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "travel_km": {
             "title": "Travel Km",
@@ -3658,6 +3855,47 @@
           }
         },
         "title": "PersonUpdate",
+        "type": "object"
+      },
+      "Pin": {
+        "properties": {
+          "lat": {
+            "description": "Latitude in degrees, such as 25.2048",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "description": "Longitude in degrees, such as 55.2708",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "Pin",
+        "type": "object"
+      },
+      "PinChange": {
+        "description": "Where the group meets on a map; null clears it. Seen by the same people as the location\n(decision D-59).",
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PinChange",
         "type": "object"
       },
       "Placed": {
@@ -5381,6 +5619,14 @@
       "VolunteerBoard": {
         "description": "The open offers of a church, for its ADMIN to pair.",
         "properties": {
+          "groups": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GroupPin"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
           "homes": {
             "items": {
               "$ref": "#/components/schemas/HomeWithLeaders"
@@ -7025,6 +7271,109 @@
         ]
       }
     },
+    "/api/v1/communities/at": {
+      "get": {
+        "description": "The community a pin falls in, such as \"Al Barsha 1\"; `null` when it is in none we know.",
+        "operationId": "at_api_v1_communities_at_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lng",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lng",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityAt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "At",
+        "tags": [
+          "communities"
+        ]
+      }
+    },
+    "/api/v1/communities/outlines": {
+      "get": {
+        "description": "The outlines of the named communities, to shade them on a map. Unknown names are left\nout.",
+        "operationId": "outlines_of_api_v1_communities_outlines_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Name",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityOutlines"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Outlines Of",
+        "tags": [
+          "communities"
+        ]
+      }
+    },
     "/api/v1/freelancers/me": {
       "get": {
         "operationId": "get_me_api_v1_freelancers_me_get",
@@ -7933,6 +8282,65 @@
           }
         ],
         "summary": "Change Meeting",
+        "tags": [
+          "home-groups"
+        ]
+      }
+    },
+    "/api/v1/home-groups/{group_id}/pin": {
+      "put": {
+        "description": "Set, move or clear where a home group meets on a map (`pin: null` clears it). Seen by the\nsame people as its location. Only the group's leader; someone who may only see it gets\n`403 status_not_allowed`, anyone else `404`.",
+        "operationId": "change_pin_api_v1_home_groups__group_id__pin_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Pin",
         "tags": [
           "home-groups"
         ]

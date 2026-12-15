@@ -11,6 +11,7 @@ import '../../shared/widgets/message_banner.dart';
 import '../person/leads.dart';
 import '../person/person_providers.dart';
 import 'data/group_models.dart';
+import '../person/groups_map.dart';
 
 /// What a refused move means. The server's code decides the words.
 String _problem(AppText text, Object error) {
@@ -227,6 +228,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            GroupsMap(groups: others),
             if (_error != null) MessageBanner(_error!),
             DropdownButtonFormField<String>(
               isExpanded: true,

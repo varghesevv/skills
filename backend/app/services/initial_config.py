@@ -51,6 +51,7 @@ from app.models.volunteers import HomeOffer
 from app.schemas.app_config import Homepage
 from app.schemas.auth import Email, Mobile, PersonName
 from app.schemas.meeting import Meeting, set_meeting
+from app.schemas.pin import Pin, set_pin
 from app.services import app_config
 
 logger = logging.getLogger(__name__)
@@ -134,6 +135,15 @@ class HomeGroupEntry(_Entry):
             'near the Clock Tower". Public: anyone choosing a group sees it, unlike the location. '
             "Needed for every group the file creates; a group already in the database gets it if "
             "it has none. After that only its leader changes it, in the app."
+        ),
+    ] = None
+    pin: Annotated[
+        Pin | None,
+        Field(
+            description="Where the group meets on a map: its latitude and longitude in degrees "
+            '(for example {"lat": 25.0805, "lng": 55.1403}). Seen by the same people as the '
+            "location. Optional. Set when the group is created; a group already in the database "
+            "gets it if it has none. After that only its leader changes it, in the app (D-59)."
         ),
     ] = None
     meeting: Annotated[
@@ -319,6 +329,7 @@ class Plan:
     leaders: dict[str, str] = field(default_factory=dict)  # group name -> leader email
     locations: dict[str, str] = field(default_factory=dict)  # group name -> where it meets
     areas: dict[str, str] = field(default_factory=dict)  # group name -> its public area
+    pins: dict[str, Pin] = field(default_factory=dict)  # group name -> where it is on a map
     meetings: dict[str, Meeting] = field(default_factory=dict)  # group name -> when it meets
     capacities: dict[str, int] = field(default_factory=dict)  # group name -> how many it holds
     hosts: dict[str, str] = field(default_factory=dict)  # group name -> its host's email
@@ -365,6 +376,8 @@ def plan(config: InitialConfig) -> Plan:
         planned.locations[group.name.strip()] = group.location
         if group.area is not None:
             planned.areas[group.name.strip()] = group.area
+        if group.pin is not None:
+            planned.pins[group.name.strip()] = group.pin
         if group.meeting is not None:
             planned.meetings[group.name.strip()] = group.meeting
         planned.capacities[group.name.strip()] = group.capacity
@@ -516,6 +529,7 @@ def apply(db: Session, planned: Plan) -> str:
                 area=planned.areas.get(name),
                 capacity=planned.capacities.get(name),
             )
+            set_pin(created, planned.pins.get(name))
             set_meeting(created, planned.meetings.get(name))
             db.add(created)
         db.flush()
@@ -546,6 +560,8 @@ def apply(db: Session, planned: Plan) -> str:
                 area=planned.areas[name],
                 capacity=planned.capacities[name],
                 group_id=group_ids[name],
+                pin_lat=pin.lat if (pin := planned.pins.get(name)) else None,
+                pin_lng=pin.lng if pin else None,
                 # Free on the group's day for its meeting; its leader may change it inside that.
                 days=[meeting.day],
                 free_starts=meeting.starts,
@@ -611,7 +627,8 @@ def differences(db: Session, planned: Plan) -> list[str]:
 
 
 def fill_locations(db: Session, planned: Plan) -> int:
-    """Give each of the file's groups that has no location, area, meeting or capacity the file's.
+    """Give each of the file's groups that has no location, pin, area, meeting or capacity the
+    file's.
     What was set in the app is kept: the file never overwrites it. Returns how many groups got
     something."""
     church = db.scalar(
@@ -635,6 +652,10 @@ def fill_locations(db: Session, planned: Plan) -> int:
         changed = False
         if group.location is None:
             group.location = location
+            changed = True
+        pin = planned.pins.get(name)
+        if group.pin_lat is None and pin is not None:
+            set_pin(group, pin)
             changed = True
         area = planned.areas.get(name)
         if group.area is None and area is not None:

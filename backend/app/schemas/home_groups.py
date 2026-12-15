@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.schemas.area import Area
 from app.schemas.church import IdName
 from app.schemas.meeting import Meeting
+from app.schemas.pin import Pin
 
 
 class LeaderChange(BaseModel):
@@ -65,6 +66,13 @@ class LocationChange(BaseModel):
         return value or None
 
 
+class PinChange(BaseModel):
+    """Where the group meets on a map; null clears it. Seen by the same people as the location
+    (decision D-59)."""
+
+    pin: Pin | None = None
+
+
 class AreaChange(BaseModel):
     """The area the group meets in, in a few words; public, unlike the location. Every group
     advertises one, so it cannot be cleared."""
@@ -74,6 +82,8 @@ class AreaChange(BaseModel):
 
 class GroupLocation(BaseModel):
     location: str | None
+    pin: Pin | None = None  # seen by the same people as the location
+    community: str | None = None  # the community the pin falls in; public
     area: str | None = None  # public: shown to anyone choosing a group
     meeting: Meeting | None = None  # when it meets; public. None: not set yet
     can_edit: bool  # the caller is the group's leader

@@ -21,6 +21,8 @@ class HomeGroupSummary(BaseModel):
     name: str
     leader_name: str  # a name is needed to choose a group; nothing else about the leader
     area: str | None = None  # the public area it meets in; never the exact location
+    # The community its pin falls in, for the map of groups; never the pin itself (D-59).
+    community: str | None = None
     meeting: Meeting | None = None  # the day and times it meets; public
     # How many more people it can take; null: no limit. A full group (0) cannot be chosen.
     places_left: int | None = None

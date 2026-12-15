@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
 import '../../../core/meeting.dart';
+import '../../../core/pin.dart';
 import 'volunteer_models.dart';
 
 /// Volunteering to lead or to host, and the ADMIN pairing them (decision D-57).
@@ -18,14 +19,16 @@ class VolunteerRepository {
   Future<void> offerToLead(
     List<Meeting> availability,
     String area,
-    int travelKm,
-  ) async {
+    int travelKm, [
+    Pin? pin,
+  ]) async {
     await _api.put(
       '/me/leader-offer',
       body: {
         'availability': [for (final slot in availability) slot.toJson()],
         'area': area,
         'travel_km': travelKm,
+        'pin': pin?.toJson(),
       },
     );
   }
@@ -41,6 +44,35 @@ class VolunteerRepository {
   /// Withdraws a home, or stops hosting the group that meets there.
   Future<void> withdrawHome(String id) async {
     await _api.delete('/me/home-offers/$id');
+  }
+
+  /// The community a pin falls in, or null where none is known (D-59). Anyone may ask.
+  Future<String?> communityAt(Pin pin) async {
+    final found = await _api.get(
+      '/communities/at',
+      query: {'lat': '${pin.lat}', 'lng': '${pin.lng}'},
+      auth: false,
+    );
+    return parseResponse(found, (json) => json['community'] as String?);
+  }
+
+  /// The outlines of the named communities, for shading them on a map.
+  Future<List<CommunityOutline>> communityOutlines(
+    Iterable<String> names,
+  ) async {
+    if (names.isEmpty) return const [];
+    final found = await _api.get(
+      '/communities/outlines',
+      query: {'name': names.toList()},
+      auth: false,
+    );
+    return parseResponse(
+      found,
+      (json) => [
+        for (final item in json['items'] as List)
+          CommunityOutline.fromJson(Map<String, Object?>.from(item as Map)),
+      ],
+    );
   }
 
   /// The ADMIN's homes waiting for a leader, and the offers to lead.

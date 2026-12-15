@@ -51,6 +51,7 @@ cat > "$E2E_WORK_DIR/initial.json" <<JSON
         "name": "Deira",
         "location": "https://www.google.com/maps/place/Deira,+Dubai/@25.2711,55.3075,14z",
         "area": "Deira, near the Clock Tower",
+        "pin": { "lat": 25.2711, "lng": 55.3075 },
         "meeting": { "day": "thursday", "starts": "19:30", "ends": "21:30" },
         "capacity": 15,
         "verifier": { "name": "Lena Leader", "email": "$E2E_LEADER_EMAIL", "mobile": "+971500000102" },

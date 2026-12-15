@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/pin.dart';
 import '../../core/strings/app_text.dart';
+import '../../shared/widgets/maps.dart';
 import 'data/volunteer_models.dart';
 
 /// The address Google Maps opens for a home: the link itself when one was given.
@@ -112,6 +114,7 @@ class WeekdayTimes {
     final times = [
       DropdownButtonFormField<String>(
         key: Key('$prefix-starts-$generation'),
+        isExpanded: true,
         initialValue: starts,
         decoration: InputDecoration(
           labelText: startsLabel ?? text('meeting.starts'),
@@ -125,6 +128,7 @@ class WeekdayTimes {
       ),
       DropdownButtonFormField<String>(
         key: Key('$prefix-ends-$generation'),
+        isExpanded: true,
         initialValue: ends,
         decoration: InputDecoration(
           labelText: endsLabel ?? text('meeting.ends'),
@@ -186,13 +190,28 @@ class WeekdayTimes {
               title,
               ?hintText,
               const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: box(dayBoxes)),
-                  const SizedBox(width: 8),
-                  Expanded(child: box(times)),
-                ],
+              // Side by side where they fit; on a narrow screen or with large text, the days
+              // above the times.
+              LayoutBuilder(
+                builder: (context, room) =>
+                    room.maxWidth / MediaQuery.textScalerOf(context).scale(1) <
+                        330
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          box(dayBoxes),
+                          const SizedBox(height: 8),
+                          box(times),
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: box(dayBoxes)),
+                          const SizedBox(width: 8),
+                          Expanded(child: box(times)),
+                        ],
+                      ),
               ),
             ],
           ),
@@ -250,7 +269,8 @@ class Counter extends StatelessWidget {
                 icon: const Icon(Icons.remove),
               ),
               SizedBox(
-                width: 56,
+                // Wider with larger text, so the number still fits.
+                width: MediaQuery.textScalerOf(context).scale(56),
                 child: Semantics(
                   label: label,
                   child: TextField(
@@ -283,9 +303,39 @@ class Counter extends StatelessWidget {
   }
 }
 
+/// Fills in an area from a dropped pin: the community it falls in, unless the person typed their
+/// own area (an empty one, or one the last pin filled in, is replaced). Only the latest pin counts.
+class AreaFromPin {
+  AreaFromPin(this.lookUp);
+
+  /// The community a pin falls in, or null (the person then types their area).
+  final Future<String?> Function(Pin pin) lookUp;
+
+  /// The area the last pin filled in.
+  String filled = '';
+  int _asked = 0;
+
+  void drop(Pin pin, TextEditingController area, VoidCallback onChanged) {
+    if (area.text.trim().isNotEmpty && area.text != filled) return;
+    final ask = ++_asked;
+    lookUp(pin).then((community) {
+      if (community == null || ask != _asked) return;
+      filled = community;
+      area.text = community;
+      onChanged();
+    }, onError: (_) {});
+  }
+}
+
 /// The fields of a home offer, also asked when joining (decision D-57).
 class HomeFields {
-  HomeFields();
+  HomeFields(Future<String?> Function(Pin pin) lookUp)
+    : named = AreaFromPin(lookUp);
+
+  final AreaFromPin named;
+
+  /// The home on the map (optional, D-59).
+  Pin? pin;
 
   final location = TextEditingController();
   final area = TextEditingController();
@@ -316,6 +366,7 @@ class HomeFields {
       starts: when.starts!,
       ends: when.ends!,
       capacity: int.parse(capacity.text.trim()),
+      pin: pin,
     );
   }
 
@@ -323,6 +374,8 @@ class HomeFields {
     location.clear();
     area.clear();
     capacity.text = '10';
+    pin = null;
+    named.filled = '';
     when.clear();
     generation++;
   }
@@ -350,13 +403,31 @@ class HomeFields {
       ),
       onChanged: (_) => onChanged(),
     ),
+    Text(
+      text('volunteer.home.pinHint'),
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+    const SizedBox(height: 4),
+    PinMap(
+      key: const Key('home-pin'),
+      label: text('volunteer.home.pin'),
+      pin: pin,
+      onChanged: (dropped) {
+        pin = dropped;
+        onChanged();
+        named.drop(dropped, area, onChanged);
+      },
+    ),
+    const SizedBox(height: 12),
     TextField(
       key: const Key('home-area'),
       controller: area,
       maxLength: 120,
       decoration: InputDecoration(
         labelText: text('volunteer.home.area'),
-        helperText: text('volunteer.home.areaHint'),
+        helperText: area.text.isNotEmpty && area.text == named.filled
+            ? text('volunteer.home.areaFromPin')
+            : text('volunteer.home.areaHint'),
         helperMaxLines: 4,
       ),
       onChanged: (_) => onChanged(),

@@ -1,4 +1,5 @@
 import '../../../core/meeting.dart';
+import '../../../core/pin.dart';
 import '../../../core/strings/app_text.dart';
 
 /// A name the app shows, with its id.
@@ -23,6 +24,7 @@ class LeaderOffer {
     required this.availability,
     required this.area,
     required this.travelKm,
+    this.pin,
   });
 
   factory LeaderOffer.fromJson(Map<String, Object?> json) => LeaderOffer(
@@ -34,6 +36,7 @@ class LeaderOffer {
     ],
     area: json['area'] as String,
     travelKm: json['travel_km'] as int,
+    pin: Pin.fromJson(json['pin']),
   );
 
   final String id;
@@ -41,6 +44,9 @@ class LeaderOffer {
   final List<Meeting> availability;
   final String area;
   final int travelKm;
+
+  /// Where they live, seen only by the ADMIN and the OWNER (D-59).
+  final Pin? pin;
 }
 
 /// A home offered for a home group: where, the weekdays and the window of time it is free (its
@@ -58,6 +64,7 @@ class HomeOffer {
     required this.ends,
     required this.capacity,
     required this.group,
+    this.pin,
   });
 
   factory HomeOffer.fromJson(Map<String, Object?> json) => HomeOffer(
@@ -71,6 +78,7 @@ class HomeOffer {
     ends: clock((json['window'] as Map)['ends'] as String),
     capacity: json['capacity'] as int,
     group: json['group'] == null ? null : Ref.fromJson(json['group']),
+    pin: Pin.fromJson(json['pin']),
   );
 
   final String id;
@@ -83,6 +91,9 @@ class HomeOffer {
   final String ends;
   final int capacity;
   final Ref? group;
+
+  /// The home on the map, seen by those who see its address (D-59).
+  final Pin? pin;
 
   /// "Tuesdays and Thursdays, free 18:00 to 22:00".
   String describe(AppText text) {
@@ -106,6 +117,7 @@ class HomeOfferDraft {
     required this.starts,
     required this.ends,
     required this.capacity,
+    this.pin,
   });
 
   final String location;
@@ -114,9 +126,11 @@ class HomeOfferDraft {
   final String starts;
   final String ends;
   final int capacity;
+  final Pin? pin;
 
   Map<String, Object?> toJson() => {
     'location': location,
+    'pin': pin?.toJson(),
     'area': area,
     'days': days,
     'window': {'starts': starts, 'ends': ends},
@@ -153,10 +167,22 @@ class MyVolunteering {
 /// A leader free on some of a home's days while it is free: for each such day, the meeting the
 /// group would start with.
 class LeaderMatch {
-  const LeaderMatch(this.leaderOfferId, this.meetings);
+  const LeaderMatch(this.leaderOfferId, this.meetings, [this.km]);
 
   final String leaderOfferId;
   final List<Meeting> meetings;
+
+  /// How far the leader lives from the home, when both have a pin. The nearest come first.
+  final double? km;
+}
+
+/// A group on the ADMIN's map.
+class GroupPin {
+  const GroupPin(this.id, this.name, this.pin);
+
+  final String id;
+  final String name;
+  final Pin pin;
 }
 
 /// A home waiting for a leader, with the offers to lead that are free when it is.
@@ -169,7 +195,11 @@ class HomeWithLeaders {
 
 /// The ADMIN's view of the volunteers of their church.
 class VolunteerBoard {
-  const VolunteerBoard({required this.homes, required this.leaders});
+  const VolunteerBoard({
+    required this.homes,
+    required this.leaders,
+    this.groups = const [],
+  });
 
   factory VolunteerBoard.fromJson(Map<String, Object?> json) => VolunteerBoard(
     homes: [
@@ -183,7 +213,7 @@ class VolunteerBoard {
               LeaderMatch((match as Map)['leader_offer_id'] as String, [
                 for (final m in match['meetings'] as List)
                   Meeting.fromJson(Map<String, Object?>.from(m as Map)),
-              ]),
+              ], (match['km'] as num?)?.toDouble()),
           ],
         ),
     ],
@@ -191,8 +221,16 @@ class VolunteerBoard {
       for (final item in json['leaders'] as List)
         LeaderOffer.fromJson(Map<String, Object?>.from(item as Map)),
     ],
+    groups: [
+      for (final item in (json['groups'] as List?) ?? const [])
+        if (Pin.fromJson((item as Map)['pin']) case final pin?)
+          GroupPin(item['id'] as String, item['name'] as String, pin),
+    ],
   );
 
   final List<HomeWithLeaders> homes;
   final List<LeaderOffer> leaders;
+
+  /// The church's groups that have a pin (D-59).
+  final List<GroupPin> groups;
 }
