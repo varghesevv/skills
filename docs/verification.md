@@ -19,8 +19,8 @@ A person is **verified** when a verifier admits them: their status is SEARCHER o
 
 There are two lists of conditions, each the same for every church (decision D-66). The **searcher conditions** are for everyone admitted. The **provider conditions** are the extra ones a PROVIDER, and everyone above, also meets. A home group welcomes people who are not Christians, and Skills lets them search: a searcher need not have a testimony, but a provider must. Each condition is a short description shown beside a checkbox; it has no other meaning in the system. The initial config (`searcher-conditions` and `provider-conditions` in `initial.json`) gives the default wording, the OWNER confirms or edits it once during [setup](#creating-a-church), and it is fixed after that. At a minimum:
 
-- a **searcher** attends their home group reasonably regularly, attends their church reasonably regularly, and agrees with their church's constitution;
-- a **provider** also has a credible testimony.
+- a **searcher** attends their home group reasonably regularly, and attends their church reasonably regularly;
+- a **provider**, and a searcher marked Christian, also has a credible testimony and agrees with their church's constitution.
 
 A searcher may be a Christian too. When their leader knows them as one, the leader also ticks the provider conditions for them, at admission or later, and they become a **searcher marked Christian** (decision D-67). They stay a SEARCHER: the status is unchanged, and they search like any searcher, but `christian` is set on them and the history records the confirmation. A PROVIDER or leader who steps down, or is moved down, to SEARCHER keeps their testimony and is a searcher marked Christian too. A searcher whose provider conditions are not confirmed is a plain searcher. Revocation, a breach of trust, ends the testimony. Leaders see the flag as Christian: Yes (or nothing). A plain searcher never sees it: their screens only say that vouching or leading is not open to them, and the Trust model panel every member reads names providers and above only.
 
