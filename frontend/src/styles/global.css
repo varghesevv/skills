@@ -69,24 +69,24 @@
    attribute selector); styles/tokens.test.ts fails if the two blocks differ. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #151517;
-    --surface: #1f1f22;
+    --bg: #16161a;
+    --surface: #383842;
     --ink: #f2f0ec;
     --muted: #b0aaa3;
-    --line: #3a3936;
-    --line-strong: #7c776f;
+    --line: #62616e;
+    --line-strong: #a09dab;
     --accent: #a5b4fc;
     --accent-hover: #c7d2fe;
     --accent-ink: #0f0e2a;
     --accent-bg: #26254f;
     --accent-bg-ink: #c7d2fe;
     --leader-bg: #3b3420;
-    --site: #1e1b4b;
+    --site: #3a3590;
     --site-ink: #ffffff;
     --site-muted: #c7c9f5;
-    --site-line: #6b68b8;
-    --site-hover: #2b2766;
-    --site-current: #3a3680;
+    --site-line: #9c99dd;
+    --site-hover: #4842a6;
+    --site-current: #5650b8;
     --role-searcher: #d0d5dd;
     --role-searcher-bg: #1d2939;
     --role-provider: #75e0a7;
@@ -114,24 +114,24 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #151517;
-  --surface: #1f1f22;
+  --bg: #16161a;
+  --surface: #383842;
   --ink: #f2f0ec;
   --muted: #b0aaa3;
-  --line: #3a3936;
-  --line-strong: #7c776f;
+  --line: #62616e;
+  --line-strong: #a09dab;
   --accent: #a5b4fc;
   --accent-hover: #c7d2fe;
   --accent-ink: #0f0e2a;
   --accent-bg: #26254f;
   --accent-bg-ink: #c7d2fe;
   --leader-bg: #3b3420;
-  --site: #1e1b4b;
+  --site: #3a3590;
   --site-ink: #ffffff;
   --site-muted: #c7c9f5;
-  --site-line: #6b68b8;
-  --site-hover: #2b2766;
-  --site-current: #3a3680;
+  --site-line: #9c99dd;
+  --site-hover: #4842a6;
+  --site-current: #5650b8;
   --role-searcher: #d0d5dd;
   --role-searcher-bg: #1d2939;
   --role-provider: #75e0a7;
