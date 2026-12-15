@@ -17,7 +17,7 @@ Accepted, 2026-11-12 ([ADR-0016](adr/0016-church-trust-hierarchy-verification-mo
 
 A person is **verified** when a verifier admits them: their status is SEARCHER or higher, and not REVOKED. A PENDING applicant is not yet verified. Skills is for Christians, so being in a home group is not enough: someone who attends a group without meeting these conditions is not verified.
 
-The conditions are one list for every church. Each is a short description shown beside a checkbox; it has no other meaning in the system. The initial config (`homegroup-conditions` in `initial.json`) gives the default wording, the OWNER confirms or edits it once during [setup](#creating-a-church), and it is fixed after that. At a minimum, a verified person:
+The conditions are one list for every church. Each is a short description shown beside a checkbox; it has no other meaning in the system. The initial config (`membership-conditions` in `initial.json`) gives the default wording, the OWNER confirms or edits it once during [setup](#creating-a-church), and it is fixed after that. At a minimum, a verified person:
 
 1. **attends a home group** with reasonable consistency;
 2. **is known to the home group's leader**;

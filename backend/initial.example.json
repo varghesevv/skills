@@ -3,7 +3,7 @@
   "owner": {
     "email": "owner@example.com"
   },
-  "homegroup-conditions": [
+  "membership-conditions": [
     "Attends a home group with reasonable consistency",
     "Is known to the home group's leader",
     "Has a credible profession of Christian faith",

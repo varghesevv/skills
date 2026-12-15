@@ -52,7 +52,7 @@ def config_data() -> dict[str, Any]:
     """The OWNER leads Riverside; Hal leads Harbour."""
     return {
         "owner": {"email": "Owner@Example.com"},
-        "homegroup-conditions": list(CONDITIONS),
+        "membership-conditions": list(CONDITIONS),
         "currency": "AED",
         "organisation": {
             "name": "Fellowship Example",
@@ -113,7 +113,7 @@ def test_schema_json_is_up_to_date() -> None:
 
 def test_the_schema_describes_the_file() -> None:
     schema = json.loads((BACKEND_DIR / "schema.json").read_text())
-    assert set(schema["required"]) == {"owner", "homegroup-conditions", "currency", "organisation"}
+    assert set(schema["required"]) == {"owner", "membership-conditions", "currency", "organisation"}
     assert schema["additionalProperties"] is False
     # Searchers and providers join through the app, with their vouches: not in the file.
     assert set(schema["$defs"]["OrganisationEntry"]["properties"]) == {
@@ -149,8 +149,8 @@ def test_who_is_who() -> None:
         ("{not json", "not valid JSON"),
         (json.dumps({"owner": {"email": "a@example.com"}}), "organisation: Field required"),
         (
-            json.dumps(_edit(lambda d: d.update({"homegroup-conditions": []}))),
-            "homegroup-conditions",
+            json.dumps(_edit(lambda d: d.update({"membership-conditions": []}))),
+            "membership-conditions",
         ),
         (
             json.dumps(_edit(lambda d: d["owner"].update(password="x" * 12))),
@@ -207,7 +207,7 @@ def test_searchers_and_providers_are_not_allowed() -> None:
             "say which home group the ADMIN belongs to",
         ),
         (
-            lambda d: d.update({"homegroup-conditions": ["Same", "same"]}),
+            lambda d: d.update({"membership-conditions": ["Same", "same"]}),
             "the same condition is given twice",
         ),
     ],

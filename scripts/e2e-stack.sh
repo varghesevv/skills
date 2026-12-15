@@ -36,7 +36,7 @@ mkdir -p "$E2E_WORK_DIR"
 cat > "$E2E_WORK_DIR/initial.json" <<JSON
 {
   "owner": { "email": "$E2E_OWNER_EMAIL" },
-  "homegroup-conditions": [
+  "membership-conditions": [
     "Attends a home group with reasonable consistency",
     "Is known to the home group's leader",
     "Has a credible profession of Christian faith",

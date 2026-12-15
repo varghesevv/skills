@@ -4,7 +4,7 @@ Story S100 (stories/s100-initial-config.md, docs/verification.md "Creating a chu
 names the church ("organisation"), its home groups, and who holds which role: the OWNER (who is
 the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
 placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
-of the verification conditions (`homegroup-conditions`), and may give the home page's title and
+of the verification conditions (`membership-conditions`), and may give the home page's title and
 blurb (`homepage`) and the line at the top of Join (`purpose`), both served in GET /app/config.
 It holds no passwords. Searchers and providers are never in it: they sign up and are admitted in
 the app, with their vouches.
@@ -246,10 +246,10 @@ class InitialConfig(_Entry):
 
     schema_: Annotated[str | None, Field(alias="$schema")] = None
     owner: OwnerEntry
-    homegroup_conditions: Annotated[
+    membership_conditions: Annotated[
         list[Condition],
         Field(
-            alias="homegroup-conditions",
+            alias="membership-conditions",
             min_length=1,
             max_length=MAX_CONDITIONS,
             description="The default wording of the conditions a verifier ticks before Admit "
@@ -360,9 +360,9 @@ def plan(config: InitialConfig) -> Plan:
             "owner.email must be the email of organisation.admin: the OWNER is the ADMIN of "
             "their own church"
         )
-    planned = Plan(church=org.name.strip(), conditions=list(config.homegroup_conditions))
+    planned = Plan(church=org.name.strip(), conditions=list(config.membership_conditions))
     if len({_key(c) for c in planned.conditions}) != len(planned.conditions):
-        problems.append("homegroup-conditions: the same condition is given twice")
+        problems.append("membership-conditions: the same condition is given twice")
 
     # Every mention of a person, by email.
     mentions: dict[str, list[tuple[str, PersonEntry]]] = {
@@ -758,7 +758,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         logger.info(
             "Initial config applied: the church, %d home groups and %d conditions",
             len(config.organisation.homegroups),
-            len(config.homegroup_conditions),
+            len(config.membership_conditions),
         )
     elif result.outcome == "matches":
         logger.info("Initial config matches the database")
