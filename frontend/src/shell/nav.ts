@@ -20,6 +20,7 @@ import {
   OWNER_ADMIN_HANDOVERS,
   OWNER_HANDOVER,
   OWNER_LABELS,
+  OWNER_FEEDBACK,
   OWNER_VIEWS,
   PERSON_MOVES,
   PERSON_PROFILE,
@@ -155,6 +156,7 @@ export function navFor(person: PersonMe): NavGroup[] {
       links: [
         link(OWNER_VIEWS, 'owner.nav.views'),
         link(OWNER_LABELS, 'nav.adminLabels'),
+        link(OWNER_FEEDBACK, 'ownerFeedback.nav'),
         link(OWNER_CHURCHES, 'owner.nav.churches'),
         link(OWNER_ADMIN_HANDOVERS, 'adminHandovers.nav'),
         link(OWNER_HANDOVER, 'handover.nav.owner'),

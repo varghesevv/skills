@@ -37,7 +37,9 @@ import SchedulesPage from './pages/person/owner/reports/SchedulesPage'
 import AdminHandoverPage from './pages/person/owner/AdminHandover'
 import AdminHandoversPage from './pages/person/owner/AdminHandovers'
 import HandoverPage from './pages/person/owner/Handover'
+import FeedbackPage from './pages/person/owner/Feedback'
 import Views from './pages/person/owner/Views'
+import SendFeedback from './pages/person/SendFeedback'
 import Churches from './pages/person/owner/Churches'
 import StepDownRequests from './pages/person/leader/StepDown'
 import Groups from './pages/person/leader/Groups'
@@ -70,7 +72,9 @@ import {
   OWNER_HANDOVER,
   ADMIN_HANDOVER,
   OWNER_ADMIN_HANDOVERS,
+  OWNER_FEEDBACK,
   OWNER_VIEWS,
+  PERSON_FEEDBACK,
   LEADER_GROUP,
   LEADER_INVITATIONS,
   ADMIN_REPORTS,
@@ -136,6 +140,7 @@ export default function App() {
               <Route path={PERSON_ACCOUNT.slice(1)} element={<Account />} />
               <Route path={PERSON_VOUCHES_RECEIVED.slice(1)} element={<VouchesReceived />} />
               <Route path={PERSON_DOWNLOADS.slice(1)} element={<Downloads />} />
+              <Route path={PERSON_FEEDBACK.slice(1)} element={<SendFeedback />} />
               <Route path={PERSON_LEAVE.slice(1)} element={<Leave />} />
             </Route>
             <Route element={<RequireSearcher />}>
@@ -219,6 +224,9 @@ export default function App() {
               </Route>
               <Route path={OWNER_VIEWS.slice(1)} element={<RequireOwner />}>
                 <Route index element={<Views />} />
+              </Route>
+              <Route path={OWNER_FEEDBACK.slice(1)} element={<RequireOwner />}>
+                <Route index element={<FeedbackPage />} />
               </Route>
               <Route path={OWNER_CHURCHES.slice(1)} element={<RequireOwner />}>
                 <Route index element={<Churches />} />

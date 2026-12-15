@@ -39,6 +39,14 @@ export function notificationText(item: NotificationItem): string {
       return t('notifications.skill_approved')
     case 'skill_declined':
       return t('notifications.skill_declined')
+    case 'feedback_sent':
+      return t('notifications.feedback_sent', { name })
+    case 'feedback_planned':
+      return t('notifications.feedback_planned')
+    case 'feedback_done':
+      return t('notifications.feedback_done')
+    case 'feedback_wont':
+      return t('notifications.feedback_wont')
     case 'group_request_new':
       return t('notifications.group_request_new', { name })
     case 'group_request_approved':

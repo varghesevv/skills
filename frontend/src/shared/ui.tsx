@@ -269,6 +269,7 @@ export function Badge({
 export function TextAreaField(props: FieldShared & { rows?: number; maxLength?: number }) {
   const id = useId()
   const errorId = `${id}-error`
+  const hintId = `${id}-hint`
   return (
     <div className={`field ${props.className ?? ''}`.trim()}>
       <label htmlFor={id}>{props.label}</label>
@@ -280,8 +281,13 @@ export function TextAreaField(props: FieldShared & { rows?: number; maxLength?: 
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
         aria-invalid={props.error ? true : undefined}
-        aria-describedby={describedBy(props.error && errorId)}
+        aria-describedby={describedBy(props.hint && hintId, props.error && errorId)}
       />
+      {props.hint && (
+        <p className="field-hint" id={hintId}>
+          {props.hint}
+        </p>
+      )}
       {props.error && (
         <p className="field-error" id={errorId}>
           {props.error}

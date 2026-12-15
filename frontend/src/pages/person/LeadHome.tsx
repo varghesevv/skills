@@ -19,6 +19,7 @@ import {
   OWNER_CHURCHES,
   OWNER_HANDOVER,
   OWNER_LABELS,
+  OWNER_FEEDBACK,
   OWNER_VIEWS,
   PERSON_MOVES,
 } from '../../portals/config'
@@ -40,6 +41,7 @@ import Churches from './owner/Churches'
 import HandoverPage from './owner/Handover'
 import AdminLabelsPage from './owner/Labels'
 import Reports from './owner/reports/Reports'
+import FeedbackPage from './owner/Feedback'
 import Views from './owner/Views'
 import Volunteers from './leader/Volunteers'
 
@@ -59,6 +61,7 @@ const SCREENS: Record<string, ComponentType> = {
   [ADMIN_HANDOVER]: AdminHandoverPage,
   [OWNER_HANDOVER]: HandoverPage,
   [OWNER_VIEWS]: Views,
+  [OWNER_FEEDBACK]: FeedbackPage,
   [OWNER_LABELS]: AdminLabelsPage,
   [OWNER_CHURCHES]: Churches,
   [OWNER_ADMIN_HANDOVERS]: AdminHandoversPage,
@@ -76,6 +79,7 @@ const INFO: Record<string, (person: PersonMe) => string> = {
   [ADMIN_REPORTS]: (person) =>
     person.status === 'owner' ? t('adminReports.lead') : t('reports.leadAdmin'),
   [OWNER_VIEWS]: () => t('views.lead'),
+  [OWNER_FEEDBACK]: () => t('ownerFeedback.lead'),
   [OWNER_LABELS]: () => t('adminLabels.lead'),
   [OWNER_CHURCHES]: () => t('owner.churches.lead'),
   [OWNER_ADMIN_HANDOVERS]: () => t('adminHandovers.lead'),

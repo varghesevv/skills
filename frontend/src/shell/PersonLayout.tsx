@@ -9,6 +9,7 @@ import { NOTIFICATIONS_KEY, NOTIFICATIONS_POLL_MS } from '../pages/person/Notifi
 import {
   LEADER_GROUP,
   PERSON_ACCOUNT,
+  PERSON_FEEDBACK,
   PERSON_VOUCHES_RECEIVED,
   PERSON_LEAVE,
   PERSON_DOWNLOADS,
@@ -20,6 +21,7 @@ import {
 import ThemeToggle from '../shared/ThemeToggle'
 import GroupMenu, { Count, CountWords } from './GroupMenu'
 import TrustModel from './TrustModel'
+import { trackPage } from '../shared/lastPage'
 import { atLeast, navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
 
@@ -188,6 +190,8 @@ export default function PersonLayout() {
 
   // A page change closes the phone's menu.
   useEffect(() => setMenuOpen(false), [location.pathname])
+  // Feedback says which page it is about: the one before the feedback page.
+  useEffect(() => trackPage(location.pathname), [location.pathname])
   // Going to another screen puts the Trust model away.
   useEffect(() => setTrustOpen(false), [location.key])
 
@@ -196,6 +200,10 @@ export default function PersonLayout() {
     // An admitted member asks to move to another group of their church.
     ...(open && atLeast(person, 'searcher') ? [{ to: PERSON_MOVES, label: t('moves.link') }] : []),
     ...(open ? [{ to: PERSON_DOWNLOADS, label: t('downloads.link') }] : []),
+    // Any admitted member tells the OWNER about a bug, a missing feature or an idea (D-65).
+    ...(open && atLeast(person, 'searcher')
+      ? [{ to: PERSON_FEEDBACK, label: t('feedback.link') }]
+      : []),
     { to: PRIVACY, label: t('privacy.link') },
     ...(open ? [{ to: PERSON_LEAVE, label: t('applicant.leave.title') }] : []),
   ]
