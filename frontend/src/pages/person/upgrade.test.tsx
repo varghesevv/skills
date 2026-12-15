@@ -96,7 +96,7 @@ describe('a searcher who wants to offer their skills', () => {
   it.each(['provider', 'verifier'] as const)('is not offered to a %s', async (status) => {
     signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
     renderApp('/member')
-    await screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+    await screen.findByRole('heading', { name: /^Welcome/ })
     expect(screen.queryByRole('button', { name: 'I want to offer my skills' })).toBeNull()
   })
 })

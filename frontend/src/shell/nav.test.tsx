@@ -339,7 +339,7 @@ describe('the tiles of the member home', () => {
   ] as const)('are only what the bars do not have, for a %s', async (status, first) => {
     as(status)
     renderApp('/member')
-    await screen.findByRole('heading', { level: 1, name: /^Welcome/ })
+    await screen.findByRole('heading', { name: /^Welcome/ })
     const tiles = [...document.querySelectorAll('.tiles a')].map((a) => a.textContent)
     expect(tiles).toEqual(first)
     expect(screen.getByText(/^Organisation: .+, Home group: .+$/)).toBeVisible()

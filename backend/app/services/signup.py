@@ -205,6 +205,17 @@ def change_application(
         except ApiError:
             db.rollback()  # nothing is changed: the choice stays as it was
             raise
+        if person.church_id != church.id:
+            # A home offered while applying goes with them to the church they now join; left in
+            # the old one, its ADMIN could pair it into a group of a church they are not in.
+            for offer in db.scalars(
+                select(HomeOffer).where(
+                    HomeOffer.host_id == person.id,
+                    HomeOffer.group_id.is_(None),
+                    HomeOffer.withdrawn_at.is_(None),
+                )
+            ):
+                offer.church_id = church.id
         person.church_id = church.id
         person.home_group_id = group.id
         person.placement_area = None  # choosing a group ends any wait to be placed
