@@ -1194,8 +1194,8 @@ export interface paths {
     /**
      * Offer To Lead
      * @description Offer to lead a home group, or change your open offer: when you are free each week, your
-     *     own public area and how far you will travel. Only a SEARCHER or a PROVIDER (`403
-     *     status_not_allowed`). The church's ADMIN is told of a new offer.
+     *     own public area and how far you will travel. Only a PROVIDER (`403 status_not_allowed`): a
+     *     searcher need not have a testimony (D-66). The church's ADMIN is told of a new offer.
      */
     put: operations['offer_to_lead_api_v1_me_leader_offer_put']
     post?: never
@@ -2084,9 +2084,10 @@ export interface paths {
     }
     /**
      * Conditions
-     * @description The conditions the OWNER set when Skills was set up, in order (docs/verification.md, "What
-     *     verified means"). Every verifier confirms each of them before admitting anyone, so anyone who
-     *     has joined may read them. Empty when Skills was set up without them.
+     * @description The conditions the OWNER set when Skills was set up (docs/verification.md, "What verified
+     *     means"): the searcher conditions, then the provider conditions, each in order. A verifier
+     *     confirms those for the status they admit someone to, so anyone who has joined may read them.
+     *     Empty when Skills was set up without them.
      */
     get: operations['conditions_api_v1_trust_model_conditions_get']
     put?: never
@@ -2127,8 +2128,8 @@ export interface paths {
     }
     /**
      * Conditions
-     * @description The verification conditions a verifier ticks before Admit, in order (story S100). Empty
-     *     when Skills was set up without them.
+     * @description The conditions a verifier ticks before Admit (story S100, D-66): the searcher conditions,
+     *     then the provider conditions, each in order. Empty when Skills was set up without them.
      */
     get: operations['conditions_api_v1_verifier_conditions_get']
     put?: never
@@ -2255,7 +2256,8 @@ export interface paths {
      * Admit
      * @description Admit an applicant as a searcher or a provider. A provider needs a live vouch from
      *     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
-     *     every current verification condition, in order (`409 conditions_not_confirmed`).
+     *     every searcher condition, followed for a provider by every provider condition, in order
+     *     (`409 conditions_not_confirmed`).
      */
     post: operations['admit_api_v1_verifier_people__person_id__admit_post']
     delete?: never
@@ -4489,20 +4491,27 @@ export interface components {
     SetupRequest: {
       /** Code */
       code: string
-      /** Conditions */
-      conditions: string[]
       owner: components['schemas']['SetupOwnerDetails']
       /** People */
       people: components['schemas']['SetupPersonDetails'][]
+      /**
+       * Provider Conditions
+       * @default []
+       */
+      provider_conditions: string[]
+      /** Searcher Conditions */
+      searcher_conditions: string[]
     }
     /** SetupView */
     SetupView: {
       /** Church */
       church: string
-      /** Conditions */
-      conditions: string[]
       /** People */
       people: components['schemas']['SetupPerson'][]
+      /** Provider Conditions */
+      provider_conditions: string[]
+      /** Searcher Conditions */
+      searcher_conditions: string[]
     }
     /** SignupRequest */
     SignupRequest: {
@@ -4809,6 +4818,11 @@ export interface components {
     }
     /** VerificationConditionOut */
     VerificationConditionOut: {
+      /**
+       * Applies To
+       * @enum {string}
+       */
+      applies_to: 'searcher' | 'provider'
       /** Position */
       position: number
       /** Wording */

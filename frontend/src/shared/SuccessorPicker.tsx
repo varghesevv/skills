@@ -18,11 +18,14 @@ const isLeftOut = (member: MemberRow, leftOut: LeftOut | undefined) =>
   typeof leftOut === 'function' ? leftOut(member) : member.id === leftOut
 
 /** Who may be chosen as a successor. This is the one place that decides it, for every screen that
- *  hands a group or a church on: today anyone on the list but the person being replaced. The server
+ *  hands a group or a church on: a PROVIDER or above on the list, but not the person being
+ *  replaced. A searcher need not have a testimony, so they are not appointed (D-66). The server
  *  decides in the end, and refuses anyone else with the code `successor_not_member`,
  *  which each screen words through its `ErrorWords`. */
+const MAY_LEAD = new Set(['provider', 'verifier', 'admin', 'owner'])
+
 function mayBeChosen(member: MemberRow, leftOut: LeftOut | undefined): boolean {
-  return !isLeftOut(member, leftOut)
+  return MAY_LEAD.has(member.status) && !isLeftOut(member, leftOut)
 }
 
 /** The members a successor can be chosen from. Only the first page of the list is asked for, so a

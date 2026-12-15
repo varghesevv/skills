@@ -184,6 +184,8 @@ const en = {
   'vouch.page.self': 'This is your own link. Send it to someone who knows you.',
   'vouch.page.notAdmitted':
     'Only people who have been admitted can vouch. You will be able to once your {homegroup} leader admits you.',
+  'vouch.page.searcher':
+    'Only providers and leaders can vouch. You will be able to once you are admitted as a provider.',
   'vouch.page.limit': 'You have vouched many times today. Try again later.',
   'vouch.page.home': 'Back to my page',
   'vouch.given.title': 'People I vouched for',
@@ -369,6 +371,8 @@ const en = {
   'volunteer.lead.open':
     'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
+  'volunteer.lead.searcher':
+    'A {homegroup} leader is a provider. You can offer to lead once you are admitted as a provider.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
   'volunteer.lead.when': 'When you are free',
   'volunteer.lead.area': 'Where you live, in a few words',
@@ -655,6 +659,8 @@ const en = {
   'trustModel.conditions.lead':
     '{Homegroup} leaders are responsible for verifying that members fulfil these conditions.',
   'trustModel.conditions.none': 'No conditions were set when Skills was set up.',
+  'trustModel.conditions.searcher': 'Everyone admitted',
+  'trustModel.conditions.provider': 'A provider also',
   'trustModel.roles.title': 'How it works',
   'trustModel.everyone.title': 'Everyone',
   'trustModel.everyone.1':
@@ -1005,12 +1011,18 @@ const en = {
   'setup.member': 'Member of {group}',
   'setup.leader': 'Leader of {group}',
   'setup.host': '{group} meets in their home',
-  'setup.conditions': 'Conditions for being verified',
+  'setup.conditions': 'Searcher conditions',
   'setup.conditions.hint':
-    'Each leader ticks every condition before admitting someone. Once setup is complete the wording cannot be changed.',
-  'setup.condition': 'Condition {number}',
-  'setup.condition.add': 'Add a condition',
-  'setup.condition.remove': 'Remove condition {number}',
+    'Everyone admitted meets these: a leader ticks each one before admitting someone. Once setup is complete the wording cannot be changed.',
+  'setup.condition': 'Searcher condition {number}',
+  'setup.condition.add': 'Add a searcher condition',
+  'setup.condition.remove': 'Remove searcher condition {number}',
+  'setup.providerConditions': 'Provider conditions',
+  'setup.providerConditions.hint':
+    'The extra conditions a provider also meets, such as a credible testimony. A searcher need not meet them. Once setup is complete the wording cannot be changed.',
+  'setup.providerCondition': 'Provider condition {number}',
+  'setup.providerCondition.add': 'Add a provider condition',
+  'setup.providerCondition.remove': 'Remove provider condition {number}',
   'setup.submit': 'Complete setup',
   'setup.working': 'Saving…',
   'setup.done.title': 'Skills is set up',
@@ -1020,6 +1032,7 @@ const en = {
   'error.invalidSetupCode': 'This setup code is not valid.',
   'error.conditionsNotConfirmed': 'Tick every condition before you admit.',
   'leader.conditions': 'Before you admit {name}, confirm that they:',
+  'leader.conditions.provider': 'To admit {name} as a provider, also confirm that they:',
 
   'nav.profile': 'Profile',
   'nav.labels': 'Skills and labels',
