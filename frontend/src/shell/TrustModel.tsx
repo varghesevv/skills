@@ -23,7 +23,7 @@ const ROLES: { title: StringKey; rules: StringKey[] }[] = [
   },
   {
     title: 'trustModel.provider.title',
-    rules: ['trustModel.provider.1', 'trustModel.provider.2'],
+    rules: ['trustModel.provider.1', 'trustModel.provider.2', 'trustModel.provider.3'],
   },
   {
     title: 'trustModel.leader.title',

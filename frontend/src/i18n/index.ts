@@ -657,7 +657,7 @@ const en = {
     'Skills is a trusted network of Christians who want to provide professional skills to other Christians who are seeking them.',
   'trustModel.conditions.title': 'Conditions of joining the trusted network',
   'trustModel.conditions.lead':
-    '{Homegroup} leaders are responsible for verifying that members fulfil these conditions.',
+    'Before admitting someone, their {homegroup} leader confirms that they meet these conditions. Everyone admitted meets the first list; {a_freelancer} meets both.',
   'trustModel.conditions.none': 'No conditions were set when Skills was set up.',
   'trustModel.conditions.searcher': 'Everyone admitted',
   'trustModel.conditions.provider': 'A provider also',
@@ -674,24 +674,28 @@ const en = {
     'Someone who breaks trust can be revoked. They lose access, and cannot join again with the same email or phone number.',
   'trustModel.searcher.title': '{Workhosts}',
   'trustModel.searcher.1':
-    'Admitted by the {verifier} of their {homegroup}, whose own sign-off is the one vouch they need.',
+    'Admitted by the {verifier} of their {homegroup}, whose own sign-off is the one vouch they need. They need not have a testimony.',
   'trustModel.searcher.2': 'Can find {freelancers} in every {organisation}.',
   'trustModel.searcher.3':
-    'Can vouch for people who are joining, and can ask to become {a_freelancer} with the vouches a new {freelancer} needs.',
+    'Can offer their home for a {homegroup}, and can ask to become {a_freelancer}. They do not vouch for others or lead a {homegroup}.',
   'trustModel.provider.title': '{Freelancers}',
   'trustModel.provider.1':
-    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from anyone else admitted, in any {organisation}. Others rely on {freelancers} for work, so the check is stricter than for {workhosts}.',
+    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from another {freelancer} or leader, in any {organisation}. Others rely on {freelancers} for work and to bring people in, so they also meet the provider conditions, such as a credible testimony.',
   'trustModel.provider.2': 'List their skills and services, and can also search.',
+  'trustModel.provider.3':
+    'Can vouch for people who are joining, offer to lead a {homegroup}, and be appointed a leader.',
   'trustModel.leader.title': '{Verifiers}',
-  'trustModel.leader.1': 'Every {homegroup} has exactly one {verifier}, who belongs to it.',
+  'trustModel.leader.1':
+    'Every {homegroup} has exactly one {verifier}, who belongs to it. Only {freelancers} and above lead.',
   'trustModel.leader.2':
     'Admits or declines the people who ask to join their {homegroup}, and can change or revoke the status of its members.',
   'trustModel.leader.3':
     'Cannot undo a revocation or appointment made by the {admin} or the {owner}.',
   'trustModel.leader.4':
-    'To stop leading, asks the {admin} to appoint who leads next, so a {homegroup} is never without a {verifier}.',
+    'To stop leading, asks the {admin} to appoint who leads next, a {freelancer} or above, so a {homegroup} is never without a {verifier}.',
   'trustModel.admin.title': '{Admins}',
-  'trustModel.admin.1': 'Every {organisation} has exactly one {admin}, appointed by the {owner}.',
+  'trustModel.admin.1':
+    'Every {organisation} has exactly one {admin}, a {freelancer} or above, appointed by the {owner}.',
   'trustModel.admin.2': 'Approves new {homegroups} and appoints their {verifiers}.',
   'trustModel.admin.3':
     'Can admit, move and change the status of anyone in their {organisation} below {admin}.',

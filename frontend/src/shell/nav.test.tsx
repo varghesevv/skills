@@ -133,7 +133,12 @@ describe('the top bar', () => {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: 'searcher' })),
       'GET /trust-model/conditions': () =>
-        json(200, { items: [{ position: 1, wording: 'Attends a home group' }] }),
+        json(200, {
+          items: [
+            { applies_to: 'searcher', position: 1, wording: 'Attends a home group' },
+            { applies_to: 'provider', position: 1, wording: 'Has a credible testimony' },
+          ],
+        }),
     })
     renderApp('/member')
     const link = await screen.findByRole('button', { name: 'Trust model' })
@@ -145,6 +150,10 @@ describe('the top bar', () => {
       within(panel).getByRole('heading', { name: 'Trust model', level: 2 }),
     ).toBeInTheDocument()
     expect(await within(panel).findByText('Attends a home group')).toBeInTheDocument()
+    // The searcher conditions, then the ones a provider also meets (D-66).
+    expect(within(panel).getByText('Has a credible testimony')).toBeInTheDocument()
+    expect(within(panel).getByRole('heading', { name: 'Everyone admitted' })).toBeInTheDocument()
+    expect(within(panel).getByRole('heading', { name: 'A provider also' })).toBeInTheDocument()
     for (const role of ['Everyone', 'Work hosts', 'Freelancers', 'Verifiers', 'Admins', 'Owner']) {
       expect(within(panel).getByRole('heading', { name: role, level: 4 })).toBeInTheDocument()
     }
