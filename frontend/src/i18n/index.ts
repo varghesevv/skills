@@ -1152,6 +1152,7 @@ const en = {
   'search.matchAll': 'All of the skills',
   'search.skillLevel': 'Skill level',
   'search.anyLevel': 'Any',
+  'search.allInGroup': 'All',
   'search.maxRate': 'Max rate/hr',
   'search.negotiable': 'Negotiable rates only',
   'search.availableFrom': 'Available from',
