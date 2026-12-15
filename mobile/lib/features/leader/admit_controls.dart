@@ -41,8 +41,10 @@ class Admitted extends Outcome {
 }
 
 /// Admit as a searcher or a provider, or decline (which asks first, because it cannot be undone).
-/// Admitting confirms every verification condition: the Admit buttons work only when each is
-/// ticked (docs/verification.md, "What verified means"), and the server checks it again.
+/// Admitting confirms the conditions for that status (D-66): the searcher conditions, and for a
+/// provider the provider conditions too. A searcher admitted with the provider conditions ticked
+/// too is marked Christian (D-67). Each Admit button works only when its conditions are ticked
+/// (docs/verification.md, "What verified means"), and the server checks it again.
 /// [canAdmitAsProvider] only switches the provider button off; the server decides.
 class AdmitControls extends ConsumerStatefulWidget {
   const AdmitControls({
@@ -91,10 +93,14 @@ class _AdmitControlsState extends ConsumerState<AdmitControls> {
     }
   }
 
-  Future<void> _admit(String to, List<String> conditions) => _run(() async {
+  Future<void> _admit(
+    String to,
+    List<String> conditions, {
+    bool christian = false,
+  }) => _run(() async {
     final result = await ref
         .read(leaderRepositoryProvider)
-        .admit(widget.id, to, conditions);
+        .admit(widget.id, to, conditions, christian);
     if (!mounted) return;
     widget.onDone(
       ref.read(appTextProvider)('leader.admit.done', {'name': widget.name}),
@@ -121,48 +127,80 @@ class _AdmitControlsState extends ConsumerState<AdmitControls> {
     final loaded = ref.watch(verificationConditionsProvider);
     // The buttons appear once the conditions are known, so they are never offered unticked.
     if (loaded.isLoading) return const SizedBox.shrink();
-    final conditions = loaded.value ?? const <String>[];
-    final allTicked = loaded.hasValue && conditions.every(_ticked.contains);
+    final conditions = loaded.value ?? const <Condition>[];
+    final forSearcher = [
+      for (final c in conditions)
+        if (c.appliesTo == 'searcher') c.wording,
+    ];
+    final forProvider = [
+      for (final c in conditions)
+        if (c.appliesTo == 'provider') c.wording,
+    ];
+    final searcherTicked =
+        loaded.hasValue && forSearcher.every(_ticked.contains);
+    final providerTicked =
+        searcherTicked && forProvider.every(_ticked.contains);
+    // A searcher whose provider conditions are ticked too is marked Christian (D-67).
+    final christian = providerTicked && forProvider.isNotEmpty;
+    Widget box(String prefix, int index, String wording) => CheckboxListTile(
+      key: Key('$prefix-${widget.id}-$index'),
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      title: Text(wording),
+      value: _ticked.contains(wording),
+      onChanged: _busy
+          ? null
+          : (checked) => setState(
+              () => checked == true
+                  ? _ticked.add(wording)
+                  : _ticked.remove(wording),
+            ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_error != null) MessageBanner(_error!),
         if (loaded.hasError) MessageBanner(leaderProblem(text, loaded.error!)),
-        if (!_confirming && conditions.isNotEmpty) ...[
+        if (!_confirming && forSearcher.isNotEmpty) ...[
           Text(text('leader.conditions', name)),
-          for (final (index, wording) in conditions.indexed)
-            CheckboxListTile(
-              key: Key('condition-${widget.id}-$index'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(wording),
-              value: _ticked.contains(wording),
-              onChanged: _busy
-                  ? null
-                  : (checked) => setState(
-                      () => checked == true
-                          ? _ticked.add(wording)
-                          : _ticked.remove(wording),
-                    ),
-            ),
+          for (final (index, wording) in forSearcher.indexed)
+            box('condition', index, wording),
+          const SizedBox(height: 8),
+        ],
+        if (!_confirming && forProvider.isNotEmpty) ...[
+          Text(text('leader.conditions.provider', name)),
+          for (final (index, wording) in forProvider.indexed)
+            box('provider-condition', index, wording),
           const SizedBox(height: 8),
         ],
         if (!_confirming) ...[
           if (!widget.upgrade) ...[
             FilledButton(
               key: Key('admit-searcher-${widget.id}'),
-              onPressed: _busy || !allTicked
+              onPressed: _busy || !searcherTicked
                   ? null
-                  : () => _admit('searcher', conditions),
-              child: Text(text('leader.admit.searcher', name)),
+                  : christian
+                  ? () => _admit('searcher', [
+                      ...forSearcher,
+                      ...forProvider,
+                    ], christian: true)
+                  : () => _admit('searcher', forSearcher),
+              child: Text(
+                text(
+                  christian
+                      ? 'leader.admit.christianSearcher'
+                      : 'leader.admit.searcher',
+                  name,
+                ),
+              ),
             ),
             const SizedBox(height: 8),
           ],
           FilledButton(
             key: Key('admit-provider-${widget.id}'),
-            onPressed: _busy || !widget.canAdmitAsProvider || !allTicked
+            onPressed: _busy || !widget.canAdmitAsProvider || !providerTicked
                 ? null
-                : () => _admit('provider', conditions),
+                : () => _admit('provider', [...forSearcher, ...forProvider]),
             child: Text(text('leader.admit.provider', name)),
           ),
           if (!widget.canAdmitAsProvider)

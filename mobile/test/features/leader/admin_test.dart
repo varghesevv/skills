@@ -33,6 +33,8 @@ Map<String, Object?> _member(String id, String name, String status) => {
   'home_group': {'id': 'group-1', 'name': 'Riverside'},
   'status_set_by': null,
   'flagged_for_recheck': false,
+  // Only a Christian is offered as a successor (D-66, D-67).
+  'christian': true,
 };
 
 Map<String, Object?> _admin() => personJson(status: 'admin', name: 'Ada Admin');
@@ -292,6 +294,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Lena Leader · Work host'), findsWidgets);
       expect(find.text('Lena Leader · Verifier'), findsNothing);
+    });
+
+    testWidgets('offers only Christians: a plain searcher is not a successor', (
+      tester,
+    ) async {
+      await _groupsScreen(
+        tester,
+        arrange: (a) => a.reply(
+          'GET',
+          '/verifier/members',
+          FakeReply(
+            200,
+            _page([
+              _member('p1', 'Lena Leader', 'verifier'),
+              _member('p2', 'Cara Christian', 'searcher'),
+              {..._member('p3', 'Sam Plain', 'searcher'), 'christian': false},
+            ]),
+          ),
+        ),
+      );
+      await _openReplace(tester);
+      await tester.tap(find.byKey(const Key('successor-group-1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Cara Christian'), findsWidgets);
+      expect(find.textContaining('Sam Plain'), findsNothing);
     });
 
     testWidgets('says when nobody else is in the group', (tester) async {

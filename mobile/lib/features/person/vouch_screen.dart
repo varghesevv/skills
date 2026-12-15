@@ -58,10 +58,9 @@ class _VouchScreenState extends ConsumerState<VouchScreen> {
     if (_mayVouch(person)) _lookup();
   }
 
+  /// A Christian vouches: PROVIDER or above, or a searcher marked Christian (D-66, D-67).
   static bool _mayVouch(PersonMe? person) =>
-      person != null &&
-      person.status != PersonStatus.pending &&
-      person.status != PersonStatus.revoked;
+      person != null && person.isChristian;
 
   /// Trying again helps when the request never got an answer or the server failed; a link the
   /// server calls bad, or one's own link, stays so.
@@ -114,6 +113,8 @@ class _VouchScreenState extends ConsumerState<VouchScreen> {
       body = MessageBanner(
         person?.status == PersonStatus.revoked
             ? text('revoked.text')
+            : person?.status == PersonStatus.searcher
+            ? text('vouch.page.searcher')
             : text('vouch.page.notAdmitted'),
         kind: BannerKind.info,
       );

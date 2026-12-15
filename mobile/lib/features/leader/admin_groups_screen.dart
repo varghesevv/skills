@@ -201,8 +201,9 @@ class _GroupTileState extends ConsumerState<_GroupTile> {
     final group = widget.group;
     final members = _members;
     final candidates = [
+      // Only a Christian is appointed (D-66, D-67).
       for (final m in members ?? const <MemberRow>[])
-        if (!_isLeaderRow(m)) m,
+        if (!_isLeaderRow(m) && m.isChristian) m,
     ];
     final formerOptions = _formerOptions;
     final former = _effectiveFormer;

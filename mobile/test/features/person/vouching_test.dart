@@ -51,11 +51,12 @@ Future<TestApp> _openLink(
   String token, {
   FakeReply? lookup,
   FakeReply? vouch,
+  Map<String, Object?>? person,
 }) async {
   final app = await pumpApp(
     tester,
     arrange: (adapter, store) {
-      signedInAsPerson(adapter, store, _provider());
+      signedInAsPerson(adapter, store, person ?? _provider());
       adapter
         ..reply('GET', '/me/notifications', FakeReply(200, _emptyNotes))
         ..reply(
@@ -263,6 +264,37 @@ void main() {
         reason: 'the token never travels in an address',
       );
     });
+
+    testWidgets('a searcher marked Christian vouches', (tester) async {
+      final app = await _openLink(
+        tester,
+        fresh('tok'),
+        person: personJson(
+          status: 'searcher',
+          requested: null,
+          christian: true,
+        ),
+      );
+      expect(find.byKey(const Key('vouch-submit')), findsOneWidget);
+      expect(app.adapter.count('POST', '/vouch-links/lookup'), 1);
+    });
+
+    testWidgets(
+      'a searcher not marked Christian is told only Christians vouch',
+      (tester) async {
+        final app = await _openLink(
+          tester,
+          fresh('tok'),
+          person: personJson(status: 'searcher', requested: null),
+        );
+        expect(
+          find.textContaining('Only Christians can vouch'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('vouch-submit')), findsNothing);
+        expect(app.adapter.count('POST', '/vouch-links/lookup'), 0);
+      },
+    );
 
     testWidgets('says so when the person has already vouched', (tester) async {
       await _openLink(
