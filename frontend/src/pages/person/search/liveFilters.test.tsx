@@ -49,7 +49,7 @@ describe('live filters on a desktop screen', () => {
     await screen.findByText('1 freelancer(s) found')
     expect(screen.queryByRole('button', { name: 'Show results' })).toBeNull()
 
-    await user.type(screen.getByLabelText('Max hourly rate'), '60')
+    await user.type(screen.getByLabelText('Max rate/hr'), '60')
     // Nothing is asked while the person is still typing.
     expect(api.count(rate)).toBe(0)
     await waitFor(() => expect(api.count(rate)).toBe(1))
@@ -92,7 +92,7 @@ describe('live filters on a desktop screen', () => {
     const api = asMember({ [BASE]: () => json(200, page([makeResult()])) })
     renderApp('/member/search')
     await screen.findByText('1 freelancer(s) found')
-    await user.type(screen.getByLabelText('Max hourly rate'), 'abc')
+    await user.type(screen.getByLabelText('Max rate/hr'), 'abc')
     await new Promise((resolve) => setTimeout(resolve, 600))
     expect(api.count(BASE)).toBe(1)
     expect(api.calls.filter((call) => call.key.includes('max_rate'))).toHaveLength(0)

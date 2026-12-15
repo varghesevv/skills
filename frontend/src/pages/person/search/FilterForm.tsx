@@ -162,16 +162,27 @@ export default function FilterForm({
   return (
     <form onSubmit={onSubmit} noValidate className="stack">
       {actions && <div className="filter-actions-top">{actions}</div>}
-      <SelectField
-        label={t('search.skillLevel')}
-        name="skill_level"
-        value={values.skillLevel}
-        onChange={(value) => set('skillLevel', value)}
-        options={[
-          { value: '', label: t('search.anyLevel') },
-          ...levels.map((level) => ({ value: level.label_name, label: level.label_name })),
-        ]}
-      />
+      {/* Skill level and the most per hour share a row, to keep the filters short. */}
+      <div className="field-pair">
+        <SelectField
+          label={t('search.skillLevel')}
+          name="skill_level"
+          value={values.skillLevel}
+          onChange={(value) => set('skillLevel', value)}
+          options={[
+            { value: '', label: t('search.anyLevel') },
+            ...levels.map((level) => ({ value: level.label_name, label: level.label_name })),
+          ]}
+        />
+        <TextField
+          label={t('search.maxRate')}
+          name="max_rate"
+          inputMode="decimal"
+          value={values.maxRate}
+          onChange={(value) => set('maxRate', value)}
+          error={errors.maxRate}
+        />
+      </div>
       <CheckGroup
         legend={t('labels.language')}
         options={names('language')}
@@ -183,14 +194,6 @@ export default function FilterForm({
         options={names('timing')}
         selected={values.timings}
         onChange={(next) => set('timings', next)}
-      />
-      <TextField
-        label={t('search.maxRate')}
-        name="max_rate"
-        inputMode="decimal"
-        value={values.maxRate}
-        onChange={(value) => set('maxRate', value)}
-        error={errors.maxRate}
       />
       <TextField
         label={t('search.availableFrom')}

@@ -2670,3 +2670,11 @@ a.toolbar-group {
 .leaflet-container .leaflet-control-attribution a {
   text-decoration: underline;
 }
+
+/* Two short fields side by side, such as Skill level and Max rate/hr in the search filters. */
+.field-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}

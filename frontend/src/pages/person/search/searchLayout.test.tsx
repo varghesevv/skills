@@ -121,7 +121,7 @@ describe('the Filters column on a wide screen', () => {
     const column = await screen.findByRole('complementary', { name: 'Filters' })
     const heading = within(column).getByRole('button', { name: 'Filters' })
     expect(heading).toHaveAttribute('aria-expanded', 'true')
-    expect(await screen.findByLabelText('Max hourly rate')).toBeVisible()
+    expect(await screen.findByLabelText('Max rate/hr')).toBeVisible()
     await user.click(heading)
     expect(heading).toHaveAttribute('aria-expanded', 'false')
     expect(column).toHaveAttribute('data-expanded', 'false')
