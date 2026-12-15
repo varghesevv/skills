@@ -210,6 +210,30 @@ def test_one_person_may_take_both_the_church_and_the_group(
     check_rules(session)
 
 
+def test_a_provider_of_another_group_moves_in_to_lead_the_owners_group(
+    client: TestClient, session: Session, world: World
+) -> None:
+    """When nobody in the OWNER's group can lead it, the new leader comes from another group of
+    the church and moves into it in the same step (docs/verification.md, "Succession")."""
+    scene = Scene(world)
+    scene.in_group.person.status = "searcher"
+    scene.in_group.person.testimony_confirmed = False
+    session.flush()
+    body = full_body(scene, successor_leader_id=str(scene.elsewhere.person.id))
+    body["successor_admin_id"] = str(scene.elsewhere.person.id)
+    created = propose(client, scene.owner, body)
+    assert created.status_code == 201, created.text
+    accepted = client.post(
+        f"{URL}/{created.json()['id']}/accept", headers=headers_of(client, scene.admin)
+    )
+    assert accepted.status_code == 200, accepted.text
+    session.refresh(scene.elsewhere.person)
+    session.refresh(world.group)
+    assert scene.elsewhere.person.home_group_id == world.group.id
+    assert world.group.leader_id == scene.elsewhere.person.id
+    check_rules(session)
+
+
 def test_with_nobody_to_take_over_the_outgoing_owner_keeps_the_roles(
     client: TestClient, session: Session, world: World
 ) -> None:

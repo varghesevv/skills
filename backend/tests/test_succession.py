@@ -115,6 +115,8 @@ def test_a_provider_becomes_the_leader_directly(
     session.refresh(pat.person)
     session.refresh(lead.person)
     assert pat.person.status == "verifier" and lead.person.status == "searcher"
+    # A leader who steps down to searcher keeps their testimony: a Christian searcher (D-67).
+    assert lead.person.testimony_confirmed
     check_rules(session)
 
 

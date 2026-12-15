@@ -52,9 +52,12 @@ def clear_accounts(db: Session, people: list[Person], now: datetime) -> None:
         person.business_address = None
         person.about_me = None
         person.flagged_for_recheck = False
-        person.testimony_confirmed = False
     # No session, reset link or invitation of theirs works any more, and the address, the
     # network address and the browser of their login attempts are forgotten.
+    # In one statement, not per row: some have it and some not, which would split the batch of
+    # row updates above into one per person.
+    for chunk in _slices(ids):
+        db.execute(update(Person).where(Person.id.in_(chunk)).values(testimony_confirmed=False))
     for chunk in _slices(ids):
         db.execute(
             update(RefreshToken)

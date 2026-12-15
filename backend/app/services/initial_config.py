@@ -587,7 +587,8 @@ def apply(db: Session, planned: Plan) -> str:
                     password_hash=UNUSABLE_HASH,  # nobody signs in before setup
                     # The group already meets in a host's home (D-57).
                     host_status="host" if person.email in hosts else "none",
-                    testimony_confirmed=person.testimony_confirmed,
+                    # Leaders meet the provider conditions by their status (D-67).
+                    testimony_confirmed=person.testimony_confirmed or person.status != "searcher",
                 )
             )
         db.flush()

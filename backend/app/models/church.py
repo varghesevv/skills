@@ -26,10 +26,10 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
-from app.models.enums import HOST_STATUSES, REQUESTED_STATUSES, STATUSES, sql_in
+from app.models.enums import HOST_STATUSES, REQUESTED_STATUSES, STATUS_RANK, STATUSES, sql_in
 from app.models.meeting import MeetingColumns, meeting_constraint
 from app.models.pin import PinColumns, pin_constraint
 
@@ -133,10 +133,11 @@ class Person(PinColumns, UUIDPrimaryKeyMixin, TimestampMixin, Base):
     flagged_for_recheck: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
     )
-    # A SEARCHER whose leader confirmed the provider conditions (such as a credible testimony):
-    # a Christian searcher, who vouches and leads like a PROVIDER (D-67). Set at admission or later
-    # by a leader, never cleared but by closing the account. Meaningless at PROVIDER and above,
-    # who meet those conditions by their status.
+    # The provider conditions (such as a credible testimony) are confirmed (D-67). A SEARCHER with
+    # it is a Christian searcher, who vouches and leads like a PROVIDER. Set at admission or later
+    # by a leader, and whenever the person is PROVIDER or above, so someone who steps down to
+    # searcher stays a Christian searcher (see `_keep_testimony`). Cleared on revocation (a breach
+    # of trust) and when the account closes.
     testimony_confirmed: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
     )
@@ -162,6 +163,16 @@ class Person(PinColumns, UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     last_login_at: Mapped[datetime | None] = mapped_column()
     closed_at: Mapped[datetime | None] = mapped_column()
+
+    @validates("status")
+    def _keep_testimony(self, _key: str, status: str) -> str:
+        """PROVIDER and above meet the provider conditions, so they keep them when they step down
+        to searcher; a revocation ends them (D-67)."""
+        if status == "revoked":
+            self.testimony_confirmed = False
+        elif STATUS_RANK.get(status, -1) >= STATUS_RANK["provider"]:  # the database checks the rest
+            self.testimony_confirmed = True
+        return status
 
     __table_args__ = (
         ForeignKeyConstraint(

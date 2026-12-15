@@ -4,7 +4,8 @@ Revision ID: 0053
 Revises: 0052
 
 A searcher whose leader confirmed the provider conditions (such as a credible testimony) is a
-Christian searcher, who vouches and leads like a provider. The person keeps it in
+Christian searcher, who vouches and leads like a provider. PROVIDER and above have it too, so
+that someone who steps down to searcher stays a Christian searcher. The person keeps it in
 `testimony_confirmed`, and the history records the confirmation as a "testimony" change.
 """
 
@@ -30,6 +31,11 @@ def upgrade() -> None:
     op.add_column(
         "people",
         sa.Column("testimony_confirmed", sa.Boolean(), server_default=sa.false(), nullable=False),
+    )
+    # PROVIDER and above meet the provider conditions, and keep them if they step down (D-67).
+    op.execute(
+        "UPDATE people SET testimony_confirmed = true "
+        "WHERE status IN ('provider', 'verifier', 'admin', 'owner')"
     )
     op.drop_constraint(op.f("ck_status_changes_kind_valid"), "status_changes", type_="check")
     op.create_check_constraint(op.f("ck_status_changes_kind_valid"), "status_changes", NEW_KINDS)

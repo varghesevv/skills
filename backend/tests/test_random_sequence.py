@@ -44,6 +44,7 @@ from app.models import (
 from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 from app.services import rate_limit
 from app.services.operators import SetupError, change_owner, create_first_owner
+from app.services.permissions import has_testimony
 from tests.api_helpers import API
 from tests.trust_helpers import check_rules, make_person
 
@@ -587,9 +588,16 @@ class Run:
         church = self.people()
         mine = [p for p in church if p.church_id == owner.church_id]
         in_group = self.member_of(owner.home_group_id)
-        if self.rng.random() < 0.8:  # mostly a provider or above: a searcher is not appointed
-            mine = [p for p in mine if ORDER.index(p.status) >= 3] or mine
-            in_group = [p for p in in_group if ORDER.index(p.status) >= 3] or in_group
+        if self.rng.random() < 0.8:
+            # Mostly someone who can take the role: not the OWNER, and with a testimony (a plain
+            # searcher is not appointed, D-66, D-67); for the group, someone of another group
+            # moves in when nobody in it can lead.
+            def can_take(p: Person) -> bool:
+                return p.id != owner.id and has_testimony(p) and p.status not in ("admin", "owner")
+
+            mine = [p for p in mine if can_take(p)] or mine
+            leaders = [p for p in in_group if can_take(p) and p.status != "verifier"]
+            in_group = leaders or [p for p in mine if p.status == "provider"] or in_group
         self.call(
             "propose_handover",
             "POST",
@@ -784,7 +792,7 @@ OPERATIONS: list[tuple[int, Callable[[Run], None]]] = [
     (6, Run.pair_volunteers),
     (2, Run.invite_church),
     (2, Run.accept_invitation),
-    (4, Run.propose_handover),
+    (6, Run.propose_handover),
     (4, Run.answer_handover),
     (1, Run.operators_change_owner),
     (1, Run.close_account),

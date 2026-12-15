@@ -394,3 +394,11 @@ def test_a_christian_searcher_does_not_vouch_for_themselves(
     member = add_member(world, "searcher", requested_status="provider", testimony_confirmed=True)
     token = make_link(client, member)
     assert vouch(client, member, token).status_code in (403, 404, 409)
+
+
+def test_a_revoked_provider_loses_their_testimony(session: Session, world: World) -> None:
+    """Revocation is a breach of trust, so it ends the testimony too (D-67)."""
+    member = add_member(world, "provider")
+    assert member.person.testimony_confirmed
+    member.person.status = "revoked"
+    assert not member.person.testimony_confirmed

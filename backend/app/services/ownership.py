@@ -166,6 +166,13 @@ def transfer(
                 Notification(person_id=admin_successor.id, kind=ADMIN_APPOINTED, subject_id=new.id)
             )
     if leader_successor is not None and group is not None:
+        if leader_successor.home_group_id != group.id:
+            # Nobody in the group could lead it: someone of another group of the church moves in
+            # to lead it (see `succession.pick_successor`).
+            from app.services import moves  # moves is lower in the order of services
+
+            source = db.get_one(HomeGroup, leader_successor.home_group_id)
+            moves._perform(db, leader_successor, source, group, appointer or old)
         if leader_successor.status in ("pending", "searcher", "provider"):
             db.add(
                 _row(

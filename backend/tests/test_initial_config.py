@@ -798,7 +798,7 @@ def test_a_host_may_be_a_christian_searcher(empty: Session) -> None:
     _, people = applied(empty, _edit(lambda d: _with_host(d, host)))
     hana = people["hana@example.com"]
     assert (hana.status, hana.testimony_confirmed) == ("searcher", True)
-    assert not people["hal@example.com"].testimony_confirmed
+    assert people["hal@example.com"].testimony_confirmed  # a leader meets them by status
 
 
 @pytest.mark.parametrize(
