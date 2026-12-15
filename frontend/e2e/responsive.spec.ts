@@ -63,8 +63,8 @@ const SCENARIOS: Scenario[] = [
     role: 'provider',
     path: '/member/skills',
     ready: async (page) => {
-      await expect(page.getByRole('searchbox', { name: 'Search for a skill' })).toBeVisible()
       await expect(page.getByLabel('Renting')).toBeVisible()
+      await expect(page.getByLabel('Your skill level')).toBeVisible()
     },
   },
   {

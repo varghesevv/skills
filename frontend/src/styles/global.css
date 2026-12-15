@@ -2374,9 +2374,15 @@ a.toolbar-group {
 /* Two short fields side by side, such as the name and the mobile number. */
 .profile-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem 1rem;
   align-items: start;
+}
+/* On a phone the two are one above the other, so neither box is squeezed. */
+@media (max-width: 599px) {
+  .profile-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 /* A rate is a few digits, so its box is an eighth of the column (enough for "1500"). */
 .profile-rate .input-row {
@@ -2658,4 +2664,9 @@ a.toolbar-group {
 }
 .section-panel-body {
   padding-bottom: 1rem;
+}
+
+/* The map's credit line: its links underlined, so they stand out from the text without colour. */
+.leaflet-container .leaflet-control-attribution a {
+  text-decoration: underline;
 }

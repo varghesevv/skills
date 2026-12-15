@@ -60,7 +60,12 @@ function MemberHome() {
             {notice}
           </Alert>
         )}
-        <h1>{t('member.welcome', { name: person.full_name })}</h1>
+        {/* A provider's page starts with their profile and its heading: one h1 a page. */}
+        {provider ? (
+          <h2>{t('member.welcome', { name: person.full_name })}</h2>
+        ) : (
+          <h1>{t('member.welcome', { name: person.full_name })}</h1>
+        )}
         <p>
           {t('member.church', { name: person.church.name })}
           {person.home_group ? `, ${t('member.group', { name: person.home_group.name })}` : ''}
