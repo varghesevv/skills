@@ -709,7 +709,7 @@ const en = {
   'stepDowns.decline': 'Decline',
   'stepDowns.appointed': '{name} leads {group} now.',
   'stepDowns.declined': 'You declined the request of {name}. They are told, and keep leading.',
-  'owner.nav.views': 'Number views',
+  'owner.nav.views': 'Who saw phone numbers',
   'views.title': 'Who looked at phone numbers',
   'views.lead':
     "Each time a leader's screen shows a person's mobile number, it is recorded here: who looked, at whom and when. The number itself is never kept. Entries are deleted after 12 months.",

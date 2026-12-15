@@ -359,7 +359,7 @@ describe('the Owner tab', () => {
   it('puts the sentence that explains each screen behind an info icon by its name', async () => {
     as('owner', LEADING)
     renderApp('/member/owner')
-    for (const name of ['Number views', 'Labels', 'Admin handovers', 'Handover role']) {
+    for (const name of ['Who saw phone numbers', 'Labels', 'Admin handovers', 'Handover role']) {
       const info = await screen.findByRole('button', { name: `About ${name}` })
       expect(info).toHaveAccessibleDescription(/\w+/)
     }
