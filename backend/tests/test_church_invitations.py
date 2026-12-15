@@ -55,6 +55,7 @@ def accept_body(token: str, **extra: Any) -> dict[str, Any]:
         "mobile_number": f"+9715{secrets.randbelow(10**8):08d}",
         "password": secrets.token_urlsafe(16),
         "home_group_name": "Lakeside",
+        "home_group_area": "Al Barsha",
     }
     body.update(extra)
     return body
@@ -251,6 +252,7 @@ def test_the_acceptance_is_checked_like_a_signup(client: TestClient, world: Worl
         {"full_name": "x"},
         {"mobile_number": "not a number"},
         {"home_group_name": " "},
+        {"home_group_area": " "},
     ):
         assert client.post(ACCEPT, json=accept_body(token, **bad)).status_code == 422
     assert client.post(LOOKUP, json={"token": token}).status_code == 200  # still open

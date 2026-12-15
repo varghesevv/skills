@@ -63,9 +63,9 @@ void main() {
   group('models', () {
     test('a rating is read with its day in UTC and an optional comment', () {
       final read = ReceivedRating.fromJson(
-        rating(8, comment: 'Good', day: '2026-10-20'),
+        rating(4, comment: 'Good', day: '2026-10-20'),
       );
-      expect(read.rating, 8);
+      expect(read.rating, 4);
       expect(read.comment, 'Good');
       expect(read.ratedOn, DateTime.utc(2026, 10, 20, 10));
       expect(ReceivedRating.fromJson(rating(3)).comment, isNull);
@@ -97,15 +97,15 @@ void main() {
           first: FakeReply(
             200,
             page([
-              rating(8, comment: 'Reliable and kind'),
+              rating(4, comment: 'Reliable and kind'),
               rating(3, day: '2026-09-02'),
             ], total: 2),
           ),
         );
         expect(find.text('2 rating(s)'), findsOneWidget);
-        expect(find.text('8 out of 10'), findsOneWidget);
+        expect(find.text('4 out of 5'), findsOneWidget);
         expect(find.text('Reliable and kind'), findsOneWidget);
-        expect(find.text('3 out of 10'), findsOneWidget);
+        expect(find.text('3 out of 5'), findsOneWidget);
         expect(find.text('No comment.'), findsOneWidget);
         expect(
           find.text(formatDay(DateTime.utc(2026, 9, 2, 10))),
@@ -390,7 +390,7 @@ void main() {
           first: FakeReply(
             200,
             page([
-              rating(8, comment: 'Reliable and kind', day: '2026-10-20'),
+              rating(4, comment: 'Reliable and kind', day: '2026-10-20'),
             ], total: 1),
           ),
         );
@@ -399,7 +399,7 @@ void main() {
           matching: find.byType(MergeSemantics),
         );
         final label = tester.getSemantics(merged).label;
-        expect(label, contains('8 out of 10'));
+        expect(label, contains('4 out of 5'));
         expect(label, contains('Reliable and kind'));
         expect(label, contains(formatDay(DateTime.utc(2026, 10, 20, 10))));
         handle.dispose();

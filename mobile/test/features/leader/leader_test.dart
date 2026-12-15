@@ -22,6 +22,7 @@ Map<String, Object?> _applicant({
   int vouches = 0,
   bool canProvider = false,
   List<Map<String, Object?>> vouchers = const [],
+  String? introduction,
 }) => {
   'id': id,
   'full_name': name,
@@ -29,6 +30,7 @@ Map<String, Object?> _applicant({
   'requested_status': requested,
   'home_group': {'id': 'group-1', 'name': 'Riverside'},
   'applied_at': '2026-11-10T08:00:00Z',
+  'introduction': introduction,
   'vouch_count': vouches,
   'vouchers': vouchers,
   'can_admit_as_provider': canProvider,
@@ -172,6 +174,15 @@ void main() {
       _applicant(vouches: 1, vouchers: [_live, _dead], canProvider: true),
       _applicant(id: 'a2', name: 'Sam Second', requested: 'searcher'),
     ]);
+    final introduced = _page([
+      _applicant(
+        vouches: 1,
+        vouchers: [_live, _dead],
+        canProvider: true,
+        introduction: 'I moved to Deira in June.',
+      ),
+      _applicant(id: 'a2', name: 'Sam Second', requested: 'searcher'),
+    ]);
 
     testWidgets('shows who waits, with the vouches and no number', (
       tester,
@@ -180,7 +191,7 @@ void main() {
         tester,
         'leader-applicants',
         arrange: (a) =>
-            a.reply('GET', '/verifier/applicants', FakeReply(200, list)),
+            a.reply('GET', '/verifier/applicants', FakeReply(200, introduced)),
       );
       expect(find.text('Nadia Applicant'), findsOneWidget);
       expect(find.textContaining('In Riverside'), findsWidgets);
@@ -191,6 +202,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('+971'), findsNothing);
+      // What Nadia wrote when she joined; Sam wrote nothing.
+      expect(find.text('I moved to Deira in June.'), findsOneWidget);
+      expect(find.byKey(const Key('introduction-a2')), findsNothing);
     });
 
     testWidgets('admits as a searcher and takes the row off the list', (
@@ -218,9 +232,66 @@ void main() {
         app.adapter.seen
             .singleWhere((r) => r.path == '/verifier/people/a2/admit')
             .body,
-        {'to': 'searcher'},
+        {'to': 'searcher', 'confirmed_conditions': <String>[]},
       );
     });
+
+    testWidgets(
+      'admits only once every condition is ticked, and sends their wording',
+      (tester) async {
+        final app = await _open(
+          tester,
+          'leader-applicants',
+          arrange: (a) => a
+            ..setReply(
+              'GET',
+              '/verifier/conditions',
+              FakeReply(200, {
+                'items': [
+                  {'position': 1, 'wording': 'Attends a home group'},
+                  {'position': 2, 'wording': 'Is known to the leader'},
+                ],
+              }),
+            )
+            ..reply('GET', '/verifier/applicants', FakeReply(200, list))
+            ..reply(
+              'POST',
+              '/verifier/people/a2/admit',
+              FakeReply(200, {
+                'id': 'a2',
+                'status': 'searcher',
+                'requested_status': null,
+              }),
+            ),
+        );
+        final button = find.byKey(const Key('admit-searcher-a2'));
+        await tester.scrollUntilVisible(
+          button,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        FilledButton admit() => tester.widget<FilledButton>(button);
+        expect(admit().onPressed, isNull);
+        await tapKey(tester, 'condition-a2-0');
+        expect(admit().onPressed, isNull);
+        await tapKey(tester, 'condition-a2-1');
+        expect(admit().onPressed, isNotNull);
+        await tapKey(tester, 'admit-searcher-a2');
+        expect(find.text('Sam Second was admitted.'), findsOneWidget);
+        expect(
+          app.adapter.seen
+              .singleWhere((r) => r.path == '/verifier/people/a2/admit')
+              .body,
+          {
+            'to': 'searcher',
+            'confirmed_conditions': [
+              'Attends a home group',
+              'Is known to the leader',
+            ],
+          },
+        );
+      },
+    );
 
     testWidgets('the provider button works only when the server says it will', (
       tester,
@@ -254,7 +325,7 @@ void main() {
         app.adapter.seen
             .singleWhere((r) => r.path == '/verifier/people/a1/admit')
             .body,
-        {'to': 'provider'},
+        {'to': 'provider', 'confirmed_conditions': <String>[]},
       );
     });
 
@@ -625,7 +696,7 @@ void main() {
       expect(find.text('Grace Church'), findsOneWidget);
       expect(
         find.textContaining(
-          'Signed up: — to Waiting to be admitted, by the system',
+          'Joined: — to Waiting to be admitted, by the system',
         ),
         findsOneWidget,
       );

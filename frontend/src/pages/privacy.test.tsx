@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { json, makePerson, renderApp, signedInAs } from '../testUtils'
@@ -46,9 +46,13 @@ describe('the privacy statement', () => {
     expect(document.body.textContent).not.toMatch(/\{[A-Za-z_]+\}/)
   })
 
-  it('is linked from the top bar, signed in or not', async () => {
+  it('is linked from the footer tray, or the account menu once logged in', async () => {
     const visitor = renderApp('/')
-    expect(await screen.findByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+    const footer = await screen.findByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
     visitor.unmount()
     signedInAs(undefined, {
       'GET /me': () => json(200, makePerson({ status: 'searcher' })),

@@ -6,7 +6,7 @@ import '../../support/test_app.dart';
 
 void main() {
   group('welcome', () {
-    testWidgets('offers joining and signing in, in the installation\'s words', (
+    testWidgets('offers joining and logging in, in the installation\'s words', (
       tester,
     ) async {
       await pumpApp(tester, words: churchWords);

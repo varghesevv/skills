@@ -236,6 +236,12 @@ frontend/test-results/
 frontend/playwright-report/
 backend.hcl
 
+# The initial config can hold personal details, and the repository is public: only the
+# example is committed (story S100, backend/app/services/initial_config.py)
+initial.json
+# The working folder of the full-stack end-to-end test (scripts/e2e-stack.sh)
+.e2e-stack/
+
 # Generated demo login lists (they contain the shared demo password)
 demo-logins*.csv
 *-logins.csv

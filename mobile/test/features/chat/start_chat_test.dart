@@ -40,7 +40,6 @@ Map<String, Object?> _row() => {
   'skills': <Object?>[],
   'languages': <Object?>[],
   'timings': <Object?>[],
-  'nativity': <Object?>[],
 };
 
 Map<String, Object?> _conversation() => {

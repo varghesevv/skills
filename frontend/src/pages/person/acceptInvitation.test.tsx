@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -20,12 +20,14 @@ async function fill(
     mobile: '+971500000010',
     password: PASSWORD,
     group: 'Harbour',
+    area: 'Al Barsha',
     ...overrides,
   }
   await user.type(await screen.findByLabelText('Full name'), values.full)
   await user.type(screen.getByLabelText('Mobile number'), values.mobile)
   await user.type(screen.getByLabelText('New password'), values.password)
   await user.type(screen.getByLabelText(/^Name of your first/), values.group)
+  await user.type(screen.getByLabelText(/^The area your .* meets in/), values.area)
 }
 
 describe('the invitation of an ADMIN', () => {
@@ -47,7 +49,7 @@ describe('the invitation of an ADMIN', () => {
     expect(screen.queryByLabelText('Full name')).toBeNull()
   })
 
-  it('accepts with the details and the first group, then points to signing in', async () => {
+  it('accepts with the details and the first group, then points to logging in', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({
       [LOOKUP]: () => json(200, INFO),
@@ -57,13 +59,17 @@ describe('the invitation of an ADMIN', () => {
     await fill(user)
     await user.click(screen.getByRole('button', { name: 'Accept the invitation' }))
     expect(await screen.findByText(/You are the .* of the/)).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in')
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/sign-in',
+    )
     expect(api.calls.find((c) => c.key === ACCEPT)?.body).toEqual({
       token: TOKEN,
       full_name: 'Ada Admin',
       mobile_number: '+971500000010',
       password: PASSWORD,
       home_group_name: 'Harbour',
+      home_group_area: 'Al Barsha',
     })
     expect(api.calls.find((c) => c.key === ACCEPT)?.headers.get('Authorization')).toBeNull()
   })

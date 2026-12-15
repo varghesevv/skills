@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 
 import { fetchContactViews, LEADER_PAGE_SIZE } from '../../../api/person'
 import type { IdName } from '../../../api/types'
 import { t } from '../../../i18n'
 import { formatDateTime } from '../../../shared/dates'
 import { Pager, QueryBoundary } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 
 type Filter = { viewer?: IdName; person?: IdName }
 
@@ -14,6 +14,8 @@ type Filter = { viewer?: IdName; person?: IdName }
  *  The number is never in it. A name can be clicked to narrow the log to that viewer or person. */
 export default function Views() {
   usePageTitle(t('views.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const [page, setPage] = useState(1)
   const [filter, setFilter] = useState<Filter>({})
   const list = useQuery({
@@ -49,7 +51,7 @@ export default function Views() {
         <h1 ref={heading} tabIndex={-1}>
           {t('views.title')}
         </h1>
-        <p className="lead">{t('views.lead')}</p>
+        {!embedded && <p className="lead">{t('views.lead')}</p>}
         {(filter.viewer || filter.person) && (
           <p ref={line} tabIndex={-1}>
             {filter.viewer && <>{t('views.filter.viewer', { name: named(filter.viewer) })} </>}

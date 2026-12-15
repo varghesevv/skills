@@ -13,6 +13,23 @@ Accepted, 2026-11-12 ([ADR-0016](adr/0016-church-trust-hierarchy-verification-mo
 - Expected scale: about 10,000 users, of whom at least 4,000 are providers.
 - Churches do not keep a formal membership roll, so verification cannot rely on one. Trust comes from people who know each other instead.
 
+## What "verified" means
+
+A person is **verified** when a verifier admits them: their status is SEARCHER or higher, and not REVOKED. A PENDING applicant is not yet verified. Skills is for Christians, so being in a home group is not enough: someone who attends a group without meeting these conditions is not verified.
+
+The conditions are one list for every church. Each is a short description shown beside a checkbox; it has no other meaning in the system. The initial config (`homegroup-conditions` in `initial.json`) gives the default wording, the OWNER confirms or edits it once during [setup](#creating-a-church), and it is fixed after that. At a minimum, a verified person:
+
+1. **attends a home group** with reasonable consistency;
+2. **is known to the home group's leader**;
+3. **has a credible profession of Christian faith**;
+4. **adheres to their church's constitution**.
+
+The verifier who admits someone confirms every condition from their own knowledge. Vouches are evidence that others know the applicant, but they do not replace this judgement. To admit, the verifier ticks each condition; the Admit button works only when all are ticked, and the server refuses an admission that does not confirm every current condition. The history records the wording that was confirmed. Once setup is complete the wording does not change, and every admission keeps the wording confirmed at the time. A verified person who no longer meets these conditions can have their status changed or be [revoked](#revocation) by a verifier with authority over them.
+
+The people created when Skills is set up (the OWNER, the ADMIN of each church and each home group's leader, from the initial config or `create-owner`) are verified by that setup: the platform operators and the OWNER confirm the conditions for them.
+
+**Members.** A **member** of a home group or church is a verified person in it (SEARCHER or higher). A PENDING applicant belongs to the group they applied to, but is not a member until they are admitted. Only a member can be appointed: a successor leader or ADMIN is always verified. Applicants still count when deciding whether a group or church is empty: a group with waiting applicants is not empty, so it is never closed while they wait.
+
 ## Structure
 
 ```
@@ -22,7 +39,7 @@ Skills ── always exactly 1 OWNER (authority over every church)
         └── Members: SEARCHERs, PROVIDERs, and the leaders above
 ```
 
-- **Every open, non-revoked person (PENDING or above) belongs to exactly one home group, and so to exactly one church.** This includes the VERIFIER, the ADMIN and the OWNER. A revoked person belongs to no home group, only to their church's revoked list.
+- **Every open, non-revoked person (PENDING or above) belongs to exactly one home group, and so to exactly one church**, as a member or, while PENDING, as an applicant. This includes the VERIFIER, the ADMIN and the OWNER. A revoked person belongs to no home group, only to their church's revoked list. The one exception is an applicant **waiting to be placed** (see [Joining](#joining)): they belong to a church but not yet to a group, until one of its leaders takes them into theirs.
 - There is always exactly one OWNER. They belong to a home group in one church, usually the first, and **are always that church's ADMIN**: the OWNER is an ADMIN with platform-wide powers.
 - **Every church always has exactly one ADMIN**, and is made up of home groups. The ADMIN is the person of ADMIN status in that church, or, in the OWNER's own church, the OWNER. The OWNER's church has no separate person of ADMIN status.
 - **Every home group always has exactly one leader, who belongs to that group.** It can have any number of other members.
@@ -34,8 +51,8 @@ Skills ── always exactly 1 OWNER (authority over every church)
 
 | Role | Who, in church terms | Scope | What they do |
 |---|---|---|---|
-| **OWNER** | The person who set up Skills, usually the minister of the first church | The whole platform | Creates churches, appoints and replaces ADMINs, and can set anyone's status |
-| **ADMIN** | The minister of a church | Their church | Approves new home groups, appoints successor leaders, and can admit or move members of any group in the church |
+| **OWNER** | The person who set up Skills, usually the minister of the first church | The whole platform | Creates churches, appoints and replaces ADMINs, and can set anyone's status. Appoints home group leaders only in their own church, as its ADMIN |
+| **ADMIN** | The minister of a church | Their church | Appoints its home group leaders (pairing a volunteer leader with a volunteer home, or appointing a successor), and can admit or move members of any group in the church |
 | **VERIFIER** | A home group leader | Their home group | Grows their group: invites people, admits them, and agrees moves in and out |
 | **PROVIDER** | A member | Their home group | Lists their skills and services |
 | **SEARCHER** | A member | Their home group | Finds providers for work they need doing |
@@ -53,9 +70,9 @@ From lowest to highest:
 | Status | Meaning |
 |---|---|
 | **REVOKED** | A breach of trust. Removed from their home group and any role, and kept on their church's revoked list. No access, and fewer rights than PENDING: they cannot vouch or be vouched for. |
-| **PENDING** | Signed up and waiting to be admitted. Every new account starts here. No access, except to see the list of churches and their home groups and leaders, so they can choose a group. |
+| **PENDING** | Joined and waiting to be admitted. Every new account starts here. No access, except to see the list of churches and their home groups and leaders, so they can choose a group. |
 | **SEARCHER** | Admitted as a searcher. Can search. |
-| **PROVIDER** | Admitted as a provider. Can list skills and services, and search. |
+| **PROVIDER** | Admitted as a provider. Can list skills and services, and search. (A SEARCHER who has applied to provide can already choose their skills; they are listed only once admitted.) |
 | **VERIFIER** | Leader of a home group. Can also do everything a PROVIDER can. |
 | **ADMIN** | Leader of a church. Can also do everything a VERIFIER can. |
 | **OWNER** | Leader of the whole platform. Can also do everything an ADMIN can. |
@@ -71,8 +88,8 @@ From lowest to highest:
 1. A verifier cannot override a revocation or a leader appointment made by a higher verifier. For example, a VERIFIER cannot reinstate someone an ADMIN revoked. Ordinary admissions (SEARCHER or PROVIDER) can be changed by any verifier with authority over that person, whoever made them.
 2. Nobody can change their own status, except for the OWNER handing over (see [Owner succession](#owner-succession)) and a VERIFIER closing their group (see [Closing home groups and churches](#closing-home-groups-and-churches)).
 3. Only the OWNER can create a church. A home group is started by a member with the ADMIN's approval (see [Starting a home group](#home-group-leaders)).
-4. Only the church's ADMIN (or the OWNER) can appoint a home group's leader, and only as part of [succession](#succession) or approving a new group. Only the OWNER can appoint an ADMIN, in the same way. Anyone appointed as a leader must already exist in Skills, in any status from PENDING upwards.
-5. An admitted member can move to another home group in the same church by agreement (see [Moving between groups](#home-group-leaders)), or be moved by the ADMIN (or the OWNER). Moving a group's leader out of it is a [succession](#succession): a successor is appointed in the same step. To change church, an admitted member leaves and signs up again in the new church, where different people know them.
+4. **Only the church's ADMIN appoints its home group leaders.** The ADMIN is the minister of their church and bears the responsibility of appointing its leaders; the OWNER does not, and appoints leaders only in their own church, where they are its ADMIN. The ADMIN appoints a leader by starting a group with them as its leader, by approving a member's new group, or as part of [succession](#succession). Only the OWNER can appoint an ADMIN, in the same way. Anyone appointed as a leader must already be a member (SEARCHER or above): an applicant is not yet verified.
+5. An admitted member can move to another home group in the same church by agreement (see [Moving between groups](#home-group-leaders)), or be moved by the ADMIN (or the OWNER). Moving a group's leader out of it is a [succession](#succession): a successor is appointed in the same step. To change church, an admitted member leaves and joins again in the new church, where different people know them.
 
 ### What verifiers can see
 
@@ -87,39 +104,64 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 ## Creating a church
 
 1. **Setting up Skills.** When the OWNER creates their profile, they also give the name of their church and of their home group. This creates the first church, with that home group inside it. The OWNER is its first member, the group's leader and the church's ADMIN, so the church is complete from the start.
+   - **Or from an initial config.** The platform operators can instead set Skills up from a file read when the server starts (`initial.json`, story S100). The file holds **only the structure**: one church (the `organisation`), its home groups (each with its name, its location, a Google Maps link, and its public area), who is the OWNER, the church's ADMIN and each group's leader (with placeholder names, emails and mobile numbers), and the default wording of the verification conditions. It may also give the home page's title and blurb (`homepage`), the line at the top of Join (`purpose`) and display words that replace the installation's own (`labels`, for example the organisation shown as "Church"). None of these is part of the structure: they are read at every start and never compared. A group's location is not compared either: it is set when the group is created, and a later start gives it only to a group that has none, so a location changed in the app is kept. It holds no passwords. The file itself is never committed (the repository is public); `backend/initial.example.json` is the committed example. Further churches are created in the app, as below. The rules are the same as for any church: the OWNER is the ADMIN of their own church; every ADMIN and every leader belongs to one home group of their church (a leader to the group they lead); an ADMIN may also be named as the leader of one of their groups. The OWNER and an ADMIN need not lead a group. Searchers and providers are never in the file: they join and are admitted with their vouches, as usual.
+     1. **First start.** On an empty installation the server creates the tables and the structure, as one operator change in the history, so nobody's status is recorded as set by a person. Nobody can log in yet. The server writes a **one-time setup code** to its log.
+     2. **Setup.** Whoever can read the server log opens the setup page with that code. The OWNER enters their own name, email, mobile number and password; the name, email and mobile number of every ADMIN and leader in the file; and confirms or edits the wording of the verification conditions. When setup is complete the code stops working.
+     3. **Everyone else's password.** Each ADMIN and leader receives a **set-your-password link** (written to the server log until email is available) and chooses their own password. Nobody, the OWNER included, ever knows another person's password.
+     4. **Later starts** check only the structure in the file (the name of the church and its home groups, that the OWNER is its ADMIN, and which groups the OWNER leads) against the database, and refuse to start when they differ. People's details are never compared: they live only in the database.
 2. **Other churches.** To create a church, the OWNER invites its ADMIN by email, giving the church's name. The church is created when the invitation is accepted, so it never exists without an ADMIN.
-3. The invited person signs up through the invitation and becomes the church's ADMIN directly, with the OWNER recorded as the verifier who set their status. They do not go through PENDING. As part of accepting, they give the name of their home group, which creates it with them as its first member and its leader.
+3. The invited person joins through the invitation and becomes the church's ADMIN directly, with the OWNER recorded as the verifier who set their status. They do not go through PENDING. As part of accepting, they give the name of their home group and its public area, which creates it with them as its first member and its leader.
 4. Members then start the church's other home groups, with the ADMIN's approval (see [Home group leaders](#home-group-leaders)).
 
 ## Home group leaders
 
 1. **A leader leads only the group they belong to.** A leader is anyone of VERIFIER status or higher, and each person leads at most one group: their own.
-2. **Starting a home group.** Any admitted member of a church (SEARCHER or above) can ask to start a new home group, giving its name. When the ADMIN approves, in one step:
-   - the group is created, and the member moves into it as its leader. They become a VERIFIER, unless they already hold a higher status;
-   - if they led their old group, the ADMIN names a successor from that group's members, as in [Succession](#succession), or the old group closes if they were its only member.
+2. **Starting a home group.** A new group starts when the church's ADMIN pairs a **volunteer leader** with a **volunteer home** (see [Volunteers](#volunteers)). Nobody asks to start a group any more, and the ADMIN no longer starts one with only a leader: every new group has a home to meet in. In one step the group is created with the home's location, area and capacity, meeting on the day the ADMIN chose at the time the leader and the home are both free; the leader moves into it as its leader, a VERIFIER set by the ADMIN; and the host moves into it as a member. The OWNER does this only in their own church. (Groups created with a new church have no host; a group in the initial config may name one.)
+3. **Where a group meets.** A home group can have a **location**: an address, a place name or a Google Maps link, shown as a small map. Only the group's leader sets or changes it: where the group meets is theirs to say (the ADMIN and the OWNER can see it but not change it). Because a group often meets in someone's home, only the group's members (SEARCHER or above), its leader, the ADMIN and the OWNER can see it. Applicants and people choosing a group to join do not. So that people choosing a group can still tell where it meets, **every group advertises a public area**: a few words such as "Al Barsha, near the Mall of the Emirates" (up to 120 characters), never the address. Everyone choosing a group sees it. It is given whenever a group is created (from a volunteer home, accepting an ADMIN invitation, or the initial config), and after that only the group's leader changes it, like the location; it cannot be cleared. A group from before this has none until its leader sets it: people choosing a group see that it is not set yet, and the leader is reminded on their group's page. Every group also says **when it meets**: a day of the week and the time it starts and finishes (for example Thursdays, 19:30 to 21:30). Everyone choosing a group sees it. The volunteer home gives it, and it becomes the group's; after that only the group's leader changes it. A group from before this has none until its leader sets it.
+4. **Growing a group.** A leader can share an invitation link to their group. People who join through it become PENDING in that group, and are admitted in the usual way.
+5. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader cannot move while they lead: a VERIFIER first sends a [step-down request](#succession) and the ADMIN appoints their successor; an ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
+6. **How many a group holds.** A home group has a **capacity**: the most people it can hold, counting everyone in it, its leader and its PENDING applicants included. The volunteer home gives it (10 is offered, and the host may change it); after that only the group's leader changes it, like the location. A group with no capacity (one started before capacity existed) has no limit. Everyone choosing a group sees how many **places are left** (capacity minus the people in it). When none are left, the group is **full**: nobody new can be added to it, whichever way they would come in (joining or changing their choice, an invitation link, a move by agreement or by the ADMIN, a leader closing their group into it, or a reinstatement). Nobody is ever removed because a group is full: a leader who lowers the capacity below the number already in it just closes it to newcomers until people leave.
 
-   An ADMIN or the OWNER can start a group for themselves in the same way, without needing approval. This means groups grow from the bottom up, and the ADMIN only has to approve them.
-3. **Growing a group.** A leader can share an invitation link to their group. People who sign up through it join that group as PENDING, and are admitted in the usual way.
-4. **Moving between groups.** An admitted member can move to another home group in the same church when three people agree: the member, the leader of the group they are joining, and the leader of the group they are leaving. No ADMIN is needed. The ADMIN (or the OWNER) can also move members directly. A leader who wants to move steps down as group leader first, through [succession](#succession). An ADMIN or the OWNER [hands their group on](#succession) and keeps their status.
+## Volunteers
+
+Leading a group and hosting it are separate offers, usually from different people. The ADMIN pairs them.
+
+1. **Volunteering to lead.** Any admitted SEARCHER or PROVIDER who leads no group can offer to lead one. They give **when they are free** (one or more weekly slots, for example Tuesdays and Thursdays, 19:00 to 22:00) and **how far they will travel**: their own public area (a few words, never their address) and a distance in kilometres. One open offer per person; they can change or withdraw it while it is open.
+2. **Volunteering a home.** Anyone can offer their home for a home group: an applicant **when joining**, or an admitted member later from their own page. The offer gives the details a group needs: the address or a Google Maps link (seen only by the ADMIN and the OWNER until a group meets there), a public area, how many people it can hold, and **when the home is free**: one or more weekdays and a time window, for example Tuesdays and Thursdays, 18:00 to 22:00. The window is wider than a meeting: the group's leader chooses the meeting inside it. They can change or withdraw an offer while it is not in use. A leader (VERIFIER or above) does not offer a home, because the host moves into the group that meets there.
+3. **Host status.** Hosting is not a [status](#statuses): everyone keeps their status and also has a **host status**, which is NONE, **PENDING_HOST** (they have an open home offer not yet in use) or **HOST** (a group meets in their home). For example, Mia, a PROVIDER, offers her flat: she stays a PROVIDER, is listed and searchable as before, and is a PENDING_HOST until a group meets there, then a HOST.
+4. **Pairing.** The church's ADMIN sees the open leader offers and home offers of their church, on a Volunteers page. For each home it shows the leaders who are free on one of its days at a time that overlaps its window, with each leader's area and distance; the ADMIN judges whether the home is near enough. Only admitted people's offers can be paired: an applicant's home offer waits until they are admitted. The ADMIN picks a leader, a home and one of the home's days, names the group, and in one step: the group is created as in [Home group leaders](#home-group-leaders); the leader's offer closes; the home offer is in use; the host moves into the group (leaving their old one) and becomes a HOST. Both are notified. The group first meets on that day for the whole overlap of the home's window and the leader's free time; the leader then narrows it on their group's page. While the group meets in a home, its meeting stays on one of the home's days and inside its window.
+5. **When a group stops meeting in a home.** If the group closes, the home offer is open again and the host is a PENDING_HOST, so it can be paired again. If the host stops hosting (they withdraw the home, move, leave or are revoked), the group keeps its details until its leader changes them, the host's offer closes, and the ADMIN is told so they can find the group a new home.
 
 ## Succession
 
 **Nobody ever stops leading a group or a church without a successor being appointed in the same step.** This is what keeps exactly one OWNER, one ADMIN per church and one leader per group at all times.
 
-1. **Successor for a group.** Whenever a group's leader stops leading it (stepping down, being moved, replaced or revoked, or a handover), the ADMIN (or the OWNER) appoints a new leader in the same step. The new leader must already be a member of that group, in any status from PENDING upwards (revoked people are no longer members). A PENDING member appointed this way becomes VERIFIER directly, without the usual vouches. If the group has no other member and the old leader is leaving it (revoked, moved or leaving Skills), the group is closed in the same step. A leader who is their group's only member and wants to stay in Skills steps down by [closing the group](#closing-home-groups-and-churches) instead.
-2. **Successor for a church.** Whenever an ADMIN stops being ADMIN (stepping down, or being replaced or revoked), a new ADMIN is appointed in the same step. The new ADMIN must already be a member of that church, in any status from PENDING upwards, and becomes ADMIN directly, without the usual vouches. If they also lead a group, they keep leading it. If the church has no other member, it is closed in the same step.
+1. **Successor for a group.** Whenever a group's leader stops leading it (stepping down, being moved, replaced or revoked, or a handover), the church's ADMIN appoints a new leader in the same step. The new leader must be a member (SEARCHER or above; applicants and revoked people are not members) and becomes VERIFIER unless higher: a member of that group, or, when the group has none, a member of another group in the same church who moves into it in the same step (not someone who leads their own group). An applicant can become the leader only by being admitted first, with the conditions confirmed. If the group has nobody else in it, not even an applicant, and the old leader is leaving it (revoked, moved or leaving Skills), the group is closed in the same step. A leader who is their group's only member and wants to stay in Skills steps down by [closing the group](#closing-home-groups-and-churches) instead.
+2. **Successor for a church.** Whenever an ADMIN stops being ADMIN (stepping down, or being replaced or revoked), a new ADMIN is appointed in the same step. The new ADMIN must already be a member of that church (SEARCHER or above), and becomes ADMIN directly. If they also lead a group, they keep leading it. If nobody else is in the church (applicants included), it is closed in the same step.
 3. **What happens to the person stepping down.** They stay in their own home group and become a PROVIDER (or a SEARCHER, if they prefer), without the usual vouches, because as a leader they could already provide. The change is recorded as set by the verifier above them, so the chain of trust stays unbroken, even when the step-down is self-initiated (a VERIFIER closing their own group is recorded as set by the church's ADMIN). That verifier can later change it like any ordinary admission. This is not a breach of trust, so nobody they admitted is flagged. (Revocation is different: see [Revocation](#revocation).)
-4. **Handing a group on.** An ADMIN or the OWNER who leads their own group can appoint another member of it (PENDING or above) as its leader. They keep their own status.
-5. **No successor available.** If a leader steps down while staying where they are, and nobody can succeed them, they keep that leadership role, with the matching status (VERIFIER for a group, ADMIN for a church), instead of becoming a PROVIDER. This mainly arises when the OWNER hands over while alone in their church or group.
+4. **Handing a group on.** An ADMIN or the OWNER who leads their own group can appoint another member of it (SEARCHER or above) as its leader. They keep their own status.
+5. **A VERIFIER asks to step down.** A VERIFIER can never leave their group without a leader on their own. While they lead, they cannot move to another group, close the group while others are in it, or close their account. Instead they send a **step-down request** to the church's ADMIN, with an optional reason. The ADMIN is notified and sees it in a list until it is decided, so the decision is always put in front of them. One request per leader can be open at a time, and the VERIFIER can withdraw it while it is open.
+   - The ADMIN either **appoints a successor**, as in point 1 (a member of the group, or a member of another group of the church who moves in), and the VERIFIER steps down as in point 3; they can then move or leave as anyone else;
+   - or **declines** the request, and the VERIFIER keeps leading.
+
+   A leader who is the only person in their group (no members, no applicants) can close it themselves instead (see [Closing home groups and churches](#closing-home-groups-and-churches)). Revocation is different: it cannot wait, so whoever revokes a leader appoints the successor in the same step. That is why only the church's ADMIN revokes a VERIFIER (the OWNER only in their own church): revoking them appoints the group's next leader.
+6. **An ADMIN asks to hand over.** An ADMIN can never leave their church without an ADMIN on their own either. While they are ADMIN they cannot close their account. Instead they send a **handover request** to the OWNER, with an optional reason, naming who should take over:
+   - **the new ADMIN**: any member of the church (SEARCHER or above) other than themselves, for example a member of their own home group or the leader of another group, who keeps leading it;
+   - **a new leader for their own group**, if they lead it and anyone else is in it: a member of that group (SEARCHER or above). The new ADMIN can be both, if they are in that group. If nobody else is in the group, they keep leading it, as its VERIFIER (point 8).
+
+   The OWNER is notified and sees it in a list until it is decided. The OWNER either **accepts** it, and every appointment happens in one step, with the ADMIN stepping down as in point 3 and recorded as set by the OWNER; or **declines** it, and nothing changes. The OWNER does not choose other people: to appoint someone else, they decline and replace the ADMIN directly. If someone named is no longer eligible when the OWNER decides, the request cannot be accepted. One request per ADMIN can be open at a time, and the ADMIN can withdraw it while it is open. This does not apply to the OWNER, who is their own church's ADMIN and hands over as in [Owner succession](#owner-succession).
+7. **The OWNER replaces an ADMIN.** The OWNER names only the new ADMIN, never a group's leader. If the old ADMIN leads a home group, they keep leading it, as its VERIFIER, and the new ADMIN can appoint someone else later as in point 1. The one time the OWNER names a group's leader is when they **revoke** an ADMIN who leads a group with others in it: revocation cannot wait, and at that moment the church has no ADMIN to ask.
+8. **No successor available.** If a leader steps down while staying where they are, and nobody can succeed them, they keep that leadership role, with the matching status (VERIFIER for a group, ADMIN for a church), instead of becoming a PROVIDER. This mainly arises when the OWNER hands over while alone in their church or group.
 
 | Situation | Who acts | Successor appointed in the same step |
 |---|---|---|
-| A VERIFIER steps down, or wants to leave | ADMIN | New leader for the group |
+| A VERIFIER steps down, or wants to move or leave | ADMIN, deciding their step-down request | New leader for the group |
 | A VERIFIER is moved to another group | ADMIN | New leader for the group they leave |
 | A VERIFIER is replaced | ADMIN | The replacement |
-| An ADMIN steps down, or wants to leave | OWNER | New ADMIN, and a new leader for any group they led |
-| An ADMIN is replaced | OWNER | The replacement, and a new leader for any group they led |
-| A leader is revoked | Whoever revokes them | As above for their role |
+| An ADMIN steps down, or wants to leave | OWNER, accepting their handover request | New ADMIN, and a new leader for any group they led, both named in the request |
+| An ADMIN is replaced | OWNER | The replacement only; they keep leading any group they led, as its VERIFIER |
+| A VERIFIER is revoked | The church's ADMIN (the OWNER in their own church) | New leader for the group |
+| An ADMIN is revoked | OWNER | The replacement, and a new leader for any group they led with others in it |
 | The OWNER hands over | OWNER, then the new OWNER | See [Owner succession](#owner-succession) |
 
 ### Owner succession
@@ -132,31 +174,34 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 ## Closing home groups and churches
 
 1. Closed groups and churches are kept, marked with the date they were closed, so the history and revoked lists that refer to them stay intact. Nobody can join a closed group or church.
-2. A home group can only be closed once its leader is its last member. The other members move to other groups first, by agreement or by the ADMIN.
+2. A home group can only be closed once its leader is its last member. The other members move to other groups first, by agreement or by the ADMIN. Waiting applicants count: the leader admits or declines them first.
 3. **The leader closes the group by transferring out.** The leader moves themselves into another home group in the same church. In one transaction they leave their group, the group is closed, and they join the other group:
    - a VERIFIER no longer leads a group, so they become a PROVIDER or a SEARCHER, as in [Succession](#succession);
    - an ADMIN or the OWNER keeps their status.
 4. A group can also be closed as part of [succession](#succession), when its leader stops leading and it has no other member.
-5. **Closing a church.** Only the OWNER can close a church, and not the one they belong to. Closing it closes the church and all its home groups, and closes all its members' accounts (they are [kept for history](#leaving)). This is not a breach of trust: nobody is revoked or flagged. Former members who want to stay in Skills sign up again, choosing another church and one of its home groups. The church's revoked list is kept, so revoked people still cannot sign up again.
+5. **Closing a church.** Only the OWNER can close a church, and not the one they belong to. Closing it closes the church and all its home groups, and closes all its members' accounts (they are [kept for history](#leaving)). This is not a breach of trust: nobody is revoked or flagged. Former members who want to stay in Skills join again, choosing another church and one of its home groups. The church's revoked list is kept, so revoked people still cannot join again.
 
 ## Joining
 
-1. **Signing up.** Anyone can sign up. As part of signing up, the applicant:
+1. **Joining.** Anyone can join. As part of joining, the applicant:
    1. is shown the list of churches and selects one;
-   2. is then shown the home groups in that church, each with its name and its leader's name, and selects one;
-   3. chooses whether they are applying to be a searcher or a provider, so the leader knows which vouches they need.
+   2. is then shown the home groups in that church, each with its name, its leader's name, its area, when it meets and how many places are left, and selects one that is not full. Someone who does not know which group is near them can instead **ask to be placed**: they give their own public area (a few words such as "Jumeirah 1, near Mercato", up to 120 characters; never their address);
+   3. chooses whether they are applying to be a searcher or a provider, so the leader knows which vouches they need;
+   4. introduces themselves to the group's leader: who they are and why they would like to join (up to 2000 characters). Only those who may admit them (the group's leader, the church's ADMIN and the OWNER) see it; while they wait to be placed, every leader of a group in the church sees it too.
 
-   Signing up through a group's invitation link selects the church and group automatically.
+   Joining through a group's invitation link selects the church and group automatically.
 
-   Sign-up is only complete once a group is selected, so nobody is ever PENDING without a home group. The applicant joins that group as PENDING, and its leader is sent a notification.
-2. **Changing the choice.** While still PENDING, an applicant can choose a different church or group, or change what they are applying for. The newly chosen leader is notified, and any vouches already received still count.
+   Joining is complete once a group is selected, or once they have asked to be placed. With a group, the applicant joins that group as PENDING, and its leader is sent a notification.
+
+   **Waiting to be placed.** Someone who asked to be placed is PENDING in the church but in no group yet. The request goes to the leaders, not to the ADMIN: every leader of an open group in that church is notified and sees them in a list of people waiting to be placed, with the area they gave, their introduction and what they are applying for. Any one of those leaders can **take them into their own group** (if it is not full). The first to do so wins: the person becomes an ordinary PENDING applicant in that group, the area they gave is no longer kept, and they leave the other leaders' lists. They are then vouched for and admitted in the usual way. Nobody can admit someone who is still waiting: only a group's leader (or the ADMIN or the OWNER) admits, and only once they are in a group. While waiting, the person can still choose a group themselves (see point 2), and vouches can already be given.
+2. **Changing the choice.** While still PENDING, an applicant can choose a different church or group, or change what they are applying for. The newly chosen leader is notified, and any vouches already received still count. Someone waiting to be placed who chooses a group stops waiting.
 3. Every profile has a picture, name, email, phone number, status, home group, the vouches received, and the ID of the verifier who set their current status (empty for new applicants).
-4. **One account per person.** Email and phone number must each be unique among open accounts across all of Skills, so nobody can hold two accounts. Revoked accounts count as open, which is what stops a revoked person signing up again.
+4. **One account per person.** Email and phone number must each be unique among open accounts across all of Skills, so nobody can hold two accounts. Revoked accounts count as open, which is what stops a revoked person joining again.
 5. While someone is PENDING, others vouch for them. Anyone admitted (SEARCHER or above) and not REVOKED can vouch.
-6. **Finding applicants.** PENDING applicants are not searchable. After signing up, an applicant gets a vouch link to send to people who know them, and vouches are given through that link.
+6. **Finding applicants.** PENDING applicants are not searchable. After joining, an applicant gets a vouch link to send to people who know them, and vouches are given through that link. There is **one link per application**: it is made for them and is always on their home, ready to copy or share. It does not expire and cannot be replaced; it stops working once they are admitted, declined or leave. Only admitted members can vouch through it, and the leader sees every voucher's name, so a link passed on costs little.
 7. A voucher can withdraw their vouch until the applicant is admitted.
 8. The applicant's home group leader sees the group's PENDING applicants with their vouches, most-vouched first. The leader is expected to know the people in their group, so their decision to admit someone counts as a vouch.
-9. A verifier can admit an applicant once they have the vouches their role needs:
+9. A verifier can admit an applicant once they have the vouches their role needs, and only when the verifier can confirm that the applicant meets the conditions in [What "verified" means](#what-verified-means). Admitting someone is that confirmation:
 
 | Applicant | Vouches needed | Then |
 |---|---|---|
@@ -166,7 +211,7 @@ A VERIFIER sees the members of their home group, an ADMIN sees everyone in their
 A searcher has a lighter check than a provider, because a provider is the role others rely on for work.
 
 10. The church's ADMIN can also admit members of any home group in their church. The ADMIN's vouch then counts as the home group leader's.
-11. **Declining.** If the leader does not know an applicant, they can decline the application. This closes it entirely, like [leaving](#leaving): nobody is put on the revoked list, and the person can sign up again later. If the applicant has simply chosen the wrong group, the leader can tell them instead, and they choose again while still PENDING.
+11. **Declining.** If the leader does not know an applicant, they can decline the application. This closes it entirely, like [leaving](#leaving): nobody is put on the revoked list, and the person can join again later. If the applicant has simply chosen the wrong group, the leader can tell them instead, and they choose again while still PENDING.
 12. **Searcher to provider.** An existing searcher who wants to become a provider needs the same vouches as a new provider applicant. They get a vouch link in the same way, and keep searching while they collect vouches. Their home group's leader (or the ADMIN or OWNER) admits them as a provider once they have the vouches, or declines the request. Declining a request only ends the request: the person stays a searcher, their vouch link stops working, the vouches stay on record and they are told; they may ask again. It is not a change of status, so it writes no history row, and nothing is closed.
 13. Verifiers should be readily available, so applicants are not left waiting.
 
@@ -174,14 +219,14 @@ A searcher has a lighter check than a provider, because a provider is the role o
 
 1. A PENDING applicant, a SEARCHER or a PROVIDER can close their own account. This is not a breach of trust: they are removed from their home group but not put on the revoked list, and nobody they admitted is flagged.
 2. **Closed accounts are kept, not deleted.** A closed account is marked with the date it was closed and can no longer be used, but its history stays, so every chain of trust that runs through that person remains intact. The same applies to declined applications and to accounts closed when a church is closed.
-3. **Leaders step down first.** A VERIFIER or ADMIN cannot close their account while they lead. They step down first, through [succession](#succession), and as a SEARCHER or PROVIDER they can then close their account. A VERIFIER who is their group's only member [closes the group](#closing-home-groups-and-churches) instead. The OWNER hands over (see [Owner succession](#owner-succession)).
-4. Someone who has left can sign up again later with the same email and phone number. This creates a new account, as PENDING, like any new applicant.
+3. **Leaders step down first.** A VERIFIER or ADMIN cannot close their account while they lead. A VERIFIER sends a [step-down request](#succession), and the ADMIN decides and appoints their successor; an ADMIN sends a [handover request](#succession) naming their successors, and the OWNER accepts or declines it (the OWNER can also replace an ADMIN directly). As a SEARCHER or PROVIDER they can then close their account. A VERIFIER who is their group's only member [closes the group](#closing-home-groups-and-churches) instead. The OWNER hands over (see [Owner succession](#owner-succession)).
+4. Someone who has left can join again later with the same email and phone number. This creates a new account, as PENDING, like any new applicant.
 
 ## Revocation
 
 1. Only a verifier can set a status to REVOKED, within the limits in [Who can change whose status](#who-can-change-whose-status). Revocation means a breach of trust, not someone simply leaving. The one exception is the OWNER, who can only be revoked by the platform operators (see [Owner succession](#owner-succession)).
 2. A revoked person is removed from their home group and any role they held, and kept on their church's revoked list, with a record of the group they were removed from. If they led a group or a church, a successor is appointed in the same step (see [Succession](#succession)).
-3. A revoked person cannot sign up again with the same email or phone number. Only a verifier at the same level as the one who revoked them, or higher, can reinstate them, and reinstating them means placing them in a home group again. A VERIFIER can reinstate someone they revoked from their own group, since they are best placed to make that judgement.
+3. A revoked person cannot join again with the same email or phone number. Only a verifier at the same level as the one who revoked them, or higher, can reinstate them, and reinstating them means placing them in a home group again. A VERIFIER can reinstate someone they revoked from their own group, since they are best placed to make that judgement.
 4. Revoking someone does not change anyone else's status. Instead, if the revoked person was a VERIFIER, ADMIN or OWNER, everyone whose current status they set is **flagged for re-checking**. Those people keep their access in the meantime.
 5. The flag is cleared when a verifier at the revoked leader's level or higher re-confirms the person (or changes their status). For someone set by a revoked VERIFIER, that is the leader of the group they are now in, or the church's ADMIN. For someone set by a revoked ADMIN, it is the church's new ADMIN or the OWNER. For someone set by a revoked OWNER, it is the new OWNER. The re-confirming verifier is recorded as the new link in that person's chain of trust. Flags have no deadline, but flagged people are shown prominently on the verifier's screen until they are cleared.
 6. Vouches given by a revoked person no longer count towards any applicant who is still PENDING.
@@ -209,9 +254,16 @@ A compact, typed restatement of the rules above, for quick reading by people and
 
 ```ts
 // Ordered lowest → highest. A higher status can do everything a lower one can.
+// Verified = SEARCHER or higher (not REVOKED): admitted by a verifier who confirmed that the person
+// attends a home group, is known to its leader, has a credible profession of Christian faith and
+// adheres to their church's constitution (see "What verified means").
 enum Status { REVOKED = 0, PENDING = 1, SEARCHER = 2, PROVIDER = 3, VERIFIER = 4, ADMIN = 5, OWNER = 6 }
 
 type Id = string;
+type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+type Time = string;                // 24-hour clock, such as "19:30"
+type Slot = { day: Weekday; starts: Time; ends: Time };
+enum HostStatus { NONE = "none", PENDING_HOST = "pending_host", HOST = "host" } // beside Status, never part of it
 
 interface Church {
   id: Id;
@@ -225,6 +277,19 @@ interface HomeGroup {
   churchId: Id;
   name: string;
   leaderId: Id;                  // never null while open: succession always appoints a successor in the same step
+  location: string | null;       // where it meets: an address, place name or Google Maps link (≤500 chars);
+                                 // seen only by its members (SEARCHER+), its leader, the ADMIN and the OWNER
+  area: string | null;           // a few public words on where it meets (≤120 chars), never the address;
+                                 // seen by everyone choosing a group. Given whenever a group is created;
+                                 // then set (never cleared) by its leader only. Null only for a group from
+                                 // before areas were required
+  meeting: { day: Weekday; starts: Time; ends: Time } | null;
+                                 // when it meets, the finish after the start on the same day; public.
+                                 // Given when the group is asked for; then set by its leader only
+  hostId: Id | null;             // the member whose home it meets in (a HOST, and a member of the group);
+                                 // null for groups started without a volunteer home, or once the host stops
+  capacity: number | null;       // the most people it holds (1 to 1000), PENDING applicants and the leader
+                                 // included; null: no limit. Set by its leader only
   closedAt: Date | null;         // set when the group is closed; kept for history
 }
 
@@ -237,11 +302,41 @@ interface Person {
   picture: string;
   status: Status;
   churchId: Id;                  // revoked people stay on this church's revoked list
-  homeGroupId: Id | null;        // null if and only if status === REVOKED
+  homeGroupId: Id | null;        // null if and only if status === REVOKED, the account is closed, or the person
+                                 // is PENDING and waiting to be placed (placementArea !== null)
+  placementArea: string | null;  // set only while PENDING and waiting to be placed: their own public area (≤120 chars),
+                                 // seen by every leader of an open group in their church, the ADMIN and the OWNER
   lastHomeGroupId: Id | null;    // set on revocation: the group they were removed from, so its leader keeps them in scope
-  statusSetById: Id | null;      // who set the current status; null for new applicants, the first OWNER, and an OWNER appointed by the operators
+  statusSetById: Id | null;      // who set the current status; null for new applicants, the first OWNER, an OWNER appointed by the operators, and everyone created from the initial config
   requestedStatus: Status.SEARCHER | Status.PROVIDER | null; // chosen at sign-up; also set when a searcher applies to provide
   flaggedForRecheck: boolean;    // set when whoever set their current status is revoked
+  introduction: string | null;   // written when joining (≤2000 chars); seen only by those who may admit them
+  hostStatus: HostStatus;        // NONE unless they offer a home: PENDING_HOST with an open home offer not in use,
+                                 // HOST while a group meets in their home. Independent of status
+}
+
+interface LeaderOffer {          // a member volunteering to lead a home group
+  id: Id;
+  personId: Id;                  // SEARCHER or PROVIDER, leading no group; one open offer per person
+  churchId: Id;
+  availability: Slot[];          // when they are free each week (at least one slot)
+  area: string;                  // their own public area (≤120 chars), never an address
+  travelKm: number;              // how far they will travel (1 to 100)
+  closedAt: Date | null;         // withdrawn, or paired with a home
+  groupId: Id | null;            // the group they were paired into
+}
+
+interface HomeOffer {            // someone volunteering their home for a home group
+  id: Id;
+  hostId: Id;                    // PENDING, SEARCHER or PROVIDER; pairable only once SEARCHER or above
+  churchId: Id;
+  location: string;              // address or Google Maps link; seen only by the ADMIN and the OWNER while open
+  area: string;                  // public area (≤120 chars)
+  days: Weekday[];               // the weekdays it is free (at least one)
+  window: { starts: Time; ends: Time }; // when it is free on those days; the leader chooses the meeting inside it
+  capacity: number;              // how many it holds (1 to 1000)
+  groupId: Id | null;            // the open group meeting there; null while open for pairing
+  withdrawnAt: Date | null;      // withdrawn by the host, or ended when they stop hosting
 }
 
 interface Vouch {
@@ -259,6 +354,7 @@ interface StatusChange {         // permanent history; the chain of trust is bui
   to: Status;
   changedById: Id | null;        // null only for an operator change in the database
   kind: "signup" | "admit" | "appoint" | "step-down" | "revoke" | "reinstate" | "reconfirm" | "handover" | "operator";
+  confirmedConditions: string[] | null; // on every "admit": the wording of each condition the verifier ticked (all current ones); null otherwise
                                  // "reconfirm" clears a re-check flag: from === to, and the verifier becomes the new link in the chain
   at: Date;
 }
@@ -270,23 +366,51 @@ interface AdminInvitation {      // the only invitation that creates a leader; t
   invitedById: Id;               // the OWNER
 }
 
-interface GroupRequest {         // a member asking to start a home group
+interface GroupRequest {         // RETIRED (D-57): kept for history; no new requests. A member asking to start a home group
   id: Id;
-  requesterId: Id;               // SEARCHER or above, in the church
+  requesterId: Id;               // SEARCHER or above, in the church, leading no group (a VERIFIER steps down first)
   churchId: Id;
   groupName: string;
-  approvedById: Id | null;       // the ADMIN (or OWNER); on approval the group is created with the requester as leader
+  location: string;              // where it will meet (a Google Maps link); becomes the group's location
+  area: string;                  // its public area (≤120 chars); becomes the group's
+  meeting: { day: Weekday; starts: Time; ends: Time }; // when it will meet; becomes the group's
+  capacity: number;              // how many it can hold (1 to 1000, 10 unless changed); becomes the group's capacity
+  approvedById: Id | null;       // the church's ADMIN (the OWNER in their own church); on approval the group is created with the requester as leader
 }
 
 interface HandoverRequest {      // the OWNER proposes, the chosen ADMIN accepts; everything happens in one step on acceptance
   id: Id;
   ownerId: Id;                   // the outgoing OWNER
   newOwnerId: Id;                // an ADMIN of another church; stays ADMIN of their own church
-  successorAdminId: Id | null;   // a member (PENDING or above) of the outgoing OWNER's church, becomes its ADMIN; null if nobody else is in the church
-  successorLeaderId: Id | null;  // a member of the outgoing OWNER's group, if they lead it; null if nobody else is in the group
+  successorAdminId: Id | null;   // a member (SEARCHER or above) of the outgoing OWNER's church, becomes its ADMIN; null if no other member is in the church
+  successorLeaderId: Id | null;  // a member (SEARCHER or above) of the outgoing OWNER's group, if they lead it; null if no other member is in the group
   // With no successor, the outgoing OWNER keeps that role: ADMIN of their church and/or leader of their group
   formerOwnerStatus: Status.PROVIDER | Status.SEARCHER;  // what the outgoing OWNER becomes if they keep neither role; chosen when proposing
   acceptedAt: Date | null;
+}
+
+interface StepDownRequest {      // a VERIFIER asking the ADMIN to appoint their successor; the only way they stop leading by choice
+  id: Id;
+  leaderId: Id;                  // the VERIFIER asking; at most one open request per leader
+  groupId: Id;                   // the group they lead
+  reason: string | null;
+  createdAt: Date;
+  decidedById: Id | null;        // the church's ADMIN (the OWNER in their own church) who appointed a successor or declined
+  decidedAt: Date | null;
+  outcome: "appointed" | "declined" | "withdrawn" | null;  // null while open
+}
+
+interface AdminHandoverRequest { // an ADMIN asking the OWNER to let them hand over; the only way an ADMIN stops being ADMIN by choice
+  id: Id;
+  adminId: Id;                   // the ADMIN asking (never the OWNER); at most one open request per ADMIN
+  churchId: Id;                  // their church
+  newAdminId: Id;                // a member (SEARCHER or above) of that church, not the ADMIN; becomes ADMIN, keeps leading any group they lead
+  successorLeaderId: Id | null;  // if the ADMIN leads a group with anyone else in it: a member of it; may equal newAdminId; null otherwise
+  formerAdminStatus: Status.PROVIDER | Status.SEARCHER;  // what the ADMIN becomes; chosen when asking
+  reason: string | null;
+  createdAt: Date;
+  decidedAt: Date | null;        // decided by the OWNER
+  outcome: "accepted" | "declined" | "withdrawn" | null;  // null while open; accepting fails if anyone named is no longer eligible
 }
 
 interface MoveRequest {          // moving between groups by agreement, no ADMIN needed
@@ -298,16 +422,29 @@ interface MoveRequest {          // moving between groups by agreement, no ADMIN
   agreedByFromLeader: boolean;
   agreedByToLeader: boolean;     // the move happens when all three agree
 }
+
+interface VerificationCondition { // one list for every church; ticked by the verifier at every Admit
+  position: number;              // 1, 2, ...
+  wording: string;               // default from initial.json; confirmed or edited once at setup, fixed after
+}
+
+interface InitialSetup {         // only when set up from initial.json (S100); a single record
+  codeHash: string | null;       // the one-time setup code, hashed; null once setup is complete
+  completedAt: Date | null;      // nobody can log in before this; ADMINs and leaders then set their password by link
+}
 ```
 
 ### Invariants
 
 1. Exactly one person has `status === OWNER`.
-2. Every open person (`closedAt === null`) with `status !== REVOKED` has a `homeGroupId`, and that group's `churchId` equals the person's `churchId`.
+2. Every open person (`closedAt === null`) with `status !== REVOKED` has a `homeGroupId`, and that group's `churchId` equals the person's `churchId`, except a PENDING person waiting to be placed, who has a `placementArea` and no `homeGroupId`. Only a PENDING person has a `placementArea`.
 3. Every open church (`closedAt === null`) has exactly one ADMIN: `Church.adminId` is the person in that church with `status === ADMIN`, or, in the OWNER's church, the OWNER (which then has no person with `status === ADMIN`). Every person with `status === ADMIN` is the ADMIN of their own church, and the OWNER is always the ADMIN of theirs.
 4. Every open home group has exactly one leader: `HomeGroup.leaderId` is a person with `status >= VERIFIER` whose `homeGroupId` is that group. A person leads at most one group: their own.
 5. Every person with `status === VERIFIER` is the leader of their own home group.
-6. Any operation that ends someone's leadership of a group or church appoints the successor in the same transaction, or closes the group. A group's successor must already be a member of that group, and a church's successor a member of that church (`status >= PENDING`). If none exists, the group or church is closed in the same transaction if the old leader is leaving it; if they are staying, they keep the role with the matching status.
+6. Any operation that ends someone's leadership of a group or church appoints the successor in the same transaction, or closes the group. A group's successor must already be a member of that group, and a church's successor a member of that church (`status >= SEARCHER`: applicants are not members; a group's successor may move in from another group of the church). If nobody else is in the group or church (applicants included), it is closed in the same transaction if the old leader is leaving it; if they are staying, they keep the role with the matching status.
+7. Nobody is added to a full home group: every operation that puts a person into a group (joining, changing the choice, a move, closing into another group, a reinstatement) is refused when the open people in it (`closedAt === null`, applicants and the leader included) already number its `capacity` or more. Lowering a capacity never removes anyone.
+8. A person's `hostStatus` is HOST if and only if they are the `hostId` of an open group, and then they are a member of that group (`homeGroupId === hostId's group`); otherwise it is PENDING_HOST if and only if they have an open `HomeOffer` (`groupId === null`, `withdrawnAt === null`), and NONE otherwise. A person with `status >= VERIFIER` has no open home offer.
+9. An open group with a `hostId` meets on one of that host's in-use `HomeOffer.days`, inside its `window`.
 
 ### Scope and permission check
 
@@ -323,7 +460,9 @@ function inScope(actor: Person, target: Person): boolean {
 }
 
 // The statuses each verifier may set. Setting VERIFIER or ADMIN only happens through
-// approving a GroupRequest, a succession, or an AdminInvitation, which keep the invariants.
+// pairing a volunteer leader and home, a succession, or an AdminInvitation, which keep the invariants.
+// Appointing a home group leader (setting VERIFIER) is for the church's ADMIN only: the OWNER
+// appoints leaders only in their own church, where they are its ADMIN (appointsLeadersIn).
 const settable: Record<number, Status[]> = {
   [Status.OWNER]:    [Status.REVOKED, Status.PENDING, Status.SEARCHER, Status.PROVIDER, Status.VERIFIER, Status.ADMIN],
   [Status.ADMIN]:    [Status.REVOKED, Status.PENDING, Status.SEARCHER, Status.PROVIDER, Status.VERIFIER],
@@ -347,7 +486,9 @@ function canSetStatus(actor: Person, target: Person, to: Status, last: StatusCha
 
 ```ts
 // Live vouches = not withdrawn, and the voucher is not REVOKED.
-// The admitting verifier's own sign-off counts as the home group leader's vouch.
+// The admitting verifier's own sign-off counts as the home group leader's vouch. The request must also
+// confirm every current verification condition (from initial.json), or it is refused; the "admit"
+// history row records the wording confirmed (confirmedConditions).
 function canAdmit(actor: Person, applicant: Person, to: Status.SEARCHER | Status.PROVIDER, liveVouches: Vouch[]): boolean {
   if (to === Status.SEARCHER) return applicant.status === Status.PENDING;
   // PROVIDER, from PENDING or SEARCHER: at least one live vouch from someone admitted, in any church, other than the admitting verifier.
@@ -364,26 +505,43 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Operation | Who | Effect |
 |---|---|---|
 | Set up Skills | First OWNER | Creates OWNER, first church and first home group, with the OWNER as the group's leader and the church's ADMIN |
+| Set up from initial config | Platform operators (`initial.json`, read at server start into an empty installation), then the OWNER on the setup page | Creates the tables, then the OWNER, their church (the OWNER is its ADMIN), and its home groups with their leader (→ VERIFIER unless ADMIN or OWNER) from the structure in the file, in one transaction; `"operator"` history rows; `statusSetById = null`. Nobody can log in until setup: the OWNER, with the one-time setup code from the server log, enters their own details and password, the details of every ADMIN and leader, and confirms the conditions' wording; ADMINs and leaders set their own password through a link. Later starts check only the structure against the file |
 | Create church | OWNER | Sends an `AdminInvitation`; the church is created when it is accepted |
 | Accept ADMIN invitation | Invitee | Creates the church, the ADMIN, and a named home group they lead |
-| Start home group † | Admitted member, approved by the ADMIN (an ADMIN or the OWNER for themselves, without approval) | `GroupRequest` approved: group created, requester moves in as leader (→ VERIFIER unless higher); successor for their old group if they led it |
-| Invite to group | Group leader | Shares a link; people who sign up through it join the group as PENDING |
-| Sign up | Anyone | Choose church, group, then searcher or provider (`requestedStatus`); creates PENDING person; notifies the group's leader |
-| Change choice | PENDING applicant | Moves to another church or group, or changes `requestedStatus`; vouches kept; notifies new leader |
+| Volunteer to lead | SEARCHER or PROVIDER leading no group | Opens a `LeaderOffer` (availability, area, travel distance); one open per person; changed or withdrawn while open |
+| Volunteer a home | An applicant when joining, or a SEARCHER or PROVIDER | Opens a `HomeOffer` (location, area, days and window, capacity); `hostStatus` → PENDING_HOST; changed or withdrawn while not in use (→ NONE if it was their last) |
+| Pair leader and home † | The church's ADMIN (the OWNER in their own church) | Both offers open and in the church, the host admitted, a day of the home on which the leader's availability overlaps the home's window: group created with the home's location, area and capacity, `hostId`, and a meeting on that day for the overlap; the leader moves in → VERIFIER, set by the ADMIN, recorded as an "appoint"; the host moves in, `hostStatus` → HOST; the leader's offer closes; both notified |
+| Stop hosting | The HOST | The group's `hostId` → null, the offer is withdrawn, `hostStatus` → NONE; the group keeps its details; the ADMIN is told. Also happens when a HOST moves, leaves or is revoked |
+| Set group location | Group leader only | Sets or clears `location` on an open group; readable only by its members (SEARCHER or above), its leader, the ADMIN and the OWNER |
+| Set group meeting | Group leader only | Sets the day of the week and the start and finish times of an open group; public. While a host's home is in use, the day is one of the home's days and the times are inside its window |
+| Set group area | Group leader only | Sets `area` on an open group (it cannot be cleared); public, shown to everyone choosing a group |
+| Set group capacity | Group leader only | Sets `capacity` (1 to 1000) on an open group; may be below the people already in it, who stay. Places left are shown to anyone choosing a group |
+| Invite to group | Group leader | Shares a link; people who join through it become PENDING in the group |
+| Join | Anyone | Choose church, group, then searcher or provider (`requestedStatus`), and introduce themselves (`introduction`); creates PENDING person; notifies the group's leader |
+| Ask to be placed | Anyone, when joining | Choose church, give their own public area (`placementArea`), searcher or provider and an introduction; creates a PENDING person with no home group; notifies the leader of every open group in the church (not the ADMIN) |
+| Take into group | Leader of an open group in the same church | Only while the person is PENDING and still waiting, and the leader's group is not full: `homeGroupId` = the leader's group, `placementArea = null`; the first leader to take them wins. They then join the usual admission |
+| Change choice | PENDING applicant | Moves to another church or group, or changes `requestedStatus`; vouches kept; notifies new leader; ends any waiting to be placed (`placementArea = null`) |
 | Vouch / withdraw | SEARCHER or above, not REVOKED | Adds or withdraws a `Vouch` via the applicant's vouch link |
-| Admit | Group leader, ADMIN, OWNER | PENDING → SEARCHER/PROVIDER, or SEARCHER → PROVIDER, if `canAdmit` |
-| Decline | Group leader, ADMIN, OWNER | Sets `closedAt` on the application; not revoked; can sign up again |
+| Admit | Group leader, ADMIN, OWNER | PENDING (in a group, not waiting to be placed) → SEARCHER/PROVIDER, or SEARCHER → PROVIDER, if `canAdmit` and the verifier confirmed every verification condition (`confirmedConditions`) |
+| Decline | Group leader, ADMIN, OWNER | Sets `closedAt` on the application; not revoked; can join again |
 | Apply to provide | SEARCHER | Sets `requestedStatus` to PROVIDER; status unchanged; notifies the group's leader; vouch link as for an applicant |
+| Choose own skills | PROVIDER or above; a SEARCHER whose `requestedStatus` is PROVIDER | Replaces the person's own skills, languages and timings (with a skill level each). A SEARCHER who has applied to provide can choose them already, but is listed in search only once admitted as a PROVIDER |
 | Decline a provider request | Group leader, ADMIN, OWNER | Clears `requestedStatus` on a SEARCHER; status unchanged, no history row, nothing closed; the vouch link ends; notifies the person |
 | Move member | Member + leader of the group they leave + leader of the group they join (`MoveRequest`), or the ADMIN / OWNER directly | Moves an admitted member to another group in the same church. Leaders step down as group leader first †; an ADMIN or the OWNER hands their group on and keeps their status. |
-| Leave | PENDING, SEARCHER or PROVIDER | Sets `closedAt` (account kept for history); not revoked; nobody flagged; can sign up again as a new account. Leaders step down first †; the OWNER hands over |
-| Step down / replace VERIFIER † | ADMIN, OWNER | Old VERIFIER → PROVIDER (or SEARCHER); successor, a member of the same group (PENDING or above) → VERIFIER; if no other member and the old leader is leaving the group, the group closes (otherwise they close it themselves) |
-| Step down / replace ADMIN † | OWNER | Old ADMIN → PROVIDER (or SEARCHER); successor, a member of the same church (PENDING or above) → ADMIN; successor for any group they led; if no other member, the church closes |
-| Hand group on | ADMIN or OWNER leading their own group | Appoints another member of it (PENDING or above) as leader; keeps own status |
-| Revoke † | Verifier (OWNER: operators only) | → REVOKED; `homeGroupId = null`, `lastHomeGroupId` set; successor for any group or church they led; anyone whose current status they set is flagged; their vouches stop counting for PENDING applicants |
+| Leave | PENDING, SEARCHER or PROVIDER | Sets `closedAt` (account kept for history); not revoked; nobody flagged; can join again as a new account. Leaders step down first (a VERIFIER through a step-down request, an ADMIN through a handover request) †; the OWNER hands over |
+| Step down / replace VERIFIER † | The church's ADMIN (the OWNER in their own church) | Old VERIFIER → PROVIDER (or SEARCHER); successor, a member of the same group, or one who moves in from another group of the church (SEARCHER or above) → VERIFIER; if nobody else is in the group (applicants included) and the old leader is leaving it, the group closes (otherwise they close it themselves) |
+| Step down / replace ADMIN † | OWNER | Old ADMIN → PROVIDER (or SEARCHER), or, if they lead a group, they keep leading it → VERIFIER (the OWNER names no group leader); successor, a member of the same church (SEARCHER or above) → ADMIN; if nobody else is in the church (applicants included), it closes |
+| Hand group on | ADMIN or OWNER leading their own group | Appoints another member of it (SEARCHER or above) as leader; keeps own status |
+| Ask to step down | VERIFIER | Opens a `StepDownRequest` (one at a time) and notifies the church's ADMIN; until it is decided they keep leading and cannot move or leave |
+| Decide step-down † | ADMIN of the church (the OWNER in their own church) | Appoint a successor (a member of the group, or one who moves in from another group of the church) → VERIFIER unless higher; the old VERIFIER → PROVIDER (or SEARCHER), recorded as set by the ADMIN; or decline, and they keep leading. The VERIFIER is told |
+| Withdraw step-down | The VERIFIER who asked | Closes their open request (`outcome = "withdrawn"`) |
+| Ask to hand over ADMIN | ADMIN (not the OWNER) | Opens an `AdminHandoverRequest` (one at a time) naming the new ADMIN and, if they lead a group with others in it, its new leader; notifies the OWNER; until it is decided they stay ADMIN and cannot leave |
+| Decide ADMIN handover † | OWNER | Accept: the named member → ADMIN, keeping any group they lead; the named leader → VERIFIER unless higher; an ADMIN alone in their group keeps leading it (→ VERIFIER); the old ADMIN → PROVIDER (or SEARCHER, as chosen), recorded as set by the OWNER; fails if anyone named is no longer eligible. Or decline: nothing changes. The ADMIN is told |
+| Withdraw ADMIN handover | The ADMIN who asked | Closes their open request (`outcome = "withdrawn"`) |
+| Revoke † | Verifier (OWNER: operators only); a VERIFIER only by the church's ADMIN (the OWNER in their own church) | → REVOKED; `homeGroupId = null`, `lastHomeGroupId` set; successor for any group or church they led (for a revoked ADMIN's group, named by the OWNER); anyone whose current status they set is flagged; their vouches stop counting for PENDING applicants |
 | Reinstate | Verifier at the revoker's level or higher | REVOKED → a status and a home group |
 | Clear flag | Verifier at the revoked leader's level or higher | Re-confirms (a `"reconfirm"` history entry) or changes status; becomes the new `statusSetById` |
 | Hand over OWNER † | OWNER proposes a `HandoverRequest`, the chosen ADMIN accepts | Chosen ADMIN → OWNER, still ADMIN of their own church; old OWNER → PROVIDER (or SEARCHER); successor ADMIN for the old OWNER's church; successor leader for any group the old OWNER led. With no possible successor, the old OWNER keeps that role (→ ADMIN) |
 | Operator change † | Platform operators | Same appointments as a handover, for an unavailable or untrustworthy OWNER; if breach, old OWNER → REVOKED |
-| Close group | The group's leader, once they are its last member | One transaction: leader moves to another group in the church, group's `closedAt` is set; a VERIFIER → PROVIDER (or SEARCHER), recorded as set by the ADMIN; an ADMIN or OWNER keeps their status |
-| Close church | OWNER, not for their own church | Sets `closedAt` on the church, its groups and all its members' accounts (all kept for history); nobody revoked or flagged; members can sign up again elsewhere; the revoked list is kept |
+| Close group | The group's leader, once nobody else is in it (applicants included) | One transaction: leader moves to another group in the church, group's `closedAt` is set; a VERIFIER → PROVIDER (or SEARCHER), recorded as set by the ADMIN; an ADMIN or OWNER keeps their status; a home offer it met in is open again (its host → PENDING_HOST) |
+| Close church | OWNER, not for their own church | Sets `closedAt` on the church, its groups and all its members' accounts (all kept for history); nobody revoked or flagged; members can join again elsewhere; the revoked list is kept |

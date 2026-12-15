@@ -16,6 +16,7 @@ import { t } from '../../i18n'
 import { PERSON_HOME } from '../../portals/config'
 import { formatDate } from '../../shared/dates'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
+import { groupOption } from '../../shared/places'
 import { Alert, Pager, QueryBoundary, SelectField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { leadsOwnGroup } from './leads'
@@ -114,10 +115,7 @@ function AskForm() {
         name="move-to"
         value={group}
         onChange={setGroup}
-        options={[
-          { value: '', label: t('moves.ask.choose') },
-          ...others.map((g) => ({ value: g.id, label: g.name })),
-        ]}
+        options={[{ value: '', label: t('moves.ask.choose') }, ...others.map(groupOption)]}
       />
       <div className="form-actions span-2">
         <button type="submit" className="btn btn-primary" disabled={ask.isPending || !group}>

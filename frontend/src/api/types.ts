@@ -38,8 +38,7 @@ export type PersonMe = Narrow<
 
 // ---- vouching and notifications (docs/specification/04-api.md) ----
 
-export type VouchLinkState = Schemas['VouchLinkState']
-export type VouchLinkCreated = Schemas['VouchLinkCreated']
+export type VouchLinkCurrent = Schemas['VouchLinkCurrent']
 export type VouchLinkInfo = Schemas['VouchLinkInfo']
 export type VouchReceived = Schemas['VouchReceived']
 export type VouchGiven = Schemas['VouchGiven']
@@ -126,15 +125,24 @@ export type MemberRow = Narrow<Schemas['MemberRow'], { status: PersonStatus }>
 export type RevokedRow = Schemas['RevokedRow']
 export type FlaggedRow = Narrow<Schemas['FlaggedRow'], { status: PersonStatus }>
 export type StatusResult = Narrow<Schemas['StatusResult'], { status: PersonStatus }>
-export type GroupRequest = Schemas['GroupRequestOut']
-export type GroupRequestCreated = Schemas['GroupRequestCreated']
+export type MyVolunteering = Schemas['MyVolunteering']
+export type LeaderOffer = Schemas['LeaderOfferOut']
+export type HomeOffer = Schemas['HomeOfferOut']
+export type VolunteerBoard = Schemas['VolunteerBoard']
+export type HomeOfferIn = Schemas['HomeOfferIn']
 export type MoveRequest = Schemas['MoveRequestOut']
 export type OwnerChurch = Schemas['ChurchSummaryOwner']
 export type ChurchInvitation = Schemas['ChurchInvitationSummary']
 export type ChurchInvitationCreated = Schemas['ChurchInvitationCreated']
 export type AdminInvitationInfo = Schemas['AdminInvitationInfo']
+export type SetupView = Schemas['SetupView']
+export type SetupPerson = Schemas['SetupPerson']
+export type SetupRequest = Schemas['SetupRequest']
+export type VerificationConditionList = Schemas['VerificationConditionList']
 export type Handover = Schemas['HandoverOut']
 export type HandoverAccepted = Schemas['HandoverAccepted']
+export type AdminHandover = Schemas['AdminHandoverOut']
+export type StepDown = Schemas['StepDownOut']
 export type ContactView = Schemas['ContactViewOut']
 /** The envelope of the leader's lists (the contract names one per item type, e.g. MemberList). */
 export type Paged<T> = { items: T[]; total: number }
@@ -161,7 +169,6 @@ export type AdminAccepted = Schemas['AdminAccepted']
 export type ApplicationUpdate = Schemas['ApplicationUpdate']
 export type PersonUpdate = Schemas['PersonUpdate']
 export type VouchCreated = Schemas['VouchCreated']
-export type GroupStarted = Schemas['GroupStarted']
 export type ChurchClosed = Schemas['ChurchClosed']
 export type AdminChanged = Schemas['AdminChanged']
 export type LeaderChanged = Schemas['LeaderChanged']

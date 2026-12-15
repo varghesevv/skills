@@ -37,18 +37,6 @@
             "title": "Former Admin Status",
             "type": "string"
           },
-          "group_successor_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Group Successor Id"
-          },
           "successor_id": {
             "format": "uuid",
             "title": "Successor Id",
@@ -83,12 +71,163 @@
         "title": "AdminChanged",
         "type": "object"
       },
+      "AdminHandoverAsk": {
+        "description": "An ADMIN asks the OWNER to let them hand over, naming who takes over.",
+        "properties": {
+          "former_admin_status": {
+            "default": "provider",
+            "enum": [
+              "provider",
+              "searcher"
+            ],
+            "title": "Former Admin Status",
+            "type": "string"
+          },
+          "new_admin_id": {
+            "format": "uuid",
+            "title": "New Admin Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "successor_leader_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Successor Leader Id"
+          }
+        },
+        "required": [
+          "new_admin_id"
+        ],
+        "title": "AdminHandoverAsk",
+        "type": "object"
+      },
+      "AdminHandoverCurrent": {
+        "description": "The ADMIN's open request, if there is one.",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminHandoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "AdminHandoverCurrent",
+        "type": "object"
+      },
+      "AdminHandoverList": {
+        "description": "The open requests the OWNER decides, oldest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminHandoverOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AdminHandoverList",
+        "type": "object"
+      },
+      "AdminHandoverOut": {
+        "properties": {
+          "admin": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "church": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "former_admin_status": {
+            "title": "Former Admin Status",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_admin": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "successor_leader": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "admin",
+          "church",
+          "new_admin",
+          "successor_leader",
+          "former_admin_status",
+          "reason",
+          "created_at"
+        ],
+        "title": "AdminHandoverOut",
+        "type": "object"
+      },
       "AdminInvitationAccept": {
         "properties": {
           "full_name": {
             "maxLength": 200,
             "minLength": 2,
             "title": "Full Name",
+            "type": "string"
+          },
+          "home_group_area": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Home Group Area",
             "type": "string"
           },
           "home_group_name": {
@@ -121,7 +260,8 @@
           "full_name",
           "mobile_number",
           "password",
-          "home_group_name"
+          "home_group_name",
+          "home_group_area"
         ],
         "title": "AdminInvitationAccept",
         "type": "object"
@@ -233,6 +373,16 @@
       },
       "AdmitRequest": {
         "properties": {
+          "confirmed_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Confirmed Conditions",
+            "type": "array"
+          },
           "to": {
             "enum": [
               "searcher",
@@ -283,6 +433,32 @@
         "properties": {
           "app": {
             "$ref": "#/components/schemas/AppVersions"
+          },
+          "currency": {
+            "default": "AED",
+            "title": "Currency",
+            "type": "string"
+          },
+          "homepage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Homepage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
           },
           "terminology": {
             "$ref": "#/components/schemas/Terminology"
@@ -357,6 +533,17 @@
             "title": "Id",
             "type": "string"
           },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
           "requested_status": {
             "anyOf": [
               {
@@ -429,6 +616,38 @@
           }
         },
         "title": "ApplicationUpdate",
+        "type": "object"
+      },
+      "AreaChange": {
+        "description": "The area the group meets in, in a few words; public, unlike the location. Every group\nadvertises one, so it cannot be cleared.",
+        "properties": {
+          "area": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area"
+        ],
+        "title": "AreaChange",
+        "type": "object"
+      },
+      "CapacityChange": {
+        "description": "How many the group holds, its leader and applicants included. Lowering it below the people\nalready in it removes nobody: the group just takes nobody new until people leave.",
+        "properties": {
+          "capacity": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Capacity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capacity"
+        ],
+        "title": "CapacityChange",
         "type": "object"
       },
       "ChainLink": {
@@ -1547,6 +1766,17 @@
       "GroupInvitationInfo": {
         "description": "What the sign-up screen shows for an invitation link.",
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "church_name": {
             "title": "Church Name",
             "type": "string"
@@ -1558,6 +1788,27 @@
           "leader_name": {
             "title": "Leader Name",
             "type": "string"
+          },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "places_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Left"
           }
         },
         "required": [
@@ -1625,164 +1876,72 @@
         "title": "GroupInvitationSummary",
         "type": "object"
       },
-      "GroupRequestApprove": {
+      "GroupLocation": {
         "properties": {
-          "successor_id": {
+          "area": {
             "anyOf": [
               {
-                "format": "uuid",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Successor Id"
-          }
-        },
-        "title": "GroupRequestApprove",
-        "type": "object"
-      },
-      "GroupRequestCreate": {
-        "properties": {
-          "group_name": {
-            "maxLength": 200,
-            "minLength": 2,
-            "title": "Group Name",
-            "type": "string"
+            "title": "Area"
           },
-          "successor_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Successor Id"
-          }
-        },
-        "required": [
-          "group_name"
-        ],
-        "title": "GroupRequestCreate",
-        "type": "object"
-      },
-      "GroupRequestCreated": {
-        "description": "The request, or for an ADMIN or the OWNER the group, started at once.",
-        "properties": {
-          "group": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/IdName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "request": {
-            "$ref": "#/components/schemas/GroupRequestOut"
-          }
-        },
-        "required": [
-          "request",
-          "group"
-        ],
-        "title": "GroupRequestCreated",
-        "type": "object"
-      },
-      "GroupRequestList": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/GroupRequestOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "items",
-          "total"
-        ],
-        "title": "GroupRequestList",
-        "type": "object"
-      },
-      "GroupRequestOut": {
-        "properties": {
-          "church": {
-            "$ref": "#/components/schemas/IdName"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "group_name": {
-            "title": "Group Name",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "requester": {
-            "$ref": "#/components/schemas/IdName"
-          },
-          "requester_group": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/IdName"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "requester_leads_a_group": {
-            "title": "Requester Leads A Group",
+          "can_edit": {
+            "title": "Can Edit",
             "type": "boolean"
           },
-          "state": {
-            "enum": [
-              "open",
-              "approved",
-              "declined"
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "State",
-            "type": "string"
+            "title": "Capacity"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "places_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Left"
           }
         },
         "required": [
-          "id",
-          "group_name",
-          "church",
-          "requester",
-          "state",
-          "created_at",
-          "requester_leads_a_group"
+          "location",
+          "can_edit"
         ],
-        "title": "GroupRequestOut",
-        "type": "object"
-      },
-      "GroupStarted": {
-        "properties": {
-          "group": {
-            "$ref": "#/components/schemas/IdName"
-          }
-        },
-        "required": [
-          "group"
-        ],
-        "title": "GroupStarted",
+        "title": "GroupLocation",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -2007,6 +2166,17 @@
       },
       "HomeGroupSummary": {
         "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2016,9 +2186,30 @@
             "title": "Leader Name",
             "type": "string"
           },
+          "meeting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Meeting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "places_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Left"
           }
         },
         "required": [
@@ -2027,6 +2218,168 @@
           "leader_name"
         ],
         "title": "HomeGroupSummary",
+        "type": "object"
+      },
+      "HomeOfferIn": {
+        "description": "Your home for a home group: where it is, its public area, the weekdays and the window of\ntime it is free, and how many it holds.",
+        "properties": {
+          "area": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
+          },
+          "capacity": {
+            "default": 10,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "location": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/TimeWindow"
+          }
+        },
+        "required": [
+          "location",
+          "area",
+          "days",
+          "window"
+        ],
+        "title": "HomeOfferIn",
+        "type": "object"
+      },
+      "HomeOfferOut": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "capacity": {
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ],
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "host": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "host_admitted": {
+            "title": "Host Admitted",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/TimeWindow"
+          }
+        },
+        "required": [
+          "id",
+          "host",
+          "host_admitted",
+          "location",
+          "area",
+          "days",
+          "window",
+          "capacity",
+          "group"
+        ],
+        "title": "HomeOfferOut",
+        "type": "object"
+      },
+      "HomeWithLeaders": {
+        "properties": {
+          "home": {
+            "$ref": "#/components/schemas/HomeOfferOut"
+          },
+          "leaders": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderMatch"
+            },
+            "title": "Leaders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "home",
+          "leaders"
+        ],
+        "title": "HomeWithLeaders",
+        "type": "object"
+      },
+      "Homepage": {
+        "description": "The home page's title and blurb, from `homepage` in initial.json. Term tokens such as\n{freelancers} may appear, as in the app's own words.",
+        "properties": {
+          "blurb": {
+            "title": "Blurb",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "blurb"
+        ],
+        "title": "Homepage",
         "type": "object"
       },
       "IdName": {
@@ -2061,7 +2414,6 @@
               "skill",
               "language",
               "timing",
-              "nativity",
               "skill_level"
             ],
             "title": "Label Type",
@@ -2217,6 +2569,117 @@
         "title": "LeaderChanged",
         "type": "object"
       },
+      "LeaderMatch": {
+        "description": "A leader free on one of a home's days at a time inside its window: for each such day, the\nmeeting the group would start with (the longest overlap that day).",
+        "properties": {
+          "leader_offer_id": {
+            "format": "uuid",
+            "title": "Leader Offer Id",
+            "type": "string"
+          },
+          "meetings": {
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
+            },
+            "title": "Meetings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leader_offer_id",
+          "meetings"
+        ],
+        "title": "LeaderMatch",
+        "type": "object"
+      },
+      "LeaderOfferIn": {
+        "description": "When you are free each week, and how far you will travel from your own area.",
+        "properties": {
+          "area": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Area",
+            "type": "string"
+          },
+          "availability": {
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
+            },
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Availability",
+            "type": "array"
+          },
+          "travel_km": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Travel Km",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "availability",
+          "area",
+          "travel_km"
+        ],
+        "title": "LeaderOfferIn",
+        "type": "object"
+      },
+      "LeaderOfferOut": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "availability": {
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
+            },
+            "title": "Availability",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "travel_km": {
+            "title": "Travel Km",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "availability",
+          "area",
+          "travel_km"
+        ],
+        "title": "LeaderOfferOut",
+        "type": "object"
+      },
+      "LocationChange": {
+        "description": "Where the group meets: an address, place name or Google Maps link; empty clears it.",
+        "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          }
+        },
+        "title": "LocationChange",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -2237,6 +2700,43 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "Meeting": {
+        "description": "One day of the week, from `starts` to `ends` (\"19:30\" to \"21:30\"), the same day.",
+        "properties": {
+          "day": {
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
+          "ends": {
+            "description": "When it finishes, after it starts, the same day",
+            "format": "time",
+            "title": "Ends",
+            "type": "string"
+          },
+          "starts": {
+            "description": "When it starts, 24-hour clock, such as 19:30",
+            "format": "time",
+            "title": "Starts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "starts",
+          "ends"
+        ],
+        "title": "Meeting",
         "type": "object"
       },
       "MemberList": {
@@ -2474,6 +2974,43 @@
           "home_group"
         ],
         "title": "Moved",
+        "type": "object"
+      },
+      "MyVolunteering": {
+        "properties": {
+          "home_offers": {
+            "items": {
+              "$ref": "#/components/schemas/HomeOfferOut"
+            },
+            "title": "Home Offers",
+            "type": "array"
+          },
+          "host_status": {
+            "enum": [
+              "none",
+              "pending_host",
+              "host"
+            ],
+            "title": "Host Status",
+            "type": "string"
+          },
+          "leader_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeaderOfferOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "host_status",
+          "leader_offer",
+          "home_offers"
+        ],
+        "title": "MyVolunteering",
         "type": "object"
       },
       "NameRef": {
@@ -2799,6 +3336,59 @@
         "title": "Page[SearchResult]",
         "type": "object"
       },
+      "Paired": {
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/IdName"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "title": "Paired",
+        "type": "object"
+      },
+      "Pairing": {
+        "properties": {
+          "day": {
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
+          "group_name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Group Name",
+            "type": "string"
+          },
+          "home_offer_id": {
+            "format": "uuid",
+            "title": "Home Offer Id",
+            "type": "string"
+          },
+          "leader_offer_id": {
+            "format": "uuid",
+            "title": "Leader Offer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leader_offer_id",
+          "home_offer_id",
+          "day",
+          "group_name"
+        ],
+        "title": "Pairing",
+        "type": "object"
+      },
       "PersonDetail": {
         "description": "One person in scope. This is the only response outside the reveal endpoint with a number.",
         "properties": {
@@ -2850,6 +3440,17 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
           },
           "mobile_number": {
             "title": "Mobile Number",
@@ -2935,6 +3536,16 @@
               }
             ]
           },
+          "host_status": {
+            "default": "none",
+            "enum": [
+              "none",
+              "pending_host",
+              "host"
+            ],
+            "title": "Host Status",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2953,6 +3564,17 @@
           "mobile_number": {
             "title": "Mobile Number",
             "type": "string"
+          },
+          "placement_area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Area"
           },
           "requested_status": {
             "anyOf": [
@@ -3038,6 +3660,107 @@
         "title": "PersonUpdate",
         "type": "object"
       },
+      "Placed": {
+        "description": "The person is now a PENDING applicant in the leader's group.",
+        "properties": {
+          "home_group": {
+            "format": "uuid",
+            "title": "Home Group",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "home_group"
+        ],
+        "title": "Placed",
+        "type": "object"
+      },
+      "PlacementList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PlacementList",
+        "type": "object"
+      },
+      "PlacementRow": {
+        "description": "Someone who joined without choosing a group and asks the church's leaders to place them.",
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
+          "requested_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "searcher",
+                  "provider"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested Status"
+          }
+        },
+        "required": [
+          "id",
+          "full_name",
+          "area",
+          "introduction",
+          "requested_status",
+          "created_at"
+        ],
+        "title": "PlacementRow",
+        "type": "object"
+      },
       "PublicRating": {
         "description": "A rating as others see it. The rater is not shown.",
         "properties": {
@@ -3090,7 +3813,7 @@
             "type": "string"
           },
           "rating": {
-            "maximum": 10.0,
+            "maximum": 5.0,
             "minimum": 1.0,
             "title": "Rating",
             "type": "integer"
@@ -3118,7 +3841,7 @@
             "title": "Comment"
           },
           "rating": {
-            "maximum": 10.0,
+            "maximum": 5.0,
             "minimum": 1.0,
             "title": "Rating",
             "type": "integer"
@@ -3704,13 +4427,6 @@
             ],
             "title": "Nationality"
           },
-          "nativity": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Nativity",
-            "type": "array"
-          },
           "primary_language": {
             "anyOf": [
               {
@@ -3782,8 +4498,7 @@
           "rating_count",
           "skills",
           "languages",
-          "timings",
-          "nativity"
+          "timings"
         ],
         "title": "SearchResult",
         "type": "object"
@@ -3860,8 +4575,228 @@
         "title": "SettingsUpdate",
         "type": "object"
       },
+      "SetupCodeRequest": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SetupCodeRequest",
+        "type": "object"
+      },
+      "SetupOwnerDetails": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "mobile_number": {
+            "title": "Mobile Number",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "mobile_number",
+          "password"
+        ],
+        "title": "SetupOwnerDetails",
+        "type": "object"
+      },
+      "SetupPerson": {
+        "description": "Someone named in the initial config, with the placeholder details from the file.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "home_group": {
+            "title": "Home Group",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "leads": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leads"
+          },
+          "mobile_number": {
+            "title": "Mobile Number",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "verifier",
+              "host"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "home_group",
+          "leads",
+          "name",
+          "email",
+          "mobile_number"
+        ],
+        "title": "SetupPerson",
+        "type": "object"
+      },
+      "SetupPersonDetails": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mobile_number": {
+            "title": "Mobile Number",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "mobile_number"
+        ],
+        "title": "SetupPersonDetails",
+        "type": "object"
+      },
+      "SetupRequest": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Conditions",
+            "type": "array"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/SetupOwnerDetails"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SetupPersonDetails"
+            },
+            "maxItems": 200,
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "owner",
+          "people",
+          "conditions"
+        ],
+        "title": "SetupRequest",
+        "type": "object"
+      },
+      "SetupView": {
+        "properties": {
+          "church": {
+            "title": "Church",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SetupPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "church",
+          "people",
+          "conditions"
+        ],
+        "title": "SetupView",
+        "type": "object"
+      },
       "SignupRequest": {
         "properties": {
+          "church_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Church Id"
+          },
           "email": {
             "format": "email",
             "title": "Email",
@@ -3884,6 +4819,28 @@
               }
             ],
             "title": "Home Group Id"
+          },
+          "home_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeOfferIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
           },
           "invitation_token": {
             "anyOf": [
@@ -3909,6 +4866,19 @@
             "title": "Password",
             "type": "string",
             "writeOnly": true
+          },
+          "placement_area": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Area"
           },
           "requested_status": {
             "enum": [
@@ -4055,6 +5025,130 @@
         "title": "StatusResult",
         "type": "object"
       },
+      "StepDownAppoint": {
+        "description": "The ADMIN (or the OWNER) appoints the successor: a member of the group, or a member of\nanother group of the church who moves in to lead it.",
+        "properties": {
+          "former_leader_status": {
+            "default": "provider",
+            "enum": [
+              "provider",
+              "searcher"
+            ],
+            "title": "Former Leader Status",
+            "type": "string"
+          },
+          "successor_id": {
+            "format": "uuid",
+            "title": "Successor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "successor_id"
+        ],
+        "title": "StepDownAppoint",
+        "type": "object"
+      },
+      "StepDownAsk": {
+        "description": "A VERIFIER asks the ADMIN of their church to appoint who leads their group from now on.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "StepDownAsk",
+        "type": "object"
+      },
+      "StepDownCurrent": {
+        "description": "The leader's open request, if there is one.",
+        "properties": {
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StepDownOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "StepDownCurrent",
+        "type": "object"
+      },
+      "StepDownList": {
+        "description": "The open requests the ADMIN (or the OWNER) decides, oldest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StepDownOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StepDownList",
+        "type": "object"
+      },
+      "StepDownOut": {
+        "properties": {
+          "church": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "leader": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "leader",
+          "group",
+          "church",
+          "reason",
+          "created_at"
+        ],
+        "title": "StepDownOut",
+        "type": "object"
+      },
       "Terminology": {
         "properties": {
           "profile": {
@@ -4074,6 +5168,52 @@
           "terms"
         ],
         "title": "Terminology",
+        "type": "object"
+      },
+      "TimeWindow": {
+        "description": "When a home is free on its days, such as 18:00 to 22:00: wider than a meeting, which its\ngroup's leader chooses inside it.",
+        "properties": {
+          "ends": {
+            "description": "Until when, after it starts, the same day",
+            "format": "time",
+            "title": "Ends",
+            "type": "string"
+          },
+          "starts": {
+            "description": "From when, 24-hour clock, such as 18:00",
+            "format": "time",
+            "title": "Starts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts",
+          "ends"
+        ],
+        "title": "TimeWindow",
+        "type": "object"
+      },
+      "ToDo": {
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "integer"
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "integer"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "leader",
+          "admin",
+          "owner"
+        ],
+        "title": "ToDo",
         "type": "object"
       },
       "TokenResponse": {
@@ -4204,6 +5344,65 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VerificationConditionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationConditionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VerificationConditionList",
+        "type": "object"
+      },
+      "VerificationConditionOut": {
+        "properties": {
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "wording": {
+            "title": "Wording",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "wording"
+        ],
+        "title": "VerificationConditionOut",
+        "type": "object"
+      },
+      "VolunteerBoard": {
+        "description": "The open offers of a church, for its ADMIN to pair.",
+        "properties": {
+          "homes": {
+            "items": {
+              "$ref": "#/components/schemas/HomeWithLeaders"
+            },
+            "title": "Homes",
+            "type": "array"
+          },
+          "leaders": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderOfferOut"
+            },
+            "title": "Leaders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leaders",
+          "homes"
+        ],
+        "title": "VolunteerBoard",
+        "type": "object"
+      },
       "VouchCreated": {
         "properties": {
           "id": {
@@ -4286,23 +5485,18 @@
         "title": "VouchGivenList",
         "type": "object"
       },
-      "VouchLinkCreated": {
+      "VouchLinkCurrent": {
+        "description": "The applicant's one vouch link; they share `FRONTEND_BASE_URL/vouch/<token>`.",
         "properties": {
-          "expires_at": {
-            "format": "date-time",
-            "title": "Expires At",
-            "type": "string"
-          },
           "token": {
             "title": "Token",
             "type": "string"
           }
         },
         "required": [
-          "token",
-          "expires_at"
+          "token"
         ],
-        "title": "VouchLinkCreated",
+        "title": "VouchLinkCurrent",
         "type": "object"
       },
       "VouchLinkInfo": {
@@ -4321,8 +5515,15 @@
             "type": "string"
           },
           "home_group_name": {
-            "title": "Home Group Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Group Name"
           },
           "requested_status": {
             "enum": [
@@ -4341,33 +5542,6 @@
           "already_vouched"
         ],
         "title": "VouchLinkInfo",
-        "type": "object"
-      },
-      "VouchLinkState": {
-        "description": "Whether the caller has a vouch link that still works. The token is never shown again.",
-        "properties": {
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expires At"
-          }
-        },
-        "required": [
-          "active",
-          "expires_at"
-        ],
-        "title": "VouchLinkState",
         "type": "object"
       },
       "VouchLinkToken": {
@@ -4473,6 +5647,231 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin-handover": {
+      "get": {
+        "description": "The OWNER: the open requests, oldest first.",
+        "operationId": "open_requests_api_v1_admin_handover_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHandoverList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Requests",
+        "tags": [
+          "admin-handover"
+        ]
+      },
+      "post": {
+        "description": "The ADMIN of a church (never the OWNER, who hands over the OWNER role instead) asks the\nOWNER to let them hand over. Name the new ADMIN, a member of the church (SEARCHER or above),\nand, if you lead a home group with others in it, its new leader, a member of it (it may be the\nnew ADMIN; `409 successor_required` without one). Nothing changes until the OWNER decides; one\nrequest is open at a time (`409 admin_handover_open`). The OWNER is told.",
+        "operationId": "ask_api_v1_admin_handover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminHandoverAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHandoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/mine": {
+      "get": {
+        "description": "Your open request, if any.",
+        "operationId": "mine_api_v1_admin_handover_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHandoverCurrent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mine",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/{request_id}/accept": {
+      "post": {
+        "description": "The OWNER accepts. In one transaction the named member becomes the ADMIN (keeping any group\nthey lead), the named member leads the old ADMIN's group, and the old ADMIN becomes a provider\nor a searcher, set by the OWNER (or a VERIFIER, if they are alone in their group). Fails if\nanyone named is no longer eligible (`409 successor_not_member`, `409 request_stale`): decline\nthe request then.",
+        "operationId": "accept_api_v1_admin_handover__request_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/{request_id}/decline": {
+      "post": {
+        "description": "The OWNER declines; nothing changes, and the ADMIN is told.",
+        "operationId": "decline_api_v1_admin_handover__request_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
+    "/api/v1/admin-handover/{request_id}/withdraw": {
+      "post": {
+        "description": "Withdraw your open request; the OWNER is told.",
+        "operationId": "withdraw_api_v1_admin_handover__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw",
+        "tags": [
+          "admin-handover"
+        ]
+      }
+    },
     "/api/v1/admin-invitations/accept": {
       "post": {
         "description": "Public: create the church, its first home group and its ADMIN, who leads it. The email\naddress is the one invited. Rate limited per IP like sign-up.",
@@ -4844,7 +6243,7 @@
     },
     "/api/v1/auth/signup": {
       "post": {
-        "description": "Public. Creates a PENDING person in the chosen home group and tells its leader.",
+        "description": "Public. Creates a PENDING person in the chosen home group and tells its leader; or, for\nsomeone asking to be placed, a PENDING person in the church and tells every leader in it.",
         "operationId": "signup_api_v1_auth_signup_post",
         "requestBody": {
           "content": {
@@ -5525,7 +6924,7 @@
     },
     "/api/v1/churches/{church_id}/admin": {
       "put": {
-        "description": "The OWNER replaces the ADMIN of another church with one of its members, in one\ntransaction: the successor becomes the ADMIN directly (keeping any group they lead), the old\nADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old\nADMIN leads a home group it passes to `group_successor_id`, or they keep leading it as a\nVERIFIER when they are alone in it. The OWNER's own church changes ADMIN only by a handover\n(`409 owner_church`).",
+        "description": "The OWNER replaces the ADMIN of another church with one of its members, in one\ntransaction: the successor becomes the ADMIN directly (keeping any group they lead), the old\nADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old\nADMIN leads a home group they keep leading it, as a VERIFIER: the OWNER does not appoint home\ngroup leaders (D-56), and the new ADMIN may appoint another later. The OWNER's own church\nchanges ADMIN only by a handover (`409 owner_church`).",
         "operationId": "change_admin_api_v1_churches__church_id__admin_put",
         "parameters": [
           {
@@ -6138,87 +7537,38 @@
         ]
       }
     },
-    "/api/v1/group-requests": {
-      "get": {
-        "description": "An ADMIN sees the open requests of their church, the OWNER of every church; everyone else\ntheir own requests. Paged: `limit` (1 to 100, default 50) and `offset`.",
-        "operationId": "list_requests_api_v1_group_requests_get",
+    "/api/v1/home-groups/{group_id}/area": {
+      "put": {
+        "description": "Set or clear the area a home group meets in, in a few words (up to 120 characters). It is\npublic: anyone choosing a group sees it, unlike the location. Only the group's leader; someone\nwho may only see it gets `403 status_not_allowed`, anyone else `404`.",
+        "operationId": "change_area_api_v1_home_groups__group_id__area_put",
         "parameters": [
           {
-            "in": "query",
-            "name": "limit",
-            "required": false,
+            "in": "path",
+            "name": "group_id",
+            "required": true,
             "schema": {
-              "default": 50,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "maximum": 100000,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
             }
           }
         ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GroupRequestList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Requests",
-        "tags": [
-          "group-requests"
-        ]
-      },
-      "post": {
-        "description": "Ask to start a home group. An ADMIN or the OWNER start it at once, and the answer holds\nthe group; if they lead a group now, `successor_id` names who leads it from now on (or it\ncloses when they are its only member: `409 successor_required` otherwise).",
-        "operationId": "ask_api_v1_group_requests_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GroupRequestCreate"
+                "$ref": "#/components/schemas/AreaChange"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GroupRequestCreated"
+                  "$ref": "#/components/schemas/GroupLocation"
                 }
               }
             },
@@ -6240,24 +7590,24 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Ask",
+        "summary": "Change Area",
         "tags": [
-          "group-requests"
+          "home-groups"
         ]
       }
     },
-    "/api/v1/group-requests/{request_id}/approve": {
-      "post": {
-        "description": "Create the group and move the requester in as its leader (a VERIFIER unless higher). If the\nrequester leads a group now, `successor_id` names who leads it from now on, or the old group\ncloses when the requester is its only member (`409 successor_required` otherwise).",
-        "operationId": "approve_api_v1_group_requests__request_id__approve_post",
+    "/api/v1/home-groups/{group_id}/capacity": {
+      "put": {
+        "description": "Set how many a home group holds (1 to 1000), its leader and applicants included. Only the\ngroup's leader; someone who may only see it gets `403 status_not_allowed`, anyone else `404`.\nA capacity below the people already in it removes nobody: the group just takes nobody new.",
+        "operationId": "change_capacity_api_v1_home_groups__group_id__capacity_put",
         "parameters": [
           {
             "in": "path",
-            "name": "request_id",
+            "name": "group_id",
             "required": true,
             "schema": {
               "format": "uuid",
-              "title": "Request Id",
+              "title": "Group Id",
               "type": "string"
             }
           }
@@ -6266,25 +7616,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/GroupRequestApprove"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "Body"
+                "$ref": "#/components/schemas/CapacityChange"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GroupStarted"
+                  "$ref": "#/components/schemas/GroupLocation"
                 }
               }
             },
@@ -6306,50 +7649,9 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Approve",
+        "summary": "Change Capacity",
         "tags": [
-          "group-requests"
-        ]
-      }
-    },
-    "/api/v1/group-requests/{request_id}/decline": {
-      "post": {
-        "operationId": "decline_api_v1_group_requests__request_id__decline_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "request_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Request Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Decline",
-        "tags": [
-          "group-requests"
+          "home-groups"
         ]
       }
     },
@@ -6471,6 +7773,171 @@
         ]
       }
     },
+    "/api/v1/home-groups/{group_id}/location": {
+      "get": {
+        "description": "Where an open home group meets: an address, place name or Google Maps link, or `null`. Its\nmembers (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for\nanyone else. `can_edit` says whether the caller may change it.",
+        "operationId": "read_location_api_v1_home_groups__group_id__location_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Location",
+        "tags": [
+          "home-groups"
+        ]
+      },
+      "put": {
+        "description": "Set or clear where a home group meets. Only the group's leader; someone who may only see\nit (a member, the ADMIN of its church, the OWNER) gets `403 status_not_allowed`, anyone else\n`404`.",
+        "operationId": "change_location_api_v1_home_groups__group_id__location_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Location",
+        "tags": [
+          "home-groups"
+        ]
+      }
+    },
+    "/api/v1/home-groups/{group_id}/meeting": {
+      "put": {
+        "description": "Set the day of the week the group meets, and when it starts and finishes (the finish after\nthe start, the same day). Public: anyone choosing a group sees it. Only the group's leader;\nsomeone who may only see it gets `403 status_not_allowed`, anyone else `404`.",
+        "operationId": "change_meeting_api_v1_home_groups__group_id__meeting_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Meeting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLocation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Meeting",
+        "tags": [
+          "home-groups"
+        ]
+      }
+    },
     "/api/v1/labels": {
       "get": {
         "operationId": "list_labels_api_v1_labels_get",
@@ -6486,7 +7953,6 @@
                     "skill",
                     "language",
                     "timing",
-                    "nativity",
                     "skill_level"
                   ],
                   "type": "string"
@@ -6833,6 +8299,217 @@
         ]
       }
     },
+    "/api/v1/me/home-offers": {
+      "post": {
+        "description": "Offer your home for a home group at one weekly time; you become a PENDING_HOST. An\napplicant's home waits until they are admitted. Not a leader (`403 status_not_allowed`). The\nchurch's ADMIN is told.",
+        "operationId": "add_home_api_v1_me_home_offers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeOfferIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOfferOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Home",
+        "tags": [
+          "volunteers"
+        ]
+      }
+    },
+    "/api/v1/me/home-offers/{offer_id}": {
+      "delete": {
+        "description": "Withdraw a home offer. If a group meets there you stop hosting it: it keeps its details,\nand the church's ADMIN is told.",
+        "operationId": "withdraw_home_api_v1_me_home_offers__offer_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Offer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Home",
+        "tags": [
+          "volunteers"
+        ]
+      },
+      "put": {
+        "description": "Change a home offer no group meets in yet (`409 home_in_use`).",
+        "operationId": "change_home_api_v1_me_home_offers__offer_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Offer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeOfferIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOfferOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Home",
+        "tags": [
+          "volunteers"
+        ]
+      }
+    },
+    "/api/v1/me/leader-offer": {
+      "delete": {
+        "description": "Withdraw your open offer to lead.",
+        "operationId": "withdraw_leader_offer_api_v1_me_leader_offer_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Leader Offer",
+        "tags": [
+          "volunteers"
+        ]
+      },
+      "put": {
+        "description": "Offer to lead a home group, or change your open offer: when you are free each week, your\nown public area and how far you will travel. Only a SEARCHER or a PROVIDER (`403\nstatus_not_allowed`). The church's ADMIN is told of a new offer.",
+        "operationId": "offer_to_lead_api_v1_me_leader_offer_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaderOfferIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderOfferOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offer To Lead",
+        "tags": [
+          "volunteers"
+        ]
+      }
+    },
     "/api/v1/me/notifications": {
       "get": {
         "description": "Newest first. Clients poll this (every 60 seconds while open); `unread_count` is for a\nbadge. A notification holds a kind and the person it is about, never a number.",
@@ -6966,16 +8643,16 @@
         ]
       }
     },
-    "/api/v1/me/vouch-link": {
+    "/api/v1/me/to-do": {
       "get": {
-        "description": "Whether you have a vouch link that still works. The link itself is shown only when it is\nmade, because only a hash is kept; make a new one to share it again.",
-        "operationId": "vouch_link_state_api_v1_me_vouch_link_get",
+        "description": "How many things wait for you in each leader's menu, for the small numbers on Leader, Admin\nand Owner: `leader` (applicants and provider requests in scope, people to re-check, moves\nwaiting for your agreement), `admin` (open home group requests in scope, and a handover of the\nOWNER role offered to you), `owner` (the ADMINs' open requests to hand over). Zero for whatever\nis not yours.",
+        "operationId": "to_do_api_v1_me_to_do_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VouchLinkState"
+                  "$ref": "#/components/schemas/ToDo"
                 }
               }
             },
@@ -6987,20 +8664,22 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Vouch Link State",
+        "summary": "To Do",
         "tags": [
           "me"
         ]
-      },
-      "post": {
-        "description": "A new vouch link; the one before it stops working. The token is shown once. For a PENDING\napplicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).",
-        "operationId": "make_vouch_link_api_v1_me_vouch_link_post",
+      }
+    },
+    "/api/v1/me/volunteering": {
+      "get": {
+        "description": "Your host status, your open offer to lead, and your home offers (open or in use).",
+        "operationId": "mine_api_v1_me_volunteering_get",
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VouchLinkCreated"
+                  "$ref": "#/components/schemas/MyVolunteering"
                 }
               }
             },
@@ -7012,7 +8691,34 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Make Vouch Link",
+        "summary": "Mine",
+        "tags": [
+          "volunteers"
+        ]
+      }
+    },
+    "/api/v1/me/vouch-link": {
+      "get": {
+        "description": "Your one vouch link, made the first time you ask; it does not expire and is not replaced.\nFor a PENDING applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).\nIt ends when you are admitted, declined or leave.",
+        "operationId": "vouch_link_api_v1_me_vouch_link_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VouchLinkCurrent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vouch Link",
         "tags": [
           "me"
         ]
@@ -7994,9 +9700,120 @@
         ]
       }
     },
+    "/api/v1/placements": {
+      "get": {
+        "description": "The people in my church who joined without choosing a group and wait for a leader to place\nthem, longest waiting first. Only for someone who leads an open group (`409 no_home_group`).\nPaged: `limit` (1 to 100, default 50) and `offset`.",
+        "operationId": "list_waiting_api_v1_placements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Waiting",
+        "tags": [
+          "placements"
+        ]
+      }
+    },
+    "/api/v1/placements/{person_id}/take": {
+      "post": {
+        "description": "Take the person into the group I lead. They become an ordinary PENDING applicant there and\nleave every other leader's list. `409 not_waiting` when another leader took them first, they\nchose a group themselves or they left; `409 group_full` when my group has no room.",
+        "operationId": "take_api_v1_placements__person_id__take_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Placed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take",
+        "tags": [
+          "placements"
+        ]
+      }
+    },
     "/api/v1/ratings": {
       "post": {
-        "description": "Rate a provider 1 to 10. One rating per person and provider; use PUT to change it.",
+        "description": "Rate a provider 1 to 5. One rating per person and provider; use PUT to change it.",
         "operationId": "create_rating_api_v1_ratings_post",
         "requestBody": {
           "content": {
@@ -8715,26 +10532,6 @@
           },
           {
             "in": "query",
-            "name": "nativity",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "items": {
-                    "type": "string"
-                  },
-                  "maxItems": 20,
-                  "type": "array"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Nativity"
-            }
-          },
-          {
-            "in": "query",
             "name": "max_rate",
             "required": false,
             "schema": {
@@ -8856,7 +10653,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "maximum": 10,
+                  "maximum": 5,
                   "minimum": 1,
                   "type": "number"
                 },
@@ -8956,9 +10753,348 @@
         ]
       }
     },
+    "/api/v1/setup/complete": {
+      "post": {
+        "description": "Public, with the setup code: the OWNER's details and password, the real details of every\nleader in the initial config, and the wording of the conditions, which is fixed from then on.\nThe code stops working; each leader's set-your-password link is written to the server log.\nThe OWNER then signs in as usual.",
+        "operationId": "complete_api_v1_setup_complete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/v1/setup/lookup": {
+      "post": {
+        "description": "Public, with the one-time setup code from the server log (story S100): the church, the\npeople named in the initial config with their placeholder details, and the default wording of\nthe verification conditions. A wrong code, or a setup that is complete, is `400\ninvalid_setup_code`. Rate limited per IP.",
+        "operationId": "lookup_api_v1_setup_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lookup",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests": {
+      "get": {
+        "description": "The open requests an ADMIN decides (their church's; the OWNER's: every church's), oldest\nfirst.",
+        "operationId": "open_requests_api_v1_step_down_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepDownList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Requests",
+        "tags": [
+          "step-down-requests"
+        ]
+      },
+      "post": {
+        "description": "A VERIFIER asks the ADMIN of their church to appoint who leads their home group from now\non, with an optional reason (up to 500 characters). They keep leading until it is decided;\none request is open at a time (`409 step_down_open`). The ADMIN is told. An ADMIN or the OWNER\nhand on their own group instead (`403 status_not_allowed`).",
+        "operationId": "ask_api_v1_step_down_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepDownAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepDownOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/mine": {
+      "get": {
+        "description": "Your open request, if any.",
+        "operationId": "mine_api_v1_step_down_requests_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepDownCurrent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mine",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/{request_id}/appoint": {
+      "post": {
+        "description": "Appoint who leads the group from now on: a member of it, or a member of another group of\nthe church (SEARCHER or PROVIDER) who moves in to lead it (`409 group_full` when it has no\nroom). In one transaction they become its leader (a VERIFIER unless higher) and the leader\nstepping down stays in the group as `former_leader_status`. `409 successor_not_member` for\nanyone else; `409 request_stale` when the leader no longer leads that group (decline it).",
+        "operationId": "appoint_api_v1_step_down_requests__request_id__appoint_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepDownAppoint"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Appoint",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/{request_id}/decline": {
+      "post": {
+        "description": "Decline; the leader keeps leading and is told.",
+        "operationId": "decline_api_v1_step_down_requests__request_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/step-down-requests/{request_id}/withdraw": {
+      "post": {
+        "description": "Withdraw your open request; the ADMIN is told.",
+        "operationId": "withdraw_api_v1_step_down_requests__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw",
+        "tags": [
+          "step-down-requests"
+        ]
+      }
+    },
+    "/api/v1/trust-model/conditions": {
+      "get": {
+        "description": "The conditions the OWNER set when Skills was set up, in order (docs/verification.md, \"What\nverified means\"). Every verifier confirms each of them before admitting anyone, so anyone who\nhas joined may read them. Empty when Skills was set up without them.",
+        "operationId": "conditions_api_v1_trust_model_conditions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationConditionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conditions",
+        "tags": [
+          "trust-model"
+        ]
+      }
+    },
     "/api/v1/verifier/applicants": {
       "get": {
-        "description": "PENDING applicants in scope, the most vouched first. No phone numbers.",
+        "description": "PENDING applicants in scope, the most vouched first. No phone numbers. Filter by\n`home_group_id`.",
         "operationId": "applicants_api_v1_verifier_applicants_get",
         "parameters": [
           {
@@ -8983,6 +11119,23 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home Group Id"
             }
           }
         ],
@@ -9019,8 +11172,36 @@
         ]
       }
     },
+    "/api/v1/verifier/conditions": {
+      "get": {
+        "description": "The verification conditions a verifier ticks before Admit, in order (story S100). Empty\nwhen Skills was set up without them.",
+        "operationId": "conditions_api_v1_verifier_conditions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationConditionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conditions",
+        "tags": [
+          "verifier"
+        ]
+      }
+    },
     "/api/v1/verifier/flagged": {
       "get": {
+        "description": "People to re-check in scope, by name. Filter by `home_group_id`.",
         "operationId": "flagged_api_v1_verifier_flagged_get",
         "parameters": [
           {
@@ -9045,6 +11226,23 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home Group Id"
             }
           }
         ],
@@ -9176,7 +11374,7 @@
     },
     "/api/v1/verifier/members": {
       "get": {
-        "description": "Admitted people in scope, by name. Filter by `status`, `home_group_id` or `church_id`.",
+        "description": "Admitted people in scope, by name. Filter by `status`, `home_group_id`, `church_id`\nor `name` (a part of the name, any case).",
         "operationId": "members_api_v1_verifier_members_get",
         "parameters": [
           {
@@ -9258,6 +11456,23 @@
                 }
               ],
               "title": "Church Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Name"
             }
           }
         ],
@@ -9345,7 +11560,7 @@
     },
     "/api/v1/verifier/people/{person_id}/admit": {
       "post": {
-        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`).",
+        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of\nevery current verification condition, in order (`409 conditions_not_confirmed`).",
         "operationId": "admit_api_v1_verifier_people__person_id__admit_post",
         "parameters": [
           {
@@ -9613,6 +11828,7 @@
     },
     "/api/v1/verifier/revoked": {
       "get": {
+        "description": "Revoked people in scope, by name. Filter by `home_group_id` (the group they were in).",
         "operationId": "revoked_api_v1_verifier_revoked_get",
         "parameters": [
           {
@@ -9637,6 +11853,23 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "home_group_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Home Group Id"
             }
           }
         ],
@@ -9670,6 +11903,80 @@
         "summary": "Revoked",
         "tags": [
           "verifier"
+        ]
+      }
+    },
+    "/api/v1/volunteers": {
+      "get": {
+        "description": "The open offers of your church (the ADMIN's; the OWNER's own church only): the leaders,\nand each home not in use with the leaders free at its time.",
+        "operationId": "board_api_v1_volunteers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VolunteerBoard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Board",
+        "tags": [
+          "volunteers"
+        ]
+      }
+    },
+    "/api/v1/volunteers/pair": {
+      "post": {
+        "description": "Start a home group from a volunteer leader and a volunteer home, in one step: the group\ntakes the home's location, area, time and capacity; the leader moves in as its VERIFIER and\nthe host as a member, a HOST. `409 offer_closed`, `leader_unavailable`, `host_not_admitted`,\n`not_free` (the leader is not free at the home's time), `group_name_taken`.",
+        "operationId": "pair_api_v1_volunteers_pair_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pairing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paired"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pair",
+        "tags": [
+          "volunteers"
         ]
       }
     },

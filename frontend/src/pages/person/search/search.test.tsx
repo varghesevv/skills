@@ -9,12 +9,12 @@ import {
   renderApp,
   signedInAs,
 } from '../../../testUtils'
-import { ALL_LABELS, label } from '../provider/testData'
+import { ALL_LABELS } from '../provider/testData'
 import { PERSON_ID, makePerson, makeResult, page } from './testData'
 
 const ui = () => userEvent.setup({ delay: null })
 const ME_ID = '99999999-9999-9999-9999-999999999999'
-const LABELS = [...ALL_LABELS, label('nt1', 'Indian', 'nativity')]
+const LABELS = ALL_LABELS
 const DEFAULT_SEARCH = 'GET /search/freelancers?page=1&page_size=12'
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
@@ -39,7 +39,7 @@ describe('search', () => {
     expect(link).toHaveAttribute('href', `/member/providers/${PERSON_ID}`)
     expect(screen.getByText('50 AED per hour')).toBeVisible()
     expect(screen.getByText('Negotiable')).toBeVisible()
-    expect(screen.getByText(/8\.5 out of 10 \(4\)/)).toBeVisible()
+    expect(screen.getByText(/4\.3 out of 5\.0 \(4\)/)).toBeVisible()
     expect(screen.getByText(/Grace Church · Riverside/)).toBeVisible()
     expect(within(link.closest('li')!).getByText('plumbing')).toBeVisible()
     expect(screen.getByText('1 freelancer(s) found')).toBeVisible()
@@ -53,40 +53,25 @@ describe('search', () => {
 
   it('sends the chosen filters to the API and keeps them in the address', async () => {
     const user = ui()
-    const filtered =
-      'GET /search/freelancers?skill=plumbing&max_rate=60&currency=AED&page=1&page_size=12'
+    const filtered = 'GET /search/freelancers?skill=plumbing&max_rate=60&page=1&page_size=12'
     const api = asMember({
       [DEFAULT_SEARCH]: () =>
+        json(200, page([makeResult(), makeResult({ id: 'x', full_name: 'B' })])),
+      // A skill ticked in the main panel searches at once.
+      'GET /search/freelancers?skill=plumbing&page=1&page_size=12': () =>
         json(200, page([makeResult(), makeResult({ id: 'x', full_name: 'B' })])),
       [filtered]: () => json(200, page([makeResult()])),
     })
     renderApp('/member/search')
     await user.click(await screen.findByLabelText('plumbing'))
-    await user.type(screen.getByLabelText('Highest rate per hour'), '60')
-    await user.type(screen.getByLabelText('Currency'), 'aed')
+    await screen.findByRole('button', { name: 'Remove filter: plumbing' })
+    await user.type(screen.getByLabelText('Max hourly rate'), '60')
     await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
 
     expect(await screen.findByText('1 freelancer(s) found')).toBeVisible()
     expect(api.count(filtered)).toBe(1)
-    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeVisible()
-  })
-
-  it('searches by name and shows the name as a removable filter', async () => {
-    const user = ui()
-    const named = 'GET /search/freelancers?name=anita&page=1&page_size=12'
-    const api = asMember({
-      [DEFAULT_SEARCH]: () => json(200, page([makeResult(), makeResult({ id: 'x' })])),
-      [named]: () => json(200, page([makeResult()])),
-    })
-    renderApp('/member/search')
-    await user.type(await screen.findByLabelText('Search by name'), 'anita')
-    await user.click(screen.getByRole('button', { name: 'Search' }))
-    expect(await screen.findByText('1 freelancer(s) found')).toBeVisible()
-    expect(api.count(named)).toBe(1)
-
-    await user.click(screen.getByRole('button', { name: 'Remove filter: Name: anita' }))
-    await waitFor(() => expect(screen.getByLabelText('Search by name')).toHaveValue(''))
-    expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument()
+    // The skills are not under Filters, so only the rate counts there.
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
   })
 
   it('removes one filter from its chip and offers to clear everything when nothing matches', async () => {
@@ -137,44 +122,31 @@ describe('search', () => {
     expect(screen.getByRole('button', { name: 'Remove filter: Home group: Harbour' })).toBeVisible()
   })
 
-  it('explains a missing currency instead of calling the API', async () => {
-    const user = ui()
-    const api = asMember({ [DEFAULT_SEARCH]: () => json(200, page([makeResult()])) })
+  it('says every price is in the currency of Skills, beside the heading', async () => {
+    asMember({ [DEFAULT_SEARCH]: () => json(200, page([makeResult()])) })
     renderApp('/member/search')
-    await user.type(await screen.findByLabelText('Highest rate per hour'), '60')
-    await user.click(screen.getAllByRole('button', { name: 'Show results' })[0])
-    expect(await screen.findByText('Add the currency for this rate.')).toBeVisible()
-    expect(api.calls.filter((call) => call.key.includes('max_rate'))).toHaveLength(0)
+    expect(await screen.findByText('All prices are in AED')).toBeVisible()
+    expect(screen.queryByLabelText('Currency')).toBeNull()
   })
 
-  it('starts from the filters in the address, and clears them', async () => {
+  it('starts from the filters in the address, and clears them but keeps the skills', async () => {
     const user = ui()
-    const key = 'GET /search/freelancers?skill=plumbing&sort=rate&page=1&page_size=12'
-    const cleared = 'GET /search/freelancers?sort=rate&page=1&page_size=12'
+    const key =
+      'GET /search/freelancers?skill=plumbing&language=English&sort=rate&page=1&page_size=12'
+    const cleared = 'GET /search/freelancers?skill=plumbing&sort=rate&page=1&page_size=12'
     const api = asMember({
       [key]: () => json(200, page([makeResult()])),
       [cleared]: () => json(200, page([makeResult()])),
     })
-    renderApp('/member/search?skill=plumbing&sort=rate')
+    renderApp('/member/search?skill=plumbing&language=English&sort=rate')
     expect(await screen.findByLabelText('plumbing')).toBeChecked()
-    expect(screen.getByLabelText('Sort by')).toHaveValue('rate')
+    expect(screen.getByLabelText('English')).toBeChecked()
     expect(api.count(key)).toBe(1)
 
     await user.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
     await waitFor(() => expect(api.count(cleared)).toBe(1))
-    expect(screen.getByLabelText('plumbing')).not.toBeChecked()
-  })
-
-  it('changes the sort order', async () => {
-    const user = ui()
-    const sorted = 'GET /search/freelancers?sort=rating&page=1&page_size=12'
-    const api = asMember({
-      [DEFAULT_SEARCH]: () => json(200, page([makeResult()])),
-      [sorted]: () => json(200, page([makeResult()])),
-    })
-    renderApp('/member/search')
-    await user.selectOptions(await screen.findByLabelText('Sort by'), 'rating')
-    await waitFor(() => expect(api.count(sorted)).toBe(1))
+    expect(screen.getByLabelText('English')).not.toBeChecked()
+    expect(screen.getByLabelText('plumbing')).toBeChecked()
   })
 
   it('moves between pages', async () => {
@@ -247,7 +219,7 @@ describe('provider detail', () => {
       id: 'r1',
       provider_id: PERSON_ID,
       provider_name: 'Anita Sharma',
-      rating: 9,
+      rating: 4,
       comment: 'Excellent',
       rated_on: '2026-10-20T10:00:00Z',
       updated_at: null,
@@ -262,14 +234,14 @@ describe('provider detail', () => {
     })
     renderApp(`/member/providers/${PERSON_ID}`)
     await screen.findByRole('heading', { name: 'Rate this freelancer' })
-    await user.selectOptions(screen.getByLabelText('Score (1 to 10)'), '9')
+    await user.selectOptions(screen.getByLabelText('Score (1 to 5)'), '4')
     await user.type(screen.getByLabelText('Comment (optional)'), 'Excellent')
     await user.click(screen.getByRole('button', { name: 'Save rating' }))
 
     expect(await screen.findByRole('heading', { name: 'Change your rating' })).toBeVisible()
     expect(api.last('POST /ratings')?.body).toEqual({
       provider_id: PERSON_ID,
-      rating: 9,
+      rating: 4,
       comment: 'Excellent',
     })
     expect(screen.getByText('Your rating was saved.')).toBeVisible()
@@ -281,7 +253,7 @@ describe('provider detail', () => {
       id: 'r1',
       provider_id: PERSON_ID,
       provider_name: 'Anita Sharma',
-      rating: 6,
+      rating: 3,
       comment: null,
       rated_on: '2026-10-20T10:00:00Z',
       updated_at: null,
@@ -289,15 +261,15 @@ describe('provider detail', () => {
     const api = asMember({
       [detail]: () => json(200, makePerson({ my_rating: mine })),
       [ratings]: emptyRatings,
-      'PUT /ratings/r1': () => json(200, { ...mine, rating: 10 }),
+      'PUT /ratings/r1': () => json(200, { ...mine, rating: 5 }),
     })
     renderApp(`/member/providers/${PERSON_ID}`)
-    const score = await screen.findByLabelText('Score (1 to 10)')
-    expect(score).toHaveValue('6')
-    await user.selectOptions(score, '10')
+    const score = await screen.findByLabelText('Score (1 to 5)')
+    expect(score).toHaveValue('3')
+    await user.selectOptions(score, '5')
     await user.click(screen.getByRole('button', { name: 'Update rating' }))
     await waitFor(() => expect(api.count('PUT /ratings/r1')).toBe(1))
-    expect(api.last('PUT /ratings/r1')?.body).toEqual({ rating: 10, comment: null })
+    expect(api.last('PUT /ratings/r1')?.body).toEqual({ rating: 5, comment: null })
   })
 
   it('asks for a score before calling the API', async () => {
@@ -305,7 +277,7 @@ describe('provider detail', () => {
     const api = asMember({ [detail]: () => json(200, makePerson()), [ratings]: emptyRatings })
     renderApp(`/member/providers/${PERSON_ID}`)
     await user.click(await screen.findByRole('button', { name: 'Save rating' }))
-    expect(await screen.findByText('Choose a score from 1 to 10.')).toBeVisible()
+    expect(await screen.findByText('Choose a score from 1 to 5.')).toBeVisible()
     expect(api.count('POST /ratings')).toBe(0)
   })
 
@@ -317,7 +289,7 @@ describe('provider detail', () => {
       'POST /ratings': () => apiError(409, 'already_rated'),
     })
     renderApp(`/member/providers/${PERSON_ID}`)
-    await user.selectOptions(await screen.findByLabelText('Score (1 to 10)'), '5')
+    await user.selectOptions(await screen.findByLabelText('Score (1 to 5)'), '5')
     await user.click(screen.getByRole('button', { name: 'Save rating' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('already rated')
   })
@@ -335,7 +307,7 @@ describe('ratings I gave', () => {
     id,
     provider_id: PERSON_ID,
     provider_name: name,
-    rating: 7,
+    rating: 4,
     comment: 'Good work',
     rated_on: '2026-10-20T10:00:00Z',
     updated_at: '2026-10-21T10:00:00Z',
@@ -481,8 +453,8 @@ describe('who may search', () => {
       expect(
         within(nav)
           .getAllByRole('link')
-          .map((link) => link.textContent),
-      ).toEqual(['Find freelancers', 'Ratings I gave'])
+          .map((link) => link.getAttribute('aria-label') ?? link.textContent),
+      ).toEqual(['Search skills', 'Ratings'])
     },
   )
 

@@ -13,10 +13,9 @@ const _groups = [
   ('skill', 'labels.skill'),
   ('language', 'labels.language'),
   ('timing', 'labels.timing'),
-  ('nativity', 'labels.nativity'),
 ];
 
-/// Choose skills (with a level), languages, timings and nativity. Saving replaces the whole
+/// Choose skills (with a level), languages and timings. Saving replaces the whole
 /// selection, as on the web.
 class FreelancerLabelsScreen extends ConsumerWidget {
   const FreelancerLabelsScreen({super.key});

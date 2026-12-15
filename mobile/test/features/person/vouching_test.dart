@@ -81,7 +81,7 @@ Future<TestApp> _openLink(
 
 void main() {
   group('sharing my vouch link', () {
-    testWidgets('shows the link once when it is made and copies it', (
+    testWidgets('shows the one link at the foot of the page and copies it', (
       tester,
     ) async {
       final token = fresh('tok');
@@ -106,37 +106,42 @@ void main() {
         arrange: (adapter, store) {
           _applicantLists(adapter);
           signedInAsPerson(adapter, store);
-          adapter
-            ..reply(
-              'GET',
-              '/me/vouch-link',
-              FakeReply(200, {'active': false, 'expires_at': null}),
-            )
-            ..reply(
-              'POST',
-              '/me/vouch-link',
-              FakeReply(201, {
-                'token': token,
-                'expires_at': '2026-12-20T10:00:00Z',
-              }),
-            );
+          adapter.reply(
+            'GET',
+            '/me/vouch-link',
+            FakeReply(200, {'token': token}),
+          );
         },
       );
-      expect(find.text('You have no link that works yet.'), findsOneWidget);
-      await tapKey(tester, 'make-vouch-link');
-      expect(find.textContaining('/vouch/$token'), findsOneWidget);
       expect(
-        find.text('Copy this link now. It is not shown again.'),
+        find.textContaining('/vouch/$token', skipOffstage: false),
         findsOneWidget,
+      );
+      expect(
+        find.text(
+          'People who know you can vouch for you. Send them your vouch link above.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('make-vouch-link')), findsNothing);
+      expect(find.textContaining('not shown again'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('copy-vouch-link')),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tapKey(tester, 'copy-vouch-link');
       expect(copied.single, endsWith('/vouch/$token'));
       expect(find.text('Copied'), findsOneWidget);
-      expect(app.adapter.count('POST', '/me/vouch-link'), 1);
+      expect(app.adapter.count('POST', '/me/vouch-link'), 0);
     });
 
-    testWidgets('after a reload says only that a link works', (tester) async {
-      await pumpApp(
+    testWidgets('keeps the rest of the page when the link cannot be loaded', (
+      tester,
+    ) async {
+      final token = fresh('tok');
+      final app = await pumpApp(
         tester,
         arrange: (adapter, store) {
           _applicantLists(adapter);
@@ -144,81 +149,34 @@ void main() {
           adapter.reply(
             'GET',
             '/me/vouch-link',
-            FakeReply(200, {
-              'active': true,
-              'expires_at': '2026-12-20T10:00:00Z',
+            FakeReply(500, {
+              'error': {'code': 'server_error', 'message': 'no'},
             }),
           );
         },
       );
-      expect(find.textContaining('You have a link that works until'), findsOne);
-      expect(find.byKey(const Key('vouch-link')), findsNothing);
-      expect(find.text('Make a new link'), findsOneWidget);
-    });
-
-    testWidgets('says why making a link failed', (tester) async {
-      await pumpApp(
-        tester,
-        arrange: (adapter, store) {
-          _applicantLists(adapter);
-          signedInAsPerson(adapter, store);
-          adapter
-            ..reply(
-              'GET',
-              '/me/vouch-link',
-              FakeReply(200, {'active': false, 'expires_at': null}),
-            )
-            ..reply(
-              'POST',
-              '/me/vouch-link',
-              FakeReply(
-                429,
-                {
-                  'error': {'code': 'rate_limited', 'message': 'slow down'},
-                },
-                {
-                  'retry-after': ['120'],
-                },
-              ),
-            );
-        },
-      );
-      await tapKey(tester, 'make-vouch-link');
-      expect(find.textContaining('Too many requests'), findsOneWidget);
-    });
-
-    testWidgets('keeps the rest of the page when the vouching sections fail', (
-      tester,
-    ) async {
-      final app = await pumpApp(
-        tester,
-        arrange: (adapter, store) {
-          _applicantLists(adapter);
-          signedInAsPerson(adapter, store);
-          final broken = FakeReply(500, {
-            'error': {'code': 'server_error', 'message': 'no'},
-          });
-          adapter
-            ..setReply('GET', '/me/vouches', broken)
-            ..reply('GET', '/me/vouch-link', broken);
-        },
-      );
-      // Each failed section offers its own retry, and the form below still works.
-      expect(find.text('Try again'), findsNWidgets(2));
+      // The link offers its own retry, and the way to My account is still there.
+      expect(find.text('Try again', skipOffstage: false), findsOneWidget);
       expect(
-        find.text('Change your choice', skipOffstage: false),
+        find.byKey(const Key('change-choice'), skipOffstage: false),
         findsOneWidget,
       );
-      app.adapter
-        ..setReply(
-          'GET',
-          '/me/vouch-link',
-          FakeReply(200, {'active': false, 'expires_at': null}),
-        )
-        ..setReply('GET', '/me/vouches', FakeReply(200, _noVouches));
-      await tester.tap(find.text('Try again').first);
+      app.adapter.setReply(
+        'GET',
+        '/me/vouch-link',
+        FakeReply(200, {'token': token}),
+      );
+      await tester.ensureVisible(find.text('Try again'));
+      await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('You have no link that works yet.'), findsOneWidget);
+      expect(
+        find.textContaining('/vouch/$token', skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('change-choice'), skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     testWidgets('lists the vouches received, marking those that do not count', (
@@ -255,9 +213,18 @@ void main() {
             ..reply(
               'GET',
               '/me/vouch-link',
-              FakeReply(200, {'active': false, 'expires_at': null}),
+              FakeReply(200, {'token': fresh('tok')}),
             );
         },
+      );
+      // The home keeps only the link; the list is on My account.
+      expect(find.textContaining('Vera Voucher'), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('change-choice')));
+      await tapKey(tester, 'change-choice');
+      await tester.scrollUntilVisible(
+        find.textContaining('Vera Voucher, Hope Church'),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
       expect(find.textContaining('Vera Voucher, Hope Church'), findsOneWidget);
       expect(find.textContaining('Old Voucher, Grace Church'), findsOneWidget);

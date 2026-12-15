@@ -1,4 +1,3 @@
-import re
 import uuid
 from datetime import datetime
 from decimal import Decimal
@@ -9,9 +8,6 @@ from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_v
 from app.schemas.auth import Mobile, PersonName
 from app.schemas.church import IdName
 from app.schemas.common import LabelOut
-
-_CURRENCY = re.compile(r"^[A-Z]{3}$")
-
 
 # ---- freelancer -------------------------------------------------------------------------
 
@@ -25,16 +21,9 @@ class FreelancerUpdate(BaseModel):
     nationality: Annotated[str, Field(max_length=100)] | None = None
     primary_language: Annotated[str, Field(max_length=100)] | None = None
     rate_per_hour: Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)] | None = None
-    rate_currency: str | None = None  # ISO 4217, for example AED
+    # Ignored: a rate is always in the currency of Skills (`currency` in GET /app/config).
+    rate_currency: str | None = None
     is_rate_negotiable: bool = False
-
-    @model_validator(mode="after")
-    def _rate_and_currency_go_together(self) -> Self:
-        if (self.rate_per_hour is None) != (self.rate_currency is None):
-            raise ValueError("rate_per_hour and rate_currency must be given together")
-        if self.rate_currency is not None and not _CURRENCY.match(self.rate_currency):
-            raise ValueError("rate_currency must be a 3-letter ISO 4217 code in capitals")
-        return self
 
 
 class FreelancerLabelOut(BaseModel):
@@ -125,12 +114,12 @@ class FreelancerPublic(BaseModel):
 
 class RatingCreate(BaseModel):
     provider_id: uuid.UUID
-    rating: Annotated[int, Field(ge=1, le=10)]
+    rating: Annotated[int, Field(ge=1, le=5)]
     comment: Annotated[str, Field(max_length=2000)] | None = None
 
 
 class RatingUpdate(BaseModel):
-    rating: Annotated[int, Field(ge=1, le=10)]
+    rating: Annotated[int, Field(ge=1, le=5)]
     comment: Annotated[str, Field(max_length=2000)] | None = None
 
 
@@ -139,7 +128,7 @@ class RatingUpdate(BaseModel):
 
 class LabelCreate(BaseModel):
     label_name: Annotated[str, Field(min_length=1, max_length=100)]
-    label_type: Literal["skill", "language", "timing", "nativity", "skill_level"]
+    label_type: Literal["skill", "language", "timing", "skill_level"]
 
 
 class LabelUpdate(BaseModel):

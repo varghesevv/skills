@@ -8,8 +8,11 @@ import { Alert, PasswordField } from '../shared/ui'
 import { usePageTitle } from '../shared/usePageTitle'
 import { resetPasswordSchema, validate, type FieldErrors } from '../shared/validation'
 
-export default function ResetPassword() {
-  usePageTitle(t('reset.title'))
+/** A password reset link, or (`set`) the set-your-password link a leader gets when Skills is set
+ *  up from the initial config: the same one-time token, other words. */
+export default function ResetPassword({ mode = 'reset' }: { mode?: 'reset' | 'set' }) {
+  const title = mode === 'set' ? t('setPassword.title') : t('reset.title')
+  usePageTitle(title)
   const [params] = useSearchParams()
   const token = params.get('token')
   const [password, setPassword] = useState('')
@@ -42,10 +45,11 @@ export default function ResetPassword() {
   return (
     <div className="container">
       <div className="card auth-card">
-        <h1>{t('reset.title')}</h1>
+        <h1>{title}</h1>
+        {mode === 'set' && !done && token && <p className="lead">{t('setPassword.text')}</p>}
         {done ? (
           <>
-            <Alert kind="success">{t('reset.done')}</Alert>
+            <Alert kind="success">{mode === 'set' ? t('setPassword.done') : t('reset.done')}</Alert>
             <Link className="btn btn-primary" to="/login">
               {t('nav.logIn')}
             </Link>

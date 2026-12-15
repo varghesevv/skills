@@ -128,7 +128,7 @@ def upgrade() -> None:
         _bool("is_active", "true"),
         sa.UniqueConstraint("label_type", "label_name", name="type_name"),
         sa.CheckConstraint(
-            "label_type IN ('skill', 'language', 'timing', 'nativity', 'skill_level')",
+            "label_type IN ('skill', 'language', 'timing', 'skill_level')",
             name="label_type_valid",
         ),
     )

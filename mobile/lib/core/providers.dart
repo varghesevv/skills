@@ -6,6 +6,7 @@ import 'api/api_client.dart';
 import 'auth/auth_repository.dart';
 import 'auth/token_store.dart';
 import '../features/groups/data/group_repository.dart';
+import '../features/volunteers/data/volunteer_repository.dart';
 import '../features/leader/data/leader_repository.dart';
 import '../features/person/data/person_repository.dart';
 import 'env.dart';
@@ -92,8 +93,17 @@ final leaderRepositoryProvider = Provider<LeaderRepository>((ref) {
   return LeaderRepository(ref.watch(apiClientProvider));
 });
 
+/// The verification conditions, fixed once Skills is set up: read once per session.
+final verificationConditionsProvider = FutureProvider<List<String>>((ref) {
+  return ref.watch(leaderRepositoryProvider).conditions();
+});
+
 final groupRepositoryProvider = Provider<GroupRepository>((ref) {
   return GroupRepository(ref.watch(apiClientProvider));
+});
+
+final volunteerRepositoryProvider = Provider<VolunteerRepository>((ref) {
+  return VolunteerRepository(ref.watch(apiClientProvider));
 });
 
 final appConfigRepositoryProvider = Provider<AppConfigRepository>((ref) {

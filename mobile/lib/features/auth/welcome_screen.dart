@@ -11,15 +11,25 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.watch(appTextProvider);
+    // The installation's own title and blurb (initial.json), else the app's words.
+    final homepage = ref.watch(appConfigProvider).value?.homepage;
+    final terms = ref.watch(termsProvider);
+    final title = homepage != null && terms != null
+        ? terms.apply(homepage.title)
+        : text('landing.title');
+    final blurb = homepage != null && terms != null
+        ? terms.apply(homepage.blurb)
+        : text('landing.lead');
     return AuthPage(
       title: text('app.name'),
       showBack: false,
       children: [
+        Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        Text(blurb),
         Text(
-          text('landing.title'),
-          style: Theme.of(context).textTheme.headlineSmall,
+          text('app.forGroups'),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        Text(text('landing.lead')),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),

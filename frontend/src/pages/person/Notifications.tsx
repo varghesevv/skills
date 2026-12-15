@@ -25,6 +25,8 @@ export function notificationText(item: NotificationItem): string {
   switch (item.kind) {
     case 'applicant_new':
       return t('notifications.applicant_new', { name })
+    case 'placement_new':
+      return t('notifications.placement_new', { name })
     case 'vouch_received':
       return t('notifications.vouch_received', { name })
     case 'provider_application':
@@ -37,6 +39,11 @@ export function notificationText(item: NotificationItem): string {
       return t('notifications.group_request_approved', { name })
     case 'group_request_declined':
       return t('notifications.group_request_declined', { name })
+    case 'leader_volunteered':
+    case 'home_volunteered':
+    case 'home_paired':
+    case 'host_stopped':
+      return t(`notifications.${item.kind}`, { name })
     case 'reinstated':
       return t('notifications.reinstated', { name })
     case 'move_requested':
@@ -49,6 +56,12 @@ export function notificationText(item: NotificationItem): string {
     case 'handover_cancelled':
     case 'owner_handed_over':
     case 'owner_appointed':
+    case 'admin_handover_requested':
+    case 'admin_handover_declined':
+    case 'admin_handover_withdrawn':
+    case 'step_down_requested':
+    case 'step_down_declined':
+    case 'step_down_withdrawn':
       return t(`notifications.${item.kind}`, { name })
     case 'admitted':
       return t('notifications.admitted', { name })

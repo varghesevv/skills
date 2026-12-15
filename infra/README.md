@@ -97,7 +97,7 @@ After this, pull requests that touch `infra/` get a plan as a comment, and `terr
 
 `python -m app.cli generate-demo-data --csv <file>` creates a church model of about 200 people: churches
 (each with an ADMIN), home groups (each with a leader), the OWNER (or adds to an OWNER who exists), and people of every
-status with skills, skill levels, timings, languages and nativity, plus vouches, ratings, number reveals and planned
+status with skills, skill levels, timings and languages, plus vouches, ratings, number reveals and planned
 time off. All accounts use the `DEMO_USER_PASSWORD` from the server's `.env`. The CSV (status, email, password, name,
 church, home_group) is written owner-only; use `--csv -` to write to standard output and redirect it into a file on the
 server:

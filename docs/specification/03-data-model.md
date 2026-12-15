@@ -54,6 +54,8 @@ The last pull request that removes an old table also removes the old identity ta
 | church_id | uuid NOT NULL FK churches | UNIQUE (id, church_id) so `people` can reference both |
 | name | varchar(200) NOT NULL | unique per church among open groups |
 | leader_id | uuid NOT NULL FK people | `DEFERRABLE INITIALLY DEFERRED`. A person leads at most one open group: `EXCLUDE USING btree (leader_id WITH =) WHERE (closed_at IS NULL) DEFERRABLE INITIALLY DEFERRED`. A closed group keeps its last leader as history only |
+| location | varchar(500) | where the group meets: an address, place name or Google Maps link; NULL when not set. Readable only by the group's members (SEARCHER or above), its leader, the church's ADMIN and the OWNER (migration 0024) |
+| capacity | integer | the most people it holds, its leader and PENDING applicants included, 1 to 1000; NULL: no limit. Set only by its leader; nobody new joins or moves into a full group (migration 0026) |
 | created_at | timestamptz NOT NULL | |
 | closed_at | timestamptz | set when the group is closed |
 
@@ -77,7 +79,7 @@ One row per person, whatever their status.
 | whatsapp_availability | boolean NOT NULL default false | provider profile |
 | nationality, primary_language | text | provider profile |
 | rate_per_hour | numeric(10,2) | CHECK >= 0 |
-| rate_currency | char(3) | ISO 4217; with `rate_per_hour` both set or both empty |
+| rate_currency | char(3) | ISO 4217; with `rate_per_hour` both set or both empty. Always the one currency of Skills (`currency` in initial.json, AED by default), set by the server whatever is sent |
 | is_rate_negotiable | boolean NOT NULL default false | |
 | created_at, updated_at | timestamptz NOT NULL | |
 | last_login_at | timestamptz | |
@@ -96,6 +98,7 @@ Permanent, append-only history. The chain of trust is built from it.
 | to_status | text NOT NULL | |
 | changed_by_id | uuid FK people | NULL if and only if `kind` is `signup` or `operator` (an operator change in the database); CHECK (changed_by_id IS DISTINCT FROM person_id OR kind = 'handover'), because nobody changes their own status except the OWNER in a handover |
 | kind | text NOT NULL | CHECK in (signup, admit, appoint, step-down, revoke, reinstate, reconfirm, handover, operator) |
+| confirmed_conditions | text[] | On an `admit`: the wording of every verification condition the verifier ticked (empty when there are none). NULL for every other kind, and for admissions recorded before migration 0022; CHECK (confirmed_conditions IS NULL OR kind = 'admit') |
 | at | timestamptz NOT NULL | |
 
 A trigger refuses `UPDATE` and `DELETE` on this table. `people.status_set_by_id` is the `changed_by_id` of the latest row, so both are NULL for a new applicant.
@@ -120,7 +123,7 @@ UNIQUE (applicant_id, voucher_id). A vouch is *live* when it is not withdrawn an
 Tokens are long random values; only the hash is stored (length, lifetime and limits: decision D-16).
 
 ### group_requests
-id, requester_id FK people, church_id FK, group_name varchar(200), state text CHECK in (open, approved, declined), decided_by_id FK people null, decided_at null, created_at. At most one open request per requester (partial unique index).
+id, requester_id FK people, church_id FK, group_name varchar(200), location varchar(500) null (where the group will meet, required for new requests and copied to the group on approval; migration 0025), state text CHECK in (open, approved, declined), decided_by_id FK people null, decided_at null, created_at. At most one open request per requester (partial unique index).
 
 ### admin_invitations
 id, email text, church_name varchar(200), invited_by_id FK people (the OWNER), token_hash UNIQUE, expires_at, accepted_at null, created_at. The church is created when the invitation is accepted, so it never exists without an ADMIN. On acceptance the email is cleared.
@@ -142,7 +145,7 @@ id, viewer_id FK people, person_id FK people, screen text, viewed_at. One row ea
 |---|---|---|
 | id | uuid PK | |
 | label_name | text NOT NULL | |
-| label_type | text NOT NULL | CHECK in (skill, language, timing, nativity, skill_level) |
+| label_type | text NOT NULL | CHECK in (skill, language, timing, skill_level) |
 | is_active | boolean NOT NULL default true | |
 | | | UNIQUE (label_type, label_name) |
 
@@ -157,7 +160,7 @@ id, viewer_id FK people, person_id FK people, screen text, viewed_at. One row ea
 id uuid PK, person_id FK, unavailable_from timestamptz, unavailable_to timestamptz, CHECK (unavailable_from < unavailable_to). An exclusion constraint (`btree_gist` extension) prevents overlapping periods for the same person; back-to-back periods are allowed.
 
 ### ratings
-id uuid PK, rater_id FK people, provider_id FK people, rating smallint CHECK (rating BETWEEN 1 AND 10), comment text, rated_on timestamptz, updated_at timestamptz null (set when the rating is edited), UNIQUE (rater_id, provider_id) (Q5), CHECK (rater_id <> provider_id). Ratings stay when a person's account is closed; the rater is never shown to the provider.
+id uuid PK, rater_id FK people, provider_id FK people, rating smallint CHECK (rating BETWEEN 1 AND 5) (out of 10 until migration 0029, which halved the old ones, rounding up), comment text, rated_on timestamptz, updated_at timestamptz null (set when the rating is edited), UNIQUE (rater_id, provider_id) (Q5), CHECK (rater_id <> provider_id). Ratings stay when a person's account is closed; the rater is never shown to the provider.
 
 ### phone_reveals
 Built in S5.2b as `person_phone_reveals` (D-43) and renamed `phone_reveals` in S5.12a (migration 0018, D-49), when the older table of work hosts was dropped. id uuid PK, revealer_id FK people, provider_id FK people, revealed_at timestamptz, channel text CHECK (dial/show), source text CHECK (search/detail), searched_skills text[] null (at most 10), CHECK (revealer_id <> provider_id). The number itself is never stored. Indexes: `(revealer_id, revealed_at)` for rate limiting, `provider_id`, `revealed_at`.
@@ -181,6 +184,9 @@ id uuid PK, user_id FK people (ON DELETE CASCADE), token_hash text, expires_at t
 
 ### device_tokens and push_outbox (chat push, S8.5, migration 0021)
 `device_tokens`: id, person_id FK people (cascade), token (unique, at most 512 characters; the phone's Firebase address), platform (`android`), created_at, last_seen_at. At most `CHAT_MAX_DEVICES_PER_PERSON` (10) per person: registering an eleventh forgets the least recently seen. An address that is registered by another person moves to them. `push_outbox`: id, person_id (the recipient), conversation_id, side (the recipient's side), last_seq, message_count, attempts, created_at, send_after, state (`pending`, `sent`, `cancelled`), finished_at, reason (`delivered`, `muted`, `blocked`, `closed` (also a revoked person), `no_device`, `failed`). A partial unique index allows one pending row per person and conversation, so a burst raises `message_count` instead of adding rows. No message text or name is stored in either table. Closing an account deletes the person's devices and outbox rows, and a conversation whose two people have both closed their accounts is deleted with its messages, reports and pending pushes (decision D-53; at once when the second account is closed, and by the worker's hourly sweep when two were closed at the same moment). Finished rows are deleted after `CHAT_PUSH_KEEP_DAYS` (7) by the worker.
+
+### initial_setup and verification_conditions (story S100, migration 0022)
+`initial_setup`: one row (`id` = 1), written when the structure of `initial.json` is created on an empty installation: `code_hash` (SHA-256 of the one-time setup code, never the code), `code_created_at`, `created_at`, `completed_at`. CHECK: a code while setup is open, none once it is complete. People created from the file have no usable password until setup (the OWNER) or their set-your-password link (the leaders). `verification_conditions`: id, `position` (1, 2, ...; unique), `wording` (1 to 500 characters), created_at. The default wording comes from the file; the OWNER confirms or edits it at setup, after which it does not change.
 
 ### report_schedules and report_runs
 - `report_schedules`: id, report_name, cron_expression, timezone, is_enabled, recipients (text).
@@ -216,10 +222,9 @@ The service layer decides who may do what (the permission module of S2.2); the c
 
 | Type | Values |
 |---|---|
-| skill | plumbing, electrical, networking, patientcare, assistance |
-| timing | 06-12, 08-06, 20-24, 24h (meaning of 08-06: Q2) |
+| skill | Plumbing, Electrical, Networking, Patientcare, Assistance; AC servicing, Cleaning, Childcare, Tutoring, Driving, Accounting, Moving (migration 0031); Real estate: Off-plan, Real estate: Renting, Real estate: Buying (migration 0032); Visas, Beauty, Teaching, Car maintenance (migration 0034; Mechanic since 0036); Legal, Interior design (migration 0035). Each starts with a capital (migration 0033). A name "group: part" is shown under its group, each part with its own tick |
+| timing | Mornings, Office hours, Evenings, Weekends, Any time (migration 0028; first seeded as 06-12, 08-06, 20-24, 24h) |
 | language | English, Hindi, Tamil |
-| nativity | Indian, Srilankan, Keralite, Bangla, Philippines |
-| skill_level | basic, 50%, 80% |
+| skill_level | Standard, High, Expert (basic, 50% and 80% until migration 0030) |
 
 Seeding is done by a migration so every environment has the same base labels. The report schedules are seeded in the same way (timezone Asia/Dubai); the set follows the redefined reports of S5.3. The first church, home group and OWNER are not seeded: the operator command `create-owner` (S2.4) creates them.

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { listLabels } from '../../../api/provider'
@@ -8,19 +8,22 @@ import { SEARCH_PAGE_SIZE, searchProviders } from '../../../api/providers'
 import { usePerson } from '../../../auth/AuthContext'
 import { t } from '../../../i18n'
 import { useDesktop } from '../../../shell/useWide'
-import { Pager, QueryBoundary, SelectField, TextField } from '../../../shared/ui'
+import { useCurrency } from '../../../shared/currency'
+import { SkillIcon } from '../../../shared/SkillIcon'
+import { groupSkills, SkillSearchBox, skillMatches, skillPart } from '../../../shared/skillGroups'
+import { Pager, QueryBoundary, SelectField } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { activeChips, clearedFilters } from './activeFilters'
-import FilterForm, { SORT_OPTIONS } from './FilterForm'
+import FilterForm from './FilterForm'
 import ProviderCard from './ProviderCard'
 import {
   activeFilterCount,
   apiQuery,
+  EMPTY_FILTERS,
   pageFromParams,
   paramsFromValues,
   valuesFromParams,
   type FilterValues,
-  type SortKey,
 } from './searchParams'
 
 /** Cards of the size of the real ones, so nothing moves when the results arrive. */
@@ -34,11 +37,117 @@ function ResultsSkeleton() {
   )
 }
 
+/** The skills to search for, in the main panel: each one ticked applies at once. */
+function SkillTick({
+  name,
+  label,
+  values,
+  onApply,
+}: {
+  name: string
+  label?: string
+  values: FilterValues
+  onApply: (values: FilterValues) => void
+}) {
+  const id = `skill-${name}`
+  return (
+    <li className="field field-check">
+      <input
+        id={id}
+        type="checkbox"
+        checked={values.skills.includes(name)}
+        onChange={(event) =>
+          onApply({
+            ...values,
+            skills: event.target.checked
+              ? [...values.skills, name]
+              : values.skills.filter((item) => item !== name),
+          })
+        }
+      />
+      <label htmlFor={id} className="skill-option">
+        {label === undefined && <SkillIcon name={name} />}
+        {label ?? name}
+      </label>
+    </li>
+  )
+}
+
+function SkillPicker({
+  skills,
+  values,
+  onApply,
+}: {
+  skills: string[]
+  values: FilterValues
+  onApply: (values: FilterValues) => void
+}) {
+  const [query, setQuery] = useState('')
+  if (skills.length === 0) return null
+  // Typing narrows the list to the skills whose name holds the text; ticked ones stay in view.
+  const shown = skills.filter((name) => skillMatches(name, query) || values.skills.includes(name))
+  return (
+    <fieldset className="plain-fieldset skill-picker">
+      {/* No visible heading: the name is kept for screen readers. */}
+      <legend className="sr-only">{t('labels.skill')}</legend>
+      <SkillSearchBox value={query} onChange={setQuery} />
+      {shown.length === 0 && <p className="muted">{t('search.noSkillMatch')}</p>}
+      <ul className="plain-list skill-picker-list">
+        {groupSkills(shown, (name) => name).map((entry) =>
+          entry.group === null ? (
+            <SkillTick
+              key={entry.items[0]}
+              name={entry.items[0]}
+              values={values}
+              onApply={onApply}
+            />
+          ) : (
+            <li key={entry.group} className="skill-group">
+              <span className="skill-option skill-group-name">
+                <SkillIcon name={entry.group} />
+                {entry.group}
+              </span>
+              <ul className="plain-list skill-group-list">
+                {entry.items.map((name) => (
+                  <SkillTick
+                    key={name}
+                    name={name}
+                    label={skillPart(name)}
+                    values={values}
+                    onApply={onApply}
+                  />
+                ))}
+              </ul>
+            </li>
+          ),
+        )}
+      </ul>
+      {values.skills.length > 1 && (
+        <SelectField
+          label={t('search.skillMatch')}
+          name="skill_match"
+          value={values.skillMatch}
+          onChange={(value) => onApply({ ...values, skillMatch: value === 'all' ? 'all' : 'any' })}
+          options={[
+            { value: 'any', label: t('search.matchAny') },
+            { value: 'all', label: t('search.matchAll') },
+          ]}
+        />
+      )}
+    </fieldset>
+  )
+}
+
 /** The provider search: for a SEARCHER and everyone above, over every church. */
 export default function SearchPage() {
   const me = usePerson()
+  const currency = useCurrency()
   const [params, setParams] = useSearchParams()
   const [panelOpen, setPanelOpen] = useState(false)
+  // From 1024px the filters are a column that opens and closes from its heading; it starts open.
+  const [expanded, setExpanded] = useState(true)
+  // Bumped by Clear filters, so the form starts again from the cleared values.
+  const [resets, setResets] = useState(0)
   const live = useDesktop() // from 1024px the filters apply as they change
   const filterButton = useRef<HTMLButtonElement>(null)
 
@@ -66,16 +175,6 @@ export default function SearchPage() {
     results.data ? t('search.results', { count: results.data.total }) : t('search.title'),
   )
 
-  // The box follows the name in the address (a link, the top bar, a removed chip, back and
-  // forward). It is set during render, not in an effect: an effect runs a little after the first
-  // render and would wipe a letter typed in that moment.
-  const [nameText, setNameText] = useState(applied.name)
-  const [shownName, setShownName] = useState(applied.name)
-  if (shownName !== applied.name) {
-    setShownName(applied.name)
-    setNameText(applied.name)
-  }
-
   useEffect(() => {
     if (!panelOpen) return
     function onKeyDown(event: KeyboardEvent) {
@@ -93,15 +192,6 @@ export default function SearchPage() {
     setPanelOpen(false)
   }
 
-  function searchByName(event: FormEvent) {
-    event.preventDefault()
-    apply({ ...applied, name: nameText.trim() })
-  }
-
-  function changeSort(sort: string) {
-    apply({ ...applied, sort: sort as SortKey })
-  }
-
   function goToPage(next: number) {
     const updated = new URLSearchParams(params)
     updated.set('page', String(next))
@@ -112,22 +202,93 @@ export default function SearchPage() {
   const chips = activeChips(applied, {
     churches: churches.data?.items ?? [],
     groups: groups.data?.items ?? [],
+    currency,
   })
 
   return (
     <div className="container">
-      <h1>{t('search.title')}</h1>
-      <p className="lead">{t('search.lead')}</p>
+      <div className="search-head">
+        <h1>{t('search.title')}</h1>
+        <p className="muted">{t('search.pricesIn', { currency })}</p>
+      </div>
 
       <div className="search-layout">
+        {panelOpen && (
+          <div className="backdrop" aria-hidden="true" onClick={() => setPanelOpen(false)} />
+        )}
+
+        {/* From 1024px the filters are a column left of the main panel; below, a drawer. */}
         <aside
           id="filter-panel"
           className="filter-panel"
           data-open={panelOpen}
+          data-expanded={!live || expanded}
           aria-label={t('search.filters')}
         >
           <div className="filter-head">
-            <h2>{t('search.filters')}</h2>
+            {live ? (
+              <h2>
+                <button
+                  type="button"
+                  className="filter-expand"
+                  aria-expanded={expanded}
+                  aria-controls="filter-body"
+                  onClick={() => setExpanded((open) => !open)}
+                >
+                  <svg
+                    className="filter-chevron"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                  {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
+                </button>
+              </h2>
+            ) : (
+              <h2>{t('search.filters')}</h2>
+            )}
+            <button
+              type="button"
+              className="icon-btn filter-clear"
+              aria-label={t('search.clear')}
+              title={t('search.clear')}
+              onClick={() => {
+                // The skills are chosen above the filters, so clearing the filters keeps them.
+                apply({
+                  ...EMPTY_FILTERS,
+                  sort: applied.sort,
+                  skills: applied.skills,
+                  skillMatch: applied.skillMatch,
+                })
+                setResets((n) => n + 1)
+              }}
+            >
+              {/* A funnel struck through: clear the filters. */}
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z" />
+                <path d="M3 3l18 18" />
+              </svg>
+            </button>
             <button
               type="button"
               className="icon-btn filter-close"
@@ -137,38 +298,33 @@ export default function SearchPage() {
               <span className="sr-only">{t('search.closeFilters')}</span>
             </button>
           </div>
-          <QueryBoundary query={labels}>
-            {(available) => (
-              <FilterForm
-                key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}`}
-                labels={available}
-                churches={churches.data?.items ?? []}
-                initial={applied}
-                onApply={apply}
-                live={live}
-              />
-            )}
-          </QueryBoundary>
+          <div id="filter-body" className="filter-body">
+            <QueryBoundary query={labels}>
+              {(available) => (
+                <FilterForm
+                  key={`${live ? 'live' : filterKey}-${churches.data?.items.length ?? 0}-${resets}`}
+                  labels={available}
+                  churches={churches.data?.items ?? []}
+                  initial={applied}
+                  onApply={apply}
+                  live={live}
+                />
+              )}
+            </QueryBoundary>
+          </div>
         </aside>
-        {panelOpen && (
-          <div className="backdrop" aria-hidden="true" onClick={() => setPanelOpen(false)} />
-        )}
-
         <section aria-label={t('search.title')}>
-          <form className="name-search" role="search" onSubmit={searchByName} noValidate>
-            <TextField
-              label={t('search.name')}
-              name="name"
-              autoComplete="off"
-              maxLength={100}
-              value={nameText}
-              onChange={setNameText}
+          {labels.data && (
+            <SkillPicker
+              skills={labels.data
+                .filter((label) => label.label_type === 'skill')
+                .map((label) => label.label_name)}
+              values={applied}
+              onApply={apply}
             />
-            <button type="submit" className="btn btn-primary">
-              {t('search.nameGo')}
-            </button>
-          </form>
-          <div className="toolbar">
+          )}
+          {/* Below 1024px the filters are a drawer, opened from here. */}
+          <div className="search-actions">
             <button
               ref={filterButton}
               type="button"
@@ -179,15 +335,9 @@ export default function SearchPage() {
             >
               {count > 0 ? t('search.filtersActive', { count }) : t('search.filters')}
             </button>
-            <SelectField
-              className="sort-field"
-              label={t('search.sort')}
-              name="sort"
-              value={applied.sort}
-              onChange={changeSort}
-              options={SORT_OPTIONS}
-            />
           </div>
+          <hr className="results-divider" />
+          <h2 className="results-heading">{t('search.resultsHeading')}</h2>
           {chips.length > 0 && (
             <ul className="active-filters plain-list" aria-label={t('search.chips')}>
               {chips.map((chip) => (

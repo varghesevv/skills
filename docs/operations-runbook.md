@@ -161,7 +161,7 @@ The chat limits are settings with safe defaults (like the reveal limits); set th
 
 ### Turning chat off in an emergency
 
-There is no switch for chat in the application. If something serious is wrong on the server side (abuse that cannot be stopped by the limits, a bug that exposes messages), block the path `/api/v1/chat` at the reverse proxy so that it answers `503` (people then see an error where their messages are; sign-in and everything else carry on). Fix the problem, then open the path again. Push stops by itself when `PUSH_ENABLED` is `false` for the API and the worker (restart both). To stop one abusive person, the OWNER revokes them or the other person blocks them. The staged rollout notes in `docs/android/release.md` say what to look at and when to stop a store rollout.
+There is no switch for chat in the application. If something serious is wrong on the server side (abuse that cannot be stopped by the limits, a bug that exposes messages), block the path `/api/v1/chat` at the reverse proxy so that it answers `503` (people then see an error where their messages are; log-in and everything else carry on). Fix the problem, then open the path again. Push stops by itself when `PUSH_ENABLED` is `false` for the API and the worker (restart both). To stop one abusive person, the OWNER revokes them or the other person blocks them. The staged rollout notes in `docs/android/release.md` say what to look at and when to stop a store rollout.
 
 ### Chat push
 
@@ -177,10 +177,10 @@ The API's own log shows paths without query strings, and names no person except 
 
 ## 8. Security headers and limits
 
-- Caddy adds HSTS, `nosniff`, a strict Content-Security-Policy (everything from the site's own origin), `X-Frame-Options: DENY`, a Permissions-Policy and removes the `Server` header. A page that suddenly breaks after a change may be blocked by the policy: open the browser developer console and look for "Content Security Policy" messages, then fix the page rather than loosening the policy.
+- Caddy adds HSTS, `nosniff`, a strict Content-Security-Policy (everything from the site's own origin, except the small Google map of a home group, which is framed from maps.google.com), `X-Frame-Options: DENY`, a Permissions-Policy and removes the `Server` header. A page that suddenly breaks after a change may be blocked by the policy: open the browser developer console and look for "Content Security Policy" messages, then fix the page rather than loosening the policy.
 - Login throttling: five failed passwords for the same email and account type from the same address lock that login for 15 minutes (HTTP 429). There is no general request rate limit at the proxy in the demo; production adds one at the edge (ADR-0012).
 - Public list of churches and home groups (the sign-up screen reads it before anyone has an account): each IP address may ask `PUBLIC_LIST_MAX_PER_MINUTE` times per minute (default 60); beyond that HTTP 429 `rate_limited` with `Retry-After`. The count is kept in the memory of one API process. The setting is not in the compose files; set it in the environment only to change the default.
-- Sign-up and links: each IP address may sign up `SIGNUP_MAX_PER_HOUR` times per hour (default 10) and look up links `LINK_LOOKUP_MAX_PER_HOUR` times per hour (default 30), with HTTP 429 `rate_limited` and `Retry-After`; a home group invitation link lives `INVITATION_LINK_DAYS` days (default 30) and a vouch link `VOUCH_LINK_DAYS` days (default 30); a person may vouch `VOUCH_MAX_PER_DAY` times in 24 hours (default 20, counted in the database, so it holds across API processes). The per-IP counts (sign-up, link lookup, vouch attempts) are kept in the memory of one API process; the daily vouch count is in the database. None of these settings is in the compose files.
+- Joining and links: each IP address may join `SIGNUP_MAX_PER_HOUR` times per hour (default 10) and look up links `LINK_LOOKUP_MAX_PER_HOUR` times per hour (default 30), with HTTP 429 `rate_limited` and `Retry-After`; a home group invitation link lives `INVITATION_LINK_DAYS` days (default 30); a vouch link does not expire (it ends when the person is admitted, declined or leaves); a person may vouch `VOUCH_MAX_PER_DAY` times in 24 hours (default 20, counted in the database, so it holds across API processes). The per-IP counts (sign-up, link lookup, vouch attempts) are kept in the memory of one API process; the daily vouch count is in the database. None of these settings is in the compose files.
 - Notifications: kept 12 calendar months (decision D-28). Delete older ones with `python -m app.cli purge-notifications` (`--months N` to change it); run it by hand or from a scheduled job, for example monthly. Nothing deletes them automatically yet.
 - Inviting an ADMIN: the OWNER creates the invitation on the web (roadmap 4.9) or through `POST /owner/churches` and shares the link; it lives `ADMIN_INVITATION_DAYS` days (default 14). Accepting is limited per IP address like a sign-up (`SIGNUP_MAX_PER_HOUR`) and looking a link up like the other links (`LINK_LOOKUP_MAX_PER_HOUR`); both counts are kept in the memory of one API process, like the other per-IP counts. An expired invitation stays in the list until the OWNER cancels it (which clears the invited address); nothing deletes them automatically yet (open detail O-07). `/invite/<token>` is one of the three link paths for the proxy log change (see "Links in addresses").
 - Phone number views: each `GET /verifier/people/{id}` adds a row to `contact_views` (who, whom, when, never the number). The OWNER reads the log at `GET /owner/contact-views`. It is kept 12 calendar months (decision O-03, D-40): delete older rows with `python -m app.cli purge-contact-views` (`--months N` to change it; run it by hand or from a scheduled job, for example monthly). Nothing deletes them automatically.
@@ -221,7 +221,7 @@ dc up -d                                      # 7. start everything again
 curl -fsS https://<demo-domain>/health/ready   # 8. it answers ok (the domain is in the quick reference above)
 ```
 
-Check: sign in as the OWNER from step 5 and open the churches page. `demo-logins.csv` contains the demo password: keep it on the server, never share it, and delete it when done. To go back, restore the backup of step 1 (section 6, disaster recovery) and start the stack again.
+Check: log in as the OWNER from step 5 and open the churches page. `demo-logins.csv` contains the demo password: keep it on the server, never share it, and delete it when done. To go back, restore the backup of step 1 (section 6, disaster recovery) and start the stack again.
 
 ### The migration that removes the older accounts (migration 0018, at the cut-over)
 
@@ -238,15 +238,25 @@ Merging to `main` builds the images and deploys the demo on its own, and the dep
 
 Before: all required checks green on the pull request; a backup is taken by the deploy itself (`deploy.sh` runs `backup.sh` first), and you may take one by hand (section 6). The demo holds no real users (decision 2 of the roadmap).
 
-After the deploy the people and everything about them are gone (the labels and the report schedules are kept): **there is no OWNER and nobody can sign in** until an operator creates one on the server:
+After the deploy the people and everything about them are gone (the labels and the report schedules are kept): **there is no OWNER and nobody can log in** until an operator creates one on the server:
 
 1. `dc run --rm tools python -m app.cli create-owner ...` (the command in "Set up Skills: the first OWNER" below).
 2. Optional: `umask 077 && dc run --rm -T tools python -m app.cli generate-demo-data --csv - > demo-logins.csv`.
-3. Smoke test: `curl -fsS https://<demo-domain>/health/ready`; sign in as the OWNER on the web; open the churches page; sign in on the phone app (version 1.0.0 or later) and open the member home.
+3. Smoke test: `curl -fsS https://<demo-domain>/health/ready`; log in as the OWNER on the web; open the churches page; log in on the phone app (version 1.0.0 or later) and open the member home.
 
-Old app builds cannot sign in any more (their requests name an account type the API no longer has) and show a message; install the new build. Builds are published to the server's downloads folder (section 7, test builds of the mobile app) and listed by `GET /app/downloads` for a signed-in person; the web Downloads page is S7.1, so until then give the person the file directly. `APP_MIN_VERSION` and `APP_LATEST_VERSION` are passed by the deploy workflow from the repository variables of the same names in the `demo` Environment (default `0.0.0`, which asks nobody to update; the format is `1.2.3`). Set `APP_MIN_VERSION` to the first build that works with the church model, and `APP_LATEST_VERSION` to the newest build (it must not be older than the minimum: the deploy refuses), then deploy again, and old builds are asked to update.
+Old app builds cannot log in any more (their requests name an account type the API no longer has) and show a message; install the new build. Builds are published to the server's downloads folder (section 7, test builds of the mobile app) and listed by `GET /app/downloads` for a signed-in person; the web Downloads page is S7.1, so until then give the person the file directly. `APP_MIN_VERSION` and `APP_LATEST_VERSION` are passed by the deploy workflow from the repository variables of the same names in the `demo` Environment (default `0.0.0`, which asks nobody to update; the format is `1.2.3`). Set `APP_MIN_VERSION` to the first build that works with the church model, and `APP_LATEST_VERSION` to the newest build (it must not be older than the minimum: the deploy refuses), then deploy again, and old builds are asked to update.
 
 Rollback: restore the backup taken by the deploy (section 6, disaster recovery) and deploy the previous image tag (section 4). The migration's downgrade brings the older tables back empty and is not a rollback of data.
+
+### Set up Skills from an initial config (story S100)
+
+Instead of `create-owner`, the API can set up the OWNER, their church and its home groups with their leaders from a JSON file when it starts (`backend/initial.example.json` is an example, `backend/schema.json` the format). It is off unless `INITIAL_CONFIG_PATH` names a file the API container can read; `infra/docker/compose.demo.yml` does not set it yet, so on the server add the variable and mount the file read-only, readable by the container user (uid 10001) and nobody else, before starting the stack.
+
+- Tables: when the API starts on a database that has **no tables at all** (a new installation), it creates them (every migration, up to the newest) before reading the file. A database that has tables is never migrated at start-up: `deploy.sh` does that, after its backup. `CREATE_TABLES_AT_STARTUP=false` turns this off.
+- Empty database: the structure is created in one transaction (operator rows in the history), and the log gives a **one-time setup code** and the setup page (`FRONTEND_BASE_URL/setup`). Nobody can log in yet. Until setup is done, every restart logs a new code and the old one stops working.
+- Setup: the OWNER opens the page with the code, enters their own details and password and those of each leader, and confirms the verification conditions. The log then has each leader's set-your-password link (valid `SETUP_LINK_DAYS`, default 7); send each to its owner privately. An expired link: the leader uses "Forgot password".
+- Set-up database: only the structure is checked against the file. When it differs the API does not start, and the log names what differs (no emails). Update or remove the file after a legitimate change in the app.
+- The file holds no passwords, but may hold personal details: never commit it (the repository is public).
 
 ### Set up Skills: the first OWNER (church trust model)
 

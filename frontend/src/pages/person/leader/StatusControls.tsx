@@ -13,6 +13,7 @@ import { t } from '../../../i18n'
 import { Confirm, useReturnFocus } from '../../../shared/Confirm'
 import { errorMessage, type ErrorWords } from '../../../shared/errors'
 import { SuccessorPicker, useSuccessors } from '../../../shared/SuccessorPicker'
+import { groupOption } from '../../../shared/places'
 import { Alert, SelectField } from '../../../shared/ui'
 import { LEADER_WORDS } from './leaderWords'
 import { REVOCATION_KEYS } from './refreshKeys'
@@ -47,7 +48,10 @@ export default function StatusControls({
   const actor = usePerson()
   const name = person.full_name
   const isVerifier = person.status === 'verifier'
-  const actorIsAdmin = actor.status === 'admin' || actor.status === 'owner'
+  // Revoking a leader appoints their successor, which only the ADMIN of their church does: the
+  // OWNER too, but only in their own church (D-55, D-56).
+  const actorIsAdmin =
+    (actor.status === 'admin' || actor.status === 'owner') && actor.church.id === person.church.id
   const refresh = async () => {
     for (const key of REVOCATION_KEYS) await queryClient.invalidateQueries({ queryKey: [key] })
   }
@@ -155,7 +159,7 @@ export default function StatusControls({
                 onChange={setGroup}
                 options={[
                   { value: '', label: t('leader.reinstate.choose') },
-                  ...(groups.data?.items ?? []).map((g) => ({ value: g.id, label: g.name })),
+                  ...(groups.data?.items ?? []).map(groupOption),
                 ]}
               />
               <SelectField

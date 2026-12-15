@@ -172,7 +172,7 @@ def test_a_closed_group_has_no_leader_to_replace(
     assert change_leader(client, owner_member(world), group, heir, "provider").status_code == 404
 
 
-def test_a_leader_appointed_by_a_higher_leader_is_not_replaced_by_a_lower_one(
+def test_the_admin_replaces_a_leader_the_owner_appointed_before_and_the_owner_cannot(
     client: TestClient, session: Session, world: World
 ) -> None:
     admin, _ = second_church_admin(world)
@@ -197,13 +197,11 @@ def test_a_leader_appointed_by_a_higher_leader_is_not_replaced_by_a_lower_one(
     )
     session.flush()
     check_rules(session)
-    refused = change_leader(client, admin, group, Member(heir, ""), "provider")
-    assert refused.status_code == 403 and refused.json()["error"]["code"] == "status_not_allowed"
-    # The OWNER may.
-    assert (
-        change_leader(client, owner_member(world), group, Member(heir, ""), "provider").status_code
-        == 200
-    )
+    # Appointing the leaders of a church is its ADMIN's (D-55): the OWNER does not, outside their
+    # own church, and an appointment the OWNER made before does not stop the ADMIN.
+    refused = change_leader(client, owner_member(world), group, Member(heir, ""), "provider")
+    assert refused.status_code == 404
+    assert change_leader(client, admin, group, Member(heir, ""), "provider").status_code == 200
 
 
 # --- handing on your own group ------------------------------------------------------------------
@@ -235,7 +233,7 @@ def test_an_admin_hands_on_only_their_own_group(
     session.flush()
     # The OWNER may not take over another ADMIN's group by this call.
     refused = change_leader(client, owner_member(world), group, Member(heir, ""), "keep")
-    assert refused.status_code == 403 and refused.json()["error"]["code"] == "status_not_allowed"
+    assert refused.status_code == 404
     assert change_leader(client, other, group, Member(heir, ""), "keep").status_code == 200
     session.refresh(group)
     assert group.leader_id == heir.id

@@ -238,6 +238,18 @@ class _View extends StatelessWidget {
           onTap: onCall,
         ),
         Text(text('leader.person.numberNote')),
+        if (detail.introduction case final introduction?) ...[
+          const SizedBox(height: 16),
+          Text(
+            text('leader.person.introduction'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            introduction,
+            key: const Key('introduction'),
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
+        ],
         if (detail.status == 'pending' || _asksToProvide(detail)) ...[
           const SizedBox(height: 16),
           AdmitControls(

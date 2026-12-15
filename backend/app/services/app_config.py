@@ -5,10 +5,51 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.core.config import Settings
-from app.schemas.app_config import AppConfig, AppVersions, Terminology
+from app.schemas.app_config import AppConfig, AppVersions, Homepage, Terminology
 
 DEFAULT_PROFILE = "default"
 PROFILES_FILE = Path(__file__).resolve().parents[1] / "core" / "terminology_profiles.json"
+
+
+# The home page's title and blurb from initial.json, set when the API starts (None: the defaults).
+_homepage: Homepage | None = None
+
+
+def set_homepage(homepage: Homepage | None) -> None:
+    global _homepage
+    _homepage = homepage
+
+
+# The line at the top of Join, from `purpose` in initial.json (None: the apps' own words).
+_purpose: str | None = None
+
+
+def set_purpose(purpose: str | None) -> None:
+    global _purpose
+    _purpose = purpose
+
+
+# The one currency of every price in Skills, from `currency` in initial.json (AED without a file).
+DEFAULT_CURRENCY = "AED"
+_currency: str = DEFAULT_CURRENCY
+
+
+def set_currency(code: str | None) -> None:
+    global _currency
+    _currency = code or DEFAULT_CURRENCY
+
+
+def currency() -> str:
+    return _currency
+
+
+# Words from `labels` in initial.json, set when the API starts: they replace the profile's.
+_labels: dict[str, str] = {}
+
+
+def set_labels(labels: dict[str, str]) -> None:
+    global _labels
+    _labels = dict(labels)
 
 
 @lru_cache
@@ -28,9 +69,12 @@ def build_app_config(settings: Settings) -> AppConfig:
         else DEFAULT_PROFILE
     )
     return AppConfig(
-        terminology=Terminology(profile=name, terms=profiles[name]),
+        terminology=Terminology(profile=name, terms={**profiles[name], **_labels}),
         app=AppVersions(
             min_version=settings.app_min_version,
             latest_version=settings.app_latest_version,
         ),
+        homepage=_homepage,
+        purpose=_purpose,
+        currency=_currency,
     )

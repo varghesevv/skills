@@ -31,8 +31,8 @@ const token = () => `tok-${crypto.randomUUID()}`
 describe('invitation links to my group', () => {
   it('shows the nav link to a leader of a group and not to one who does not lead theirs', async () => {
     signedInAs(undefined, base())
-    const first = renderApp('/member/applicants')
-    expect(await screen.findByRole('link', { name: /^Invite to my/ })).toBeVisible()
+    const first = renderApp('/member/leader')
+    expect(await screen.findByRole('button', { name: /^Invite to my/ })).toBeVisible()
     first.unmount()
     signedInAs(undefined, {
       ...base(),
@@ -46,9 +46,11 @@ describe('invitation links to my group', () => {
           }),
         ),
     })
-    renderApp('/member/applicants')
-    await screen.findByRole('link', { name: /^Members/ })
-    expect(screen.queryByRole('link', { name: /^Invite to my/ })).toBeNull()
+    // Leading no group, they have no Leader tab; the Admin tab has the lists but no invitations.
+    renderApp('/member/admin')
+    await screen.findByRole('button', { name: /^Members/ })
+    expect(screen.queryByRole('button', { name: /^Invite to my/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Leader/ })).toBeNull()
   })
 
   it('makes a link, shows it once with the token only in the link, and copies it', async () => {

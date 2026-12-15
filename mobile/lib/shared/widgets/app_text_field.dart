@@ -20,6 +20,7 @@ class AppTextField extends StatelessWidget {
     this.focusNode,
     this.capitalization = TextCapitalization.none,
     this.maxLength,
+    this.lines = 1,
   });
 
   final String label;
@@ -38,6 +39,9 @@ class AppTextField extends StatelessWidget {
   final TextCapitalization capitalization;
   final int? maxLength;
 
+  /// More than 1: a box for a few lines of text, such as an introduction.
+  final int lines;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -46,11 +50,13 @@ class AppTextField extends StatelessWidget {
       enabled: enabled,
       textCapitalization: capitalization,
       maxLength: maxLength,
+      minLines: lines,
+      maxLines: lines == 1 ? 1 : null,
       onChanged: onChanged == null ? null : (_) => onChanged!(),
       obscureText: obscure,
-      keyboardType: keyboardType,
+      keyboardType: lines > 1 ? TextInputType.multiline : keyboardType,
       autofillHints: autofillHints,
-      textInputAction: textInputAction,
+      textInputAction: lines > 1 ? TextInputAction.newline : textInputAction,
       autocorrect: false,
       enableSuggestions: !obscure,
       onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),

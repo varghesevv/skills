@@ -8,7 +8,7 @@ the person who would make it. A call may succeed or be refused, but it must neve
 server error, and after every step:
 
 - the rules the database holds at COMMIT are checked (`check_rules`);
-- the six invariants of docs/verification.md are checked again here, in plain code, over every
+- the invariants of docs/verification.md are checked again here, in plain code, over every
   person, group and church, so a hole in a database rule shows up too;
 - the history of each person is a chain, and ends at their current status.
 
@@ -34,7 +34,6 @@ from app.core.errors import ApiError
 from app.core.security import Principal, create_access_token
 from app.models import (
     Church,
-    GroupRequest,
     HandoverRequest,
     HomeGroup,
     MoveRequest,
@@ -42,6 +41,7 @@ from app.models import (
     StatusChange,
     Vouch,
 )
+from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 from app.services import rate_limit
 from app.services.operators import SetupError, change_owner, create_first_owner
 from tests.api_helpers import API
@@ -179,7 +179,7 @@ class Run:
         applicant = self.pick(seekers)
         if not applicant:
             return
-        ok, body = self.call("make_vouch_link", "POST", "/me/vouch-link", applicant)
+        ok, body = self.call("get_vouch_link", "GET", "/me/vouch-link", applicant)
         if not ok:
             return
         voucher = self.pick(self.people("provider", "verifier", "admin", "owner"))
@@ -368,17 +368,27 @@ class Run:
                 self.call("cancel_move", "POST", f"/move-requests/{row.id}/cancel", who)
 
     def move_directly(self) -> None:
-        actor = self.pick(self.people("admin", "owner"))
+        admins = self.people("admin", "owner")
+        # Groups start only by pairing volunteers (D-57), so a church with two is rarer: prefer one.
+        groups = Counter(g.church_id for g in self.groups())
+        two = [a for a in admins if groups[a.church_id] >= 2]
+        actor = self.pick(two if two and self.rng.random() < 0.9 else admins)
         if not actor:
             return
         pool = [
-            p for p in self.people() if p.church_id == actor.church_id and p.status in ORDER[2:5]
+            p
+            for p in self.people()
+            if p.church_id == actor.church_id and p.status in ORDER[2 : 4 if two else 5]
         ]
         target = self.pick(pool if pool and self.rng.random() < 0.9 else self.people())
         if target:
             own = [g for g in self.groups() if g.church_id == target.church_id]
             if self.rng.random() < 0.9:
                 own = [g for g in own if g.id != target.home_group_id] or own
+                # Mostly a group with room for one more.
+                own = [
+                    g for g in own if g.capacity is None or len(self.member_of(g.id)) < g.capacity
+                ] or own
             self.call(
                 "move_directly",
                 "POST",
@@ -413,41 +423,97 @@ class Run:
         if owner and church and self.rng.random() < 0.5:
             self.call("close_church", "POST", f"/owner/churches/{church.id}/close", owner)
 
-    def ask_for_group(self) -> None:
-        who = self.pick(self.people("provider", "verifier", "admin", "owner"))
+    def offer_to_lead(self) -> None:
+        who = self.pick(self.people("searcher", "provider", "verifier"))
         if not who:
             return
-        successors = self.member_of(who.home_group_id)
-        ok, _ = self.call(
-            "ask_for_group",
-            "POST",
-            "/group-requests",
+        day = self.rng.choice(["tuesday", "thursday"])
+        self.call(
+            "offer_to_lead",
+            "PUT",
+            "/me/leader-offer",
             who,
-            group_name=f"Group {secrets.token_hex(3)}",
-            successor_id=self.maybe_id(successors),
+            availability=[{"day": day, "starts": "18:00", "ends": "22:00"}],
+            area="Al Barsha",
+            travel_km=self.rng.randint(1, 30),
         )
-        if ok and self.rng.random() < 0.8:
-            self.answer_group_request()
 
-    def answer_group_request(self) -> None:
-        row = self.pick(
-            [g for g in self.session.scalars(select(GroupRequest)) if g.state == "open"]
-        )
-        actor = self.pick(self.people("admin", "owner"))
-        if not (row and actor):
+    def offer_home(self) -> None:
+        who = self.pick(self.people("pending", "searcher", "provider", "verifier"))
+        if not who:
             return
-        if self.rng.random() < 0.75:
-            requester = self.session.get(Person, row.requester_id)
-            members = self.member_of(requester.home_group_id) if requester else []
-            self.call(
-                "approve_group",
-                "POST",
-                f"/group-requests/{row.id}/approve",
-                actor,
-                successor_id=self.maybe_id(members),
-            )
+        self.call(
+            "offer_home",
+            "POST",
+            "/me/home-offers",
+            who,
+            location="https://www.google.com/maps/@25.27,55.31,15z",
+            area="Dubai Marina",
+            days=self.rng.sample(["tuesday", "thursday"], self.rng.randint(1, 2)),
+            window={"starts": "18:00", "ends": "22:00"},
+            capacity=self.rng.randint(2, 6),  # small, so groups fill up and refuse people
+        )
+
+    def withdraw_home(self) -> None:
+        row = self.pick(
+            [h for h in self.session.scalars(select(HomeOffer)) if h.withdrawn_at is None]
+        )
+        host = self.session.get(Person, row.host_id) if row else None
+        if row and host and host.closed_at is None:
+            self.call("withdraw_home", "DELETE", f"/me/home-offers/{row.id}", host)
+
+    def pair_volunteers(self) -> None:
+        actor = self.pick(self.people("admin", "owner"))
+        if not actor:
+            return
+        leaders = [
+            o
+            for o in self.session.scalars(select(LeaderOffer))
+            if o.closed_at is None and o.church_id == actor.church_id
+        ]
+        homes = [
+            h
+            for h in self.session.scalars(select(HomeOffer))
+            if h.group_id is None and h.withdrawn_at is None and h.church_id == actor.church_id
+        ]
+        # Mostly a pair that can work: an admitted host, and someone else free that day to lead.
+        days = {
+            o.id: {
+                slot.day
+                for slot in self.session.scalars(
+                    select(LeaderOfferSlot).where(LeaderOfferSlot.offer_id == o.id)
+                )
+            }
+            for o in leaders
+        }
+        admitted = {
+            h.id
+            for h in homes
+            if (host := self.session.get(Person, h.host_id))
+            and host.status in ("searcher", "provider")
+        }
+        fitting = [
+            (o, h)
+            for h in homes
+            for o in leaders
+            if h.id in admitted and o.person_id != h.host_id and set(h.days) & days[o.id]
+        ]
+        if fitting and self.rng.random() < 0.85:
+            leader, home = self.pick(fitting) or (None, None)
         else:
-            self.call("decline_group", "POST", f"/group-requests/{row.id}/decline", actor)
+            leader, home = self.pick(leaders), self.pick(homes)
+        both = sorted(set(home.days) & days[leader.id]) if leader and home else []
+        day = self.rng.choice(both or ["tuesday", "thursday"])
+        self.call(
+            "pair_volunteers",
+            "POST",
+            "/volunteers/pair",
+            actor,
+            leader_offer_id=self.some_id([leader] if leader else []),
+            home_offer_id=self.some_id([home] if home else []),
+            day=day,
+            group_name=f"Group {secrets.token_hex(3)}",
+        )
 
     def invite_church(self) -> None:
         owner = self.pick(self.people("owner"))
@@ -479,6 +545,7 @@ class Run:
             mobile_number=f"+9715{secrets.randbelow(10**8):08d}",
             password=password,
             home_group_name=f"Home {secrets.token_hex(3)}",
+            home_group_area="Al Barsha",
         )
         if ok:
             self.passwords[uuid.UUID(body["id"])] = password
@@ -599,7 +666,38 @@ class Run:
                 assert led[p.id] == 1, f"5: VERIFIER {p.id} leads nothing"
             if ORDER.index(p.status) >= ORDER.index("verifier"):
                 assert led[p.id] <= 1
+        self._hosting(people, groups)
         self._history(people)
+
+    def _hosting(self, people: list[Person], groups: dict[uuid.UUID, HomeGroup]) -> None:
+        """8: HOST while a group meets in their home (they are in it), PENDING_HOST with an open
+        home offer not in use, NONE otherwise; leaders have no open home offer."""
+        homes = list(self.session.scalars(select(HomeOffer)))
+        for p in people:
+            hosted = [g for g in groups.values() if g.closed_at is None and g.host_id == p.id]
+            waiting = [
+                h
+                for h in homes
+                if h.host_id == p.id and h.group_id is None and h.withdrawn_at is None
+            ]
+            if hosted:
+                assert p.host_status == "host" and p.home_group_id == hosted[0].id, f"8: {p.id}"
+            else:
+                expected = "pending_host" if waiting else "none"
+                assert p.host_status == expected, f"8: {p.id} is {p.host_status}"
+            if p.closed_at is None and ORDER.index(p.status) >= ORDER.index("verifier"):
+                assert not waiting, f"8: leader {p.id} has an open home offer"
+            if p.closed_at is not None or p.status == "revoked":
+                assert not waiting, f"8: {p.id} is gone but offers a home"
+        for h in homes:
+            if h.group_id is not None and h.withdrawn_at is None:
+                group = groups[h.group_id]
+                assert group.closed_at is None and group.host_id == h.host_id, f"8: home {h.id}"
+                # 9: it meets on one of the home's days, inside its window.
+                assert group.meeting_day in h.days, f"9: group {group.id}"
+                assert group.meeting_starts is not None and group.meeting_ends is not None
+                assert h.free_starts <= group.meeting_starts, f"9: group {group.id}"
+                assert group.meeting_ends <= h.free_ends, f"9: group {group.id}"
 
     def _history(self, people: list[Person]) -> None:
         """Each person's changes can be put in an order that is a chain ending at their status.
@@ -647,8 +745,10 @@ OPERATIONS: list[tuple[int, Callable[[Run], None]]] = [
     (4, Run.move_directly),
     (2, Run.close_group),
     (1, Run.close_church),
-    (3, Run.ask_for_group),
-    (3, Run.answer_group_request),
+    (5, Run.offer_to_lead),
+    (5, Run.offer_home),
+    (1, Run.withdraw_home),
+    (6, Run.pair_volunteers),
     (2, Run.invite_church),
     (2, Run.accept_invitation),
     (4, Run.propose_handover),
@@ -696,7 +796,9 @@ def test_the_walks_reached_the_main_operations() -> None:
         "replace_admin",
         "move_directly",
         "close_account",
-        "ask_for_group",
+        "offer_to_lead",
+        "offer_home",
+        "pair_volunteers",
         "invite_church",
         "accept_invitation",
         "propose_handover",

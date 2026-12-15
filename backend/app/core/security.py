@@ -33,6 +33,11 @@ def hash_password(password: str) -> str:
     return _hasher.hash(password)
 
 
+# Stored for a person who has not chosen a password yet (set up from the initial config, story
+# S100): no password matches it, so they cannot sign in until they set one through a link.
+UNUSABLE_HASH = "!no-password-yet"  # noqa: S105 - a marker, not a secret
+
+
 def verify_password(password_hash: str, password: str) -> bool:
     try:
         return _hasher.verify(password_hash, password)

@@ -57,10 +57,7 @@ describe('who sees the churches', () => {
     signedInAs(undefined, owner({ [CHURCHES]: () => json(200, { items: [OWN], total: 1 }) }))
     renderApp('/member/churches')
     expect(await screen.findByRole('heading', { name: 'Grace Church' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Organisations' })).toHaveAttribute(
-      'href',
-      '/member/churches',
-    )
+    expect(screen.getByRole('link', { name: /^Owner/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each(['admin', 'verifier', 'provider'])('sends an %s home', async (status) => {
@@ -75,7 +72,7 @@ describe('who sees the churches', () => {
     expect(screen.queryByRole('link', { name: 'Organisations' })).toBeNull()
   })
 
-  it('sends a signed-out visitor to sign in', async () => {
+  it('sends a signed-out visitor to log in', async () => {
     const api = mockApi({ [CHURCHES]: () => json(200, { items: [], total: 0 }) })
     renderApp('/member/churches')
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()
@@ -342,7 +339,7 @@ describe('replace the ADMIN of a church', () => {
     expect(screen.queryByRole('button', { name: 'Replace the admin of Old Church' })).toBeNull()
   })
 
-  it('chooses a member who is not the old ADMIN, what the old one becomes, and who leads their group', async () => {
+  it('chooses a member who is not the old ADMIN and what the old one becomes, and names no group leader', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
       undefined,
@@ -366,20 +363,22 @@ describe('replace the ADMIN of a church', () => {
     )
     renderApp('/member/churches')
     await open(user)
-    // Offered for the new ADMIN and for the leader of the old ADMIN's group.
-    expect(await screen.findAllByRole('option', { name: /Mia Member/ })).toHaveLength(2)
+    // Offered for the new ADMIN only: the OWNER names no leader for the old ADMIN's group.
+    expect(await screen.findAllByRole('option', { name: /Mia Member/ })).toHaveLength(1)
+    expect(screen.queryByLabelText(/^Leads the/)).toBeNull()
+    expect(
+      screen.getByText(/Ada Admin keeps leading their home group\. The new admin can choose/),
+    ).toBeVisible()
     expect(screen.queryByRole('option', { name: /Ada Admin/ })).toBeNull()
     const submit = screen.getByRole('button', { name: 'Replace the admin' })
     expect(submit).toBeDisabled()
     await user.selectOptions(screen.getByLabelText('New admin'), 'm1')
     await user.selectOptions(screen.getByLabelText('The old admin becomes'), 'searcher')
-    await user.selectOptions(screen.getByLabelText(/^Leads the .* the old admin led/), 'm2')
     await user.click(submit)
     expect(await screen.findByText(/Mia Member is the admin of Hope Church now/)).toBeVisible()
     expect(api.calls.find((c) => c.key === 'PUT /churches/church-2/admin')?.body).toEqual({
       successor_id: 'm1',
       former_admin_status: 'searcher',
-      group_successor_id: 'm2',
     })
   })
 
@@ -464,56 +463,6 @@ describe('replace the ADMIN of a church', () => {
     await open(user)
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Only the first 1 of 90 members are shown.')).toBeVisible()
-  })
-
-  it("offers as leader of the old ADMIN's group only the members of that group", async () => {
-    const user = userEvent.setup({ delay: null })
-    const inOther = {
-      ...member('m3', 'Zed Elsewhere', 'provider'),
-      home_group: { id: 'g9', name: 'North' },
-    }
-    signedInAs(
-      undefined,
-      withChurches({
-        [MEMBERS]: () =>
-          json(200, {
-            items: [
-              member('ada', 'Ada Admin', 'admin'),
-              member('m1', 'Mia Member', 'provider'),
-              inOther,
-            ],
-            total: 3,
-          }),
-      }),
-    )
-    renderApp('/member/churches')
-    await open(user)
-    await screen.findAllByRole('option', { name: /Zed Elsewhere/ })
-    const groupSelect = screen.getByLabelText(/^Leads the .* the old admin led/)
-    const names = Array.from(groupSelect.querySelectorAll('option')).map((o) => o.textContent)
-    expect(names.some((n) => n?.includes('Mia Member'))).toBe(true)
-    expect(names.some((n) => n?.includes('Zed Elsewhere'))).toBe(false)
-    // The new ADMIN may be chosen from anyone in the church.
-    const successor = screen.getByLabelText('New admin')
-    expect(
-      Array.from(successor.querySelectorAll('option')).some((o) => o.textContent?.includes('Zed')),
-    ).toBe(true)
-  })
-
-  it('offers nobody as leader of their group when the old ADMIN is not in the loaded page', async () => {
-    const user = userEvent.setup({ delay: null })
-    signedInAs(
-      undefined,
-      withChurches({
-        [MEMBERS]: () => json(200, { items: [member('m1', 'Mia Member', 'provider')], total: 90 }),
-      }),
-    )
-    renderApp('/member/churches')
-    await open(user)
-    await screen.findAllByRole('option', { name: /Mia Member/ })
-    const groupSelect = screen.getByLabelText(/^Leads the .* the old admin led/)
-    expect(groupSelect.querySelectorAll('option')).toHaveLength(1)
-    expect(screen.getByLabelText('New admin').querySelectorAll('option')).toHaveLength(2)
   })
 
   it('forgets a refusal and the choices when the form is dropped and opened again', async () => {

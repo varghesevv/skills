@@ -157,7 +157,7 @@ def test_the_events_so_far_all_write_a_known_kind(
     voucher = add_member(world, "searcher")
     applicant = session.get(Person, applicant_id)
     assert applicant is not None
-    link = client.post(
+    link = client.get(
         f"{API}/me/vouch-link", headers=_headers_for(client, session, applicant)
     ).json()["token"]
     client.post(
@@ -172,6 +172,7 @@ def test_the_events_so_far_all_write_a_known_kind(
     # Sign-up, vouching and admission write these. The kinds of the other flows (provider
     # requests, revocation, group requests, church invitations) are checked in their own tests.
     others = {
+        "placement_new",
         "provider_application",
         "provider_declined",
         "revoked",
@@ -179,6 +180,11 @@ def test_the_events_so_far_all_write_a_known_kind(
         "group_request_new",
         "group_request_approved",
         "group_request_declined",
+        # Volunteers (tests/test_volunteers.py).
+        "leader_volunteered",
+        "home_volunteered",
+        "home_paired",
+        "host_stopped",
         "church_created",
         "leader_appointed",
         "leader_stepped_down",
@@ -194,6 +200,12 @@ def test_the_events_so_far_all_write_a_known_kind(
         "handover_cancelled",
         "owner_handed_over",
         "owner_appointed",
+        "admin_handover_requested",
+        "admin_handover_declined",
+        "admin_handover_withdrawn",
+        "step_down_requested",
+        "step_down_declined",
+        "step_down_withdrawn",
     }
     assert written == set(notifications.KINDS) - others
 

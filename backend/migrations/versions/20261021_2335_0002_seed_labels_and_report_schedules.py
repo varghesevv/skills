@@ -18,7 +18,6 @@ LABELS: dict[str, list[str]] = {
     # 08-06 is assumed to mean 08:00 to 18:00 (open question Q2).
     "timing": ["06-12", "08-06", "20-24", "24h"],
     "language": ["English", "Hindi", "Tamil"],
-    "nativity": ["Indian", "Srilankan", "Keralite", "Bangla", "Philippines"],
     "skill_level": ["basic", "50%", "80%"],
 }
 

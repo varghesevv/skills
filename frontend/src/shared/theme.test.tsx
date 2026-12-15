@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import ThemeChoice from './ThemeChoice'
-import { applyTheme, savedTheme } from './theme'
+import ThemeToggle from './ThemeToggle'
+import { applyTheme, savedTheme, shownTheme } from './theme'
 
 afterEach(() => {
   localStorage.clear()
@@ -42,11 +42,25 @@ describe('the theme choice', () => {
     expect(savedTheme()).toBe('system')
   })
 
-  it('offers three choices and applies the one picked', async () => {
-    render(<ThemeChoice />)
-    expect(screen.getByRole('radio', { name: 'Same as my device' })).toBeChecked()
-    await userEvent.click(screen.getByRole('radio', { name: 'Dark' }))
+  it('shows the device setting until a theme is chosen', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('dark') }))
+    expect(shownTheme()).toBe('dark')
+    applyTheme('light')
+    expect(shownTheme()).toBe('light')
+    vi.unstubAllGlobals()
+  })
+
+  it('switches between light and dark, and remembers the choice', async () => {
+    render(<ThemeToggle />)
+    const toggle = screen.getByRole('button', { name: 'Dark theme' })
+    expect(toggle).toHaveAttribute('title', 'Appearance')
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(toggle)
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked()
+    expect(savedTheme()).toBe('dark')
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(toggle)
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(savedTheme()).toBe('light')
   })
 })

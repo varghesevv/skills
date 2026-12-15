@@ -21,12 +21,14 @@ const STATUSES: PersonStatus[] = [
 /** The group ids each status must have, and so which it must not. */
 const GROUPS: Record<PersonStatus, string[]> = {
   revoked: [],
-  pending: [],
+  // Shown switched off until they are admitted.
+  pending: ['find', 'services'],
   searcher: ['find'],
   provider: ['find', 'services'],
   verifier: ['find', 'services', 'church'],
-  admin: ['find', 'services', 'church', 'admin'],
-  owner: ['find', 'services', 'church', 'admin', 'owner'],
+  // An ADMIN or the OWNER who leads no group has no Leader tab.
+  admin: ['find', 'services', 'admin'],
+  owner: ['find', 'services', 'admin', 'owner'],
 }
 
 describe('navFor', () => {
@@ -35,22 +37,42 @@ describe('navFor', () => {
     expect(navFor(person).map((group) => group.id)).toEqual(GROUPS[status])
   })
 
-  it('never lists a link twice, whatever the status', () => {
+  it('switches off the Use section for an applicant, and only for them', () => {
+    expect(navFor(makePerson({ status: 'pending' })).every((group) => group.disabled)).toBe(true)
+    for (const status of ['searcher', 'provider', 'owner'] as const) {
+      expect(navFor(makePerson({ status })).some((group) => group.disabled)).toBe(false)
+    }
+  })
+
+  it('gives an ADMIN or the OWNER who leads their group the Leader tab too', () => {
+    for (const status of ['admin', 'owner'] as const) {
+      const person = makePerson({ status, leader: { name: 'Nadia Applicant' } })
+      expect(navFor(person).map((group) => group.id)).toContain('church')
+    }
+  })
+
+  it('never lists a link twice in one group, whatever the status', () => {
     for (const status of STATUSES) {
-      const links = navFor(makePerson({ status })).flatMap((group) => group.links.map((l) => l.to))
-      expect(new Set(links).size).toBe(links.length)
+      for (const group of navFor(makePerson({ status, leader: { name: 'Nadia Applicant' } }))) {
+        const links = group.links.map((l) => l.to)
+        expect(new Set(links).size).toBe(links.length)
+      }
     }
   })
 
   it('offers the invitation link only to a leader of a group', () => {
     const leads = makePerson({ status: 'verifier', full_name: 'Lena Leader' })
-    const other = makePerson({ status: 'verifier', full_name: 'Someone Else' })
+    const other = makePerson({
+      status: 'admin',
+      full_name: 'Someone Else',
+      leader: { name: 'Lena Leader' },
+    })
     const church = (p: typeof leads) =>
       navFor(p)
         .find((group) => group.id === 'church')
         ?.links.map((l) => l.to)
     expect(church(leads)).toContain('/member/invitations')
-    expect(church(other)).not.toContain('/member/invitations')
+    expect(church(other)).toBeUndefined()
   })
 
   it('keeps the owner screens to the owner and the reports to an admin and above', () => {
@@ -73,8 +95,10 @@ describe('navFor', () => {
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 2 }),
 }
-const as = (status: PersonStatus) =>
-  signedInAs(undefined, { ...quiet, 'GET /me': () => json(200, makePerson({ status })) })
+const as = (status: PersonStatus, extra = {}) =>
+  signedInAs(undefined, { ...quiet, 'GET /me': () => json(200, makePerson({ status, ...extra })) })
+/** An OWNER who leads their own group, and so has every tab. */
+const LEADING = { leader: { name: 'Nadia Applicant' } }
 
 describe('the top bar', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -90,6 +114,40 @@ describe('the top bar', () => {
     await user.keyboard('{Escape}')
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveFocus()
+  })
+
+  it('opens the Trust model under the bars: the conditions, then the rules of each role', async () => {
+    const user = userEvent.setup()
+    signedInAs(undefined, {
+      ...quiet,
+      'GET /me': () => json(200, makePerson({ status: 'searcher' })),
+      'GET /trust-model/conditions': () =>
+        json(200, { items: [{ position: 1, wording: 'Attends a home group' }] }),
+    })
+    renderApp('/member')
+    const link = await screen.findByRole('button', { name: 'Trust model' })
+    expect(link).toHaveAttribute('aria-expanded', 'false')
+    await user.click(link)
+    expect(link).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('main')
+    expect(
+      within(panel).getByRole('heading', { name: 'Trust model', level: 2 }),
+    ).toBeInTheDocument()
+    expect(await within(panel).findByText('Attends a home group')).toBeInTheDocument()
+    for (const role of ['Everyone', 'Work hosts', 'Freelancers', 'Verifiers', 'Admins', 'Owner']) {
+      expect(within(panel).getByRole('heading', { name: role, level: 4 })).toBeInTheDocument()
+    }
+    expect(within(panel).getByRole('heading', { name: 'Trust model' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('heading', { name: 'Trust model', level: 2 })).toBeNull()
+    expect(link).toHaveFocus()
+  })
+
+  it('gives a revoked person no Trust model', async () => {
+    as('revoked')
+    renderApp('/member')
+    await screen.findByRole('button', { name: 'Log out' })
+    expect(screen.queryByRole('button', { name: 'Trust model' })).toBeNull()
   })
 
   it('has no My services for a searcher and no Leader menu for a provider', async () => {
@@ -109,18 +167,90 @@ describe('the top bar', () => {
     expect(screen.queryByRole('link', { name: 'My account' })).toBeNull()
   })
 
-  it('searches by name from the bar', async () => {
-    const user = userEvent.setup()
-    as('searcher')
+  it('puts the groups in a toolbar, under Use and Lead, with no name search in the bars', async () => {
+    // A desktop: one bar.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+    as('owner', LEADING)
     renderApp('/member')
-    await user.type(await screen.findByLabelText('Search by name'), 'anita')
-    await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { level: 1, name: /Find/ })).toBeInTheDocument()
-    // The search page has its own name field, which now carries the name.
-    expect(screen.getByLabelText('Search by name')).toHaveValue('anita')
+    const toolbar = (await screen.findByRole('link', { name: 'Owner' })).closest('.toolbar')
+    expect(toolbar).not.toBeNull()
+    const sections = [...toolbar!.querySelectorAll('.toolbar-section')]
+    expect(sections.map((s) => s.querySelector('.toolbar-label')?.textContent)).toEqual([
+      'Use',
+      'Lead',
+    ])
+    expect(
+      within(sections[0] as HTMLElement).getByRole('link', { name: 'Search skills' }),
+    ).toBeInTheDocument()
+    expect(
+      within(sections[1] as HTMLElement).getByRole('link', { name: 'Leader' }),
+    ).toHaveAttribute('href', '/member/leader')
+    // A desktop has one bar: Skills, the groups, the bell and the profile icon.
+    const bar = toolbar as HTMLElement
+    expect(screen.getAllByRole('banner')).toEqual([bar])
+    expect(within(bar).getByRole('link', { name: 'Skills' })).toBeInTheDocument()
+    expect(within(bar).getByRole('link', { name: /Notifications/ })).toBeInTheDocument()
+    expect(within(bar).getByRole('button', { name: 'Account' })).toBeInTheDocument()
+    // The icons of the Use group say what they are when the pointer rests on them.
+    expect(within(bar).getByRole('link', { name: 'Search skills' })).toHaveAttribute(
+      'title',
+      'Search',
+    )
+    expect(within(bar).getByRole('link', { name: 'Ratings' })).toHaveAttribute('title', 'Ratings')
+    expect(within(bar).getByRole('button', { name: 'My services' })).toHaveAttribute(
+      'title',
+      'My services',
+    )
+    expect(screen.queryByRole('search')).toBeNull()
   })
 
-  it('on a phone puts the groups behind one Menu button, open, under headings', async () => {
+  it('shows an applicant the Use section switched off, and their status as Pending', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+    as('pending')
+    renderApp('/member')
+    const search = await screen.findByRole('button', { name: 'Search skills' })
+    const bar = search.closest('.toolbar') as HTMLElement
+    expect(within(bar).getByText('Use')).toBeInTheDocument()
+    expect(within(bar).queryByText('Lead')).toBeNull()
+    for (const name of ['Search skills', 'Ratings', 'My services']) {
+      expect(within(bar).getByRole('button', { name })).toBeDisabled()
+    }
+    expect(search).toHaveAttribute('title', 'Search: available once you are admitted')
+    expect(within(bar).queryByRole('link', { name: 'Search skills' })).toBeNull()
+    expect(within(bar).getByText(/Status: Pending/)).toBeInTheDocument()
+  })
+
+  it('shows how many things wait in Leader, Admin and Owner', async () => {
+    signedInAs(undefined, {
+      ...quiet,
+      'GET /me': () => json(200, makePerson({ status: 'owner', ...LEADING })),
+      'GET /me/to-do': () => json(200, { leader: 3, admin: 0, owner: 120 }),
+    })
+    renderApp('/member')
+    expect(await screen.findByRole('link', { name: 'Leader (3 waiting)' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument()
+    const owner = screen.getByRole('link', { name: 'Owner (120 waiting)' })
+    expect(owner.querySelector('.navgroup-count')).toHaveTextContent('99+')
+  })
+
+  it('shows a searcher no Lead section', async () => {
+    as('searcher')
+    renderApp('/member')
+    expect(await screen.findByText('Use')).toBeInTheDocument()
+    expect(screen.queryByText('Lead')).toBeNull()
+  })
+
+  it('on a phone puts the groups behind one Menu button, Leader as a tab', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: false,
       media: query,
@@ -136,25 +266,92 @@ describe('the top bar', () => {
     await user.click(menu)
     const panel = document.getElementById('site-menu') as HTMLElement
     expect(panel).toHaveAttribute('data-open', 'true')
-    // Headings, not buttons: no second tap to reach a link.
-    expect(within(panel).getByRole('heading', { name: 'Leader' })).toBeInTheDocument()
-    expect(within(panel).queryByRole('button', { name: 'Leader' })).toBeNull()
-    expect(within(panel).getByRole('link', { name: 'Applicants' })).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Leader' })).toHaveAttribute(
+      'href',
+      '/member/leader',
+    )
+    expect(within(panel).queryByRole('link', { name: 'Join requests' })).toBeNull()
     await user.keyboard('{Escape}')
     expect(menu).toHaveAttribute('aria-expanded', 'false')
     expect(menu).toHaveFocus()
   })
 })
 
+describe('the pages of the Leader, Admin and Owner tabs', () => {
+  it('show their screens as buttons, and the tab is current there and on those screens', async () => {
+    as('owner')
+    const { unmount } = renderApp('/member/admin')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
+    const main = within(screen.getByRole('main'))
+    expect(main.getByRole('button', { name: 'Home groups' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(main.getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page')
+    unmount()
+    as('owner')
+    renderApp('/member/owner')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Owner' })).toBeVisible()
+    expect(within(screen.getByRole('main')).getByRole('button', { name: 'Labels' })).toBeVisible()
+  })
+
+  it('open a screen in a panel under its row, and close it again', async () => {
+    const user = userEvent.setup()
+    as('verifier')
+    renderApp('/member/leader')
+    const row = await screen.findByRole('button', { name: 'Join requests' })
+    const panel = document.getElementById(row.getAttribute('aria-controls')!) as HTMLElement
+    expect(panel).not.toBeVisible()
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+    expect(await within(panel).findByRole('heading', { name: 'Join requests' })).toBeInTheDocument()
+    expect(document.title).toMatch(/^Leader/)
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-expanded', 'false')
+    expect(panel).toBeEmptyDOMElement()
+  })
+
+  it('are closed to a status below them', async () => {
+    as('verifier')
+    renderApp('/member/admin')
+    expect(await screen.findByText(/^Welcome/)).toBeVisible()
+  })
+})
+
 describe('the tiles of the member home', () => {
   it.each([
-    ['searcher', ['Find freelancers', 'Vouches I gave']],
-    ['provider', ['Find freelancers', 'Profile', 'Vouches I gave']],
-  ] as const)('are ordered for a %s, the search first', async (status, first) => {
+    ['searcher', ['+\u00a0Volunteer']],
+    ['provider', ['+\u00a0Volunteer']],
+  ] as const)('are only what the bars do not have, for a %s', async (status, first) => {
     as(status)
     renderApp('/member')
     await screen.findByRole('heading', { level: 1 })
     const tiles = [...document.querySelectorAll('.tiles a')].map((a) => a.textContent)
-    expect(tiles.slice(0, first.length)).toEqual(first)
+    expect(tiles).toEqual(first)
+    expect(screen.getByText(/^Organisation: .+, Home group: .+$/)).toBeVisible()
+  })
+})
+
+describe('the Admin tab', () => {
+  it('explains Join requests, To re-check, Revoked and Reports behind an info icon', async () => {
+    as('owner')
+    renderApp('/member/admin')
+    for (const name of ['Join requests', 'To re-check', 'Revoked', 'Reports']) {
+      const info = await screen.findByRole('button', { name: `About ${name}` })
+      expect(info).toHaveAccessibleDescription(/\w+/)
+    }
+  })
+})
+
+describe('the Owner tab', () => {
+  it('puts the sentence that explains each screen behind an info icon by its name', async () => {
+    as('owner', LEADING)
+    renderApp('/member/owner')
+    for (const name of ['Number views', 'Labels', 'Admin handovers', 'Handover role']) {
+      const info = await screen.findByRole('button', { name: `About ${name}` })
+      expect(info).toHaveAccessibleDescription(/\w+/)
+    }
+    expect(screen.getAllByRole('button', { name: /^About / })).toHaveLength(5)
   })
 })

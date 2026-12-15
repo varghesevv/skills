@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest'
 
 import { apiError, json, makePerson, signedInAs, renderApp } from '../../testUtils'
 
+// A made-up vouch link for the page to show.
+const LINK = `tok-${Math.random().toString(36).slice(2)}`
+
 const NOTES = 'GET /me/notifications?limit=50'
 const base = {
   [NOTES]: () => json(200, { items: [], total: 0, unread_count: 0 }),
-  'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+  'GET /me/vouch-link': () => json(200, { token: LINK }),
   'GET /me/vouches': () => json(200, { items: [] }),
 }
 const searcher = (extra = {}) =>
@@ -26,12 +29,15 @@ describe('a searcher who wants to offer their skills', () => {
     await user.click(await screen.findByRole('button', { name: 'I want to offer my skills' }))
     expect(await screen.findByText(/with the leader of your home group/)).toBeVisible()
     expect(screen.getByText(/You have 1 vouch so far/)).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Make a link to share' })).toBeVisible()
+    expect(await screen.findByLabelText('Your vouch link')).toHaveValue(
+      `${window.location.origin}/vouch/${LINK}`,
+    )
+    expect(screen.getByRole('button', { name: 'Copy the link' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'I want to offer my skills' })).toBeNull()
     expect(api.count('POST /me/apply-provider')).toBe(1)
   })
 
-  it('comes back to the request after signing in again', async () => {
+  it('comes back to the request after logging in again', async () => {
     signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, searcher({ requested_status: 'provider', vouch_count: 3 })),
@@ -39,6 +45,38 @@ describe('a searcher who wants to offer their skills', () => {
     renderApp('/member')
     expect(await screen.findByText(/You have 3 vouches so far/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'I want to offer my skills' })).toBeNull()
+  })
+
+  it('can open My skills from the request while waiting', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, searcher({ requested_status: 'provider', vouch_count: 1 })),
+      'GET /freelancers/me': () =>
+        json(200, {
+          id: 'me',
+          full_name: 'Sam',
+          bio: null,
+          rate_per_hour: null,
+          rate_currency: null,
+          is_rate_negotiable: false,
+          labels: [],
+          unavailability: [],
+        }),
+      'GET /labels': () => json(200, []),
+    })
+    renderApp('/member')
+    await user.click(await screen.findByRole('link', { name: 'Choose your skills' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Skills and labels', level: 1 }),
+    ).toBeVisible()
+  })
+
+  it('does not let a searcher who has not asked open My skills', async () => {
+    signedInAs(undefined, { ...base, 'GET /me': () => json(200, searcher()) })
+    renderApp('/member/skills')
+    expect(await screen.findByRole('button', { name: 'I want to offer my skills' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Choose your skills' })).toBeNull()
   })
 
   it('says why asking failed', async () => {

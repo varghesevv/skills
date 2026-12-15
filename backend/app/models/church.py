@@ -17,6 +17,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     Numeric,
     String,
     Text,
@@ -28,7 +29,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
-from app.models.enums import REQUESTED_STATUSES, STATUSES, sql_in
+from app.models.enums import HOST_STATUSES, REQUESTED_STATUSES, STATUSES, sql_in
+from app.models.meeting import MeetingColumns, meeting_constraint
 
 
 class Church(UUIDPrimaryKeyMixin, Base):
@@ -52,7 +54,7 @@ class Church(UUIDPrimaryKeyMixin, Base):
     )
 
 
-class HomeGroup(UUIDPrimaryKeyMixin, Base):
+class HomeGroup(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     __tablename__ = "home_groups"
 
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
@@ -61,11 +63,27 @@ class HomeGroup(UUIDPrimaryKeyMixin, Base):
     leader_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("people.id", deferrable=True, initially="DEFERRED", use_alter=True)
     )
+    # Where the group meets: an address, place name or Google Maps link. Only its members, its
+    # leader, the church's ADMIN and the OWNER see it (docs/verification.md, "Home group leaders").
+    location: Mapped[str | None] = mapped_column(String(500))
+    # The area it meets in, in a few words ("Al Barsha, Thursday evenings"). Public: anyone
+    # choosing a group sees it, unlike the location. Only its leader changes it.
+    area: Mapped[str | None] = mapped_column(String(120))
+    # The most people it holds, its leader and applicants included; None: no limit. Only its
+    # leader changes it (docs/verification.md, "Home group leaders", step 6).
+    capacity: Mapped[int | None] = mapped_column(Integer)
+    # The member whose home it meets in (a HOST, and a member of the group); None for a group
+    # started without a volunteer home, or once its host stops hosting (decision D-57).
+    host_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("people.id", use_alter=True, name="fk_home_groups_host_id_people")
+    )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     closed_at: Mapped[datetime | None] = mapped_column()
 
     __table_args__ = (
         UniqueConstraint("id", "church_id"),  # target of the composite key on people
+        CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
+        meeting_constraint(),
         Index(
             "uq_home_groups_open_name",
             "church_id",
@@ -74,6 +92,7 @@ class HomeGroup(UUIDPrimaryKeyMixin, Base):
             postgresql_where=text("closed_at IS NULL"),
         ),
         Index(None, "church_id"),
+        Index(None, "host_id"),
     )
 
 
@@ -84,7 +103,8 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     status: Mapped[str] = mapped_column(String(20))
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
-    # NULL if and only if the person is revoked or the account is closed.
+    # NULL if and only if the person is revoked, the account is closed, or they are PENDING and
+    # waiting to be placed in a group by one of the church's leaders (placement_area is set).
     home_group_id: Mapped[uuid.UUID | None] = mapped_column()
     last_home_group_id: Mapped[uuid.UUID | None] = mapped_column()
 
@@ -95,10 +115,20 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     password_hash: Mapped[str | None] = mapped_column(Text)
 
     requested_status: Mapped[str | None] = mapped_column(String(20))
+    # What they wrote to introduce themselves when they joined. Only those who may admit them
+    # (their group's leader, the church's ADMIN and the OWNER) see it.
+    introduction: Mapped[str | None] = mapped_column(String(2000))
+    # Only while PENDING and waiting to be placed: their own public area, in a few words. Every
+    # leader of an open group in their church sees it, and the first to take them into their group
+    # clears it.
+    placement_area: Mapped[str | None] = mapped_column(String(120))
     status_set_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     flagged_for_recheck: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
     )
+    # Beside the status, never part of it (decision D-57): "pending_host" with an open home offer
+    # not in use, "host" while a group meets in their home.
+    host_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none")
 
     # Provider profile.
     whatsapp_availability: Mapped[bool] = mapped_column(
@@ -126,13 +156,19 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             name="fk_people_last_home_group_id_home_groups",
         ),
         CheckConstraint(sql_in("status", STATUSES), name="status_valid"),
+        CheckConstraint(sql_in("host_status", HOST_STATUSES), name="host_status_valid"),
         CheckConstraint(
             "requested_status IS NULL OR " + sql_in("requested_status", REQUESTED_STATUSES),
             name="requested_status_valid",
         ),
         CheckConstraint(
-            "(home_group_id IS NULL) = (status = 'revoked' OR closed_at IS NOT NULL)",
+            "(home_group_id IS NULL) = "
+            "(status = 'revoked' OR closed_at IS NOT NULL OR placement_area IS NOT NULL)",
             name="group_matches_status",
+        ),
+        CheckConstraint(
+            "placement_area IS NULL OR (status = 'pending' AND closed_at IS NULL)",
+            name="placement_only_pending",
         ),
         CheckConstraint(
             "closed_at IS NOT NULL OR (full_name IS NOT NULL AND email IS NOT NULL "

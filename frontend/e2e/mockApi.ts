@@ -18,7 +18,8 @@ function me(role: Role) {
     requested_status: null,
     church: { id: 'church-1', name: 'Grace Community Church of the Valley' },
     home_group: { id: 'group-1', name: 'Riverside' },
-    leader: { name: 'Lena Leader' },
+    // The OWNER leads their own group, so every tab shows (the Leader tab needs a group).
+    leader: { name: role === 'owner' ? 'Fatima Alexandrina Khan-Smithsonian' : 'Lena Leader' },
     status_set_by: { name: 'Lena Leader' },
     flagged_for_recheck: false,
     vouch_count: 0,
@@ -26,15 +27,17 @@ function me(role: Role) {
 }
 
 const LABELS = [
-  ['sk1', 'plumbing', 'skill'],
-  ['sk2', 'carpentry', 'skill'],
-  ['sk3', 'electrical installation and repair', 'skill'],
-  ['lv1', 'basic', 'skill_level'],
-  ['lv2', '80%', 'skill_level'],
+  ['sk1', 'Plumbing', 'skill'],
+  ['sk2', 'Carpentry', 'skill'],
+  ['sk3', 'Electrical installation and repair', 'skill'],
+  ['sk4', 'Real estate: Off-plan', 'skill'],
+  ['sk5', 'Real estate: Renting', 'skill'],
+  ['sk6', 'Real estate: Buying', 'skill'],
+  ['lv1', 'Standard', 'skill_level'],
+  ['lv2', 'Expert', 'skill_level'],
   ['lg1', 'English', 'language'],
   ['lg2', 'Arabic', 'language'],
   ['tm1', 'weekends', 'timing'],
-  ['nt1', 'Indian', 'nativity'],
 ].map(([id, label_name, label_type]) => ({ id, label_name, label_type, is_active: true }))
 
 const PROFILE = {
@@ -61,18 +64,17 @@ const RESULTS = Array.from({ length: 6 }, (_, index) => ({
   rate_per_hour: 50 + index,
   rate_currency: 'AED',
   is_rate_negotiable: index % 2 === 0,
-  average_rating: 8.5,
+  average_rating: 4.3,
   rating_count: 4,
   church: { id: 'church-1', name: 'Grace Community Church of the Valley' },
   home_group: { id: 'group-1', name: 'Riverside' },
   skills: [
-    { name: 'electrical installation and repair', level: '80%' },
-    { name: 'plumbing', level: 'basic' },
+    { name: 'Electrical installation and repair', level: 'Expert' },
+    { name: 'Plumbing', level: 'Standard' },
     { name: 'carpentry', level: null },
   ],
   languages: ['English', 'Arabic'],
   timings: ['weekends'],
-  nativity: [],
 }))
 
 const REPORTS = [

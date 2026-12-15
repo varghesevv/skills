@@ -175,7 +175,7 @@ def test_active_people_and_logins_by_status(world: World) -> None:
 def test_providers_by_label_counts_only_open_providers(world: World) -> None:
     session = world.session
     provider(world, labels=(("language", "English"),))
-    provider(world, skills=(("plumbing", "basic"), ("electrical", None)))
+    provider(world, skills=(("Plumbing", "Standard"), ("Electrical", None)))
     provider(world, status="searcher")  # not a provider
     closed = provider(world)
     closed.person.closed_at = datetime.now(UTC)
@@ -185,8 +185,8 @@ def test_providers_by_label_counts_only_open_providers(world: World) -> None:
     session.flush()
     rows = rows_of(session, "providers_by_label", params(date(2026, 10, 1), date(2026, 10, 2)))
     by_label = {(row[0], row[1]): row[2] for row in rows}
-    assert by_label[("skill", "plumbing")] == 2
-    assert by_label[("skill", "electrical")] == 1
+    assert by_label[("skill", "Plumbing")] == 2
+    assert by_label[("skill", "Electrical")] == 1
     assert by_label[("language", "English")] == 1
     assert by_label[("language", "Tamil")] == 0
     assert not any(row[0] == "skill_level" for row in rows)
@@ -194,13 +194,13 @@ def test_providers_by_label_counts_only_open_providers(world: World) -> None:
 
 def test_top_rated_and_rating_per_skill_show_codes_not_names(world: World) -> None:
     session = world.session
-    best, other = provider(world), provider(world, skills=(("plumbing", None),))
+    best, other = provider(world), provider(world, skills=(("Plumbing", None),))
     raters = [add_member(world, "searcher") for _ in range(2)]
     now = datetime.now(UTC)
     for rater, target, rating in (
-        (raters[0], best, 8),
-        (raters[1], best, 10),
-        (raters[0], other, 6),
+        (raters[0], best, 4),
+        (raters[1], best, 5),
+        (raters[0], other, 3),
     ):
         session.add(
             Rating(
@@ -213,8 +213,8 @@ def test_top_rated_and_rating_per_skill_show_codes_not_names(world: World) -> No
     )
     top, per_skill = build_report(session, "top_rated", window).sections
     assert [row[0] for row in top.rows] == [code(best.person), code(other.person)]
-    assert top.rows[0][1:] == [9.0, 2]
-    assert per_skill.rows == [["plumbing", 8.0, 3, 2]]
+    assert top.rows[0][1:] == [4.5, 2]
+    assert per_skill.rows == [["Plumbing", 4.0, 3, 2]]
     assert str(best.person.full_name) not in str(top.rows)
 
     strict = dataclasses.replace(window, min_ratings=2)
@@ -280,19 +280,19 @@ def test_verification_summary_counts_people_admissions_and_declines(world: World
 def test_rate_distribution_filters(world: World) -> None:
     provider(world, rate=20)
     provider(world, rate=40)
-    provider(world, rate=30, currency="USD", skills=(("electrical", None),))
+    provider(world, rate=30, currency="USD", skills=(("Electrical", None),))
     provider(world, status="searcher", rate=999)  # not a provider
     window = params(date(2026, 10, 1), date(2026, 10, 2))
     rows = rows_of(world.session, "rate_distribution", window)
     assert rows == [
-        ["electrical", "USD", 1, 30.0, 30.0, 30.0],
-        ["plumbing", "AED", 2, 30.0, 20.0, 40.0],
+        ["Electrical", "USD", 1, 30.0, 30.0, 30.0],
+        ["Plumbing", "AED", 2, 30.0, 20.0, 40.0],
     ]
     only_aed = params(date(2026, 10, 1), date(2026, 10, 2), currency="aed")
-    assert [row[0] for row in rows_of(world.session, "rate_distribution", only_aed)] == ["plumbing"]
+    assert [row[0] for row in rows_of(world.session, "rate_distribution", only_aed)] == ["Plumbing"]
     only_skill = params(date(2026, 10, 1), date(2026, 10, 2), skill="ELECTRICAL")
     assert [row[0] for row in rows_of(world.session, "rate_distribution", only_skill)] == [
-        "electrical"
+        "Electrical"
     ]
 
 
@@ -322,8 +322,8 @@ def test_availability_overview_limits_the_range(session: Session) -> None:
 
 def test_phone_reveals_report(world: World) -> None:
     session = world.session
-    plumber = provider(world, skills=(("plumbing", None),))
-    cook = provider(world, skills=(("electrical", None),))
+    plumber = provider(world, skills=(("Plumbing", None),))
+    cook = provider(world, skills=(("Electrical", None),))
     one, other = add_member(world, "searcher"), add_member(world, "searcher")
     inside = dubai(10, 12)
 
@@ -339,9 +339,9 @@ def test_phone_reveals_report(world: World) -> None:
             )
         )
 
-    reveal(one, plumber, "dial", "search", ["plumbing", "networking"])
+    reveal(one, plumber, "dial", "search", ["Plumbing", "Networking"])
     reveal(one, plumber, "show", "detail", [])  # the same pair again
-    reveal(one, cook, "show", "search", ["plumbing"])
+    reveal(one, cook, "show", "search", ["Plumbing"])
     reveal(other, plumber, "show", "search", [])
     session.add(  # outside the window: ignored
         PhoneReveal(
@@ -354,7 +354,7 @@ def test_phone_reveals_report(world: World) -> None:
     )
     session.add(
         Rating(
-            rater_id=one.person.id, provider_id=plumber.person.id, rating=8, rated_on=dubai(11, 9)
+            rater_id=one.person.id, provider_id=plumber.person.id, rating=4, rated_on=dubai(11, 9)
         )
     )
     session.flush()
@@ -373,8 +373,8 @@ def test_phone_reveals_report(world: World) -> None:
     assert summary["rated_afterwards_percent"] == 33.3
     assert sections[2].rows[0][:1] == [code(one.person)]  # the busiest searcher, by code
     assert sections[2].rows[0][1:3] == [3, 2]
-    assert sections[3].rows == [["plumbing", 3, 1], ["electrical", 1, 1]]
-    assert sections[4].rows == [["plumbing", 2], ["networking", 1]]
+    assert sections[3].rows == [["Plumbing", 3, 1], ["Electrical", 1, 1]]
+    assert sections[4].rows == [["Plumbing", 2], ["Networking", 1]]
     assert sections[5].rows[0][:1] == [code(plumber.person)]
     assert sections[5].rows[0][1:] == [3, 2]
     assert str(one.person.full_name) not in str(sections)
@@ -460,7 +460,7 @@ def test_reports_limited_to_a_church_hold_only_that_church(world: World) -> None
     session.add(
         PersonLabel(
             person_id=there_provider.id,
-            label_id=session.scalars(select(Label.id).where(Label.label_name == "plumbing")).one(),
+            label_id=session.scalars(select(Label.id).where(Label.label_name == "Plumbing")).one(),
         )
     )
     here_searcher, there_searcher = add_member(world, "searcher"), there("searcher")
@@ -474,7 +474,7 @@ def test_reports_limited_to_a_church_hold_only_that_church(world: World) -> None
         (here_searcher.person, here_provider.person),
         (there_searcher, there_provider),
     ):
-        session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=7, rated_on=now))
+        session.add(Rating(rater_id=rater.id, provider_id=target.id, rating=3, rated_on=now))
         session.add(
             PhoneReveal(
                 revealer_id=rater.id,
@@ -502,7 +502,7 @@ def test_reports_limited_to_a_church_hold_only_that_church(world: World) -> None
     only = build_report(session, "top_rated", limited).sections[0].rows
     assert [row[0] for row in only] == [code(there_provider)]
     per_skill = build_report(session, "top_rated", limited).sections[1].rows
-    assert per_skill == [["plumbing", 7.0, 1, 1]]
+    assert per_skill == [["Plumbing", 3.0, 1, 1]]
 
     everyone = build_report(session, "phone_reveals", window).sections
     assert dict(everyone[0].rows)["reveals"] == 2

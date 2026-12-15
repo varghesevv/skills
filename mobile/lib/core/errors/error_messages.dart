@@ -34,7 +34,13 @@ String? _byCode(ApiException e) {
     case 'own_number':
       return 'This is your own number.';
     case 'account_exists':
-      return 'An account with these details already exists. Try signing in instead.';
+      return 'An account with these details already exists. Try logging in instead.';
+    case 'group_full':
+      return 'This {homegroup} is full.';
+    case 'not_waiting':
+      return 'Someone else placed this person a moment ago, or they chose a {homegroup} themselves.';
+    case 'not_placed':
+      return 'This person is not in a {homegroup} yet. A leader places them first.';
     case 'invalid_choice':
       return 'That {homegroup} is not available. Please choose another one.';
     case 'account_revoked':
@@ -74,8 +80,6 @@ String? _byCode(ApiException e) {
       return 'You already rated this {freelancer}. Open your rating to change it.';
     case 'forbidden':
       return 'You are not allowed to do this.';
-    case 'currency_required':
-      return 'A highest rate needs a currency.';
     case 'availability_range':
       return 'Give both dates, with the start before the end.';
     case 'chat_blocked':

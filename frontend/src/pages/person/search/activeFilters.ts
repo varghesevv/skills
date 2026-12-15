@@ -18,11 +18,11 @@ function dateText(local: string): string {
 /** One chip per applied filter, so a single filter can be removed without opening the panel. */
 export function activeChips(
   values: FilterValues,
-  places: { churches: IdName[]; groups: IdName[] },
+  places: { churches: IdName[]; groups: IdName[]; currency: string },
 ): FilterChip[] {
   const chips: FilterChip[] = []
   const drop =
-    (name: 'skills' | 'languages' | 'timings' | 'nativity', value: string) =>
+    (name: 'skills' | 'languages' | 'timings', value: string) =>
     (current: FilterValues): FilterValues => ({
       ...current,
       [name]: current[name].filter((item) => item !== value),
@@ -48,7 +48,6 @@ export function activeChips(
   for (const [name, list] of [
     ['languages', values.languages],
     ['timings', values.timings],
-    ['nativity', values.nativity],
   ] as const) {
     for (const item of list)
       chips.push({ key: `${name}:${item}`, label: item, without: drop(name, item) })
@@ -58,7 +57,8 @@ export function activeChips(
       key: 'rate',
       label: t('search.chip.maxRate', {
         rate: values.maxRate,
-        currency: values.currency.trim().toUpperCase(),
+        // Every price is in the one currency of Skills, unless an old link names another.
+        currency: values.currency.trim().toUpperCase() || places.currency,
       }),
       without: (current) => ({ ...current, maxRate: '', currency: '' }),
     })
@@ -89,7 +89,12 @@ export function activeChips(
   if (values.minRating) {
     chips.push({
       key: 'rating',
-      label: t('search.ratingAtLeast', { rating: values.minRating }),
+      label: t('search.ratingAtLeast', {
+        // "3 stars or more"; an older link may hold another number, shown as it is.
+        rating: ['1', '2', '3', '4'].includes(values.minRating)
+          ? t(`search.stars.${values.minRating as '1' | '2' | '3' | '4'}`)
+          : values.minRating,
+      }),
       without: (current) => ({ ...current, minRating: '' }),
     })
   }

@@ -12,21 +12,6 @@ import '../../person/person_router_paths.dart';
 import '../data/freelancer_profile.dart';
 import '../freelancer_providers.dart';
 
-/// Currencies offered as suggestions. Any three-letter code may be typed.
-const _currencies = [
-  'AED',
-  'USD',
-  'EUR',
-  'GBP',
-  'INR',
-  'SAR',
-  'QAR',
-  'KWD',
-  'BHD',
-  'OMR',
-  'PHP', //
-]; // fmt: skip
-
 class FreelancerProfileScreen extends ConsumerWidget {
   const FreelancerProfileScreen({super.key});
 
@@ -63,8 +48,6 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late final _nationality = TextEditingController();
   late final _language = TextEditingController();
   late final _rate = TextEditingController();
-  late final _currency = TextEditingController();
-  final _currencyFocus = FocusNode();
   late bool _whatsapp;
   late bool _negotiable;
   Map<String, String> _errors = const {}; // field -> shown message
@@ -90,24 +73,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         : (rate == rate.roundToDouble()
               ? rate.toInt().toString()
               : rate.toString());
-    _currency.text = p.rateCurrency ?? '';
     _whatsapp = p.whatsappAvailability;
     _negotiable = p.isRateNegotiable;
   }
 
   @override
   void dispose() {
-    for (final c in [
-      _name,
-      _mobile,
-      _nationality,
-      _language,
-      _rate,
-      _currency,
-    ]) {
+    for (final c in [_name, _mobile, _nationality, _language, _rate]) {
       c.dispose();
     }
-    _currencyFocus.dispose();
     super.dispose();
   }
 
@@ -117,13 +91,14 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
   Future<void> _save() async {
     final text = ref.read(appTextProvider);
+    // The server saves every rate in the one currency of Skills.
+    final currency = ref.read(appConfigProvider).value?.currency ?? 'AED';
     final failed = validateFreelancerProfile(
       fullNameValue: _name.text,
       mobileNumber: _mobile.text,
       nationality: _nationality.text,
       primaryLanguage: _language.text,
       ratePerHour: _rate.text,
-      rateCurrency: _currency.text,
     );
     setState(() {
       _errors = {for (final e in failed.entries) e.key: text(e.value)};
@@ -140,7 +115,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       nationality: orNull(_nationality.text),
       primaryLanguage: orNull(_language.text),
       ratePerHour: rateText.isEmpty ? null : double.parse(rateText),
-      rateCurrency: orNull(normaliseCurrency(_currency.text)),
+      rateCurrency: rateText.isEmpty ? null : currency,
       isRateNegotiable: _negotiable,
     );
     setState(() => _busy = true);
@@ -251,51 +226,6 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             enabled: !_busy,
             onChanged: _edited,
-          ),
-        ),
-        gap(
-          RawAutocomplete<String>(
-            textEditingController: _currency,
-            focusNode: _currencyFocus,
-            optionsBuilder: (value) {
-              final typed = value.text.trim().toUpperCase();
-              return _currencies.where(
-                (c) => c.startsWith(typed) && c != typed,
-              );
-            },
-            onSelected: (_) => _edited(),
-            fieldViewBuilder: (context, controller, focus, onSubmit) =>
-                AppTextField(
-                  label: text('profile.currency'),
-                  controller: controller,
-                  focusNode: focus,
-                  error: _errors['rate_currency'],
-                  hint: text('profile.currencyHint'),
-                  capitalization: TextCapitalization.characters,
-                  maxLength: 3,
-                  enabled: !_busy,
-                  onChanged: _edited,
-                ),
-            optionsViewBuilder: (context, onSelected, options) => Align(
-              alignment: Alignment.topLeft,
-              child: Material(
-                elevation: 4,
-                child: SizedBox(
-                  width: 200,
-                  child: ListView(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    children: [
-                      for (final option in options)
-                        ListTile(
-                          title: Text(option),
-                          onTap: () => onSelected(option),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
           ),
         ),
         CheckboxListTile(

@@ -9,6 +9,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_session
 from app.models.church import Person
 from app.schemas.moves import DirectMove, Moved
+from app.schemas.setup import VerificationConditionList, VerificationConditionOut
 from app.schemas.signup import (
     GroupInvitationCreated,
     GroupInvitationList,
@@ -77,9 +78,11 @@ def applicants(
     db: Annotated[Session, Depends(get_session)],
     limit: Page = 50,
     offset: From = 0,
+    home_group_id: uuid.UUID | None = None,
 ) -> ApplicantList:
-    """PENDING applicants in scope, the most vouched first. No phone numbers."""
-    return verifier_views.applicants(db, verifier, limit, offset)
+    """PENDING applicants in scope, the most vouched first. No phone numbers. Filter by
+    `home_group_id`."""
+    return verifier_views.applicants(db, verifier, limit, offset, home_group_id)
 
 
 @router.get("/members")
@@ -94,8 +97,10 @@ def members(
     ] = None,
     home_group_id: uuid.UUID | None = None,
     church_id: uuid.UUID | None = None,
+    name: Annotated[str | None, Query(max_length=100)] = None,
 ) -> MemberList:
-    """Admitted people in scope, by name. Filter by `status`, `home_group_id` or `church_id`."""
+    """Admitted people in scope, by name. Filter by `status`, `home_group_id`, `church_id`
+    or `name` (a part of the name, any case)."""
     return verifier_views.members(
         db,
         verifier,
@@ -104,6 +109,7 @@ def members(
         status=status_filter,
         home_group_id=home_group_id,
         church_id=church_id,
+        name=name,
     )
 
 
@@ -113,8 +119,10 @@ def revoked(
     db: Annotated[Session, Depends(get_session)],
     limit: Page = 50,
     offset: From = 0,
+    home_group_id: uuid.UUID | None = None,
 ) -> RevokedList:
-    return verifier_views.revoked(db, verifier, limit, offset)
+    """Revoked people in scope, by name. Filter by `home_group_id` (the group they were in)."""
+    return verifier_views.revoked(db, verifier, limit, offset, home_group_id)
 
 
 @router.get("/flagged")
@@ -123,8 +131,10 @@ def flagged(
     db: Annotated[Session, Depends(get_session)],
     limit: Page = 50,
     offset: From = 0,
+    home_group_id: uuid.UUID | None = None,
 ) -> FlaggedList:
-    return verifier_views.flagged(db, verifier, limit, offset)
+    """People to re-check in scope, by name. Filter by `home_group_id`."""
+    return verifier_views.flagged(db, verifier, limit, offset, home_group_id)
 
 
 @router.get("/people/{person_id}")
@@ -136,6 +146,20 @@ def person(
     return verifier_views.person_detail(db, verifier, person_id)
 
 
+@router.get("/conditions")
+def conditions(
+    verifier: Verifier, db: Annotated[Session, Depends(get_session)]
+) -> VerificationConditionList:
+    """The verification conditions a verifier ticks before Admit, in order (story S100). Empty
+    when Skills was set up without them."""
+    return VerificationConditionList(
+        items=[
+            VerificationConditionOut(position=i, wording=w)
+            for i, w in enumerate(admission.current_conditions(db), start=1)
+        ]
+    )
+
+
 @router.post("/people/{person_id}/admit")
 def admit(
     person_id: uuid.UUID,
@@ -144,8 +168,9 @@ def admit(
     db: Annotated[Session, Depends(get_session)],
 ) -> AdmitResult:
     """Admit an applicant as a searcher or a provider. A provider needs a live vouch from
-    someone besides you (`409 not_enough_vouches`)."""
-    admitted = admission.admit(db, verifier, person_id, body.to)
+    someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
+    every current verification condition, in order (`409 conditions_not_confirmed`)."""
+    admitted = admission.admit(db, verifier, person_id, body.to, body.confirmed_conditions)
     return AdmitResult(
         id=admitted.id, status=admitted.status, requested_status=admitted.requested_status
     )

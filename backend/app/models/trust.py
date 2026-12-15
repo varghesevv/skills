@@ -3,11 +3,23 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPrimaryKeyMixin
 from app.models.enums import GROUP_REQUEST_STATES, STATUS_CHANGE_KINDS, STATUSES, sql_in
+from app.models.meeting import MeetingColumns, meeting_constraint
 
 
 class StatusChange(UUIDPrimaryKeyMixin, Base):
@@ -20,6 +32,10 @@ class StatusChange(UUIDPrimaryKeyMixin, Base):
     to_status: Mapped[str] = mapped_column(String(20))
     changed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     kind: Mapped[str] = mapped_column(String(20))
+    # On an "admit": the wording of each verification condition the verifier ticked (all of the
+    # current ones; empty when there are none). NULL for every other kind, and for admissions
+    # made before conditions were recorded.
+    confirmed_conditions: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     __table_args__ = (
@@ -35,6 +51,9 @@ class StatusChange(UUIDPrimaryKeyMixin, Base):
         # Nobody changes their own status, except the OWNER in a handover.
         CheckConstraint(
             "changed_by_id IS DISTINCT FROM person_id OR kind = 'handover'", name="not_self"
+        ),
+        CheckConstraint(
+            "confirmed_conditions IS NULL OR kind = 'admit'", name="conditions_only_on_admit"
         ),
         Index("ix_status_changes_person_at", "person_id", "at"),
         Index(None, "changed_by_id"),
@@ -57,13 +76,17 @@ class Vouch(UUIDPrimaryKeyMixin, Base):
 
 
 class VouchLink(UUIDPrimaryKeyMixin, Base):
-    """The link an applicant shares with people who know them. Only a hash is stored."""
+    """The link an applicant shares with people who know them. One per application: made for
+    them, always shown on their home, never expires; it ends when they are admitted, declined or
+    leave. The token is kept readable so it can be shown again (links from before 0041 kept
+    only a hash, and have no token)."""
 
     __tablename__ = "vouch_links"
 
     person_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
     token_hash: Mapped[str] = mapped_column(String(128), unique=True)
-    expires_at: Mapped[datetime]
+    token: Mapped[str | None] = mapped_column(String(128), unique=True)
+    expires_at: Mapped[datetime | None] = mapped_column()
     revoked_at: Mapped[datetime | None] = mapped_column()
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
@@ -85,7 +108,7 @@ class GroupInvitation(UUIDPrimaryKeyMixin, Base):
     __table_args__ = (Index(None, "home_group_id"), Index(None, "created_by_id"))
 
 
-class GroupRequest(UUIDPrimaryKeyMixin, Base):
+class GroupRequest(MeetingColumns, UUIDPrimaryKeyMixin, Base):
     """A member asking to start a home group."""
 
     __tablename__ = "group_requests"
@@ -93,6 +116,12 @@ class GroupRequest(UUIDPrimaryKeyMixin, Base):
     requester_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
     church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
     group_name: Mapped[str] = mapped_column(String(200))
+    # Where the group will meet, a Google Maps link or address; it becomes the group's location.
+    location: Mapped[str | None] = mapped_column(String(500))
+    # How many the group can hold; it becomes the group's capacity. Older requests have none.
+    capacity: Mapped[int | None] = mapped_column(Integer)
+    # Its public area; it becomes the group's. Older requests have none.
+    area: Mapped[str | None] = mapped_column(String(120))
     state: Mapped[str] = mapped_column(String(20), default="open", server_default="open")
     decided_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     decided_at: Mapped[datetime | None] = mapped_column()
@@ -100,6 +129,8 @@ class GroupRequest(UUIDPrimaryKeyMixin, Base):
 
     __table_args__ = (
         CheckConstraint(sql_in("state", GROUP_REQUEST_STATES), name="state_valid"),
+        CheckConstraint("capacity IS NULL OR capacity BETWEEN 1 AND 1000", name="capacity_range"),
+        meeting_constraint(),
         CheckConstraint(
             "(state = 'open') = (decided_at IS NULL AND decided_by_id IS NULL)",
             name="decision_matches_state",
@@ -179,6 +210,49 @@ class HandoverRequest(UUIDPrimaryKeyMixin, Base):
     )
 
 
+class AdminHandoverRequest(UUIDPrimaryKeyMixin, Base):
+    """An ADMIN asks the OWNER to let them hand over, naming who takes over; the OWNER accepts
+    (everything happens in one step) or declines (docs/verification.md, "Succession", point 6)."""
+
+    __tablename__ = "admin_handover_requests"
+
+    admin_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
+    new_admin_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    # The new leader of the ADMIN's group, if they lead one with others in it.
+    successor_leader_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
+    # What the ADMIN becomes (PROVIDER or SEARCHER).
+    former_admin_status: Mapped[str] = mapped_column(
+        String(20), default="provider", server_default="provider"
+    )
+    reason: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_at: Mapped[datetime | None] = mapped_column()
+    outcome: Mapped[str | None] = mapped_column(String(20))  # NULL while open
+
+    __table_args__ = (
+        CheckConstraint("admin_id <> new_admin_id", name="different_people"),
+        CheckConstraint(
+            "former_admin_status IN ('provider', 'searcher')", name="former_admin_status_valid"
+        ),
+        CheckConstraint(
+            "outcome IS NULL OR outcome IN ('accepted', 'declined', 'withdrawn')",
+            name="outcome_valid",
+        ),
+        CheckConstraint("(outcome IS NULL) = (decided_at IS NULL)", name="decided_with_outcome"),
+        CheckConstraint("reason IS NULL OR char_length(reason) <= 500", name="reason_length"),
+        Index(
+            "uq_admin_handover_requests_one_open",
+            "admin_id",
+            unique=True,
+            postgresql_where=text("outcome IS NULL"),
+        ),
+        Index(None, "church_id"),
+        Index(None, "new_admin_id"),
+        Index(None, "successor_leader_id"),
+    )
+
+
 class MoveRequest(UUIDPrimaryKeyMixin, Base):
     """A move between groups of one church; it happens when all three agree."""
 
@@ -243,4 +317,42 @@ class ContactView(UUIDPrimaryKeyMixin, Base):
         Index(None, "viewer_id", "viewed_at"),
         Index(None, "person_id"),
         Index(None, "viewed_at"),
+    )
+
+
+class StepDownRequest(UUIDPrimaryKeyMixin, Base):
+    """A VERIFIER asks the ADMIN of their church to appoint who leads their group from now on; the
+    ADMIN (or the OWNER) appoints a successor or declines, and the VERIFIER can withdraw it while
+    it is open (docs/verification.md, "Succession", point 5)."""
+
+    __tablename__ = "step_down_requests"
+
+    leader_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    home_group_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("home_groups.id"))
+    church_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("churches.id"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
+    decided_at: Mapped[datetime | None] = mapped_column()
+    outcome: Mapped[str | None] = mapped_column(String(20))  # NULL while open
+    successor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
+
+    __table_args__ = (
+        CheckConstraint(
+            "outcome IS NULL OR outcome IN ('appointed', 'declined', 'withdrawn')",
+            name="outcome_valid",
+        ),
+        CheckConstraint("(outcome IS NULL) = (decided_at IS NULL)", name="decided_with_outcome"),
+        CheckConstraint(
+            "(outcome = 'appointed') = (successor_id IS NOT NULL)", name="successor_when_appointed"
+        ),
+        CheckConstraint("reason IS NULL OR char_length(reason) <= 500", name="reason_length"),
+        Index(
+            "uq_step_down_requests_one_open",
+            "leader_id",
+            unique=True,
+            postgresql_where=text("outcome IS NULL"),
+        ),
+        Index(None, "church_id"),
+        Index(None, "home_group_id"),
     )

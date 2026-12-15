@@ -1,5 +1,6 @@
 import { request } from './http'
 import type { components } from './schema.gen'
+import type { Day } from '../shared/meeting'
 import type {
   AdminAccepted,
   AdminChanged,
@@ -15,9 +16,13 @@ import type {
   ContactView,
   FlaggedRow,
   GroupClosed,
-  GroupRequest,
-  GroupRequestCreated,
-  GroupStarted,
+  HomeOffer,
+  HomeOfferIn,
+  LeaderOffer,
+  MyVolunteering,
+  VolunteerBoard,
+  AdminHandover,
+  StepDown,
   Handover,
   HandoverAccepted,
   InvitationInfo,
@@ -39,9 +44,8 @@ import type {
   StatusResult,
   TokenResponse,
   VouchCreated,
-  VouchLinkCreated,
+  VouchLinkCurrent,
   VouchLinkInfo,
-  VouchLinkState,
 } from './types'
 
 /** One login for every person: no account type is sent (the server's default is the person). */
@@ -106,13 +110,9 @@ export function closeAccount(password: string) {
   return request<void>('/me', { method: 'DELETE', body: { password } })
 }
 
-export function fetchVouchLinkState() {
-  return request<VouchLinkState>('/me/vouch-link')
-}
-
-/** The link is shown once: only a hash is kept, and a new link ends the one before it. */
-export function makeVouchLink() {
-  return request<VouchLinkCreated>('/me/vouch-link', { method: 'POST' })
+/** The applicant's one vouch link, made the first time it is asked for; it does not expire. */
+export function fetchVouchLink() {
+  return request<VouchLinkCurrent>('/me/vouch-link')
 }
 
 export function fetchVouchesReceived() {
@@ -154,8 +154,22 @@ export const LEADER_PAGE_SIZE = 50
 
 const paging = (page: number) => `limit=${LEADER_PAGE_SIZE}&offset=${(page - 1) * LEADER_PAGE_SIZE}`
 
-export function fetchApplicants(page: number) {
-  return request<Paged<ApplicantRow>>(`/verifier/applicants?${paging(page)}`)
+const inGroup = (homeGroupId?: string) => (homeGroupId ? `&home_group_id=${homeGroupId}` : '')
+
+export function fetchApplicants(page: number, homeGroupId?: string) {
+  return request<Paged<ApplicantRow>>(`/verifier/applicants?${paging(page)}${inGroup(homeGroupId)}`)
+}
+
+export type PlacementRow = components['schemas']['PlacementRow']
+
+export function fetchPlacements(page: number) {
+  return request<Paged<PlacementRow>>(`/placements?${paging(page)}`)
+}
+
+export function takeIntoMyGroup(personId: string) {
+  return request<components['schemas']['Placed']>(`/placements/${personId}/take`, {
+    method: 'POST',
+  })
 }
 
 export function fetchMembers(
@@ -163,9 +177,10 @@ export function fetchMembers(
   status?: Exclude<PersonStatus, 'pending' | 'revoked'>,
   homeGroupId?: string,
   churchId?: string,
+  name?: string,
 ) {
   return request<Paged<MemberRow>>(
-    `/verifier/members?${paging(page)}${status ? `&status=${status}` : ''}${homeGroupId ? `&home_group_id=${homeGroupId}` : ''}${churchId ? `&church_id=${churchId}` : ''}`,
+    `/verifier/members?${paging(page)}${status ? `&status=${status}` : ''}${homeGroupId ? `&home_group_id=${homeGroupId}` : ''}${churchId ? `&church_id=${churchId}` : ''}${name ? `&name=${encodeURIComponent(name)}` : ''}`,
   )
 }
 
@@ -174,20 +189,24 @@ export function fetchPersonDetail(id: string) {
   return request<PersonDetail>(`/verifier/people/${id}`)
 }
 
-export function admitPerson(id: string, to: AppliedStatus) {
-  return request<AdmitResult>(`/verifier/people/${id}/admit`, { method: 'POST', body: { to } })
+/** Admitting confirms every verification condition: `confirmed` is their wording, as ticked. */
+export function admitPerson(id: string, to: AppliedStatus, confirmed: string[] = []) {
+  return request<AdmitResult>(`/verifier/people/${id}/admit`, {
+    method: 'POST',
+    body: { to, confirmed_conditions: confirmed },
+  })
 }
 
 export function declinePerson(id: string) {
   return request<void>(`/verifier/people/${id}/decline`, { method: 'POST' })
 }
 
-export function fetchRevoked(page: number) {
-  return request<Paged<RevokedRow>>(`/verifier/revoked?${paging(page)}`)
+export function fetchRevoked(page: number, homeGroupId?: string) {
+  return request<Paged<RevokedRow>>(`/verifier/revoked?${paging(page)}${inGroup(homeGroupId)}`)
 }
 
-export function fetchFlagged(page: number) {
-  return request<Paged<FlaggedRow>>(`/verifier/flagged?${paging(page)}`)
+export function fetchFlagged(page: number, homeGroupId?: string) {
+  return request<Paged<FlaggedRow>>(`/verifier/flagged?${paging(page)}${inGroup(homeGroupId)}`)
 }
 
 /** Revoke someone below you. A VERIFIER's group gets `successorId` as its leader in the same step
@@ -217,27 +236,53 @@ export function reconfirmPerson(id: string) {
   return request<StatusResult>(`/verifier/people/${id}/reconfirm`, { method: 'POST' })
 }
 
-export function fetchGroupRequests(page: number) {
-  return request<Paged<GroupRequest>>(`/group-requests?${paging(page)}`)
+/** Your host status, your open offer to lead and your home offers (decision D-57). */
+export function fetchMyVolunteering() {
+  return request<MyVolunteering>('/me/volunteering')
 }
 
-/** An ADMIN or the OWNER start the group at once; for anyone else this is a request. */
-export function askForGroup(groupName: string, successorId?: string) {
-  return request<GroupRequestCreated>('/group-requests', {
-    method: 'POST',
-    body: { group_name: groupName, ...(successorId ? { successor_id: successorId } : {}) },
+/** Offer to lead a home group, or change the open offer. */
+export function offerToLead(availability: Meeting[], area: string, travelKm: number) {
+  return request<LeaderOffer>('/me/leader-offer', {
+    method: 'PUT',
+    body: { availability, area, travel_km: travelKm },
   })
 }
 
-export function approveGroupRequest(id: string, successorId?: string) {
-  return request<GroupStarted>(`/group-requests/${id}/approve`, {
-    method: 'POST',
-    body: successorId ? { successor_id: successorId } : {},
-  })
+export function withdrawLeaderOffer() {
+  return request<void>('/me/leader-offer', { method: 'DELETE' })
 }
 
-export function declineGroupRequest(id: string) {
-  return request<void>(`/group-requests/${id}/decline`, { method: 'POST' })
+export function offerHome(home: HomeOfferIn) {
+  return request<HomeOffer>('/me/home-offers', { method: 'POST', body: home })
+}
+
+/** Withdraw a home offer; if a group meets there, stop hosting it. */
+export function withdrawHome(id: string) {
+  return request<void>(`/me/home-offers/${id}`, { method: 'DELETE' })
+}
+
+/** The open offers of the ADMIN's church. */
+export function fetchVolunteerBoard() {
+  return request<VolunteerBoard>('/volunteers')
+}
+
+/** Start a home group from a volunteer leader and a volunteer home. */
+export function pairVolunteers(
+  leaderOfferId: string,
+  homeOfferId: string,
+  day: Day,
+  groupName: string,
+) {
+  return request<{ group: { id: string; name: string } }>('/volunteers/pair', {
+    method: 'POST',
+    body: {
+      leader_offer_id: leaderOfferId,
+      home_offer_id: homeOfferId,
+      day,
+      group_name: groupName,
+    },
+  })
 }
 
 export function fetchMoves(page: number) {
@@ -307,20 +352,48 @@ export function cancelHandover(id: string) {
   return request<void>(`/owner/handover/${id}/cancel`, { method: 'POST' })
 }
 
+/** How many things wait for the person in each leader's menu (Leader, Admin, Owner). */
+export function fetchToDo() {
+  return request<components['schemas']['ToDo']>('/me/to-do')
+}
+
+// ---- an ADMIN asks the OWNER to let them hand over ----
+
+export function fetchMyAdminHandover() {
+  return request<components['schemas']['AdminHandoverCurrent']>('/admin-handover/mine')
+}
+
+export type AdminHandoverBody = components['schemas']['AdminHandoverAsk']
+
+export function askAdminHandover(body: AdminHandoverBody) {
+  return request<AdminHandover>('/admin-handover', { method: 'POST', body })
+}
+
+export function withdrawAdminHandover(id: string) {
+  return request<void>(`/admin-handover/${id}/withdraw`, { method: 'POST' })
+}
+
+export function fetchAdminHandovers() {
+  return request<components['schemas']['AdminHandoverList']>('/admin-handover')
+}
+
+export function acceptAdminHandover(id: string) {
+  return request<void>(`/admin-handover/${id}/accept`, { method: 'POST' })
+}
+
+export function declineAdminHandover(id: string) {
+  return request<void>(`/admin-handover/${id}/decline`, { method: 'POST' })
+}
+
 /** The OWNER replaces the ADMIN of another church with one of its members, in one step. */
 export function replaceAdmin(
   churchId: string,
   successorId: string,
   formerAdminStatus: 'provider' | 'searcher',
-  groupSuccessorId?: string,
 ) {
   return request<AdminChanged>(`/churches/${churchId}/admin`, {
     method: 'PUT',
-    body: {
-      successor_id: successorId,
-      former_admin_status: formerAdminStatus,
-      ...(groupSuccessorId ? { group_successor_id: groupSuccessorId } : {}),
-    },
+    body: { successor_id: successorId, former_admin_status: formerAdminStatus },
   })
 }
 
@@ -386,4 +459,73 @@ export function makeGroupInvitation() {
 
 export function endGroupInvitation(id: string) {
   return request<void>(`/verifier/group-invitations/${id}`, { method: 'DELETE' })
+}
+
+export type GroupLocation = components['schemas']['GroupLocation']
+type Meeting = components['schemas']['Meeting']
+
+/** Where a home group meets; only its members, its leader, the ADMIN and the OWNER may read it. */
+export function fetchGroupLocation(groupId: string) {
+  return request<GroupLocation>(`/home-groups/${groupId}/location`)
+}
+
+/** How many the group holds; only its leader may set it. */
+export function saveGroupCapacity(groupId: string, capacity: number) {
+  return request<GroupLocation>(`/home-groups/${groupId}/capacity`, {
+    method: 'PUT',
+    body: { capacity },
+  })
+}
+
+export function saveGroupMeeting(groupId: string, meeting: Meeting) {
+  return request<GroupLocation>(`/home-groups/${groupId}/meeting`, {
+    method: 'PUT',
+    body: meeting,
+  })
+}
+
+export function saveGroupArea(groupId: string, area: string) {
+  return request<GroupLocation>(`/home-groups/${groupId}/area`, {
+    method: 'PUT',
+    body: { area },
+  })
+}
+
+export function saveGroupLocation(groupId: string, location: string | null) {
+  return request<GroupLocation>(`/home-groups/${groupId}/location`, {
+    method: 'PUT',
+    body: { location },
+  })
+}
+
+// ---- a group leader asks to step down; the ADMIN appoints who leads next ----
+
+export function fetchMyStepDown() {
+  return request<components['schemas']['StepDownCurrent']>('/step-down-requests/mine')
+}
+
+export function askToStepDown(reason: string) {
+  return request<StepDown>('/step-down-requests', {
+    method: 'POST',
+    body: { reason: reason.trim() || null },
+  })
+}
+
+export function withdrawStepDown(id: string) {
+  return request<void>(`/step-down-requests/${id}/withdraw`, { method: 'POST' })
+}
+
+export function fetchStepDowns() {
+  return request<components['schemas']['StepDownList']>('/step-down-requests')
+}
+
+export function appointSuccessor(id: string, successorId: string, former: 'provider' | 'searcher') {
+  return request<void>(`/step-down-requests/${id}/appoint`, {
+    method: 'POST',
+    body: { successor_id: successorId, former_leader_status: former },
+  })
+}
+
+export function declineStepDown(id: string) {
+  return request<void>(`/step-down-requests/${id}/decline`, { method: 'POST' })
 }

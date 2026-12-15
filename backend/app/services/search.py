@@ -30,7 +30,6 @@ class SearchFilters:
     skill_level: str | None = None
     languages: list[str] = field(default_factory=list)
     timings: list[str] = field(default_factory=list)
-    nativity: list[str] = field(default_factory=list)
     max_rate: Decimal | None = None
     currency: str | None = None
     negotiable: bool = False
@@ -101,7 +100,6 @@ def _conditions(filters: SearchFilters) -> list[ColumnElement[bool]]:
     for label_type, values in (
         ("language", filters.languages),
         ("timing", filters.timings),
-        ("nativity", filters.nativity),
     ):
         names = _lower(values)
         if names:
@@ -218,7 +216,6 @@ def search_freelancers(
                 skills=skills[person.id],
                 languages=others[person.id]["language"],
                 timings=others[person.id]["timing"],
-                nativity=others[person.id]["nativity"],
             )
         )
     return Page[SearchResult](

@@ -6,11 +6,11 @@ import { apiError, json, makePerson, renderApp, signedInAs } from '../../../test
 import { sortLevels } from './LabelsPage'
 import {
   ALL_LABELS,
-  BASIC,
+  STANDARD,
   CARPENTRY,
-  EIGHTY,
+  EXPERT,
   ENGLISH,
-  HALF,
+  HIGH,
   ME_ID,
   PLUMBING,
   label,
@@ -46,7 +46,6 @@ describe('profile page', () => {
     expect(screen.getByLabelText('Nationality')).toHaveValue('Indian')
 
     await ui.type(screen.getByLabelText('Rate per hour'), '45.5')
-    await ui.type(screen.getByLabelText('Currency'), 'aed')
     await ui.click(screen.getByLabelText('The rate is negotiable'))
     await ui.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -58,29 +57,15 @@ describe('profile page', () => {
       nationality: 'Indian',
       primary_language: null,
       rate_per_hour: 45.5,
-      rate_currency: 'AED',
       is_rate_negotiable: true,
     })
   })
 
-  it('wants the rate and the currency together', async () => {
-    const ui = user()
-    const api = asProvider({ 'GET /freelancers/me': () => json(200, makeProfile()) })
-    renderApp('/member/profile')
-    await ui.type(await screen.findByLabelText('Rate per hour'), '30')
-    await ui.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText(/Give both the hourly rate and the currency/)).toBeVisible()
-    expect(api.count('PUT /freelancers/me')).toBe(0)
-  })
-
-  it('rejects a currency that is not three letters', async () => {
-    const ui = user()
+  it('asks for no currency: every rate is in the currency of Skills', async () => {
     asProvider({ 'GET /freelancers/me': () => json(200, makeProfile()) })
     renderApp('/member/profile')
-    await ui.type(await screen.findByLabelText('Rate per hour'), '30')
-    await ui.type(screen.getByLabelText('Currency'), 'A1')
-    await ui.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Use a 3-letter currency code such as AED.')).toBeVisible()
+    expect(await screen.findByLabelText('Rate per hour')).toBeVisible()
+    expect(screen.queryByLabelText('Currency')).toBeNull()
   })
 
   it('offers a retry when the profile cannot be loaded', async () => {
@@ -105,7 +90,7 @@ describe('skills and labels page', () => {
         200,
         makeProfile({
           labels: [
-            { label: PLUMBING, level: HALF },
+            { label: PLUMBING, level: HIGH },
             // Switched off by an admin since: it is not in the active list any more.
             { label: label('old', 'retired skill', 'skill'), level: null },
           ],
@@ -136,8 +121,8 @@ describe('skills and labels page', () => {
     expect(sent).toHaveLength(3) // the retired skill is not sent back
     expect(sent).toEqual(
       expect.arrayContaining([
-        { label_id: PLUMBING.id, level_label_id: HALF.id },
-        { label_id: CARPENTRY.id, level_label_id: EIGHTY.id },
+        { label_id: PLUMBING.id, level_label_id: HIGH.id },
+        { label_id: CARPENTRY.id, level_label_id: EXPERT.id },
         { label_id: ENGLISH.id, level_label_id: null },
       ]),
     )
@@ -154,12 +139,37 @@ describe('skills and labels page', () => {
     expect(api.last('PUT /freelancers/me/labels')?.body).toEqual({ labels: [] })
   })
 
-  it('orders levels: words first, then by number', () => {
-    expect(sortLevels([EIGHTY, BASIC, HALF]).map((level) => level.label_name)).toEqual([
-      'basic',
-      '50%',
-      '80%',
+  it('orders levels Standard, High, Expert, then any other by name', () => {
+    const other = { ...EXPERT, id: 'lv9', label_name: 'Apprentice' }
+    expect(sortLevels([EXPERT, other, STANDARD, HIGH]).map((level) => level.label_name)).toEqual([
+      'Standard',
+      'High',
+      'Expert',
+      'Apprentice',
     ])
+  })
+
+  it('shows icons, groups "Real estate" first and finds a skill as it is typed', async () => {
+    const ui = user()
+    const renting = label('re2', 'Real estate: Renting', 'skill')
+    asProvider({
+      ...routes(),
+      'GET /labels': () =>
+        json(200, [...ALL_LABELS, label('re1', 'Real estate: Buying', 'skill'), renting]),
+    })
+    renderApp('/member/skills')
+    const rentingTick = await screen.findByLabelText('Renting')
+    const group = rentingTick.closest('.skill-group') as HTMLElement
+    expect(group).toHaveTextContent('Real estate')
+    expect(screen.getByRole('group', { name: /Skills/ }).querySelector('li')).toBe(group)
+    expect(screen.getByLabelText('carpentry').closest('li')?.querySelector('svg')).not.toBeNull()
+
+    await ui.type(screen.getByRole('searchbox', { name: 'Search for a skill' }), 'carp')
+    expect(screen.getByLabelText('carpentry')).toBeInTheDocument()
+    expect(screen.getByLabelText('plumbing')).toBeChecked() // ticked, so still shown
+    expect(screen.queryByLabelText('Renting')).toBeNull()
+    // Languages and timings are not narrowed by the skill search.
+    expect(screen.getByLabelText('English')).toBeInTheDocument()
   })
 
   it('shows a message for a kind with no labels', async () => {
@@ -168,7 +178,7 @@ describe('skills and labels page', () => {
       'GET /labels': () => json(200, [PLUMBING]),
     })
     renderApp('/member/skills')
-    expect((await screen.findAllByText('No labels of this kind are available yet.')).length).toBe(3)
+    expect((await screen.findAllByText('No labels of this kind are available yet.')).length).toBe(2)
   })
 })
 

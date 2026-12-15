@@ -22,8 +22,15 @@ from app.models.church import Church, HomeGroup, Person
 from app.models.enums import STATUS_RANK
 from app.models.trust import Notification, StatusChange, VouchLink
 from app.services import succession
+from app.services.capacity import ensure_room
 from app.services.locks import locked_in_scope
-from app.services.permissions import can_reconfirm, can_set_status, in_scope, rank
+from app.services.permissions import (
+    appoints_leaders_in,
+    can_reconfirm,
+    can_set_status,
+    in_scope,
+    rank,
+)
 from app.services.status_history import last_change
 
 REVOKED = "revoked"  # notification kind: a leader revoked you
@@ -108,10 +115,19 @@ def revoke(
         group = db.get(HomeGroup, person.home_group_id, with_for_update=True)
         if group is None:  # cannot happen: a VERIFIER always leads their own group
             raise ApiError(409, "state_changed", "This person changed meanwhile. Reload.")
+        # Revoking a leader appoints their successor, and appointing the leaders of a church is
+        # its ADMIN's alone (D-55, D-56): the OWNER revokes leaders only in their own church.
+        if not appoints_leaders_in(actor, group.church_id):
+            raise ApiError(
+                403,
+                "status_not_allowed",
+                "Only the ADMIN of their church revokes a home group leader",
+            )
         succession.end_leadership(db, group, person, actor, successor_id)
         flag_people_set_by(db, person)
     person.last_home_group_id = person.home_group_id
     person.home_group_id = None
+    person.placement_area = None  # someone waiting to be placed waits no more
     person.status = REVOKED
     person.status_set_by_id = actor.id
     person.requested_status = None
@@ -160,6 +176,7 @@ def reinstate(
     )
     if not in_scope(actor, placed):
         raise _not_allowed()
+    ensure_room(db, group)
     person.status = to
     person.home_group_id = group.id
     person.last_home_group_id = None

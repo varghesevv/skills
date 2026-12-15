@@ -53,6 +53,14 @@ def scope_clause(actor: Person) -> ColumnElement[bool]:
     )
 
 
+def _of_group(group_id: uuid.UUID) -> ColumnElement[bool]:
+    """People in a group, or last in it when they have none now (revoked people)."""
+    return or_(
+        Person.home_group_id == group_id,
+        and_(Person.home_group_id.is_(None), Person.last_home_group_id == group_id),
+    )
+
+
 def _in_scope_people(actor: Person) -> Select[tuple[Person]]:
     return select(Person).where(Person.closed_at.is_(None), scope_clause(actor))
 
@@ -148,8 +156,14 @@ def _can_admit_as_provider(
     return waiting and can_admit(actor, person, "provider", live.get(person.id, []))
 
 
-def applicants(db: Session, actor: Person, limit: int, offset: int) -> ApplicantList:
-    """PENDING applicants in scope, the most vouched first."""
+def applicants(
+    db: Session,
+    actor: Person,
+    limit: int,
+    offset: int,
+    home_group_id: uuid.UUID | None = None,
+) -> ApplicantList:
+    """PENDING applicants in scope, the most vouched first; only one group's when given."""
     voucher = select(Person.id).where(
         Person.closed_at.is_(None), Person.status.in_(ADMITTED_STATUSES)
     )
@@ -164,13 +178,17 @@ def applicants(db: Session, actor: Person, limit: int, offset: int) -> Applicant
         .correlate(Person)
         .scalar_subquery()
     )
-    # Pending applicants, and searchers who asked to become providers.
+    # Pending applicants, and searchers who asked to become providers. Someone still waiting to be
+    # placed is in no group yet: the leaders see them in the list of people to place instead.
     query = _in_scope_people(actor).where(
+        Person.placement_area.is_(None),
         or_(
             Person.status == "pending",
             and_(Person.status == "searcher", Person.requested_status == "provider"),
-        )
+        ),
     )
+    if home_group_id is not None:
+        query = query.where(Person.home_group_id == home_group_id)
     rows, total = _page(db, query, [live_count.desc(), Person.created_at], limit, offset)
     ids = [p.id for p in rows]
     vouch_rows = _vouch_rows(db, ids)  # read once: the list and the flag come from the same rows
@@ -187,6 +205,7 @@ def applicants(db: Session, actor: Person, limit: int, offset: int) -> Applicant
                 requested_status=p.requested_status,
                 home_group=groups[p.home_group_id],  # type: ignore[index]  # has a group
                 applied_at=p.created_at,
+                introduction=p.introduction,
                 vouch_count=sum(v.live for v in vouchers[p.id]),
                 vouchers=vouchers[p.id],
                 can_admit_as_provider=_can_admit_as_provider(actor, p, live_ids),
@@ -205,8 +224,14 @@ def members(
     status: str | None,
     home_group_id: uuid.UUID | None,
     church_id: uuid.UUID | None = None,
+    name: str | None = None,
 ) -> MemberList:
     query = _in_scope_people(actor).where(Person.status.in_(ADMITTED_STATUSES))
+    text = name.strip() if name else ""
+    if text:
+        # A part of the name, any case; % and _ in the text are matched literally.
+        escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Person.full_name.ilike(f"%{escaped}%", escape="\\"))
     if status is not None:
         query = query.where(Person.status == status)
     if home_group_id is not None:
@@ -232,8 +257,16 @@ def members(
     )
 
 
-def revoked(db: Session, actor: Person, limit: int, offset: int) -> RevokedList:
+def revoked(
+    db: Session,
+    actor: Person,
+    limit: int,
+    offset: int,
+    home_group_id: uuid.UUID | None = None,
+) -> RevokedList:
     query = _in_scope_people(actor).where(Person.status == "revoked")
+    if home_group_id is not None:
+        query = query.where(_of_group(home_group_id))
     rows, total = _page(db, query, [func.lower(Person.full_name)], limit, offset)
     # The latest revocation of each person says who revoked them and when.
     changes = db.scalars(
@@ -263,8 +296,16 @@ def revoked(db: Session, actor: Person, limit: int, offset: int) -> RevokedList:
     )
 
 
-def flagged(db: Session, actor: Person, limit: int, offset: int) -> FlaggedList:
+def flagged(
+    db: Session,
+    actor: Person,
+    limit: int,
+    offset: int,
+    home_group_id: uuid.UUID | None = None,
+) -> FlaggedList:
     query = _in_scope_people(actor).where(Person.flagged_for_recheck.is_(True))
+    if home_group_id is not None:
+        query = query.where(_of_group(home_group_id))
     rows, total = _page(db, query, [func.lower(Person.full_name)], limit, offset)
     names = _names(db, {p.status_set_by_id for p in rows})
     groups = _groups(db, {p.home_group_id or p.last_home_group_id for p in rows})
@@ -323,6 +364,7 @@ def person_detail(db: Session, actor: Person, person_id: uuid.UUID) -> PersonDet
         status_set_by=_name_ref(names, person.status_set_by_id),
         flagged_for_recheck=person.flagged_for_recheck,
         applied_at=person.created_at,
+        introduction=person.introduction,
         history=[
             HistoryEntry(
                 kind=c.kind,

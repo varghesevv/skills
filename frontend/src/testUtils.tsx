@@ -36,6 +36,11 @@ export function tokens(label = '1') {
 }
 
 export function makePerson(overrides: Partial<PersonMe> = {}): PersonMe {
+  // A VERIFIER always leads their own group (docs/verification.md), unless a test says otherwise.
+  const leads =
+    overrides.status === 'verifier' && !('leader' in overrides)
+      ? { leader: { name: overrides.full_name ?? 'Nadia Applicant' } }
+      : {}
   return {
     user_type: 'person',
     id: '22222222-2222-2222-2222-222222222222',
@@ -50,6 +55,8 @@ export function makePerson(overrides: Partial<PersonMe> = {}): PersonMe {
     status_set_by: null,
     flagged_for_recheck: false,
     vouch_count: 0,
+    host_status: 'none',
+    ...leads,
     ...overrides,
   }
 }
@@ -98,6 +105,8 @@ export function signedInAs(person: Partial<PersonMe> = {}, routes: Record<string
     'POST /auth/refresh': () => json(200, tokens('2')),
     'GET /me': () => json(200, makePerson(person)),
     'POST /auth/logout': () => json(204),
+    // No verification conditions unless a test gives some (story S100).
+    'GET /verifier/conditions': () => json(200, { items: [] }),
     ...routes,
   })
 }

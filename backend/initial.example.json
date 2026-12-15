@@ -1,0 +1,45 @@
+{
+  "$schema": "./schema.json",
+  "owner": {
+    "email": "owner@example.com"
+  },
+  "homegroup-conditions": [
+    "Attends a home group with reasonable consistency",
+    "Is known to the home group's leader",
+    "Has a credible profession of Christian faith",
+    "Adheres to their church's constitution"
+  ],
+  "currency": "AED",
+  "organisation": {
+    "name": "Fellowship Example",
+    "admin": {
+      "name": "Olive Owner",
+      "email": "owner@example.com",
+      "mobile": "+971500000001"
+    },
+    "homegroups": [
+      {
+        "name": "Deira",
+        "location": "https://www.google.com/maps/place/Deira,+Dubai/@25.2711,55.3075,14z",
+        "area": "Deira, near the Clock Tower",
+        "meeting": { "day": "thursday", "starts": "19:30", "ends": "21:30" },
+        "capacity": 15,
+        "verifier": {
+          "name": "Lena Leader",
+          "email": "leader@example.com",
+          "mobile": "+971500000002"
+        },
+        "host": {
+          "name": "Hana Host",
+          "email": "host@example.com",
+          "mobile": "+971500000003"
+        }
+      }
+    ]
+  },
+  "purpose": "A trusted network for skilled Christian professionals",
+  "homepage": {
+    "title": "Find skilled people, or provide your skills",
+    "blurb": "{Freelancers} show their skills and {workhosts} find the right person. The leader of your {homegroup} admits you, and members vouch for the people they know."
+  }
+}

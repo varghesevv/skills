@@ -15,6 +15,8 @@ from app.schemas.church import (
     PersonMeResponse,
 )
 from app.schemas.church_invitations import ChurchSummaryOwner
+from app.schemas.meeting import meeting_of
+from app.services.capacity import people_in, places_left
 from app.services.permissions import live_vouches
 
 # The number of churches and groups is small and set by the operators; this is a safety net so the
@@ -39,14 +41,32 @@ def open_home_groups(db: Session, church_id: uuid.UUID) -> list[HomeGroupSummary
     if church is None or church.closed_at is not None:
         return None
     rows = db.execute(
-        select(HomeGroup.id, HomeGroup.name, Person.full_name)
+        select(
+            HomeGroup.id,
+            HomeGroup.name,
+            HomeGroup.area,
+            HomeGroup.meeting_day,
+            HomeGroup.meeting_starts,
+            HomeGroup.meeting_ends,
+            HomeGroup.capacity,
+            Person.full_name,
+        )
         .join(Person, Person.id == HomeGroup.leader_id)
         .where(HomeGroup.church_id == church_id, HomeGroup.closed_at.is_(None))
         .order_by(func.lower(HomeGroup.name))
         .limit(MAX_LISTED)
     ).all()
+    counts = people_in(db, [row.id for row in rows if row.capacity is not None])
     return [
-        HomeGroupSummary(id=row.id, name=row.name, leader_name=row.full_name or "") for row in rows
+        HomeGroupSummary(
+            id=row.id,
+            name=row.name,
+            leader_name=row.full_name or "",
+            area=row.area,
+            meeting=meeting_of(row),
+            places_left=places_left(row.capacity, counts.get(row.id, 0)),
+        )
+        for row in rows
     ]
 
 
@@ -73,9 +93,11 @@ def person_view(db: Session, person: Person) -> PersonMeResponse:
         requested_status=person.requested_status,
         church=IdName(id=church.id, name=church.name),
         home_group=IdName(id=group.id, name=group.name) if group else None,
+        placement_area=person.placement_area,
         leader=NameRef(name=leader.full_name or "") if leader else None,
         status_set_by=NameRef(name=set_by.full_name or "") if set_by else None,
         flagged_for_recheck=person.flagged_for_recheck,
+        host_status=person.host_status,
         vouch_count=len(live_vouches([(v.voucher_id, v.withdrawn_at) for v in vouches], vouchers)),
     )
 

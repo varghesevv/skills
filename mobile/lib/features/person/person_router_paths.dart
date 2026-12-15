@@ -7,7 +7,9 @@ const personNotifications = '/member/notifications';
 /// A vouch link opens here. The token is handed over in the route's in-memory `extra`, so it is
 /// never part of an address that a router log or observer could record.
 const vouchLinkPath = '/vouch';
-const personGroupRequests = '/member/group-requests';
+
+/// Offer to lead or to host a home group (decision D-57); an applicant may offer a home.
+const personVolunteer = '/member/volunteer';
 const personMoves = '/member/moves';
 
 /// A provider's own pages (a PROVIDER or above); they keep the older screens and paths of the API.

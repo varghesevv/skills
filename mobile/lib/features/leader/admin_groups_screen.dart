@@ -8,6 +8,7 @@ import '../../core/strings/app_text.dart';
 import '../../shared/widgets/message_banner.dart';
 import '../person/data/person_repository.dart';
 import '../person/person_providers.dart';
+import '../person/places.dart';
 import 'data/leader_models.dart';
 
 /// What a refused change of leader means. The server's code decides the words.
@@ -212,6 +213,7 @@ class _GroupTileState extends ConsumerState<_GroupTile> {
         children: [
           Text(group.name, style: Theme.of(context).textTheme.titleMedium),
           Text(text('admin.groups.leader', {'name': group.leaderName})),
+          Text(placesLeft(text, group.placesLeft)),
           if (!_open)
             TextButton(
               key: Key('replace-${group.id}'),

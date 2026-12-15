@@ -76,6 +76,17 @@ def settable_statuses(actor: PersonLike) -> frozenset[str]:
     return _SETTABLE.get(actor.status, frozenset())
 
 
+def appoints_leaders_in(actor: PersonLike, church_id: UUID) -> bool:
+    """Whether `actor` appoints home group leaders in the church: only its ADMIN, who is its
+    minister and bears that responsibility. The OWNER is the ADMIN of their own church, and
+    appoints leaders there only (docs/verification.md, decision D-55)."""
+    return (
+        actor.closed_at is None
+        and actor.status in ("admin", "owner")
+        and actor.church_id == church_id
+    )
+
+
 def in_scope(actor: PersonLike, target: PersonLike) -> bool:
     """Whether `actor` has authority over `target`."""
     if actor.closed_at is not None:

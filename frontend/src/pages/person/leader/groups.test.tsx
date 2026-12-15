@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -7,10 +7,12 @@ import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../.
 const GROUPS = 'GET /churches/church-1/home-groups'
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
+  // The new home group requests, under the groups.
 }
 const as = (status: string) => ({
   ...quiet,
   'GET /me': () => json(200, makePerson({ status: status as 'admin' })),
+  'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: false }),
 })
 const row = (id: string, name: string, status: string, group = 'g1') => ({
   id,
@@ -32,12 +34,42 @@ describe('who sees the groups', () => {
   it.each(['admin', 'owner'])('shows the link and the page to an %s', async (status) => {
     signedInAs(undefined, { ...as(status), [GROUPS]: TWO_GROUPS })
     renderApp('/member/groups')
-    expect(await screen.findByText('Leader: Lena Leader')).toBeVisible()
-    expect(screen.getByText('Leader: Hal Harbour')).toBeVisible()
-    expect(screen.getByRole('link', { name: /Home groups/i })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: 'Riverside' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Harbour' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Start from volunteers +' })).toHaveAttribute(
       'href',
-      '/member/groups',
+      '/member/volunteers',
     )
+    expect(screen.getByRole('link', { name: /^Admin/ })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('shows the members of the group chosen, the leader first and marked', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...as('admin'),
+      [GROUPS]: TWO_GROUPS,
+      'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
+        json(200, {
+          items: [row('p2', 'Sam Searcher', 'searcher'), row('p1', 'Lena Leader', 'verifier')],
+          total: 2,
+        }),
+      'GET /home-groups/g1/location': () => json(200, { location: null, can_edit: true }),
+    })
+    renderApp('/member/groups')
+    const riverside = await screen.findByRole('button', { name: 'Riverside' })
+    expect(screen.queryByRole('list', { name: /^Members of/ })).toBeNull()
+    await user.click(riverside)
+    expect(riverside).toHaveAttribute('aria-pressed', 'true')
+    const list = await screen.findByRole('list', { name: 'Members of Riverside' })
+    await within(list).findByText('Sam Searcher')
+    const rows = within(list).getAllByRole('listitem')
+    expect(rows.map((r) => r.textContent)).toEqual(['Lena LeaderLeader', 'Sam Searcher'])
+    expect(rows[0]).toHaveClass('member-leader')
+    expect(screen.getByRole('heading', { name: 'Name: Riverside' })).toBeInTheDocument()
+    expect(screen.queryByText(/An admin cannot close a home group/)).toBeNull()
+    await user.click(riverside)
+    expect(riverside).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('list', { name: 'Members of Riverside' })).toBeNull()
   })
 
   it.each(['verifier', 'provider'])('sends a %s home, and shows no link', async (status) => {
@@ -46,13 +78,13 @@ describe('who sees the groups', () => {
     // The home page appears: the redirect happened, so nothing of the groups was asked for.
     expect(await screen.findByText(/^Welcome/)).toBeVisible()
     expect(screen.queryByText('Leader: Lena Leader')).toBeNull()
-    expect(screen.queryByRole('link', { name: /Home groups/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Home groups/i })).toBeNull()
     expect(api.count(GROUPS)).toBe(0)
   })
 })
 
 describe('signed out', () => {
-  it('sends a visitor to sign in without asking for the groups', async () => {
+  it('sends a visitor to log in without asking for the groups', async () => {
     const api = mockApi({ [GROUPS]: TWO_GROUPS })
     renderApp('/member/groups')
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeVisible()
@@ -84,7 +116,8 @@ describe('change the leader of a group', () => {
         }),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
     await screen.findByRole('option', { name: /Pia Provider/ })
     expect(screen.queryByRole('option', { name: /Lena Leader/ })).toBeNull()
     const submit = screen.getByRole('button', { name: 'Change the leader' })
@@ -111,7 +144,8 @@ describe('change the leader of a group', () => {
         }),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
     const options = await screen.findAllByRole('option', { name: /Lena Leader/ })
     expect(options).toHaveLength(1)
     expect(options[0]).toHaveValue('p5')
@@ -125,7 +159,8 @@ describe('change the leader of a group', () => {
       [MEMBERS]: () => json(200, { items: [row('p2', 'Sam Searcher', 'searcher')], total: 120 }),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
     expect(await screen.findByText('Only the first 1 of 120 members are shown.')).toBeVisible()
   })
 
@@ -141,8 +176,9 @@ describe('change the leader of a group', () => {
           : json(200, { items: [row('p2', 'Sam Searcher', 'searcher')], total: 1 }),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
-    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
+    await user.click((await screen.findAllByRole('button', { name: 'Try again' }))[0])
     expect(await screen.findByRole('option', { name: /Sam Searcher/ })).toBeVisible()
   })
 
@@ -161,7 +197,8 @@ describe('change the leader of a group', () => {
         }),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
     await screen.findByRole('option', { name: /Sam Searcher/ })
     const select = screen.getByLabelText(/steps down becomes/)
     const shown = Array.from(select.querySelectorAll('option')).map((o) => o.textContent)
@@ -178,7 +215,8 @@ describe('change the leader of a group', () => {
       [MEMBERS]: () => json(200, { items: [row('p1', 'Lena Leader', 'verifier')], total: 1 }),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
     expect(await screen.findByText(/Nobody else is in this .* yet/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Change the leader' })).toBeNull()
   })
@@ -196,7 +234,8 @@ describe('change the leader of a group', () => {
       'PUT /home-groups/g1/leader': () => apiError(status, code),
     })
     renderApp('/member/groups')
-    await user.click(await screen.findByRole('button', { name: 'Change the leader of Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    await user.click(await screen.findByRole('button', { name: 'Change leader' }))
     await user.selectOptions(await screen.findByLabelText('New leader'), 'p2')
     await user.click(screen.getByRole('button', { name: 'Change the leader' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(words)
@@ -293,5 +332,46 @@ describe('move a member', () => {
     await user.selectOptions(screen.getByLabelText('Move to'), 'g2')
     await user.click(screen.getByRole('button', { name: 'Move Sam Searcher' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Change the leader first/)
+  })
+})
+
+describe('where a group meets', () => {
+  it('shows the admin its place and small map, with no way to change it', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...as('admin'),
+      [GROUPS]: TWO_GROUPS,
+      'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
+        json(200, { items: [row('p1', 'Lena Leader', 'verifier')], total: 1 }),
+      'GET /home-groups/g1/location': () =>
+        json(200, { location: 'Al Rigga Road, Deira', can_edit: false }),
+    })
+    renderApp('/member/groups')
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    expect(await screen.findByTitle('Map of Riverside')).toHaveAttribute(
+      'src',
+      'https://maps.google.com/maps?q=Al%20Rigga%20Road%2C%20Deira&z=15&output=embed',
+    )
+    const place = screen.getByText('Location:').closest('p') as HTMLElement
+    expect(within(place).getByRole('link', { name: 'Al Rigga Road, Deira' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=Al%20Rigga%20Road%2C%20Deira',
+    )
+    expect(screen.queryByRole('button', { name: /location/ })).toBeNull()
+  })
+
+  it('offers no change to someone who may only see it', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...as('admin'),
+      [GROUPS]: TWO_GROUPS,
+      'GET /verifier/members?limit=50&offset=0&home_group_id=g1': () =>
+        json(200, { items: [], total: 0 }),
+      'GET /home-groups/g1/location': () => json(200, { location: 'Deira', can_edit: false }),
+    })
+    renderApp('/member/groups')
+    await user.click(await screen.findByRole('button', { name: 'Riverside' }))
+    expect(await screen.findByTitle('Map of Riverside')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /location/ })).toBeNull()
   })
 })

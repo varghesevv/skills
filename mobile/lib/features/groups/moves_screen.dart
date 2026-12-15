@@ -29,7 +29,7 @@ String _problem(AppText text, Object error) {
       case 'leads_a_group':
         return text('moves.ask.leads');
       case 'not_admitted':
-        return text('groupRequests.error.admitted');
+        return text('moves.error.admitted');
     }
   }
   return text.error(error);

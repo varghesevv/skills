@@ -23,11 +23,9 @@ final invitationProvider = FutureProvider.autoDispose
       return ref.watch(personRepositoryProvider).lookupInvitation(token);
     });
 
-/// Whether the applicant has a vouch link that works (the link itself is shown once, when made).
-final vouchLinkStateProvider = FutureProvider.autoDispose<VouchLinkState>((
-  ref,
-) {
-  return ref.watch(personRepositoryProvider).vouchLinkState();
+/// The applicant's one vouch link, always shown.
+final vouchLinkProvider = FutureProvider.autoDispose<VouchLink>((ref) {
+  return ref.watch(personRepositoryProvider).vouchLink();
 });
 
 final vouchesReceivedProvider = FutureProvider.autoDispose<List<VouchReceived>>(

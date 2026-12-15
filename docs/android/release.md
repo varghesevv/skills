@@ -72,9 +72,9 @@ Chat works without push: the app shows new messages while it is open. To notify 
 2. Download `google-services.json` once, after both apps are added: that one file lists both application IDs, and the build uses it for either flavor. It is not a secret in the way a key is, but it belongs to your project: keep it out of git (`mobile/android/.gitignore` ignores `mobile/android/app/google-services.json`). A build uses the file when it is in that place; without it there is no push.
 3. For release builds, store the file in the `demo` Environment as a secret (for example `ANDROID_GOOGLE_SERVICES_JSON`, base64) and have the release workflow write it to `mobile/android/app/google-services.json` before the build. **This workflow step is not made yet:** it touches `.github/`, so it is made together with you (S9.2).
 4. For the server: Firebase console > Project settings > Service accounts > Generate new private key. Put the JSON in the API worker's environment as `FCM_SERVICE_ACCOUNT_JSON` and set `PUSH_ENABLED=true` for the API and the worker (operations runbook, "Chat push"). The key is a secret: environment only, never a file in the repository (ADR-0011).
-5. Check on a phone: sign in as two people, open Messages on the first phone (allow notifications), close the app, write from the second. A notification "You have a new message" arrives within a few seconds, with no text in it; tapping it opens the conversation.
+5. Check on a phone: log in as two people, open Messages on the first phone (allow notifications), close the app, write from the second. A notification "You have a new message" arrives within a few seconds, with no text in it; tapping it opens the conversation.
 
-The push only says that there is a new message and which conversation; it never carries text or names. At sign-out the phone is removed from the server; if a session ends without signing out, the next person to sign in on that phone replaces the address.
+The push only says that there is a new message and which conversation; it never carries text or names. At log-out the phone is removed from the server; if a session ends without logging out, the next person to log in on that phone replaces the address.
 
 ## How this follows ADR-0011 (secrets from the environment only)
 

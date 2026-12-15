@@ -18,6 +18,7 @@ const NADIA = {
   requested_status: 'provider',
   home_group: { id: 'group-1', name: 'Riverside' },
   applied_at: '2026-11-10T08:00:00Z',
+  introduction: 'I moved to Deira in June and have been coming on Thursdays.',
   vouch_count: 2,
   can_admit_as_provider: true,
   vouchers: [
@@ -40,10 +41,39 @@ const QUIET = {
 
 describe('who sees the screens of a leader', () => {
   it.each(['verifier', 'admin', 'owner'] as const)('shows the links to a %s', async (status) => {
-    signedInAs(undefined, { ...base, 'GET /me': () => json(200, makePerson({ status })) })
-    renderApp('/member')
-    expect(await screen.findByRole('link', { name: 'Applicants' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Members' })).toBeVisible()
+    const leads = makePerson({ status, leader: { name: 'Nadia Applicant' } })
+    signedInAs(undefined, { ...base, 'GET /me': () => json(200, leads) })
+    renderApp('/member/leader')
+    expect(await screen.findByRole('button', { name: 'Join requests' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Members' })).toBeVisible()
+  })
+
+  it.each(['admin', 'owner'] as const)(
+    'gives a %s who leads no group the lists of every group on the Admin tab',
+    async (status) => {
+      const user = userEvent.setup({ delay: null })
+      const api = signedInAs(undefined, {
+        ...base,
+        'GET /me': () => json(200, makePerson({ status })),
+      })
+      renderApp('/member/admin')
+      await user.click(await screen.findByRole('button', { name: 'Join requests' }))
+      await waitFor(() => expect(api.count(APPLICANTS)).toBeGreaterThan(0))
+      expect(screen.queryByRole('link', { name: /^Leader/ })).toBeNull()
+    },
+  )
+
+  it('keeps the Leader tab of an ADMIN who leads a group to that group', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...base,
+      'GET /me': () =>
+        json(200, makePerson({ status: 'admin', leader: { name: 'Nadia Applicant' } })),
+      [`${APPLICANTS}&home_group_id=group-1`]: () => json(200, { items: [], total: 0 }),
+    })
+    renderApp('/member/leader')
+    await user.click(await screen.findByRole('button', { name: 'Join requests' }))
+    await waitFor(() => expect(api.count(`${APPLICANTS}&home_group_id=group-1`)).toBe(1))
   })
 
   it.each(['pending', 'searcher', 'provider'] as const)(
@@ -54,8 +84,10 @@ describe('who sees the screens of a leader', () => {
         'GET /me': () => json(200, makePerson({ status })),
       })
       renderApp('/member/applicants')
-      await waitFor(() => expect(screen.queryByRole('heading', { name: 'Applicants' })).toBeNull())
-      expect(screen.queryByRole('link', { name: 'Applicants' })).toBeNull()
+      await waitFor(() =>
+        expect(screen.queryByRole('heading', { name: 'Join requests' })).toBeNull(),
+      )
+      expect(screen.queryByRole('button', { name: 'Join requests' })).toBeNull()
       expect(api.count(APPLICANTS)).toBe(0)
     },
   )
@@ -80,6 +112,11 @@ describe('applicants', () => {
     expect(within(nadia).getByText(/does not count now/)).toBeVisible()
     const quinn = screen.getByRole('heading', { name: 'Quinn Quiet' }).closest('li')!
     expect(within(quinn).getByText(/No vouches yet/)).toBeVisible()
+    // What they wrote when they joined; nothing for someone who wrote nothing.
+    expect(
+      within(nadia).getByRole('blockquote', { name: 'How Nadia Applicant introduced themselves' }),
+    ).toHaveTextContent('I moved to Deira in June and have been coming on Thursdays.')
+    expect(within(quinn).queryByRole('blockquote')).toBeNull()
     expect(document.body.textContent).not.toMatch(/\+971/)
     expect(within(nadia).getByRole('link', { name: 'Details of Nadia Applicant' })).toHaveAttribute(
       'href',
@@ -105,10 +142,47 @@ describe('applicants', () => {
       await screen.findByRole('button', { name: 'Admit Nadia Applicant as a work host' }),
     )
     expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
-    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({ to: 'searcher' })
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'searcher',
+      confirmed_conditions: [],
+    })
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'Nadia Applicant' })).toBeNull(),
     )
+  })
+
+  it('admits only once every verification condition is ticked, and sends their wording', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(
+      undefined,
+      routes({
+        'GET /verifier/conditions': () =>
+          json(200, {
+            items: [
+              { position: 1, wording: 'Attends a home group' },
+              { position: 2, wording: 'Is known to the leader' },
+            ],
+          }),
+        'POST /verifier/people/p1/admit': () =>
+          json(200, { id: 'p1', status: 'searcher', requested_status: null }),
+      }),
+    )
+    renderApp('/member/applicants')
+    const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
+    const admit = await within(nadia).findByRole('button', {
+      name: 'Admit Nadia Applicant as a work host',
+    })
+    expect(admit).toBeDisabled()
+    await user.click(within(nadia).getByRole('checkbox', { name: 'Attends a home group' }))
+    expect(admit).toBeDisabled()
+    await user.click(within(nadia).getByRole('checkbox', { name: 'Is known to the leader' }))
+    expect(admit).toBeEnabled()
+    await user.click(admit)
+    expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'searcher',
+      confirmed_conditions: ['Attends a home group', 'Is known to the leader'],
+    })
   })
 
   it('follows the server on whether a provider may be admitted', async () => {
@@ -147,12 +221,15 @@ describe('applicants', () => {
     renderApp('/member/applicants')
     const quinn = (await screen.findByRole('heading', { name: 'Quinn Quiet' })).closest('li')!
     expect(
-      within(quinn).getByRole('button', { name: 'Admit Quinn Quiet as a freelancer' }),
+      await within(quinn).findByRole('button', { name: 'Admit Quinn Quiet as a freelancer' }),
     ).toBeDisabled()
     expect(within(quinn).getByText(/needs a vouch from someone besides you/)).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }))
     expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
-    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({ to: 'provider' })
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'provider',
+      confirmed_conditions: [],
+    })
   })
 
   it.each([
@@ -181,8 +258,8 @@ describe('applicants', () => {
     )
     renderApp('/member/applicants')
     const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
-    await user.click(within(nadia).getByRole('button', { name: 'Decline Nadia Applicant' }))
-    expect(within(nadia).getByText(/Nobody is revoked, and they can sign up again/)).toBeVisible()
+    await user.click(await within(nadia).findByRole('button', { name: 'Decline Nadia Applicant' }))
+    expect(within(nadia).getByText(/Nobody is revoked, and they can join again/)).toBeVisible()
     await user.click(within(nadia).getByRole('button', { name: 'Cancel' }))
     expect(api.count('POST /verifier/people/p1/decline')).toBe(0)
     await user.click(within(nadia).getByRole('button', { name: 'Decline Nadia Applicant' }))
@@ -230,10 +307,10 @@ describe('applicants', () => {
     renderApp('/member/applicants')
     const row = (await screen.findByRole('heading', { name: 'Sam Searcher' })).closest('li')!
     expect(within(row).getByText('Member asking to offer their skills')).toBeVisible()
-    expect(within(row).queryByRole('button', { name: /as a work host/ })).toBeNull()
     expect(
-      within(row).getByRole('button', { name: 'Admit Sam Searcher as a freelancer' }),
+      await within(row).findByRole('button', { name: 'Admit Sam Searcher as a freelancer' }),
     ).toBeEnabled()
+    expect(within(row).queryByRole('button', { name: /as a work host/ })).toBeNull()
     await user.click(
       within(row).getByRole('button', { name: 'Decline the request of Sam Searcher' }),
     )
@@ -284,18 +361,40 @@ describe('members', () => {
     total: 2,
   }
 
-  it('lists them with status and group, marks the flagged, and shows no number', async () => {
-    signedInAs(undefined, {
+  const PROVIDERS = 'GET /verifier/members?limit=50&offset=0&status=provider'
+  const SEARCHERS = 'GET /verifier/members?limit=50&offset=0&status=searcher'
+  const NAMED_PI = 'GET /verifier/members?limit=50&offset=0&name=pi'
+
+  it('lists nobody until a name is typed or a status is chosen, and has no Everyone', async () => {
+    const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
       [MEMBERS]: () => json(200, MEMBER_LIST),
     })
     renderApp('/member/members')
-    const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('li')!
+    expect(await screen.findByLabelText('Search by name')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Everyone' })).toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(api.count(MEMBERS)).toBe(0)
+  })
+
+  it('finds people by a part of their name, in a table with status and no number', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, leader()),
+      [NAMED_PI]: () => json(200, { items: [MEMBER_LIST.items[0]], total: 1 }),
+    })
+    renderApp('/member/members')
+    await user.type(await screen.findByLabelText('Search by name'), ' pi ')
+    const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('tr')!
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toBeInTheDocument()
     expect(pia).toHaveTextContent('Freelancer')
-    expect(pia).toHaveTextContent('Riverside')
-    expect(pia).toHaveTextContent('Admitted by Lena Leader')
-    expect(within(pia).getByText('To be re-checked')).toBeVisible()
+    expect(pia).toHaveTextContent('Lena Leader')
+    expect(within(pia).getByText('To re-check')).toBeVisible()
+    // A leader's members are all in their own group, so there is no group column.
+    expect(screen.queryByRole('columnheader', { name: 'Home group' })).not.toBeInTheDocument()
+    expect(pia).not.toHaveTextContent('Riverside')
     expect(screen.getByRole('link', { name: 'Pia Provider' })).toHaveAttribute(
       'href',
       '/member/people/m1',
@@ -303,50 +402,85 @@ describe('members', () => {
     expect(document.body.textContent).not.toMatch(/\+971/)
   })
 
-  it('filters by status and starts again from the first page', async () => {
+  it('says when no name matches', async () => {
     const user = userEvent.setup({ delay: null })
-    const api = signedInAs(undefined, {
-      ...base,
-      'GET /me': () => json(200, leader()),
-      [MEMBERS]: () => json(200, MEMBER_LIST),
-      'GET /verifier/members?limit=50&offset=0&status=provider': () =>
-        json(200, { items: [MEMBER_LIST.items[0]], total: 1 }),
-    })
-    renderApp('/member/members')
-    await screen.findByRole('link', { name: 'Sam Searcher' })
-    await user.selectOptions(screen.getByLabelText('Show'), 'provider')
-    await waitFor(() => expect(screen.queryByRole('link', { name: 'Sam Searcher' })).toBeNull())
-    expect(api.count('GET /verifier/members?limit=50&offset=0&status=provider')).toBe(1)
-  })
-
-  it('goes back to the first page when the filter changes', async () => {
-    const user = userEvent.setup({ delay: null })
-    const api = signedInAs(undefined, {
-      ...base,
-      'GET /me': () => json(200, leader()),
-      [MEMBERS]: () => json(200, { items: [MEMBER_LIST.items[0]], total: 120 }),
-      'GET /verifier/members?limit=50&offset=50': () =>
-        json(200, { items: [MEMBER_LIST.items[1]], total: 120 }),
-      'GET /verifier/members?limit=50&offset=0&status=provider': () =>
-        json(200, { items: [MEMBER_LIST.items[0]], total: 1 }),
-    })
-    renderApp('/member/members')
-    await screen.findByRole('link', { name: 'Pia Provider' })
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('link', { name: 'Sam Searcher' })
-    await user.selectOptions(screen.getByLabelText('Show'), 'provider')
-    expect(await screen.findByRole('link', { name: 'Pia Provider' })).toBeVisible()
-    expect(api.count('GET /verifier/members?limit=50&offset=0&status=provider')).toBe(1)
-    expect(api.calls.some((c) => c.key.includes('offset=50&status='))).toBe(false)
-  })
-
-  it('says when nobody is admitted yet', async () => {
     signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, leader()),
-      [MEMBERS]: () => json(200, { items: [], total: 0 }),
+      [NAMED_PI]: () => json(200, { items: [], total: 0 }),
     })
     renderApp('/member/members')
+    await user.type(await screen.findByLabelText('Search by name'), 'pi')
+    expect(await screen.findByText('Nobody matches “pi”.')).toBeVisible()
+  })
+
+  it("shows an admin each person's home group", async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () =>
+        json(200, makePerson({ status: 'admin', leader: { name: 'Nadia Applicant' } })),
+      [PROVIDERS]: () => json(200, MEMBER_LIST),
+    })
+    renderApp('/member/members')
+    await user.click(await screen.findByRole('button', { name: 'Freelancers' }))
+    const pia = (await screen.findByRole('link', { name: 'Pia Provider' })).closest('tr')!
+    expect(screen.getByRole('columnheader', { name: 'Home group' })).toBeInTheDocument()
+    expect(pia).toHaveTextContent('Riverside')
+    // Everyone listed is a provider, so there is no status column.
+    expect(screen.queryByRole('columnheader', { name: 'Status' })).toBeNull()
+  })
+
+  it('lists one status, and pressing it again lets it go', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, leader()),
+      [PROVIDERS]: () => json(200, { items: [MEMBER_LIST.items[0]], total: 1 }),
+    })
+    renderApp('/member/members')
+    const providers = await screen.findByRole('button', { name: 'Freelancers' })
+    await user.click(providers)
+    expect(await screen.findByRole('link', { name: 'Pia Provider' })).toBeVisible()
+    expect(providers).toHaveAttribute('aria-pressed', 'true')
+    await user.click(providers)
+    expect(providers).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('link', { name: 'Pia Provider' })).toBeNull()
+    expect(api.count(PROVIDERS)).toBe(1)
+  })
+
+  it('goes back to the first page when the status changes', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, leader()),
+      [SEARCHERS]: () => json(200, { items: [MEMBER_LIST.items[1]], total: 120 }),
+      'GET /verifier/members?limit=50&offset=50&status=searcher': () =>
+        json(200, { items: [MEMBER_LIST.items[1]], total: 120 }),
+      [PROVIDERS]: () => json(200, { items: [MEMBER_LIST.items[0]], total: 1 }),
+    })
+    renderApp('/member/members')
+    await user.click(await screen.findByRole('button', { name: 'Work hosts' }))
+    await screen.findByRole('link', { name: 'Sam Searcher' })
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() =>
+      expect(api.count('GET /verifier/members?limit=50&offset=50&status=searcher')).toBe(1),
+    )
+    await user.click(screen.getByRole('button', { name: 'Freelancers' }))
+    expect(await screen.findByRole('link', { name: 'Pia Provider' })).toBeVisible()
+    expect(api.count(PROVIDERS)).toBe(1)
+    expect(api.calls.some((c) => c.key.includes('offset=50&status=provider'))).toBe(false)
+  })
+
+  it('says when nobody with that status is admitted yet', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, leader()),
+      [PROVIDERS]: () => json(200, { items: [], total: 0 }),
+    })
+    renderApp('/member/members')
+    await user.click(await screen.findByRole('button', { name: 'Freelancers' }))
     expect(await screen.findByText('Nobody has been admitted yet.')).toBeVisible()
   })
 })
@@ -392,7 +526,7 @@ describe('one person', () => {
       'tel:+971500000002',
     )
     expect(screen.getByText(/Each time it is shown is recorded/)).toBeVisible()
-    expect(screen.getByText(/Signed up: — to Waiting to be admitted, by the system/)).toBeVisible()
+    expect(screen.getByText(/Joined: — to Waiting to be admitted, by the system/)).toBeVisible()
     expect(screen.getByText(/Olga Owner/)).toBeVisible()
     expect(screen.getByText(/Vera Voucher, Hope Church/)).toBeVisible()
     expect(api.count('GET /verifier/people/p1')).toBe(1)
@@ -495,7 +629,7 @@ describe('one person', () => {
     // A live vouch is listed, but the server says it does not make a second vouch.
     expect(await screen.findByText(/Vera Voucher, Hope Church/)).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }),
+      await screen.findByRole('button', { name: 'Admit Nadia Applicant as a freelancer' }),
     ).toBeDisabled()
   })
 

@@ -3,14 +3,21 @@ import { t, type StringKey } from '../i18n'
 import { leadsOwnGroup } from '../pages/person/leads'
 import {
   ADMIN_GROUPS,
+  ADMIN_STEP_DOWNS,
+  ADMIN_VOLUNTEERS,
+  ADMIN_HOME,
+  LEADER_HOME,
+  OWNER_HOME,
   ADMIN_REPORTS,
   LEADER_APPLICANTS,
+  LEADER_PLACEMENTS,
   LEADER_FLAGGED,
-  LEADER_GROUP,
   LEADER_INVITATIONS,
   LEADER_MEMBERS,
   LEADER_REVOKED,
   OWNER_CHURCHES,
+  ADMIN_HANDOVER,
+  OWNER_ADMIN_HANDOVERS,
   OWNER_HANDOVER,
   OWNER_LABELS,
   OWNER_VIEWS,
@@ -26,13 +33,24 @@ import {
 // docs/design-system.md, section 2.2: the one place that decides what each status sees in the
 // top bar. A higher status includes the lower ones.
 
-export type NavLinkItem = { to: string; label: string }
+export type NavLinkItem = {
+  to: string
+  label: string
+  /** In the desktop and tablet toolbar the link shows this icon, with the label as its name. */
+  icon?: 'search' | 'ratings'
+  /** The words shown when the pointer rests on the icon, if not the label. */
+  hint?: string
+}
 export type NavGroup = {
   id: 'find' | 'services' | 'church' | 'admin' | 'owner'
   label: string
   /** Shown as plain links in the bar (the everyday ones) rather than behind a button. */
   inline: boolean
   links: NavLinkItem[]
+  /** A tab rather than a menu: its page shows the links as buttons (Leader, Admin, Owner). */
+  home?: string
+  /** Shown but not usable: an applicant sees what they will have once admitted. */
+  disabled?: boolean
 }
 
 const ORDER: PersonStatus[] = ['searcher', 'provider', 'verifier', 'admin', 'owner']
@@ -47,52 +65,86 @@ function link(to: string, label: StringKey): NavLinkItem {
   return { to, label: t(label) }
 }
 
+function findGroup(): NavGroup {
+  return {
+    id: 'find',
+    label: t('member.nav.label'),
+    inline: true,
+    links: [
+      { ...link(PERSON_SEARCH, 'nav.search'), icon: 'search', hint: t('nav.search.hint') },
+      { ...link(PERSON_RATINGS_GIVEN, 'nav.given'), icon: 'ratings' },
+    ],
+  }
+}
+
+function servicesGroup(): NavGroup {
+  return {
+    id: 'services',
+    label: t('provider.nav.label'),
+    inline: false,
+    links: [
+      link(PERSON_PROFILE, 'nav.profile'),
+      link(PERSON_SKILLS, 'nav.labels'),
+      link(PERSON_AVAILABILITY, 'nav.availability'),
+      link(PERSON_RATINGS, 'nav.ratings'),
+    ],
+  }
+}
+
 export function navFor(person: PersonMe): NavGroup[] {
   const groups: NavGroup[] = []
-  if (atLeast(person, 'searcher')) {
-    groups.push({
-      id: 'find',
-      label: t('member.nav.label'),
-      inline: true,
-      links: [link(PERSON_SEARCH, 'nav.search'), link(PERSON_RATINGS_GIVEN, 'nav.given')],
-    })
+  // An applicant sees the Use section as it will be, switched off until they are admitted.
+  if (person.status === 'pending') {
+    return [
+      { ...findGroup(), disabled: true },
+      { ...servicesGroup(), disabled: true },
+    ]
   }
-  if (atLeast(person, 'provider')) {
+  if (atLeast(person, 'searcher')) groups.push(findGroup())
+  if (atLeast(person, 'provider')) groups.push(servicesGroup())
+  // The Leader tab: what someone does as the leader of their own group. Only a person who leads a
+  // group has it; an ADMIN or the OWNER who leads none finds the church-wide lists on the Admin tab.
+  if (leadsOwnGroup(person)) {
     groups.push({
-      id: 'services',
-      label: t('provider.nav.label'),
+      id: 'church',
+      label: t('leader.nav.label'),
       inline: false,
       links: [
-        link(PERSON_PROFILE, 'nav.profile'),
-        link(PERSON_SKILLS, 'nav.labels'),
-        link(PERSON_AVAILABILITY, 'nav.availability'),
-        link(PERSON_RATINGS, 'nav.ratings'),
+        link(LEADER_APPLICANTS, 'leader.nav.applicants'),
+        link(LEADER_PLACEMENTS, 'placements.nav'),
+        link(LEADER_MEMBERS, 'leader.nav.members'),
+        link(LEADER_INVITATIONS, 'invitations.nav'),
+        link(PERSON_MOVES, 'leader.nav.moves'),
+        link(LEADER_FLAGGED, 'leader.nav.flagged'),
+        link(LEADER_REVOKED, 'leader.nav.revoked'),
       ],
+      home: LEADER_HOME,
     })
-  }
-  if (atLeast(person, 'verifier')) {
-    const church: NavLinkItem[] = [
-      link(LEADER_APPLICANTS, 'leader.nav.applicants'),
-      link(LEADER_MEMBERS, 'leader.nav.members'),
-      link(LEADER_GROUP, 'leader.nav.group'),
-    ]
-    if (leadsOwnGroup(person)) church.push(link(LEADER_INVITATIONS, 'invitations.nav'))
-    church.push(
-      link(PERSON_MOVES, 'leader.nav.moves'),
-      link(LEADER_FLAGGED, 'leader.nav.flagged'),
-      link(LEADER_REVOKED, 'leader.nav.revoked'),
-    )
-    groups.push({ id: 'church', label: t('leader.nav.label'), inline: false, links: church })
   }
   if (atLeast(person, 'admin')) {
     groups.push({
       id: 'admin',
       label: t('nav.admin'),
       inline: false,
+      home: ADMIN_HOME,
       links: [
         link(ADMIN_GROUPS, 'admin.nav.groups'),
+        link(ADMIN_VOLUNTEERS, 'volunteers.nav'),
+        link(ADMIN_STEP_DOWNS, 'stepDowns.nav'),
+        // The same lists as the Leader tab's, for every group of the church.
+        link(LEADER_APPLICANTS, 'leader.nav.applicants'),
+        link(LEADER_MEMBERS, 'leader.nav.members'),
+        link(LEADER_FLAGGED, 'leader.nav.flagged'),
+        link(LEADER_REVOKED, 'leader.nav.revoked'),
         link(ADMIN_REPORTS, 'nav.reports'),
-        link(OWNER_HANDOVER, 'handover.nav'),
+        // An ADMIN asks the OWNER to let them hand over, and accepts or declines a handover of
+        // the OWNER role offered to them; the OWNER has both in their own menu.
+        ...(person.status === 'owner'
+          ? []
+          : [
+              link(ADMIN_HANDOVER, 'adminHandover.nav'),
+              link(OWNER_HANDOVER, 'handover.nav.admin'),
+            ]),
       ],
     })
   }
@@ -101,12 +153,28 @@ export function navFor(person: PersonMe): NavGroup[] {
       id: 'owner',
       label: t('nav.owner'),
       inline: false,
+      home: OWNER_HOME,
       links: [
         link(OWNER_VIEWS, 'owner.nav.views'),
         link(OWNER_LABELS, 'nav.adminLabels'),
         link(OWNER_CHURCHES, 'owner.nav.churches'),
+        link(OWNER_ADMIN_HANDOVERS, 'adminHandovers.nav'),
+        link(OWNER_HANDOVER, 'handover.nav.owner'),
       ],
     })
   }
   return groups
+}
+
+export type NavSection = { id: 'use' | 'lead'; label: string; groups: NavGroup[] }
+
+/** The toolbar's two sections: what a member uses (Find, My services) and what a leader leads
+ *  (Leader, Administration, Owner). A section with no group is left out. */
+export function sectionsOf(groups: NavGroup[]): NavSection[] {
+  const use = groups.filter((group) => group.id === 'find' || group.id === 'services')
+  const lead = groups.filter((group) => !use.includes(group))
+  const sections: NavSection[] = []
+  if (use.length > 0) sections.push({ id: 'use', label: t('nav.section.use'), groups: use })
+  if (lead.length > 0) sections.push({ id: 'lead', label: t('nav.section.lead'), groups: lead })
+  return sections
 }

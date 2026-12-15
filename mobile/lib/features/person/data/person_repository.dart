@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
 import '../../../core/auth/person_me.dart';
+import '../../../core/meeting.dart';
 import 'vouching_models.dart';
 
 class ChurchSummary {
@@ -18,6 +19,9 @@ class HomeGroupSummary {
     required this.id,
     required this.name,
     required this.leaderName,
+    this.area,
+    this.meeting,
+    this.placesLeft,
   });
 
   factory HomeGroupSummary.fromJson(Map<String, Object?> json) =>
@@ -25,11 +29,24 @@ class HomeGroupSummary {
         id: json['id'] as String,
         name: json['name'] as String,
         leaderName: json['leader_name'] as String,
+        area: json['area'] as String?,
+        meeting: Meeting.maybe(json['meeting']),
+        placesLeft: json['places_left'] as int?,
       );
 
   final String id;
   final String name;
   final String leaderName;
+
+  /// The public area it meets in ("Al Barsha, Thursday evenings"); never the exact location.
+  final String? area;
+
+  /// When it meets; public. Null for a group that has not said yet.
+  final Meeting? meeting;
+
+  /// How many more people it can take; null: no limit. A full group (0) cannot be chosen.
+  final int? placesLeft;
+  bool get isFull => placesLeft == 0;
 }
 
 /// What an invitation link leads to, for the sign-up screen.
@@ -38,17 +55,27 @@ class InvitationInfo {
     required this.churchName,
     required this.homeGroupName,
     required this.leaderName,
+    this.area,
+    this.meeting,
+    this.placesLeft,
   });
 
   factory InvitationInfo.fromJson(Map<String, Object?> json) => InvitationInfo(
     churchName: json['church_name'] as String,
     homeGroupName: json['home_group_name'] as String,
     leaderName: json['leader_name'] as String,
+    area: json['area'] as String?,
+    meeting: Meeting.maybe(json['meeting']),
+    placesLeft: json['places_left'] as int?,
   );
 
   final String churchName;
   final String homeGroupName;
   final String leaderName;
+  final String? area; // the public area it meets in
+  final Meeting? meeting; // when it meets
+  final int?
+  placesLeft; // 0: the group is full, and nobody can join through the link
 }
 
 /// Sign-up, the lists it needs, the change of choice and leaving, for people of the church trust
@@ -93,8 +120,12 @@ class PersonRepository {
     required String mobileNumber,
     required String password,
     required String requestedStatus,
+    String? introduction,
     String? homeGroupId,
     String? invitationToken,
+    String? churchId,
+    String? placementArea,
+    Map<String, Object?>? homeOffer,
   }) async {
     await _api.post(
       '/auth/signup',
@@ -104,9 +135,15 @@ class PersonRepository {
         'mobile_number': mobileNumber,
         'password': password,
         'requested_status': requestedStatus,
+        'introduction': ?introduction,
+        // A home offered as they join (decision D-57).
+        'home_offer': ?homeOffer,
         if (invitationToken != null)
           'invitation_token': invitationToken
-        else
+        else if (placementArea != null) ...{
+          'church_id': churchId,
+          'placement_area': placementArea,
+        } else
           'home_group_id': homeGroupId,
       },
       auth: false,
@@ -150,14 +187,9 @@ class PersonRepository {
   Future<PersonMe> applyProvider() async =>
       parseResponse(await _api.post('/me/apply-provider'), PersonMe.fromJson);
 
-  Future<VouchLinkState> vouchLinkState() async =>
-      parseResponse(await _api.get('/me/vouch-link'), VouchLinkState.fromJson);
-
-  /// Makes a new link and ends the one before it. The token is shown once.
-  Future<VouchLinkCreated> makeVouchLink() async => parseResponse(
-    await _api.post('/me/vouch-link'),
-    VouchLinkCreated.fromJson,
-  );
+  /// The applicant's one vouch link, made the first time it is asked for.
+  Future<VouchLink> vouchLink() async =>
+      parseResponse(await _api.get('/me/vouch-link'), VouchLink.fromJson);
 
   Future<List<VouchReceived>> vouchesReceived() async => parseResponse(
     await _api.get('/me/vouches'),

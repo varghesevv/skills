@@ -4,6 +4,118 @@
 // CI fails when this file does not match docs/openapi.json. Name the types in api/types.ts.
 
 export interface paths {
+  '/api/v1/admin-handover': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Open Requests
+     * @description The OWNER: the open requests, oldest first.
+     */
+    get: operations['open_requests_api_v1_admin_handover_get']
+    put?: never
+    /**
+     * Ask
+     * @description The ADMIN of a church (never the OWNER, who hands over the OWNER role instead) asks the
+     *     OWNER to let them hand over. Name the new ADMIN, a member of the church (SEARCHER or above),
+     *     and, if you lead a home group with others in it, its new leader, a member of it (it may be the
+     *     new ADMIN; `409 successor_required` without one). Nothing changes until the OWNER decides; one
+     *     request is open at a time (`409 admin_handover_open`). The OWNER is told.
+     */
+    post: operations['ask_api_v1_admin_handover_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/mine': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mine
+     * @description Your open request, if any.
+     */
+    get: operations['mine_api_v1_admin_handover_mine_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/{request_id}/accept': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Accept
+     * @description The OWNER accepts. In one transaction the named member becomes the ADMIN (keeping any group
+     *     they lead), the named member leads the old ADMIN's group, and the old ADMIN becomes a provider
+     *     or a searcher, set by the OWNER (or a VERIFIER, if they are alone in their group). Fails if
+     *     anyone named is no longer eligible (`409 successor_not_member`, `409 request_stale`): decline
+     *     the request then.
+     */
+    post: operations['accept_api_v1_admin_handover__request_id__accept_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/{request_id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Decline
+     * @description The OWNER declines; nothing changes, and the ADMIN is told.
+     */
+    post: operations['decline_api_v1_admin_handover__request_id__decline_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin-handover/{request_id}/withdraw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Withdraw
+     * @description Withdraw your open request; the OWNER is told.
+     */
+    post: operations['withdraw_api_v1_admin_handover__request_id__withdraw_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/admin-invitations/accept': {
     parameters: {
       query?: never
@@ -202,7 +314,8 @@ export interface paths {
     put?: never
     /**
      * Signup
-     * @description Public. Creates a PENDING person in the chosen home group and tells its leader.
+     * @description Public. Creates a PENDING person in the chosen home group and tells its leader; or, for
+     *     someone asking to be placed, a PENDING person in the church and tells every leader in it.
      */
     post: operations['signup_api_v1_auth_signup_post']
     delete?: never
@@ -423,9 +536,9 @@ export interface paths {
      * @description The OWNER replaces the ADMIN of another church with one of its members, in one
      *     transaction: the successor becomes the ADMIN directly (keeping any group they lead), the old
      *     ADMIN stays as a provider or a searcher, set by the OWNER, and nobody is flagged. If the old
-     *     ADMIN leads a home group it passes to `group_successor_id`, or they keep leading it as a
-     *     VERIFIER when they are alone in it. The OWNER's own church changes ADMIN only by a handover
-     *     (`409 owner_church`).
+     *     ADMIN leads a home group they keep leading it, as a VERIFIER: the OWNER does not appoint home
+     *     group leaders (D-56), and the new ADMIN may appoint another later. The OWNER's own church
+     *     changes ADMIN only by a handover (`409 owner_church`).
      */
     put: operations['change_admin_api_v1_churches__church_id__admin_put']
     post?: never
@@ -608,34 +721,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/group-requests': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List Requests
-     * @description An ADMIN sees the open requests of their church, the OWNER of every church; everyone else
-     *     their own requests. Paged: `limit` (1 to 100, default 50) and `offset`.
-     */
-    get: operations['list_requests_api_v1_group_requests_get']
-    put?: never
-    /**
-     * Ask
-     * @description Ask to start a home group. An ADMIN or the OWNER start it at once, and the answer holds
-     *     the group; if they lead a group now, `successor_id` names who leads it from now on (or it
-     *     closes when they are its only member: `409 successor_required` otherwise).
-     */
-    post: operations['ask_api_v1_group_requests_post']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/group-requests/{request_id}/approve': {
+  '/api/v1/home-groups/{group_id}/area': {
     parameters: {
       query?: never
       header?: never
@@ -643,21 +729,21 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    put?: never
     /**
-     * Approve
-     * @description Create the group and move the requester in as its leader (a VERIFIER unless higher). If the
-     *     requester leads a group now, `successor_id` names who leads it from now on, or the old group
-     *     closes when the requester is its only member (`409 successor_required` otherwise).
+     * Change Area
+     * @description Set or clear the area a home group meets in, in a few words (up to 120 characters). It is
+     *     public: anyone choosing a group sees it, unlike the location. Only the group's leader; someone
+     *     who may only see it gets `403 status_not_allowed`, anyone else `404`.
      */
-    post: operations['approve_api_v1_group_requests__request_id__approve_post']
+    put: operations['change_area_api_v1_home_groups__group_id__area_put']
+    post?: never
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/v1/group-requests/{request_id}/decline': {
+  '/api/v1/home-groups/{group_id}/capacity': {
     parameters: {
       query?: never
       header?: never
@@ -665,9 +751,14 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    put?: never
-    /** Decline */
-    post: operations['decline_api_v1_group_requests__request_id__decline_post']
+    /**
+     * Change Capacity
+     * @description Set how many a home group holds (1 to 1000), its leader and applicants included. Only the
+     *     group's leader; someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     *     A capacity below the people already in it removes nobody: the group just takes nobody new.
+     */
+    put: operations['change_capacity_api_v1_home_groups__group_id__capacity_put']
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -715,6 +806,56 @@ export interface paths {
      *     OWNER hand on only their own group, and keep their status (`former_leader_status: keep`).
      */
     put: operations['change_leader_api_v1_home_groups__group_id__leader_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/home-groups/{group_id}/location': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Location
+     * @description Where an open home group meets: an address, place name or Google Maps link, or `null`. Its
+     *     members (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for
+     *     anyone else. `can_edit` says whether the caller may change it.
+     */
+    get: operations['read_location_api_v1_home_groups__group_id__location_get']
+    /**
+     * Change Location
+     * @description Set or clear where a home group meets. Only the group's leader; someone who may only see
+     *     it (a member, the ADMIN of its church, the OWNER) gets `403 status_not_allowed`, anyone else
+     *     `404`.
+     */
+    put: operations['change_location_api_v1_home_groups__group_id__location_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/home-groups/{group_id}/meeting': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change Meeting
+     * @description Set the day of the week the group meets, and when it starts and finishes (the finish after
+     *     the start, the same day). Public: anyone choosing a group sees it. Only the group's leader;
+     *     someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
+     */
+    put: operations['change_meeting_api_v1_home_groups__group_id__meeting_put']
     post?: never
     delete?: never
     options?: never
@@ -834,6 +975,79 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/me/home-offers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Add Home
+     * @description Offer your home for a home group at one weekly time; you become a PENDING_HOST. An
+     *     applicant's home waits until they are admitted. Not a leader (`403 status_not_allowed`). The
+     *     church's ADMIN is told.
+     */
+    post: operations['add_home_api_v1_me_home_offers_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/home-offers/{offer_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change Home
+     * @description Change a home offer no group meets in yet (`409 home_in_use`).
+     */
+    put: operations['change_home_api_v1_me_home_offers__offer_id__put']
+    post?: never
+    /**
+     * Withdraw Home
+     * @description Withdraw a home offer. If a group meets there you stop hosting it: it keeps its details,
+     *     and the church's ADMIN is told.
+     */
+    delete: operations['withdraw_home_api_v1_me_home_offers__offer_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/leader-offer': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Offer To Lead
+     * @description Offer to lead a home group, or change your open offer: when you are free each week, your
+     *     own public area and how far you will travel. Only a SEARCHER or a PROVIDER (`403
+     *     status_not_allowed`). The church's ADMIN is told of a new offer.
+     */
+    put: operations['offer_to_lead_api_v1_me_leader_offer_put']
+    post?: never
+    /**
+     * Withdraw Leader Offer
+     * @description Withdraw your open offer to lead.
+     */
+    delete: operations['withdraw_leader_offer_api_v1_me_leader_offer_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/me/notifications': {
     parameters: {
       query?: never
@@ -889,6 +1103,50 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/me/to-do': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * To Do
+     * @description How many things wait for you in each leader's menu, for the small numbers on Leader, Admin
+     *     and Owner: `leader` (applicants and provider requests in scope, people to re-check, moves
+     *     waiting for your agreement), `admin` (open home group requests in scope, and a handover of the
+     *     OWNER role offered to you), `owner` (the ADMINs' open requests to hand over). Zero for whatever
+     *     is not yours.
+     */
+    get: operations['to_do_api_v1_me_to_do_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/volunteering': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mine
+     * @description Your host status, your open offer to lead, and your home offers (open or in use).
+     */
+    get: operations['mine_api_v1_me_volunteering_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/me/vouch-link': {
     parameters: {
       query?: never
@@ -897,18 +1155,14 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Vouch Link State
-     * @description Whether you have a vouch link that still works. The link itself is shown only when it is
-     *     made, because only a hash is kept; make a new one to share it again.
+     * Vouch Link
+     * @description Your one vouch link, made the first time you ask; it does not expire and is not replaced.
+     *     For a PENDING applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).
+     *     It ends when you are admitted, declined or leave.
      */
-    get: operations['vouch_link_state_api_v1_me_vouch_link_get']
+    get: operations['vouch_link_api_v1_me_vouch_link_get']
     put?: never
-    /**
-     * Make Vouch Link
-     * @description A new vouch link; the one before it stops working. The token is shown once. For a PENDING
-     *     applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).
-     */
-    post: operations['make_vouch_link_api_v1_me_vouch_link_post']
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -1250,6 +1504,50 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/placements': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Waiting
+     * @description The people in my church who joined without choosing a group and wait for a leader to place
+     *     them, longest waiting first. Only for someone who leads an open group (`409 no_home_group`).
+     *     Paged: `limit` (1 to 100, default 50) and `offset`.
+     */
+    get: operations['list_waiting_api_v1_placements_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/placements/{person_id}/take': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Take
+     * @description Take the person into the group I lead. They become an ordinary PENDING applicant there and
+     *     leave every other leader's list. `409 not_waiting` when another leader took them first, they
+     *     chose a group themselves or they left; `409 group_full` when my group has no room.
+     */
+    post: operations['take_api_v1_placements__person_id__take_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/ratings': {
     parameters: {
       query?: never
@@ -1261,7 +1559,7 @@ export interface paths {
     put?: never
     /**
      * Create Rating
-     * @description Rate a provider 1 to 10. One rating per person and provider; use PUT to change it.
+     * @description Rate a provider 1 to 5. One rating per person and provider; use PUT to change it.
      */
     post: operations['create_rating_api_v1_ratings_post']
     delete?: never
@@ -1438,6 +1736,186 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/setup/complete': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Complete
+     * @description Public, with the setup code: the OWNER's details and password, the real details of every
+     *     leader in the initial config, and the wording of the conditions, which is fixed from then on.
+     *     The code stops working; each leader's set-your-password link is written to the server log.
+     *     The OWNER then signs in as usual.
+     */
+    post: operations['complete_api_v1_setup_complete_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/setup/lookup': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Lookup
+     * @description Public, with the one-time setup code from the server log (story S100): the church, the
+     *     people named in the initial config with their placeholder details, and the default wording of
+     *     the verification conditions. A wrong code, or a setup that is complete, is `400
+     *     invalid_setup_code`. Rate limited per IP.
+     */
+    post: operations['lookup_api_v1_setup_lookup_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Open Requests
+     * @description The open requests an ADMIN decides (their church's; the OWNER's: every church's), oldest
+     *     first.
+     */
+    get: operations['open_requests_api_v1_step_down_requests_get']
+    put?: never
+    /**
+     * Ask
+     * @description A VERIFIER asks the ADMIN of their church to appoint who leads their home group from now
+     *     on, with an optional reason (up to 500 characters). They keep leading until it is decided;
+     *     one request is open at a time (`409 step_down_open`). The ADMIN is told. An ADMIN or the OWNER
+     *     hand on their own group instead (`403 status_not_allowed`).
+     */
+    post: operations['ask_api_v1_step_down_requests_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/mine': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mine
+     * @description Your open request, if any.
+     */
+    get: operations['mine_api_v1_step_down_requests_mine_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/{request_id}/appoint': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Appoint
+     * @description Appoint who leads the group from now on: a member of it, or a member of another group of
+     *     the church (SEARCHER or PROVIDER) who moves in to lead it (`409 group_full` when it has no
+     *     room). In one transaction they become its leader (a VERIFIER unless higher) and the leader
+     *     stepping down stays in the group as `former_leader_status`. `409 successor_not_member` for
+     *     anyone else; `409 request_stale` when the leader no longer leads that group (decline it).
+     */
+    post: operations['appoint_api_v1_step_down_requests__request_id__appoint_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/{request_id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Decline
+     * @description Decline; the leader keeps leading and is told.
+     */
+    post: operations['decline_api_v1_step_down_requests__request_id__decline_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/step-down-requests/{request_id}/withdraw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Withdraw
+     * @description Withdraw your open request; the ADMIN is told.
+     */
+    post: operations['withdraw_api_v1_step_down_requests__request_id__withdraw_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/trust-model/conditions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Conditions
+     * @description The conditions the OWNER set when Skills was set up, in order (docs/verification.md, "What
+     *     verified means"). Every verifier confirms each of them before admitting anyone, so anyone who
+     *     has joined may read them. Empty when Skills was set up without them.
+     */
+    get: operations['conditions_api_v1_trust_model_conditions_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/verifier/applicants': {
     parameters: {
       query?: never
@@ -1447,9 +1925,31 @@ export interface paths {
     }
     /**
      * Applicants
-     * @description PENDING applicants in scope, the most vouched first. No phone numbers.
+     * @description PENDING applicants in scope, the most vouched first. No phone numbers. Filter by
+     *     `home_group_id`.
      */
     get: operations['applicants_api_v1_verifier_applicants_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/verifier/conditions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Conditions
+     * @description The verification conditions a verifier ticks before Admit, in order (story S100). Empty
+     *     when Skills was set up without them.
+     */
+    get: operations['conditions_api_v1_verifier_conditions_get']
     put?: never
     post?: never
     delete?: never
@@ -1465,7 +1965,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Flagged */
+    /**
+     * Flagged
+     * @description People to re-check in scope, by name. Filter by `home_group_id`.
+     */
     get: operations['flagged_api_v1_verifier_flagged_get']
     put?: never
     post?: never
@@ -1525,7 +2028,8 @@ export interface paths {
     }
     /**
      * Members
-     * @description Admitted people in scope, by name. Filter by `status`, `home_group_id` or `church_id`.
+     * @description Admitted people in scope, by name. Filter by `status`, `home_group_id`, `church_id`
+     *     or `name` (a part of the name, any case).
      */
     get: operations['members_api_v1_verifier_members_get']
     put?: never
@@ -1569,7 +2073,8 @@ export interface paths {
     /**
      * Admit
      * @description Admit an applicant as a searcher or a provider. A provider needs a live vouch from
-     *     someone besides you (`409 not_enough_vouches`).
+     *     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
+     *     every current verification condition, in order (`409 conditions_not_confirmed`).
      */
     post: operations['admit_api_v1_verifier_people__person_id__admit_post']
     delete?: never
@@ -1670,10 +2175,57 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Revoked */
+    /**
+     * Revoked
+     * @description Revoked people in scope, by name. Filter by `home_group_id` (the group they were in).
+     */
     get: operations['revoked_api_v1_verifier_revoked_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/volunteers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Board
+     * @description The open offers of your church (the ADMIN's; the OWNER's own church only): the leaders,
+     *     and each home not in use with the leaders free at its time.
+     */
+    get: operations['board_api_v1_volunteers_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/volunteers/pair': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Pair
+     * @description Start a home group from a volunteer leader and a volunteer home, in one step: the group
+     *     takes the home's location, area, time and capacity; the leader moves in as its VERIFIER and
+     *     the host as a member, a HOST. `409 offer_closed`, `leader_unavailable`, `host_not_admitted`,
+     *     `not_free` (the leader is not free at the home's time), `group_name_taken`.
+     */
+    post: operations['pair_api_v1_volunteers_pair_post']
     delete?: never
     options?: never
     head?: never
@@ -1831,8 +2383,6 @@ export interface components {
        * @enum {string}
        */
       former_admin_status: 'provider' | 'searcher'
-      /** Group Successor Id */
-      group_successor_id?: string | null
       /**
        * Successor Id
        * Format: uuid
@@ -1846,10 +2396,69 @@ export interface components {
       /** Former Admin Keeps Leading */
       former_admin_keeps_leading: boolean
     }
+    /**
+     * AdminHandoverAsk
+     * @description An ADMIN asks the OWNER to let them hand over, naming who takes over.
+     */
+    AdminHandoverAsk: {
+      /**
+       * Former Admin Status
+       * @default provider
+       * @enum {string}
+       */
+      former_admin_status: 'provider' | 'searcher'
+      /**
+       * New Admin Id
+       * Format: uuid
+       */
+      new_admin_id: string
+      /** Reason */
+      reason?: string | null
+      /** Successor Leader Id */
+      successor_leader_id?: string | null
+    }
+    /**
+     * AdminHandoverCurrent
+     * @description The ADMIN's open request, if there is one.
+     */
+    AdminHandoverCurrent: {
+      request: components['schemas']['AdminHandoverOut'] | null
+    }
+    /**
+     * AdminHandoverList
+     * @description The open requests the OWNER decides, oldest first.
+     */
+    AdminHandoverList: {
+      /** Items */
+      items: components['schemas']['AdminHandoverOut'][]
+    }
+    /** AdminHandoverOut */
+    AdminHandoverOut: {
+      admin: components['schemas']['IdName']
+      church: components['schemas']['IdName']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Former Admin Status */
+      former_admin_status: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      new_admin: components['schemas']['IdName']
+      /** Reason */
+      reason: string | null
+      successor_leader: components['schemas']['IdName'] | null
+    }
     /** AdminInvitationAccept */
     AdminInvitationAccept: {
       /** Full Name */
       full_name: string
+      /** Home Group Area */
+      home_group_area: string
       /** Home Group Name */
       home_group_name: string
       /** Mobile Number */
@@ -1910,6 +2519,11 @@ export interface components {
     /** AdmitRequest */
     AdmitRequest: {
       /**
+       * Confirmed Conditions
+       * @default []
+       */
+      confirmed_conditions: string[]
+      /**
        * To
        * @enum {string}
        */
@@ -1930,6 +2544,14 @@ export interface components {
     /** AppConfig */
     AppConfig: {
       app: components['schemas']['AppVersions']
+      /**
+       * Currency
+       * @default AED
+       */
+      currency: string
+      homepage?: components['schemas']['Homepage'] | null
+      /** Purpose */
+      purpose?: string | null
       terminology: components['schemas']['Terminology']
     }
     /** AppVersions */
@@ -1963,6 +2585,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Introduction */
+      introduction?: string | null
       /** Requested Status */
       requested_status: string | null
       /** Status */
@@ -1978,6 +2602,24 @@ export interface components {
       home_group_id?: string | null
       /** Requested Status */
       requested_status?: ('searcher' | 'provider') | null
+    }
+    /**
+     * AreaChange
+     * @description The area the group meets in, in a few words; public, unlike the location. Every group
+     *     advertises one, so it cannot be cleared.
+     */
+    AreaChange: {
+      /** Area */
+      area: string
+    }
+    /**
+     * CapacityChange
+     * @description How many the group holds, its leader and applicants included. Lowering it below the people
+     *     already in it removes nobody: the group just takes nobody new until people leave.
+     */
+    CapacityChange: {
+      /** Capacity */
+      capacity: number
     }
     /** ChainLink */
     ChainLink: {
@@ -2426,12 +3068,17 @@ export interface components {
      * @description What the sign-up screen shows for an invitation link.
      */
     GroupInvitationInfo: {
+      /** Area */
+      area?: string | null
       /** Church Name */
       church_name: string
       /** Home Group Name */
       home_group_name: string
       /** Leader Name */
       leader_name: string
+      meeting?: components['schemas']['Meeting'] | null
+      /** Places Left */
+      places_left?: number | null
     }
     /** GroupInvitationList */
     GroupInvitationList: {
@@ -2461,61 +3108,19 @@ export interface components {
        */
       id: string
     }
-    /** GroupRequestApprove */
-    GroupRequestApprove: {
-      /** Successor Id */
-      successor_id?: string | null
-    }
-    /** GroupRequestCreate */
-    GroupRequestCreate: {
-      /** Group Name */
-      group_name: string
-      /** Successor Id */
-      successor_id?: string | null
-    }
-    /**
-     * GroupRequestCreated
-     * @description The request, or for an ADMIN or the OWNER the group, started at once.
-     */
-    GroupRequestCreated: {
-      group: components['schemas']['IdName'] | null
-      request: components['schemas']['GroupRequestOut']
-    }
-    /** GroupRequestList */
-    GroupRequestList: {
-      /** Items */
-      items: components['schemas']['GroupRequestOut'][]
-      /** Total */
-      total: number
-    }
-    /** GroupRequestOut */
-    GroupRequestOut: {
-      church: components['schemas']['IdName']
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string
-      /** Group Name */
-      group_name: string
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string
-      requester: components['schemas']['IdName']
-      requester_group?: components['schemas']['IdName'] | null
-      /** Requester Leads A Group */
-      requester_leads_a_group: boolean
-      /**
-       * State
-       * @enum {string}
-       */
-      state: 'open' | 'approved' | 'declined'
-    }
-    /** GroupStarted */
-    GroupStarted: {
-      group: components['schemas']['IdName']
+    /** GroupLocation */
+    GroupLocation: {
+      /** Area */
+      area?: string | null
+      /** Can Edit */
+      can_edit: boolean
+      /** Capacity */
+      capacity?: number | null
+      /** Location */
+      location: string | null
+      meeting?: components['schemas']['Meeting'] | null
+      /** Places Left */
+      places_left?: number | null
     }
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -2598,6 +3203,8 @@ export interface components {
     }
     /** HomeGroupSummary */
     HomeGroupSummary: {
+      /** Area */
+      area?: string | null
       /**
        * Id
        * Format: uuid
@@ -2605,8 +3212,68 @@ export interface components {
       id: string
       /** Leader Name */
       leader_name: string
+      meeting?: components['schemas']['Meeting'] | null
       /** Name */
       name: string
+      /** Places Left */
+      places_left?: number | null
+    }
+    /**
+     * HomeOfferIn
+     * @description Your home for a home group: where it is, its public area, the weekdays and the window of
+     *     time it is free, and how many it holds.
+     */
+    HomeOfferIn: {
+      /** Area */
+      area: string
+      /**
+       * Capacity
+       * @default 10
+       */
+      capacity: number
+      /** Days */
+      days: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday')[]
+      /** Location */
+      location: string
+      window: components['schemas']['TimeWindow']
+    }
+    /** HomeOfferOut */
+    HomeOfferOut: {
+      /** Area */
+      area: string
+      /** Capacity */
+      capacity: number
+      /** Days */
+      days: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday')[]
+      group: components['schemas']['IdName'] | null
+      host: components['schemas']['IdName']
+      /** Host Admitted */
+      host_admitted: boolean
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Location */
+      location: string
+      window: components['schemas']['TimeWindow']
+    }
+    /** HomeWithLeaders */
+    HomeWithLeaders: {
+      home: components['schemas']['HomeOfferOut']
+      /** Leaders */
+      leaders: components['schemas']['LeaderMatch'][]
+    }
+    /**
+     * Homepage
+     * @description The home page's title and blurb, from `homepage` in initial.json. Term tokens such as
+     *     {freelancers} may appear, as in the app's own words.
+     */
+    Homepage: {
+      /** Blurb */
+      blurb: string
+      /** Title */
+      title: string
     }
     /** IdName */
     IdName: {
@@ -2626,7 +3293,7 @@ export interface components {
        * Label Type
        * @enum {string}
        */
-      label_type: 'skill' | 'language' | 'timing' | 'nativity' | 'skill_level'
+      label_type: 'skill' | 'language' | 'timing' | 'skill_level'
     }
     /** LabelOut */
     LabelOut: {
@@ -2691,6 +3358,55 @@ export interface components {
       group: components['schemas']['IdName']
       leader: components['schemas']['IdName']
     }
+    /**
+     * LeaderMatch
+     * @description A leader free on one of a home's days at a time inside its window: for each such day, the
+     *     meeting the group would start with (the longest overlap that day).
+     */
+    LeaderMatch: {
+      /**
+       * Leader Offer Id
+       * Format: uuid
+       */
+      leader_offer_id: string
+      /** Meetings */
+      meetings: components['schemas']['Meeting'][]
+    }
+    /**
+     * LeaderOfferIn
+     * @description When you are free each week, and how far you will travel from your own area.
+     */
+    LeaderOfferIn: {
+      /** Area */
+      area: string
+      /** Availability */
+      availability: components['schemas']['Meeting'][]
+      /** Travel Km */
+      travel_km: number
+    }
+    /** LeaderOfferOut */
+    LeaderOfferOut: {
+      /** Area */
+      area: string
+      /** Availability */
+      availability: components['schemas']['Meeting'][]
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      person: components['schemas']['IdName']
+      /** Travel Km */
+      travel_km: number
+    }
+    /**
+     * LocationChange
+     * @description Where the group meets: an address, place name or Google Maps link; empty clears it.
+     */
+    LocationChange: {
+      /** Location */
+      location?: string | null
+    }
     /** LoginRequest */
     LoginRequest: {
       /**
@@ -2703,6 +3419,29 @@ export interface components {
        * Format: password
        */
       password: string
+    }
+    /**
+     * Meeting
+     * @description One day of the week, from `starts` to `ends` ("19:30" to "21:30"), the same day.
+     */
+    Meeting: {
+      /**
+       * Day
+       * @enum {string}
+       */
+      day: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+      /**
+       * Ends
+       * Format: time
+       * @description When it finishes, after it starts, the same day
+       */
+      ends: string
+      /**
+       * Starts
+       * Format: time
+       * @description When it starts, 24-hour clock, such as 19:30
+       */
+      starts: string
     }
     /** MemberList */
     MemberList: {
@@ -2804,6 +3543,17 @@ export interface components {
     Moved: {
       home_group: components['schemas']['IdName']
       person: components['schemas']['IdName']
+    }
+    /** MyVolunteering */
+    MyVolunteering: {
+      /** Home Offers */
+      home_offers: components['schemas']['HomeOfferOut'][]
+      /**
+       * Host Status
+       * @enum {string}
+       */
+      host_status: 'none' | 'pending_host' | 'host'
+      leader_offer: components['schemas']['LeaderOfferOut'] | null
     }
     /** NameRef */
     NameRef: {
@@ -2925,6 +3675,30 @@ export interface components {
       /** Total */
       total: number
     }
+    /** Paired */
+    Paired: {
+      group: components['schemas']['IdName']
+    }
+    /** Pairing */
+    Pairing: {
+      /**
+       * Day
+       * @enum {string}
+       */
+      day: 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
+      /** Group Name */
+      group_name: string
+      /**
+       * Home Offer Id
+       * Format: uuid
+       */
+      home_offer_id: string
+      /**
+       * Leader Offer Id
+       * Format: uuid
+       */
+      leader_offer_id: string
+    }
     /**
      * PersonDetail
      * @description One person in scope. This is the only response outside the reveal endpoint with a number.
@@ -2952,6 +3726,8 @@ export interface components {
        * Format: uuid
        */
       id: string
+      /** Introduction */
+      introduction?: string | null
       /** Mobile Number */
       mobile_number: string
       /** Requested Status */
@@ -2976,6 +3752,12 @@ export interface components {
       full_name: string
       home_group: components['schemas']['IdName'] | null
       /**
+       * Host Status
+       * @default none
+       * @enum {string}
+       */
+      host_status: 'none' | 'pending_host' | 'host'
+      /**
        * Id
        * Format: uuid
        */
@@ -2983,6 +3765,8 @@ export interface components {
       leader: components['schemas']['NameRef'] | null
       /** Mobile Number */
       mobile_number: string
+      /** Placement Area */
+      placement_area?: string | null
       /** Requested Status */
       requested_status: string | null
       /** Status */
@@ -3003,6 +3787,53 @@ export interface components {
       full_name?: string | null
       /** Mobile Number */
       mobile_number?: string | null
+    }
+    /**
+     * Placed
+     * @description The person is now a PENDING applicant in the leader's group.
+     */
+    Placed: {
+      /**
+       * Home Group
+       * Format: uuid
+       */
+      home_group: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+    }
+    /** PlacementList */
+    PlacementList: {
+      /** Items */
+      items: components['schemas']['PlacementRow'][]
+      /** Total */
+      total: number
+    }
+    /**
+     * PlacementRow
+     * @description Someone who joined without choosing a group and asks the church's leaders to place them.
+     */
+    PlacementRow: {
+      /** Area */
+      area: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Full Name */
+      full_name: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Introduction */
+      introduction: string | null
+      /** Requested Status */
+      requested_status: ('searcher' | 'provider') | null
     }
     /**
      * PublicRating
@@ -3279,8 +4110,6 @@ export interface components {
       languages: string[]
       /** Nationality */
       nationality: string | null
-      /** Nativity */
-      nativity: string[]
       /** Primary Language */
       primary_language: string | null
       /** Rate Currency */
@@ -3320,8 +4149,94 @@ export interface components {
       /** Muted */
       muted?: boolean | null
     }
+    /** SetupCodeRequest */
+    SetupCodeRequest: {
+      /** Code */
+      code: string
+    }
+    /** SetupOwnerDetails */
+    SetupOwnerDetails: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /** Mobile Number */
+      mobile_number: string
+      /** Name */
+      name: string
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+    }
+    /**
+     * SetupPerson
+     * @description Someone named in the initial config, with the placeholder details from the file.
+     */
+    SetupPerson: {
+      /** Email */
+      email: string
+      /** Home Group */
+      home_group: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Leads */
+      leads: string | null
+      /** Mobile Number */
+      mobile_number: string
+      /** Name */
+      name: string
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'owner' | 'verifier' | 'host'
+    }
+    /** SetupPersonDetails */
+    SetupPersonDetails: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Mobile Number */
+      mobile_number: string
+      /** Name */
+      name: string
+    }
+    /** SetupRequest */
+    SetupRequest: {
+      /** Code */
+      code: string
+      /** Conditions */
+      conditions: string[]
+      owner: components['schemas']['SetupOwnerDetails']
+      /** People */
+      people: components['schemas']['SetupPersonDetails'][]
+    }
+    /** SetupView */
+    SetupView: {
+      /** Church */
+      church: string
+      /** Conditions */
+      conditions: string[]
+      /** People */
+      people: components['schemas']['SetupPerson'][]
+    }
     /** SignupRequest */
     SignupRequest: {
+      /** Church Id */
+      church_id?: string | null
       /**
        * Email
        * Format: email
@@ -3331,6 +4246,9 @@ export interface components {
       full_name: string
       /** Home Group Id */
       home_group_id?: string | null
+      home_offer?: components['schemas']['HomeOfferIn'] | null
+      /** Introduction */
+      introduction?: string | null
       /** Invitation Token */
       invitation_token?: string | null
       /** Mobile Number */
@@ -3340,6 +4258,8 @@ export interface components {
        * Format: password
        */
       password: string
+      /** Placement Area */
+      placement_area?: string | null
       /**
        * Requested Status
        * @enum {string}
@@ -3400,6 +4320,65 @@ export interface components {
       /** Status */
       status: string
     }
+    /**
+     * StepDownAppoint
+     * @description The ADMIN (or the OWNER) appoints the successor: a member of the group, or a member of
+     *     another group of the church who moves in to lead it.
+     */
+    StepDownAppoint: {
+      /**
+       * Former Leader Status
+       * @default provider
+       * @enum {string}
+       */
+      former_leader_status: 'provider' | 'searcher'
+      /**
+       * Successor Id
+       * Format: uuid
+       */
+      successor_id: string
+    }
+    /**
+     * StepDownAsk
+     * @description A VERIFIER asks the ADMIN of their church to appoint who leads their group from now on.
+     */
+    StepDownAsk: {
+      /** Reason */
+      reason?: string | null
+    }
+    /**
+     * StepDownCurrent
+     * @description The leader's open request, if there is one.
+     */
+    StepDownCurrent: {
+      request: components['schemas']['StepDownOut'] | null
+    }
+    /**
+     * StepDownList
+     * @description The open requests the ADMIN (or the OWNER) decides, oldest first.
+     */
+    StepDownList: {
+      /** Items */
+      items: components['schemas']['StepDownOut'][]
+    }
+    /** StepDownOut */
+    StepDownOut: {
+      church: components['schemas']['IdName']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      group: components['schemas']['IdName']
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      leader: components['schemas']['IdName']
+      /** Reason */
+      reason: string | null
+    }
     /** Terminology */
     Terminology: {
       /** Profile */
@@ -3408,6 +4387,34 @@ export interface components {
       terms: {
         [key: string]: string
       }
+    }
+    /**
+     * TimeWindow
+     * @description When a home is free on its days, such as 18:00 to 22:00: wider than a meeting, which its
+     *     group's leader chooses inside it.
+     */
+    TimeWindow: {
+      /**
+       * Ends
+       * Format: time
+       * @description Until when, after it starts, the same day
+       */
+      ends: string
+      /**
+       * Starts
+       * Format: time
+       * @description From when, 24-hour clock, such as 18:00
+       */
+      starts: string
+    }
+    /** ToDo */
+    ToDo: {
+      /** Admin */
+      admin: number
+      /** Leader */
+      leader: number
+      /** Owner */
+      owner: number
     }
     /** TokenResponse */
     TokenResponse: {
@@ -3473,6 +4480,28 @@ export interface components {
       /** Error Type */
       type: string
     }
+    /** VerificationConditionList */
+    VerificationConditionList: {
+      /** Items */
+      items: components['schemas']['VerificationConditionOut'][]
+    }
+    /** VerificationConditionOut */
+    VerificationConditionOut: {
+      /** Position */
+      position: number
+      /** Wording */
+      wording: string
+    }
+    /**
+     * VolunteerBoard
+     * @description The open offers of a church, for its ADMIN to pair.
+     */
+    VolunteerBoard: {
+      /** Homes */
+      homes: components['schemas']['HomeWithLeaders'][]
+      /** Leaders */
+      leaders: components['schemas']['LeaderOfferOut'][]
+    }
     /** VouchCreated */
     VouchCreated: {
       /**
@@ -3509,13 +4538,11 @@ export interface components {
       /** Items */
       items: components['schemas']['VouchGiven'][]
     }
-    /** VouchLinkCreated */
-    VouchLinkCreated: {
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      expires_at: string
+    /**
+     * VouchLinkCurrent
+     * @description The applicant's one vouch link; they share `FRONTEND_BASE_URL/vouch/<token>`.
+     */
+    VouchLinkCurrent: {
       /** Token */
       token: string
     }
@@ -3531,22 +4558,12 @@ export interface components {
       /** Church Name */
       church_name: string
       /** Home Group Name */
-      home_group_name: string
+      home_group_name: string | null
       /**
        * Requested Status
        * @enum {string}
        */
       requested_status: 'searcher' | 'provider'
-    }
-    /**
-     * VouchLinkState
-     * @description Whether the caller has a vouch link that still works. The token is never shown again.
-     */
-    VouchLinkState: {
-      /** Active */
-      active: boolean
-      /** Expires At */
-      expires_at: string | null
     }
     /** VouchLinkToken */
     VouchLinkToken: {
@@ -3595,6 +4612,166 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  open_requests_api_v1_admin_handover_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminHandoverList']
+        }
+      }
+    }
+  }
+  ask_api_v1_admin_handover_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AdminHandoverAsk']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminHandoverOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  mine_api_v1_admin_handover_mine_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminHandoverCurrent']
+        }
+      }
+    }
+  }
+  accept_api_v1_admin_handover__request_id__accept_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decline_api_v1_admin_handover__request_id__decline_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_api_v1_admin_handover__request_id__withdraw_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   accept_api_v1_admin_invitations_accept_post: {
     parameters: {
       query?: never
@@ -4734,83 +5911,18 @@ export interface operations {
       }
     }
   }
-  list_requests_api_v1_group_requests_get: {
-    parameters: {
-      query?: {
-        limit?: number
-        offset?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['GroupRequestList']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  ask_api_v1_group_requests_post: {
+  change_area_api_v1_home_groups__group_id__area_put: {
     parameters: {
       query?: never
       header?: never
-      path?: never
+      path: {
+        group_id: string
+      }
       cookie?: never
     }
     requestBody: {
       content: {
-        'application/json': components['schemas']['GroupRequestCreate']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['GroupRequestCreated']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  approve_api_v1_group_requests__request_id__approve_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        request_id: string
-      }
-      cookie?: never
-    }
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['GroupRequestApprove'] | null
+        'application/json': components['schemas']['AreaChange']
       }
     }
     responses: {
@@ -4820,7 +5932,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['GroupStarted']
+          'application/json': components['schemas']['GroupLocation']
         }
       }
       /** @description Validation Error */
@@ -4834,23 +5946,29 @@ export interface operations {
       }
     }
   }
-  decline_api_v1_group_requests__request_id__decline_post: {
+  change_capacity_api_v1_home_groups__group_id__capacity_put: {
     parameters: {
       query?: never
       header?: never
       path: {
-        request_id: string
+        group_id: string
       }
       cookie?: never
     }
-    requestBody?: never
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CapacityChange']
+      }
+    }
     responses: {
       /** @description Successful Response */
-      204: {
+      200: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
       }
       /** @description Validation Error */
       422: {
@@ -4933,10 +6051,111 @@ export interface operations {
       }
     }
   }
+  read_location_api_v1_home_groups__group_id__location_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_location_api_v1_home_groups__group_id__location_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LocationChange']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_meeting_api_v1_home_groups__group_id__meeting_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        group_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Meeting']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupLocation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_labels_api_v1_labels_get: {
     parameters: {
       query?: {
-        type?: ('skill' | 'language' | 'timing' | 'nativity' | 'skill_level') | null
+        type?: ('skill' | 'language' | 'timing' | 'skill_level') | null
         include_inactive?: boolean
       }
       header?: never
@@ -5170,6 +6389,154 @@ export interface operations {
       }
     }
   }
+  add_home_api_v1_me_home_offers_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['HomeOfferIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HomeOfferOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  change_home_api_v1_me_home_offers__offer_id__put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        offer_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['HomeOfferIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HomeOfferOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_home_api_v1_me_home_offers__offer_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        offer_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  offer_to_lead_api_v1_me_leader_offer_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LeaderOfferIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LeaderOfferOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_leader_offer_api_v1_me_leader_offer_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
   list_notifications_api_v1_me_notifications_get: {
     parameters: {
       query?: {
@@ -5250,7 +6617,7 @@ export interface operations {
       }
     }
   }
-  vouch_link_state_api_v1_me_vouch_link_get: {
+  to_do_api_v1_me_to_do_get: {
     parameters: {
       query?: never
       header?: never
@@ -5265,12 +6632,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['VouchLinkState']
+          'application/json': components['schemas']['ToDo']
         }
       }
     }
   }
-  make_vouch_link_api_v1_me_vouch_link_post: {
+  mine_api_v1_me_volunteering_get: {
     parameters: {
       query?: never
       header?: never
@@ -5280,12 +6647,32 @@ export interface operations {
     requestBody?: never
     responses: {
       /** @description Successful Response */
-      201: {
+      200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['VouchLinkCreated']
+          'application/json': components['schemas']['MyVolunteering']
+        }
+      }
+    }
+  }
+  vouch_link_api_v1_me_vouch_link_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VouchLinkCurrent']
         }
       }
     }
@@ -5857,6 +7244,69 @@ export interface operations {
       }
     }
   }
+  list_waiting_api_v1_placements_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlacementList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  take_api_v1_placements__person_id__take_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        person_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Placed']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   create_rating_api_v1_ratings_post: {
     parameters: {
       query?: never
@@ -6151,7 +7601,6 @@ export interface operations {
         skill_level?: string | null
         language?: string[] | null
         timing?: string[] | null
-        nativity?: string[] | null
         max_rate?: number | string | null
         currency?: string | null
         negotiable?: boolean
@@ -6191,11 +7640,260 @@ export interface operations {
       }
     }
   }
+  complete_api_v1_setup_complete_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetupRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  lookup_api_v1_setup_lookup_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetupCodeRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SetupView']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  open_requests_api_v1_step_down_requests_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StepDownList']
+        }
+      }
+    }
+  }
+  ask_api_v1_step_down_requests_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StepDownAsk']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StepDownOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  mine_api_v1_step_down_requests_mine_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StepDownCurrent']
+        }
+      }
+    }
+  }
+  appoint_api_v1_step_down_requests__request_id__appoint_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StepDownAppoint']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decline_api_v1_step_down_requests__request_id__decline_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_api_v1_step_down_requests__request_id__withdraw_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        request_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  conditions_api_v1_trust_model_conditions_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VerificationConditionList']
+        }
+      }
+    }
+  }
   applicants_api_v1_verifier_applicants_get: {
     parameters: {
       query?: {
         limit?: number
         offset?: number
+        home_group_id?: string | null
       }
       header?: never
       path?: never
@@ -6223,11 +7921,32 @@ export interface operations {
       }
     }
   }
+  conditions_api_v1_verifier_conditions_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VerificationConditionList']
+        }
+      }
+    }
+  }
   flagged_api_v1_verifier_flagged_get: {
     parameters: {
       query?: {
         limit?: number
         offset?: number
+        home_group_id?: string | null
       }
       header?: never
       path?: never
@@ -6332,6 +8051,7 @@ export interface operations {
         status?: ('searcher' | 'provider' | 'verifier' | 'admin' | 'owner') | null
         home_group_id?: string | null
         church_id?: string | null
+        name?: string | null
       }
       header?: never
       path?: never
@@ -6560,6 +8280,7 @@ export interface operations {
       query?: {
         limit?: number
         offset?: number
+        home_group_id?: string | null
       }
       header?: never
       path?: never
@@ -6574,6 +8295,59 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['RevokedList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  board_api_v1_volunteers_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VolunteerBoard']
+        }
+      }
+    }
+  }
+  pair_api_v1_volunteers_pair_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Pairing']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Paired']
         }
       }
       /** @description Validation Error */

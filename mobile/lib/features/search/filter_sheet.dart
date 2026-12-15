@@ -22,15 +22,12 @@ class FilterSheet extends ConsumerStatefulWidget {
 class _FilterSheetState extends ConsumerState<FilterSheet> {
   late SearchFilters _filters = widget.initial;
   late final _maxRate = TextEditingController(text: widget.initial.maxRate);
-  late final _currency = TextEditingController(text: widget.initial.currency);
   String? _rateError;
-  String? _currencyError;
   String? _dateError;
 
   @override
   void dispose() {
     _maxRate.dispose();
-    _currency.dispose();
     super.dispose();
   }
 
@@ -41,16 +38,9 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
 
   void _apply(AppText text) {
     final rate = _maxRate.text.trim();
-    final currency = _currency.text.trim();
     String? rateError;
-    String? currencyError;
     if (rate.isNotEmpty && !RegExp(r'^\d{1,8}(\.\d{1,2})?$').hasMatch(rate)) {
       rateError = text('validation.rate');
-    }
-    if (currency.isNotEmpty && !RegExp(r'^[A-Za-z]{3}$').hasMatch(currency)) {
-      currencyError = text('validation.currency');
-    } else if (rate.isNotEmpty && currency.isEmpty && rateError == null) {
-      currencyError = text('search.needCurrency');
     }
     final from = _filters.availableFrom;
     final to = _filters.availableTo;
@@ -63,12 +53,10 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
     }
     setState(() {
       _rateError = rateError;
-      _currencyError = currencyError;
       _dateError = dateError;
     });
-    if (rateError != null || currencyError != null || dateError != null) return;
-    Navigator.of(context)
-        .pop(_filters.copyWith(maxRate: rate, currency: currency));
+    if (rateError != null || dateError != null) return;
+    Navigator.of(context).pop(_filters.copyWith(maxRate: rate));
   }
 
   Future<void> _pickDate(bool from) async {
@@ -200,13 +188,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               (v) => setState(() => _filters = _filters.copyWith(timings: v)),
               'timing',
             ),
-            chips(
-              text('search.nativity'),
-              names('nativity'),
-              _filters.nativity,
-              (v) => setState(() => _filters = _filters.copyWith(nativity: v)),
-              'nativity',
-            ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('max-rate'),
@@ -217,16 +198,6 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               decoration: InputDecoration(
                 labelText: text('search.maxRate'),
                 errorText: _rateError,
-              ),
-            ),
-            TextField(
-              key: const Key('currency'),
-              controller: _currency,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 3,
-              decoration: InputDecoration(
-                labelText: text('search.currency'),
-                errorText: _currencyError,
               ),
             ),
             SwitchListTile(
@@ -247,10 +218,11 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   value: '',
                   child: Text(text('search.anyRating')),
                 ),
-                for (final r in [5, 6, 7, 8, 9])
+                // Averages are out of 5: at least this many stars.
+                for (final stars in const ['1', '2', '3', '4'])
                   DropdownMenuItem(
-                    value: '$r',
-                    child: Text(text('search.ratingAtLeast', {'rating': '$r'})),
+                    value: stars,
+                    child: Text(text('search.stars.$stars')),
                   ),
               ],
               onChanged: (v) => setState(

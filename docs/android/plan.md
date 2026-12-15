@@ -76,7 +76,7 @@ Profile, skills and other labels with levels, rate (as on the web), availability
 
 ### Phase 3: work host features (about 2 to 3 weeks)
 
-- Search with filters (skills, level, languages, timing, nativity, organisation, availability dates), name search, sort, paging, active filter chips, filter sheet (full-screen sheet on phones).
+- Search with filters (skills, level, languages, timing, organisation, availability dates), name search, sort, paging, active filter chips, filter sheet (full-screen sheet on phones).
 - **Mobile number reveal:** the greyed placeholder with a Reveal button on result cards and the detail page; Reveal calls `POST /freelancers/{id}/reveal-mobile` with `channel=dial`, `source` (`search` or `detail`), `searched_skills`, then opens the dialler with a `tel:` intent (`url_launcher`). The number lives only in memory, is never logged and is cleared when the screen is left. A `429` shows the wait time.
 - Freelancer detail, rate (create/edit), ratings I gave, my profile.
 - **Acceptance:** each web page of the work host has an app equivalent; the reveal events show in report RP-08 with channel `dial`.

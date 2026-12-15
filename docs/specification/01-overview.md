@@ -8,7 +8,7 @@ Skills is a closed, high-trust marketplace inside a group of sister churches. It
 
 | Status | Description |
 |---|---|
-| Applicant (PENDING) | Has signed up and chosen a church and a home group. Waits to be admitted. Can collect vouches and change the choice; cannot search. |
+| Applicant (PENDING) | Has joined and chosen a church and a home group. Waits to be admitted. Can collect vouches and change the choice; cannot search. |
 | Searcher | Admitted. Finds providers, rates them, reveals their mobile number, vouches for applicants. |
 | Provider | A searcher who also offers skilled work (for example plumbing, electrical, networking, patient care, assistance) at an hourly rate, with labels and time off, and can be found. |
 | Group leader (VERIFIER) | Leads one home group. Admits or declines applicants, revokes and reinstates members, invites people to the group. |
@@ -20,7 +20,7 @@ A higher status can do what the lower ones can, plus its own pages. The status i
 
 ## Scope
 
-In scope: signing up and joining a home group, one login for everyone, admission by group leaders and vouching, profiles with labels (skills, languages, timing, nativity, skill level) and time off, search, ratings, revealing a mobile number (limited and logged), the church structure and its life cycle (group requests, moves, closing a group or a church, handover of a role), standard and scheduled reports, a REST API, a React web app and an Android app.
+In scope: joining a home group, one login for everyone, admission by group leaders and vouching, profiles with labels (skills, languages, timing, skill level) and time off, search, ratings, revealing a mobile number (limited and logged), the church structure and its life cycle (group requests, moves, closing a group or a church, handover of a role), standard and scheduled reports, a REST API, a React web app and an Android app.
 
 Out of scope now: payments, in-app messaging, job and booking management (see Q4), contracts and invoicing.
 
@@ -28,7 +28,7 @@ Out of scope now: payments, in-app messaging, job and booking management (see Q4
 
 - **Church**: an organisation in Skills. Each has exactly one ADMIN.
 - **Home group**: a group within a church, with exactly one leader.
-- **Label**: a typed tag attached to a provider (skill, language, timing, nativity, skill_level).
+- **Label**: a typed tag attached to a provider (skill, language, timing, skill_level).
 - **Vouch**: a member saying they know an applicant (or a searcher who applies to provide). A vouch counts while the voucher is still admitted.
 - **Chain of trust**: who set a person's status, then who set theirs, and so on up to the owner.
 - **Unavailability**: a date-time range in which a provider cannot work.

@@ -36,6 +36,7 @@ export default function AcceptInvitation() {
     mobile_number: '',
     password: '',
     home_group_name: '',
+    home_group_area: '',
   })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
@@ -168,6 +169,16 @@ export default function AcceptInvitation() {
               value={values.home_group_name}
               onChange={set('home_group_name')}
               error={errors.home_group_name}
+            />
+            <TextField
+              className="span-2"
+              label={t('invite.groupArea')}
+              name="home_group_area"
+              maxLength={120}
+              hint={t('area.hint.new')}
+              value={values.home_group_area}
+              onChange={set('home_group_area')}
+              error={errors.home_group_area}
             />
             <div className="form-actions span-2">
               <button type="submit" className="btn btn-primary" disabled={busy}>

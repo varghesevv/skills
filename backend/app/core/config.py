@@ -78,7 +78,6 @@ class Settings(BaseSettings):
     signup_max_per_hour: int = Field(default=10, ge=1)  # sign-ups per IP per hour
     link_lookup_max_per_hour: int = Field(default=30, ge=1)  # link lookups per IP per hour
     invitation_link_days: int = Field(default=30, ge=1)  # life of a home group invitation link
-    vouch_link_days: int = Field(default=30, ge=1)  # life of a vouch link
     admin_invitation_days: int = Field(default=14, ge=1)  # life of an invitation to be an ADMIN
     vouch_max_per_day: int = Field(default=20, ge=1)  # vouches per person per day
     # Chat limits (ADR-0014): safety nets like the reveal limits, so they have defaults.
@@ -99,6 +98,14 @@ class Settings(BaseSettings):
     app_latest_version: str = Field(default="0.0.0", pattern=VERSION_PATTERN)
     jwt_secret: SecretStr | None = None  # required by the API; checked by require_jwt_secret()
     demo_user_password: SecretStr | None = None  # only used by `python -m app.cli seed-demo`
+    # The initial config (story S100), read when the API starts: empty = none. A path to a file
+    # that does not exist is no initial config either. See app/services/initial_config.py.
+    initial_config_path: str = ""
+    # A database with no tables gets them when the API starts (app/services/database_setup.py).
+    # One that has tables is never migrated here. The tests turn this off.
+    create_tables_at_startup: bool = True
+    # How long the set-your-password links written at setup work (story S100).
+    setup_link_days: int = Field(default=7, ge=1, le=30)
 
     @field_validator("reveal_max_per_day")
     @classmethod

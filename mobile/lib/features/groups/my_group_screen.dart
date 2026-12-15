@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/strings/app_text.dart';
@@ -136,6 +137,10 @@ class _MyGroupScreenState extends ConsumerState<MyGroupScreen> {
           children: [
             Text(text('myGroup.lead', name)),
             const SizedBox(height: 8),
+            if (person.status.name == 'verifier') ...[
+              const _StepDown(),
+              const SizedBox(height: 16),
+            ],
             if (_error != null) MessageBanner(_error!),
             groups.when(
               loading: () => Center(
@@ -256,6 +261,124 @@ class _MyGroupScreenState extends ConsumerState<MyGroupScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A group leader (a VERIFIER) asks the ADMIN to appoint who leads their group from now on, and
+/// keeps leading until it is decided (docs/verification.md, "Succession", point 5).
+class _StepDown extends ConsumerStatefulWidget {
+  const _StepDown();
+
+  @override
+  ConsumerState<_StepDown> createState() => _StepDownState();
+}
+
+class _StepDownState extends ConsumerState<_StepDown> {
+  final _reason = TextEditingController();
+  (String, DateTime)? _open;
+  bool _loaded = false;
+  bool _busy = false;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final open = await ref.read(groupRepositoryProvider).myStepDown();
+      if (mounted) {
+        setState(() {
+          _open = open;
+          _loaded = true;
+          _error = null;
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action();
+      _reason.clear();
+      await _load();
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = ref.watch(appTextProvider);
+    final repository = ref.read(groupRepositoryProvider);
+    final error = _error;
+    final open = _open;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            text('stepDown.title'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        if (error != null)
+          MessageBanner(
+            error is ApiException && error.code == 'step_down_open'
+                ? text('stepDown.error.open')
+                : text.error(error),
+          ),
+        if (!_loaded && error == null)
+          Semantics(
+            label: text('config.loading'),
+            child: const LinearProgressIndicator(),
+          )
+        else if (open != null) ...[
+          Text(text('stepDown.waiting', {'date': formatDay(open.$2)})),
+          TextButton(
+            key: const Key('step-down-withdraw'),
+            onPressed: _busy
+                ? null
+                : () => _run(() => repository.withdrawStepDown(open.$1)),
+            child: Text(text('stepDown.withdraw')),
+          ),
+        ] else if (_loaded) ...[
+          Text(text('stepDown.explain')),
+          TextField(
+            key: const Key('step-down-reason'),
+            controller: _reason,
+            maxLength: 500,
+            maxLines: 3,
+            minLines: 1,
+            decoration: InputDecoration(labelText: text('stepDown.reason')),
+          ),
+          OutlinedButton(
+            key: const Key('step-down-ask'),
+            onPressed: _busy
+                ? null
+                : () => _run(() => repository.askToStepDown(_reason.text)),
+            child: Text(text('stepDown.ask')),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -12,7 +12,7 @@ Reports are for the OWNER (all churches) and each church's ADMIN (their church o
 |---|---|---|---|
 | RP-01 | Sign-ups per day by church and by status now | date range, church | OWNER, ADMIN (own church) |
 | RP-02 | Active people (by last login) and login success/failure counts | date range, status | OWNER |
-| RP-03 | Providers by skill, language, nativity, timing | church | OWNER, ADMIN (own church) |
+| RP-03 | Providers by skill, language, timing | church | OWNER, ADMIN (own church) |
 | RP-04 | Top-rated providers and average rating per skill | date range, min ratings | OWNER |
 | RP-05 | Verification summary: per church and home group, people by status (pending, searchers, providers, verifiers, revoked), admissions and declines in the period, average days from sign-up to admission, vouches per admission | date range, church | OWNER, ADMIN (own church) |
 | RP-06 | Rate distribution by skill (average, min, max per currency) | skill, currency | OWNER |

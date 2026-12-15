@@ -28,6 +28,7 @@ from app.models.trust import (
     StatusChange,
 )
 from app.services import account_closing, succession
+from app.services.capacity import ensure_room
 from app.services.locks import lock_people
 from app.services.moves import MEMBER_MOVED_IN, MOVE_CANCELLED
 from app.services.succession import end_commit
@@ -117,6 +118,7 @@ def close_group(
                 at=now,
             )
         )
+    ensure_room(db, target)
     closing.closed_at = now
     me.home_group_id = target.id
     if target.leader_id != me.id:

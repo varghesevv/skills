@@ -10,10 +10,15 @@ import '../../shared/widgets/async_view.dart';
 import '../../shared/widgets/message_banner.dart';
 import '../../shared/widgets/password_field.dart';
 import '../auth/auth_widgets.dart';
+import '../volunteers/home_fields.dart';
 import 'data/person_repository.dart';
 import 'person_providers.dart';
+import 'places.dart';
 
 enum _Step { details, church, group, status }
+
+/// The choice for someone who does not know which group to join: the leaders place them.
+const _placeMe = 'place-me';
 
 /// Joining: about you, then the church and the home group (an invitation link skips both), then
 /// whether to find providers or offer skills. The new person is pending until the leader of the
@@ -32,20 +37,39 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _email = TextEditingController();
   final _mobile = TextEditingController();
   final _password = TextEditingController();
+  // A few words to the leader: who they are and why they would like to join the group.
+  // Offering their home as they join (decision D-57): it can be used once they are admitted.
+  bool _hosting = false;
+  final _home = HomeFields();
+  final _introduction = TextEditingController();
+  // Their own area, for someone asking the leaders to place them in a group near them.
+  final _placementArea = TextEditingController();
   _Step _step = _Step.details;
   String? _churchId;
   String? _groupId;
+  String? _groupLeader; // named in the introduction's label
   String _applied = 'searcher';
   FieldKeys _errors = const {};
   String? _formError;
   bool _busy = false;
   bool _done = false;
+  bool _donePlacing = false;
+
+  bool _placing(bool invited) => !invited && _groupId == _placeMe;
 
   @override
   void dispose() {
-    for (final controller in [_name, _email, _mobile, _password]) {
+    for (final controller in [
+      _name,
+      _email,
+      _mobile,
+      _password,
+      _introduction,
+      _placementArea,
+    ]) {
       controller.dispose();
     }
+    _home.dispose();
     super.dispose();
   }
 
@@ -83,10 +107,29 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     if (_step == _Step.group && _groupId == null) {
       return setState(() => _formError = text('signup.group.choose'));
     }
+    if (_step == _Step.group &&
+        _groupId == _placeMe &&
+        _placementArea.text.trim().length < 2) {
+      return setState(
+        () => _errors = {
+          ..._errors,
+          'placement_area': 'signup.placementArea.required',
+        },
+      );
+    }
     _go(invited, 1);
   }
 
   Future<void> _submit(bool invited) async {
+    if (_introduction.text.trim().isEmpty) {
+      setState(
+        () =>
+            _errors = {..._errors, 'introduction': 'signup.introduce.required'},
+      );
+      return;
+    }
+    final home = _hosting ? _home.check() : null;
+    if (_hosting && home == null) return setState(() {});
     final failed = _validateDetails();
     if (failed.isNotEmpty) {
       setState(() {
@@ -108,10 +151,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             mobileNumber: normaliseMobile(_mobile.text),
             password: _password.text,
             requestedStatus: _applied,
-            homeGroupId: invited ? null : _groupId,
+            introduction: _introduction.text.trim(),
+            homeOffer: home?.toJson(),
+            homeGroupId: invited || _placing(invited) ? null : _groupId,
             invitationToken: invited ? widget.invitationToken : null,
+            churchId: _placing(invited) ? _churchId : null,
+            placementArea: _placing(invited)
+                ? _placementArea.text.trim()
+                : null,
           );
-      if (mounted) setState(() => _done = true);
+      if (mounted) {
+        setState(() {
+          _done = true;
+          _donePlacing = _placing(invited);
+        });
+      }
     } catch (error) {
       if (mounted) {
         setState(() => _formError = ref.read(appTextProvider).error(error));
@@ -140,11 +194,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final text = ref.watch(appTextProvider);
+    // What Skills is for: from initial.json (`purpose`), else the app's own words.
+    final purpose = ref.watch(appConfigProvider).value?.purpose;
+    final terms = ref.watch(termsProvider);
     final token = widget.invitationToken;
     final invitation = token == null
         ? null
         : ref.watch(invitationProvider(token));
-    if (_done) return _Done(text: text);
+    if (_done) return _Done(text: text, placing: _donePlacing);
     if (invitation != null && invitation.isLoading) {
       return AuthPage(
         title: text('member.signUp.title'),
@@ -163,14 +220,28 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return AuthPage(
       title: text('member.signUp.title'),
       children: [
+        Text(
+          purpose != null && terms != null
+              ? terms.apply(purpose)
+              : text('signup.tagline'),
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         Text(text('member.signUp.lead')),
-        if (invited)
+        if (invited && invitation!.requireValue.placesLeft == 0)
+          MessageBanner(text('signup.invitationFull')),
+        if (invited && invitation!.requireValue.placesLeft != 0)
           MessageBanner(
-            text('signup.invited', {
-              'group': invitation!.requireValue.homeGroupName,
-              'church': invitation.requireValue.churchName,
-              'leader': invitation.requireValue.leaderName,
-            }),
+            [
+              text('signup.invited', {
+                'group': invitation.requireValue.homeGroupName,
+                'church': invitation.requireValue.churchName,
+                'leader': invitation.requireValue.leaderName,
+              }),
+              if (invitation.requireValue.area case final area?)
+                text('signup.invitedArea', {'area': area}),
+              if (invitation.requireValue.meeting case final meeting?)
+                text('signup.invitedMeeting', {'when': meeting.describe(text)}),
+            ].join(' '),
             kind: BannerKind.info,
           ),
         if (bad) ...[
@@ -233,7 +304,45 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         ],
         if (_step == _Step.church) _churchChoice(text),
         if (_step == _Step.group) _groupChoice(text),
-        if (_step == _Step.status) _statusChoice(text),
+        if (_step == _Step.group && _placing(invited))
+          AppTextField(
+            key: const Key('signup-placement-area'),
+            label: text('signup.placementArea'),
+            controller: _placementArea,
+            error: error('placement_area'),
+            hint: text('signup.placementArea.hint'),
+            maxLength: 120,
+            capitalization: TextCapitalization.words,
+          ),
+        if (_step == _Step.status) ...[
+          _statusChoice(text),
+          AppTextField(
+            key: const Key('signup-introduction'),
+            label: _placing(invited)
+                ? text('signup.introduce.leaders')
+                : text('signup.introduce.label', {
+                    'leader': invited
+                        ? invitation!.requireValue.leaderName
+                        : _groupLeader ?? '',
+                  }),
+            controller: _introduction,
+            error: error('introduction'),
+            hint: text('signup.introduce.hint'),
+            maxLength: 2000,
+            lines: 5,
+            capitalization: TextCapitalization.sentences,
+          ),
+          CheckboxListTile(
+            key: const Key('signup-offer-home'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _hosting,
+            title: Text(text('volunteer.join.offer')),
+            onChanged: (value) => setState(() => _hosting = value ?? false),
+          ),
+          if (_hosting)
+            ..._home.build(context, text, onChanged: () => setState(() {})),
+        ],
         // A Wrap, not a Row: at a large text size the buttons go onto two lines.
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -316,7 +425,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ? Text(text('signup.none.group'))
           : RadioGroup<String>(
               groupValue: _groupId,
-              onChanged: (value) => setState(() => _groupId = value),
+              onChanged: (value) => setState(() {
+                _groupId = value;
+                _groupLeader = [
+                  for (final group in groups)
+                    if (group.id == value) group.leaderName,
+                ].firstOrNull;
+              }),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -328,11 +443,24 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     RadioListTile<String>(
                       key: Key('group-${group.id}'),
                       value: group.id,
-                      title: Text(group.name),
+                      enabled: !group.isFull,
+                      title: Text(groupLabel(text, group)),
                       subtitle: Text(
-                        text('signup.group.leader', {'name': group.leaderName}),
+                        [
+                          text('signup.group.leader', {
+                            'name': group.leaderName,
+                          }),
+                          group.area ?? text('signup.group.noArea'),
+                          ?group.meeting?.describe(text),
+                        ].join(' · '),
                       ),
                     ),
+                  RadioListTile<String>(
+                    key: const Key('group-place-me'),
+                    value: _placeMe,
+                    title: Text(text('signup.group.placeMe')),
+                    subtitle: Text(text('signup.group.placeMeHint')),
+                  ),
                 ],
               ),
             ),
@@ -364,9 +492,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 }
 
 class _Done extends StatelessWidget {
-  const _Done({required this.text});
+  const _Done({required this.text, required this.placing});
 
   final AppText text;
+  final bool placing;
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +503,10 @@ class _Done extends StatelessWidget {
       title: text('signup.done.title'),
       showBack: false,
       children: [
-        MessageBanner(text('signup.done.text'), kind: BannerKind.success),
+        MessageBanner(
+          text(placing ? 'signup.done.placing' : 'signup.done.text'),
+          kind: BannerKind.success,
+        ),
         FilledButton(
           key: const Key('go-sign-in'),
           onPressed: () => context.go('/sign-in'),

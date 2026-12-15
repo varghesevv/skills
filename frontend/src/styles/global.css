@@ -33,6 +33,7 @@
   --accent-ink: #ffffff;
   --accent-bg: #e0e7ff;
   --accent-bg-ink: #3730a3;
+  --leader-bg: #fdf0c8; /* pastel: the leader's row in a home group */
   --success: #065f46;
   --success-bg: #d1fae5;
   --danger: #b42318;
@@ -62,6 +63,7 @@
     --accent-ink: #0f0e2a;
     --accent-bg: #26254f;
     --accent-bg-ink: #c7d2fe;
+    --leader-bg: #3b3420;
     --success: #6ee7b7;
     --success-bg: #0f2a22;
     --danger: #fda29b;
@@ -90,6 +92,7 @@
   --accent-ink: #0f0e2a;
   --accent-bg: #26254f;
   --accent-bg-ink: #c7d2fe;
+  --leader-bg: #3b3420;
   --success: #6ee7b7;
   --success-bg: #0f2a22;
   --danger: #fda29b;
@@ -253,7 +256,372 @@ main:focus {
   gap: 0.5rem;
 }
 .topbar-notifications {
+  position: relative;
   margin-inline-start: auto;
+}
+/* An icon from an image, drawn in the text colour so it follows the theme. */
+.mask-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.mask-icon--shovel {
+  --icon: url('/icons/shovel.png');
+}
+/* The little down arrow of a menu with a written name: it turns over while the menu is open. */
+.navgroup-caret {
+  margin-inline-start: 0.375rem;
+  vertical-align: middle;
+  transition: transform 0.15s ease;
+}
+[aria-expanded='true'] > .navgroup-caret {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .navgroup-caret {
+    transition: none;
+  }
+}
+.icon-btn.theme-toggle {
+  border-color: transparent; /* the circle alone; a background shows on hover */
+  border-radius: 999px;
+}
+.icon-btn.topbar-notifications {
+  border-color: transparent; /* the bell alone; a background shows on hover */
+  border-radius: 999px;
+}
+/* An applicant's vouch link, as the last lines of their application card. */
+.vouch-inline {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+/* The Vouches icon, with the number of vouches that count beside it. */
+.icon-btn.topbar-vouches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+/* On a phone the Vouches icon sits by the bell, at the end of the bar. */
+.topbar-vouches {
+  margin-inline-start: auto;
+}
+.topbar-vouches + .topbar-notifications {
+  margin-inline-start: 0;
+}
+.topbar-vouches-count {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+/* The number of unread notifications, on the bell. */
+/* Home groups: the list of groups, and beside it the members of the one chosen. */
+/* A vertical divider between the list of groups and the details. */
+.groups-split > :last-child {
+  align-self: stretch;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid var(--line);
+}
+/* The details, and to their right where the group meets. */
+.group-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: start;
+}
+.group-location {
+  width: 360px;
+  max-width: 100%;
+}
+.group-location h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.group-map {
+  display: block;
+  width: 100%;
+  height: 240px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.group-place {
+  margin: -0.25rem 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+.group-map + .btn {
+  margin-block-start: 0.75rem;
+}
+.group-location-form {
+  grid-template-columns: 1fr;
+}
+/* The name of the group, and the info button that shows the note on closing it. */
+.group-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-block-end: 0.5rem;
+}
+.group-detail-heading h2 {
+  margin: 0;
+}
+.info-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+.info-button:hover,
+.info-button:focus-visible {
+  background: var(--accent-bg);
+}
+/* The chosen group's details: a panel 300px wide beside the list. */
+.group-detail {
+  width: 300px;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.group-detail .form-grid {
+  grid-template-columns: 1fr;
+}
+.group-detail .btn {
+  white-space: normal;
+}
+/* The members as a visible list: a bordered box with a line between rows. */
+.group-detail .member-list {
+  gap: 0;
+  margin: 0 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.group-detail .member-list li {
+  border-radius: 0;
+  padding: 0.625rem 0.75rem;
+}
+.group-detail .member-list li + li {
+  border-block-start: 1px solid var(--line);
+}
+/* The groups and Add + as rows of one bordered grid, 200px wide. */
+.group-grid {
+  width: 200px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.group-grid > .muted {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}
+.group-grid .group-list {
+  gap: 0;
+  margin: 0;
+}
+.group-grid .group-list li,
+.group-grid > .muted {
+  border-block-end: 1px solid var(--line);
+}
+.group-grid .group-list button {
+  border-radius: 0;
+}
+.group-grid .group-add {
+  display: block;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+}
+.groups-split {
+  display: grid;
+  grid-template-columns: 200px auto;
+  justify-content: start;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 40rem) {
+  .groups-split {
+    grid-template-columns: 1fr;
+  }
+  .group-grid,
+  .group-detail {
+    width: auto;
+  }
+  .groups-split > :last-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+.group-list,
+.member-list {
+  margin-block-end: 1rem;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-list button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.group-list button:hover {
+  background: var(--bg);
+}
+.group-list button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent-bg-ink);
+  font-weight: 650;
+}
+.group-add {
+  display: inline-block;
+  margin-block-start: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 650;
+}
+.member-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.member-list li.member-leader {
+  background: var(--leader-bg);
+  font-weight: 650;
+}
+
+/* The page of a Leader, Admin or Owner tab: rows that open a screen in a panel. */
+.lead-panels {
+  display: grid;
+  gap: 0.75rem;
+}
+.card.lead-panel {
+  padding: 0;
+}
+.lead-panel-heading {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.lead-panel-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
+}
+.lead-panel-triangle {
+  flex: none;
+  transition: transform 150ms ease;
+}
+.lead-panel-toggle[aria-expanded='true'] .lead-panel-triangle {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lead-panel-triangle {
+    transition: none;
+  }
+}
+.lead-panel-body {
+  padding: 0 1.25rem 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+/* A screen shown in a panel keeps its content but not the page frame around it. */
+.lead-panel-body .container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+/* Its heading repeats the row's label, and its card sits in the panel's. */
+.lead-panel-body h1 {
+  display: none;
+}
+.lead-panel-body .card {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.lead-panel-body > :first-child {
+  margin-block-start: 1rem;
+}
+
+/* The person's status, after the button groups of the toolbar. */
+.toolbar-status {
+  align-self: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.site-menu .toolbar-status {
+  padding: 0.5rem 0;
+}
+
+/* The number of things waiting in a leader's menu, at the top left corner of its button. */
+.navgroup-tab,
+.navgroup > button {
+  position: relative;
+}
+.navgroup-count {
+  position: absolute;
+  inset-block-start: -0.55rem;
+  inset-inline-start: -0.45rem;
+  z-index: 1;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+.navgroup-title .navgroup-count {
+  position: static;
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  vertical-align: middle;
+}
+.topbar-badge {
+  position: absolute;
+  inset-block-start: 0.1rem;
+  inset-inline-end: 0.1rem;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
 }
 .menu-button {
   flex: none;
@@ -272,25 +640,99 @@ main:focus {
   display: flex;
 }
 .site-menu,
-.site-menu > *,
-.gsearch > * {
+.site-menu > * {
   min-width: 0;
 }
-.gsearch {
+
+/* A signed-in person's bars: the top bar (Skills, Notifications, Account) and, from 640px, the
+   toolbar under it with a "Use" and a "Lead" section (docs/design-system.md, section 2.2). */
+.topbars {
+  position: static;
+  top: 0;
+  z-index: 20;
+}
+.topbars > .topbar {
+  position: relative;
+}
+.topbar-end {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+  margin-inline-start: auto;
 }
-.gsearch input {
-  flex: 1 1 0;
-  width: 0; /* an input has a width of its own that would widen the panel on a small phone */
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font: inherit;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
+.toolbar {
+  position: relative; /* the lists of its groups drop from the toolbar */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem; /* Use, then Lead to its right */
+  padding-block: 0.375rem;
+  padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.toolbar-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.icon-btn.navgroup-icon {
+  border-color: transparent; /* the icon alone; a background shows on hover */
   border-radius: 999px;
+}
+.toolbar-label {
+  margin-inline: 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Links, not a row of competing buttons: no border until hovered or current. */
+.toolbar .btn-quiet {
+  border-color: transparent;
+  padding-inline: 0.75rem;
+}
+/* A desktop's single bar: the toolbar with Skills first, as tall as the top bar. */
+.toolbar--single {
+  min-height: var(--topbar-height);
+  padding-block: 0.5rem;
+}
+/* Each line of the toolbar (Use, Lead) is one visible group of joined buttons. */
+.button-group {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+}
+.toolbar .button-group .btn-quiet {
+  border-radius: 0;
+}
+.button-group > * + *,
+.button-group > .topbar-nav > a + a {
+  border-inline-start: 1px solid var(--line-strong);
+}
+.button-group > .topbar-nav {
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.toolbar .button-group > :first-child > a:first-child,
+.toolbar .button-group > :first-child > .navgroup > button,
+.toolbar .button-group > :first-child > .navgroup-tab {
+  border-start-start-radius: calc(0.5rem - 1px);
+  border-end-start-radius: calc(0.5rem - 1px);
+}
+.toolbar .button-group > :last-child > a:last-child,
+.toolbar .button-group > :last-child > .navgroup > button,
+.toolbar .button-group > :last-child > .navgroup-tab {
+  border-start-end-radius: calc(0.5rem - 1px);
+  border-end-end-radius: calc(0.5rem - 1px);
+}
+.toolbar .toolbar-icon {
+  padding-inline: 0.875rem;
+}
+.toolbar .navgroup-signout {
+  border-color: var(--line-strong); /* Log out stays a button, in the profile menu */
 }
 .navgroup-title {
   margin: 0.5rem 0.75rem 0.25rem;
@@ -316,7 +758,8 @@ main:focus {
   background: var(--bg);
 }
 .navgroup-list a[aria-current='page'],
-.topbar-nav a[aria-current='page'] {
+.topbar-nav a[aria-current='page'],
+.navgroup-tab[aria-current='page'] {
   background: var(--accent-bg);
   color: var(--accent-bg-ink);
   font-weight: 650;
@@ -376,9 +819,43 @@ main:focus {
   opacity: 0.6;
   cursor: not-allowed;
 }
+/* A switched-off quiet button (an applicant's Use icons) does not light up under the pointer. */
+.btn-quiet:disabled:hover {
+  background: transparent;
+  color: inherit;
+}
 .icon-btn {
   padding: 0.5rem;
   font-size: 1.25rem;
+}
+
+/* The public pages: the footer tray sits at the bottom of the window, or below a long page. */
+.public-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.public-page > .public-main {
+  flex: 1;
+}
+/* A thin tray of quiet links (Privacy), 24px high. */
+.footer-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 24px;
+  border-block-start: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.footer-tray a {
+  color: var(--muted);
+}
+.footer-tray a:hover,
+.footer-tray a:focus-visible {
+  color: var(--ink);
 }
 
 /* ---------- Signed-in shell ---------- */
@@ -463,6 +940,8 @@ input[type='text'],
 input[type='email'],
 input[type='tel'],
 input[type='password'],
+input[type='number'],
+input[type='search'],
 select,
 textarea {
   width: 100%;
@@ -768,17 +1247,6 @@ input[aria-invalid='true'] {
 .chip-remove:hover {
   border-color: var(--accent, currentColor);
 }
-.name-search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.name-search .field {
-  flex: 1 1 14rem;
-  margin: 0;
-}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -791,16 +1259,13 @@ input[aria-invalid='true'] {
   border-radius: 999px;
   background: var(--bg);
 }
-.toolbar {
+.toolbar,
+.search-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: 0.75rem;
   margin-bottom: 1rem;
-}
-.sort-field {
-  min-width: 12rem;
-  flex: 1;
 }
 .result-grid {
   display: grid;
@@ -862,8 +1327,11 @@ input[aria-invalid='true'] {
 .filter-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem; /* Clear filters sits right beside the heading */
   margin-bottom: 0.75rem;
+}
+.filter-head .filter-close {
+  margin-inline-start: auto;
 }
 .filter-head h2 {
   margin: 0;
@@ -880,7 +1348,8 @@ input[aria-invalid='true'] {
 /* ---------- Tablet: 640px and up ---------- */
 
 @media (min-width: 640px) {
-  .topbar {
+  .topbar,
+  .topbars {
     position: sticky;
   }
   h1 {
@@ -901,11 +1370,6 @@ input[aria-invalid='true'] {
   }
   .topbar-account {
     order: 6;
-  }
-  .gsearch {
-    flex: 1 1 12rem;
-    max-width: 22rem;
-    margin-inline-start: auto;
   }
   /* The lists drop from the bar itself, not from their button: the bar wraps, so a button can sit
      anywhere in it and a list under the button could run off the screen. */
@@ -930,6 +1394,18 @@ input[aria-invalid='true'] {
   .topbar-account .navgroup-list {
     inset-inline-start: auto;
     inset-inline-end: 0.5rem;
+  }
+  /* In the toolbar a list drops from its own button. */
+  .toolbar .navgroup {
+    position: relative;
+  }
+  .toolbar .navgroup-list {
+    inset-inline-start: 0;
+    width: 16rem;
+  }
+  .toolbar .topbar-account .navgroup-list {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
   .form-grid.cols-2 {
     grid-template-columns: 1fr 1fr;
@@ -960,9 +1436,13 @@ input[aria-invalid='true'] {
   .check-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+  /* The filters are a column to the left of the main panel, their fields one under another. */
   .search-layout {
-    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-columns: 17rem minmax(0, 1fr);
     align-items: start;
+  }
+  .filter-panel .filter-actions-top {
+    position: static;
   }
   .detail-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -970,6 +1450,9 @@ input[aria-invalid='true'] {
   }
   .filter-panel {
     position: static;
+    /* A grid item honours z-index even when static: the drawer's 40 would lift the column over
+       the sticky top bars as the page scrolls. */
+    z-index: auto;
     width: auto;
     padding: 1rem;
     transform: none;
@@ -979,7 +1462,8 @@ input[aria-invalid='true'] {
     border-radius: var(--radius);
   }
   .filter-toggle,
-  .filter-close {
+  .filter-close,
+  .search-actions {
     display: none;
   }
   .availability-layout {
@@ -1242,4 +1726,575 @@ input[aria-invalid='true'] {
   .tiles {
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   }
+}
+
+/* The people who ask to lead a new home group: name, location, Approve and Deny. */
+.request-table {
+  border-collapse: collapse;
+  width: auto;
+}
+.request-table th,
+.request-table td {
+  text-align: start;
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.request-table .request-more td {
+  padding-top: 0;
+}
+.request-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* An info icon by a panel's name; its sentence shows on hover or focus. */
+.lead-panel-heading {
+  display: flex;
+  align-items: center;
+}
+.lead-panel-heading:has(.info-tip) .lead-panel-toggle {
+  width: auto;
+  padding-inline-end: 0.25rem;
+}
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  margin-inline-start: 0.25rem;
+}
+.info-tip-text {
+  display: none;
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 10;
+  width: max-content;
+  max-width: min(28rem, 80vw);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.info-tip:hover .info-tip-text,
+.info-tip:focus-within .info-tip-text {
+  display: block;
+}
+
+/* The person's home group after their status: a house, then its name. */
+.toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  vertical-align: -0.15em;
+  color: inherit;
+}
+a.toolbar-group {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* A row of toggle buttons, one pressed: the Members filter. */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-block-end: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.segmented button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.segmented button:last-child {
+  border-inline-end: 0;
+}
+.segmented button:hover {
+  background: var(--bg);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent-bg-ink);
+  font-weight: 600;
+}
+
+/* A plain table of people: a line under each row. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th,
+.data-table td {
+  padding: 0.625rem 1rem 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: middle;
+}
+.data-table th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* A status as a small coloured tag. */
+.status-tag {
+  display: inline-block;
+  padding: 0.0625rem 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-tag--searcher {
+  color: var(--muted);
+}
+.status-tag--provider {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.status-tag--verifier,
+.status-tag--admin {
+  color: var(--accent-bg-ink);
+  background: var(--accent-bg);
+}
+.status-tag--owner {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.status-tag--recheck {
+  color: var(--ink);
+  background: var(--leader-bg);
+  border-color: var(--line-strong);
+  margin-inline-start: 0.375rem;
+}
+
+/* The status buttons, then the name search on the same row; they wrap on a narrow screen. */
+.members-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+.members-controls .segmented {
+  margin-block-end: 0;
+}
+.members-search {
+  position: relative;
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+.members-search input[type='text'] {
+  padding-inline-start: 2.5rem;
+}
+.members-search-icon {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* How many a group holds, under where it meets. */
+.group-capacity {
+  margin-block-start: 1.5rem;
+}
+/* A full group in the join list cannot be chosen. */
+.choice:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The new home group requests, under the groups in the Home groups panel. */
+/* Volunteers (decision D-57): each home offered is a small panel of its own. */
+.home-offer,
+.volunteer-home {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.home-offer p,
+.volunteer-home p {
+  margin: 0 0 0.35rem;
+}
+/* Tabs: a row of labels on a line; the chosen one is underlined and its panel sits below. */
+.tabbed {
+  padding-block-start: 0.5rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-block-end: 1px solid var(--line);
+  margin-block-end: 1.5rem;
+}
+.tabs [role='tab'] {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  margin-block-end: -1px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs [role='tab']:hover {
+  color: var(--ink);
+  border-block-end-color: var(--line-strong);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  color: var(--accent);
+  border-block-end-color: var(--accent);
+}
+.tabs [role='tab']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.weekday-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-block-end: 0.75rem;
+}
+.volunteer-leaders li {
+  margin-bottom: 0.5rem;
+}
+
+/* A leader asks to step down, under how many the group holds. */
+.group-step-down {
+  margin-block-start: 1.5rem;
+}
+
+/* The Trust model panel: opened from the toolbar, under the bars and above the page. */
+.trust-model {
+  flex: 1;
+  background: var(--bg);
+}
+.trust-model-inner {
+  max-width: 75rem;
+  margin-inline: auto;
+  padding: 1.25rem 1.5rem 1.75rem;
+}
+.trust-model-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.trust-model-head h2 {
+  margin: 0;
+}
+.trust-model h3 {
+  margin-block: 1.5rem 0.75rem;
+}
+.trust-model-card h3 {
+  margin-block-start: 0;
+}
+.trust-model-card > :last-child {
+  margin-block-end: 0;
+}
+.trust-model-conditions li + li {
+  margin-block-start: 0.75rem;
+}
+.trust-model-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+.trust-model-roles h4 {
+  margin-block: 0 0.5rem;
+}
+.trust-model-roles ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.trust-model-roles li + li {
+  margin-block-start: 0.75rem;
+}
+.trust-model-link[aria-expanded='true'] {
+  text-decoration: underline;
+}
+
+/* The skills to search for, above the results: ticks that wrap across the main panel. */
+.skill-picker {
+  margin-bottom: 0.75rem;
+}
+.skill-picker-list {
+  /* Columns of equal width, so the ticks of every row line up. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  margin-block: 0.25rem 0.5rem;
+}
+/* A group (real estate) takes a row of its own. */
+.skill-picker-list > .skill-group {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.skill-picker-list .field {
+  margin: 0;
+}
+
+/* The search page's heading, with the currency of every price beside it. */
+.search-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+.search-head h1,
+.search-head p {
+  margin: 0;
+}
+
+/* A skill's icon, beside its name. */
+.skill-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.skill-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+/* A box to find a skill by name, with a magnifier inside it. */
+.skill-search {
+  position: relative;
+  max-width: 22rem;
+  margin-block: 0.25rem 0.5rem;
+}
+.skill-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.skill-search input {
+  width: 100%;
+  padding-left: 2.4rem;
+}
+
+/* Skills named "group: part" sit together under the group's name, each with its own tick. */
+.skill-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+}
+.skill-group-name {
+  font-weight: 600;
+}
+.skill-group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.skill-group-list .field {
+  margin: 0;
+}
+
+/* From 1024px the Filters card opens and closes from its heading. */
+.filter-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.filter-chevron {
+  transition: transform 0.15s ease;
+}
+.filter-expand[aria-expanded='true'] .filter-chevron {
+  transform: rotate(90deg);
+}
+.filter-panel[data-expanded='false'] .filter-body {
+  display: none;
+}
+.filter-panel[data-expanded='false'] .filter-head {
+  margin-bottom: 0;
+}
+
+/* The results start under a line, after the skills and the filters. */
+.results-divider {
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  margin-block: 1.25rem 1rem;
+}
+.results-heading {
+  margin: 0 0 0.75rem;
+}
+
+/* On My skills, a group (Real estate) takes a row of its own above the other skills. */
+.check-grid > .skill-group {
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-items: start;
+  padding-block: 0.5rem;
+}
+.check-grid .skill-group-list {
+  align-items: start;
+}
+
+/* "Skills is for people who attend one of our home groups." under the home page's blurb. */
+.for-groups {
+  font-weight: 600;
+}
+
+/* What an applicant wrote to the leader when they joined. Line breaks are kept. */
+.introduction {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid var(--line-strong);
+  white-space: pre-wrap;
+}
+
+/* The day and the start and finish times of a home group, side by side when there is room. */
+.meeting-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.meeting-fields legend {
+  font-weight: 600;
+  padding: 0;
+  margin-block-end: 0.25rem;
+}
+.meeting-row {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: start;
+}
+
+/* The Home tab's form: where the home is beside when it is free, split by a line. */
+.home-split {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+.home-split > .form-grid {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 60rem) {
+  .home-split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .home-split > * + * {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 2rem;
+  }
+}
+.your-homes {
+  margin-block-start: 2rem;
+}
+
+/* A map with one pin (OpenStreetMap). */
+.pin-map {
+  height: 18rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 0.5rem);
+  margin-block-start: 0.5rem;
+  z-index: 0;
+}
+.map-pin {
+  background: var(--accent);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+/* On the Home tab the days run down the right-hand column, one per line. */
+.home-split .weekday-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+/* On the Home tab, when the home is free sits in a panel of its own. */
+.home-split .meeting-fields {
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 0.5rem);
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--bg);
+}
+.home-split .meeting-fields legend {
+  float: left;
+  width: 100%;
+  margin-block-end: 0.5rem;
+}
+.home-split .meeting-fields legend + * {
+  clear: both;
+}
+
+/* On the Home tab the panel splits in two: the days beside the times. */
+.home-split .when-split {
+  display: grid;
+  gap: 1rem;
+  /* The times column is only as wide as its fields. */
+  grid-template-columns: 1fr max-content;
+  align-items: start;
+}
+.home-split .when-split > * {
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 0.5rem);
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+  margin: 0;
+}
+.home-split .when-split .meeting-row {
+  grid-template-columns: 1fr;
+}
+
+.home-split .when-split .meeting-row select,
+.home-split .when-split .meeting-row input {
+  width: 9rem;
+}
+
+/* A number with − and + either side. */
+.counter {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  width: max-content;
+}
+.counter .btn {
+  min-width: 2.75rem;
+  padding-inline: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.counter input {
+  width: 4rem;
+  text-align: center;
+}
+.home-split .when-split .meeting-row .counter input {
+  width: 3.5rem;
 }

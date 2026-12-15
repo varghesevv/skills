@@ -10,7 +10,6 @@ export type FilterValues = {
   skillLevel: string
   languages: string[]
   timings: string[]
-  nativity: string[]
   maxRate: string
   currency: string
   negotiable: boolean
@@ -29,7 +28,6 @@ export const EMPTY_FILTERS: FilterValues = {
   skillLevel: '',
   languages: [],
   timings: [],
-  nativity: [],
   maxRate: '',
   currency: '',
   negotiable: false,
@@ -55,7 +53,6 @@ export function valuesFromParams(params: URLSearchParams): FilterValues {
     skillLevel: params.get('skill_level') ?? '',
     languages: params.getAll('language'),
     timings: params.getAll('timing'),
-    nativity: params.getAll('nativity'),
     maxRate: params.get('max_rate') ?? '',
     currency: params.get('currency') ?? '',
     negotiable: params.get('negotiable') === 'true',
@@ -77,7 +74,6 @@ export function paramsFromValues(values: FilterValues): URLSearchParams {
   if (values.skillLevel) params.set('skill_level', values.skillLevel)
   for (const language of values.languages) params.append('language', language)
   for (const timing of values.timings) params.append('timing', timing)
-  for (const nativity of values.nativity) params.append('nativity', nativity)
   if (values.maxRate.trim()) params.set('max_rate', values.maxRate.trim())
   if (values.currency.trim()) params.set('currency', values.currency.trim().toUpperCase())
   if (values.negotiable) params.set('negotiable', 'true')
@@ -100,9 +96,6 @@ export function validateFilters(values: FilterValues): FieldErrors {
   if (hasRate && !/^\d{1,8}(\.\d{1,2})?$/.test(values.maxRate.trim())) {
     errors.maxRate = t('validation.rate')
   }
-  const currency = values.currency.trim()
-  if (currency !== '' && !/^[A-Za-z]{3}$/.test(currency)) errors.currency = t('validation.currency')
-  if (hasRate && currency === '' && !errors.maxRate) errors.currency = t('search.needCurrency')
   const from = fromLocalInput(values.availableFrom)
   const to = fromLocalInput(values.availableTo)
   if ((values.availableFrom === '') !== (values.availableTo === '')) {
@@ -139,11 +132,6 @@ export function activeFilterCount(values: FilterValues): number {
     values.name.trim(),
     values.maxRate ? '' : values.currency.trim(),
   ].filter(Boolean).length
-  return (
-    values.skills.length +
-    values.languages.length +
-    values.timings.length +
-    values.nativity.length +
-    singles
-  )
+  // The skills are chosen in the main panel, not under Filters, so they are not counted here.
+  return values.languages.length + values.timings.length + singles
 }

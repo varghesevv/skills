@@ -7,6 +7,7 @@ import { apiError, json, makePerson, mockApi, renderApp, signedInAs } from '../.
 const GROUPS = 'GET /churches/church-1/home-groups'
 const quiet = {
   'GET /me/notifications?limit=50': () => json(200, { items: [], total: 0, unread_count: 0 }),
+  'GET /step-down-requests/mine': () => json(200, { request: null }),
 }
 const TWO = () =>
   json(200, {
@@ -27,6 +28,7 @@ const lead = (
   ...quiet,
   'GET /me': () => json(200, me()),
   [GROUPS]: TWO,
+  'GET /home-groups/group-1/location': () => json(200, { location: null, can_edit: true }),
 })
 const CLOSED = {
   closed_group: { id: 'group-1', name: 'Riverside' },
@@ -156,7 +158,7 @@ describe('close my group', () => {
     expect(await screen.findByRole('option', { name: 'Harbour' })).toBeVisible()
   })
 
-  it('sends a provider home and a visitor to sign in, and the leader menu links to it', async () => {
+  it('sends a provider home and a visitor to log in, and the leader menu links to it', async () => {
     const api = signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: 'provider' })),
@@ -172,8 +174,11 @@ describe('close my group', () => {
     expect(out.count(GROUPS)).toBe(0)
     second.unmount()
     signedInAs(undefined, lead())
-    renderApp('/member')
-    expect(await screen.findByRole('link', { name: /^My (?!ratings|account)/ })).toHaveAttribute(
+    renderApp('/member/leader')
+    expect(await screen.findByRole('button', { name: 'Members' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'My home group' })).toBeNull()
+    // The house and the group's name in the toolbar open the page instead.
+    expect(screen.getByRole('link', { name: 'My home group Riverside' })).toHaveAttribute(
       'href',
       '/member/group',
     )
@@ -196,5 +201,138 @@ describe('close my group', () => {
     renderApp('/member/group')
     expect(await screen.findByText(/do not lead it/)).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Close / })).toBeNull()
+  })
+})
+
+describe('where my group meets', () => {
+  it('lets the leader set it and shows its small map', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'PUT /home-groups/group-1/location': () =>
+        json(200, { location: 'Al Rigga Road, Deira', can_edit: true }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByText('No location yet.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set the location' }))
+    await user.type(
+      screen.getByLabelText(/Address, place or Google Maps link/),
+      'Al Rigga Road, Deira',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByTitle('Map of Riverside')).toHaveAttribute(
+      'src',
+      'https://maps.google.com/maps?q=Al%20Rigga%20Road%2C%20Deira&z=15&output=embed',
+    )
+    expect(api.calls.find((c) => c.key === 'PUT /home-groups/group-1/location')?.body).toEqual({
+      location: 'Al Rigga Road, Deira',
+    })
+  })
+})
+
+describe('the area of my group', () => {
+  it('lets the leader set the public area people choosing a group see', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': () =>
+        json(200, {
+          location: null,
+          area: null,
+          can_edit: true,
+          capacity: null,
+          places_left: null,
+        }),
+      'PUT /home-groups/group-1/area': () =>
+        json(200, {
+          location: null,
+          area: 'Al Barsha, Thursday evenings',
+          can_edit: true,
+          capacity: null,
+          places_left: null,
+        }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByText(/advertises its area, but yours has none yet/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set area' }))
+    await user.type(
+      screen.getByLabelText(/The area your group meets in/),
+      'Al Barsha, Thursday evenings',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Al Barsha, Thursday evenings')).toBeVisible()
+    expect(api.last('PUT /home-groups/group-1/area')?.body).toEqual({
+      area: 'Al Barsha, Thursday evenings',
+    })
+  })
+})
+
+describe('when my group meets', () => {
+  it('lets the leader set the day and times people choosing a group see', async () => {
+    const user = userEvent.setup({ delay: null })
+    const none = {
+      location: null,
+      area: null,
+      meeting: null,
+      can_edit: true,
+      capacity: null,
+      places_left: null,
+    }
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': () => json(200, none),
+      'PUT /home-groups/group-1/meeting': () =>
+        json(200, { ...none, meeting: { day: 'thursday', starts: '19:30:00', ends: '21:30:00' } }),
+    })
+    renderApp('/member/group')
+    expect(
+      await screen.findByText('Not set yet, so people choosing a group do not know when it meets.'),
+    ).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set when it meets' }))
+    await user.selectOptions(screen.getByLabelText('Day'), 'thursday')
+    await user.type(screen.getByLabelText('Starts'), '19:30')
+    await user.type(screen.getByLabelText('Finishes'), '21:30')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Thursdays, 19:30 to 21:30')).toBeVisible()
+    expect(api.last('PUT /home-groups/group-1/meeting')?.body).toEqual({
+      day: 'thursday',
+      starts: '19:30',
+      ends: '21:30',
+    })
+  })
+})
+
+describe('the capacity of my group', () => {
+  it('lets the leader set it and shows the places left', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(undefined, {
+      ...lead(),
+      'GET /home-groups/group-1/location': () =>
+        json(200, { location: null, can_edit: true, capacity: null, places_left: null }),
+      'PUT /home-groups/group-1/capacity': () =>
+        json(200, { location: null, can_edit: true, capacity: 12, places_left: 9 }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByText('No capacity is set, so there is no limit.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Set capacity' }))
+    await user.type(screen.getByLabelText(/How many people it holds/), '12')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('9 places left')).toBeVisible()
+    expect(api.last('PUT /home-groups/group-1/capacity')?.body).toEqual({ capacity: 12 })
+  })
+
+  it('cannot close into a full group', async () => {
+    signedInAs(undefined, {
+      ...lead(),
+      [GROUPS]: () =>
+        json(200, {
+          items: [
+            { id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader', places_left: 2 },
+            { id: 'g2', name: 'Harbour', leader_name: 'Hal Harbour', places_left: 0 },
+          ],
+        }),
+    })
+    renderApp('/member/group')
+    expect(await screen.findByRole('option', { name: 'Harbour · 0 places left' })).toBeDisabled()
   })
 })

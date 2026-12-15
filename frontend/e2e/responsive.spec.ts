@@ -34,15 +34,15 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
-    name: 'member sign in',
+    name: 'member log in',
     role: null,
     path: '/sign-in',
     ready: async (page) => {
-      await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
     },
   },
   {
-    name: 'member sign up',
+    name: 'member join',
     role: null,
     path: '/sign-up',
     ready: async (page) => {
@@ -59,6 +59,15 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
+    name: 'my skills',
+    role: 'provider',
+    path: '/member/skills',
+    ready: async (page) => {
+      await expect(page.getByRole('searchbox', { name: 'Search for a skill' })).toBeVisible()
+      await expect(page.getByLabel('Renting')).toBeVisible()
+    },
+  },
+  {
     name: 'search',
     role: 'searcher',
     path: '/member/search',
@@ -72,13 +81,17 @@ const SCENARIOS: Scenario[] = [
     path: '/member/search',
     ready: async (page) => {
       await expect(page.getByText('40 freelancer(s) found')).toBeVisible()
-      const toggle = page.getByRole('button', { name: 'Filters', exact: true })
+      // Below 1024 px the filters are a drawer opened from this button; from 1024 px they are a
+      // column, open from the start, with Clear filters beside its heading.
+      const toggle = page.locator('button.filter-toggle')
       if (await toggle.isVisible()) {
         await toggle.click()
         await expect(page.getByRole('button', { name: 'Show results' }).first()).toBeVisible()
       } else {
         // From 1024 px the filters apply as they change, so there is no Show results button.
-        await expect(page.getByRole('button', { name: 'Clear filters' }).first()).toBeVisible()
+        const column = page.getByRole('complementary', { name: 'Filters' })
+        await expect(column.getByRole('button', { name: 'Clear filters' })).toBeVisible()
+        await expect(column.getByLabel('Max hourly rate')).toBeVisible()
       }
     },
   },
@@ -168,8 +181,8 @@ test('the phone menu of an owner, open', async ({ page }, testInfo) => {
   await mockApi(page, 'owner')
   await page.goto('/member')
   await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(page.getByRole('link', { name: 'Applicants' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Number views' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Leader/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Owner/ })).toBeVisible()
   expect(
     await horizontalOverflow(page),
     `the page scrolls sideways: ${(await reachingPastTheEdge(page)).join('; ')}`,
@@ -178,15 +191,18 @@ test('the phone menu of an owner, open', async ({ page }, testInfo) => {
   await keepScreenshot(page, testInfo, 'phone menu open')
 })
 
-// On a tablet or desktop a group opens as a floating list.
-test('a group menu of the top bar opens', async ({ page }, testInfo) => {
+// On a tablet or desktop Leader is a tab: its page shows its screens as buttons.
+test('the Leader tab opens its page, and a row opens its screen', async ({ page }, testInfo) => {
   test.skip(['phone-small-360x640', 'phone-390x844'].includes(testInfo.project.name), 'wider')
   await mockApi(page, 'owner')
   await page.goto('/member')
-  await page.getByRole('button', { name: 'Leader' }).click()
-  await expect(page.getByRole('link', { name: 'Applicants' })).toBeVisible()
+  await page.getByRole('link', { name: /^Leader/ }).click()
+  const row = page.getByRole('main').getByRole('button', { name: 'Join requests', exact: true })
+  await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.lead-panel-body:not([hidden])')).toBeVisible()
   expect(await horizontalOverflow(page), 'the page scrolls sideways').toBeLessThanOrEqual(0)
-  await keepScreenshot(page, testInfo, 'group menu open')
+  await keepScreenshot(page, testInfo, 'leader tab page')
 })
 
 // Section 4, step 1: no automatically detectable accessibility problem (contrast included) in

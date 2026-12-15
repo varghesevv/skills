@@ -13,7 +13,13 @@ const _churches = {
 const _groups = {
   'items': [
     {'id': 'group-1', 'name': 'Riverside', 'leader_name': 'Lena Leader'},
-    {'id': 'group-2', 'name': 'Hilltop', 'leader_name': 'Hari Host'},
+    {
+      'id': 'group-2',
+      'name': 'Hilltop',
+      'leader_name': 'Hari Host',
+      'area': 'Al Barsha',
+      'meeting': {'day': 'thursday', 'starts': '19:30:00', 'ends': '21:30:00'},
+    },
   ],
 };
 const _otherGroups = {
@@ -56,8 +62,18 @@ Future<void> _fillDetails(WidgetTester tester, String password) async {
   await typeInto(tester, 'New password', password);
 }
 
+const _intro = 'I have been coming to Hilltop since the summer.';
+
+/// The last step asks the applicant to introduce themselves to the leader.
+Future<void> _introduce(WidgetTester tester) async {
+  final field = find.byKey(const Key('signup-introduction'));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, _intro);
+  await tester.pump();
+}
+
 void main() {
-  group('sign in', () {
+  group('log in', () {
     testWidgets('is offered next to joining on the welcome screen', (
       tester,
     ) async {
@@ -116,7 +132,7 @@ void main() {
     });
   });
 
-  group('sign up', () {
+  group('join', () {
     testWidgets('walks through the four steps and sends one request', (
       tester,
     ) async {
@@ -138,10 +154,23 @@ void main() {
       await tapKey(tester, 'signup-next');
       await tapKey(tester, 'church-church-1');
       await tapKey(tester, 'signup-next');
-      expect(find.textContaining('Led by Hari Host'), findsOneWidget);
+      // The public area, never the location.
+      expect(
+        find.text('Led by Hari Host · Al Barsha · Thursdays, 19:30 to 21:30'),
+        findsOneWidget,
+      );
       await tapKey(tester, 'group-group-2');
       await tapKey(tester, 'signup-next');
       await tapKey(tester, 'apply-provider');
+      // The leader is named, and an introduction is needed.
+      expect(find.text('Introduce yourself to Hari Host'), findsOneWidget);
+      await tapKey(tester, 'signup-submit');
+      expect(
+        find.text('Please introduce yourself to the leader.'),
+        findsOneWidget,
+      );
+      expect(app.adapter.count('POST', '/auth/signup'), 0);
+      await _introduce(tester);
       await tapKey(tester, 'signup-submit');
 
       expect(find.text('Thank you'), findsWidgets);
@@ -155,8 +184,111 @@ void main() {
         'mobile_number': '+971500000002',
         'password': password,
         'requested_status': 'provider',
+        'introduction': _intro,
         'home_group_id': 'group-2',
       });
+    });
+
+    testWidgets('asks the leaders to place someone who does not know a group', (
+      tester,
+    ) async {
+      final password = fresh('pw');
+      final app = await pumpApp(
+        tester,
+        arrange: (adapter, store) {
+          _lists(adapter);
+          adapter.reply(
+            'POST',
+            '/auth/signup',
+            FakeReply(201, {'id': 'x', 'status': 'pending'}),
+          );
+        },
+      );
+      await tapKey(tester, 'member-join');
+      await _fillDetails(tester, password);
+      await tapKey(tester, 'signup-next');
+      await tapKey(tester, 'church-church-1');
+      await tapKey(tester, 'signup-next');
+      // A group from before areas were required says so.
+      expect(
+        find.text('Led by Lena Leader · Area not set yet'),
+        findsOneWidget,
+      );
+      await tapKey(tester, 'group-place-me');
+      await tapKey(tester, 'signup-next');
+      expect(find.text('Give your area in a few words.'), findsOneWidget);
+      final area = find.byKey(const Key('signup-placement-area'));
+      await tester.ensureVisible(area);
+      await tester.enterText(
+        find.descendant(of: area, matching: find.byType(TextField)),
+        ' Jumeirah 1, near Mercato ',
+      );
+      await tapKey(tester, 'signup-next');
+      expect(find.text('Introduce yourself to the leaders'), findsOneWidget);
+      await _introduce(tester);
+      await tapKey(tester, 'signup-submit');
+      expect(
+        find.textContaining('sent to the leaders of the home groups'),
+        findsOneWidget,
+      );
+      final body = app.adapter.seen
+          .firstWhere((r) => r.path == '/auth/signup')
+          .body;
+      expect(body, {
+        'full_name': 'Nadia Applicant',
+        'email': 'nadia@example.test',
+        'mobile_number': '+971500000002',
+        'password': password,
+        'requested_status': 'searcher',
+        'introduction': _intro,
+        'church_id': 'church-1',
+        'placement_area': 'Jumeirah 1, near Mercato',
+      });
+    });
+
+    testWidgets('shows the places left, and a full group cannot be chosen', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        arrange: (adapter, store) => adapter
+          ..reply('GET', '/churches', FakeReply(200, _churches))
+          ..reply(
+            'GET',
+            '/churches/church-1/home-groups',
+            FakeReply(200, {
+              'items': [
+                {
+                  'id': 'group-1',
+                  'name': 'Riverside',
+                  'leader_name': 'Lena Leader',
+                  'places_left': 3,
+                },
+                {
+                  'id': 'group-2',
+                  'name': 'Hilltop',
+                  'leader_name': 'Hari Host',
+                  'places_left': 0,
+                },
+              ],
+            }),
+          ),
+      );
+      await tapKey(tester, 'member-join');
+      await _fillDetails(tester, fresh('pw'));
+      await tapKey(tester, 'signup-next');
+      await tapKey(tester, 'church-church-1');
+      await tapKey(tester, 'signup-next');
+      expect(find.text('Riverside · 3 places left'), findsOneWidget);
+      expect(find.text('Hilltop · 0 places left'), findsOneWidget);
+      final full = tester.widget<RadioListTile<String>>(
+        find.byKey(const Key('group-group-2')),
+      );
+      expect(full.enabled, isFalse);
+      final open = tester.widget<RadioListTile<String>>(
+        find.byKey(const Key('group-group-1')),
+      );
+      expect(open.enabled, isNot(isFalse));
     });
 
     testWidgets('does not go on with bad details or without a choice', (
@@ -214,6 +346,7 @@ void main() {
         await tapKey(tester, 'signup-next');
         await tapKey(tester, 'group-group-1');
         await tapKey(tester, 'signup-next');
+        await _introduce(tester);
         await tapKey(tester, 'signup-submit');
         expect(find.textContaining(message), findsOneWidget);
         expect(find.text('Thank you'), findsNothing);
@@ -236,7 +369,7 @@ void main() {
     });
   });
 
-  group('sign up with an invitation link', () {
+  group('join with an invitation link', () {
     final token = fresh('tok');
 
     testWidgets('uses the group of the link and skips two steps', (
@@ -278,6 +411,7 @@ void main() {
       expect(find.textContaining('Step 1 of 2'), findsOneWidget);
       await _fillDetails(tester, password);
       await tapKey(tester, 'signup-next');
+      await _introduce(tester);
       await tapKey(tester, 'signup-submit');
 
       expect(find.text('Thank you'), findsWidgets);

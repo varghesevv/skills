@@ -107,13 +107,25 @@ describe('the account page', () => {
   })
 })
 
-describe('leaving from the account page', () => {
+describe('leaving from the Leave page', () => {
+  it('is found under the profile menu, and not on the account page', async () => {
+    as('searcher')
+    const first = renderApp('/member')
+    const link = await screen.findByRole('link', { name: 'Leave' })
+    expect(link).toHaveAttribute('href', '/member/leave')
+    first.unmount()
+    as('searcher')
+    renderApp('/member/account')
+    expect(await screen.findByLabelText('Full name')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'I want to leave' })).not.toBeInTheDocument()
+  })
+
   it.each(['searcher', 'provider'])(
     'closes the account of a %s, then signs out',
     async (status) => {
       const user = userEvent.setup({ delay: null })
       const api = as(status, { 'DELETE /me': () => json(204) })
-      renderApp('/member/account')
+      renderApp('/member/leave')
       await leave(user)
       await waitFor(() => expect(api.count('DELETE /me')).toBe(1))
       expect(api.last('DELETE /me')?.body).toEqual({ password: PASSWORD })
@@ -125,7 +137,7 @@ describe('leaving from the account page', () => {
   it('tells a leader to hand their group on first, and stays signed in', async () => {
     const user = userEvent.setup({ delay: null })
     as('verifier', { 'DELETE /me': () => apiError(409, 'leads_a_group') })
-    renderApp('/member/account')
+    renderApp('/member/leave')
     await leave(user)
     expect(await screen.findByRole('alert')).toHaveTextContent(/You lead a home group/)
     expect(getRefreshToken()).not.toBeNull()
@@ -134,7 +146,7 @@ describe('leaving from the account page', () => {
   it.each(['admin', 'owner'])('tells an %s to hand the role on first', async (status) => {
     const user = userEvent.setup({ delay: null })
     as(status, { 'DELETE /me': () => apiError(409, 'leads_a_church') })
-    renderApp('/member/account')
+    renderApp('/member/leave')
     await leave(user)
     expect(await screen.findByRole('alert')).toHaveTextContent(/Hand that role on first/)
   })
@@ -142,7 +154,7 @@ describe('leaving from the account page', () => {
   it('puts a wrong password in words', async () => {
     const user = userEvent.setup({ delay: null })
     as('provider', { 'DELETE /me': () => apiError(403, 'invalid_password') })
-    renderApp('/member/account')
+    renderApp('/member/leave')
     await leave(user)
     expect(await screen.findByRole('alert')).toHaveTextContent(/password is not correct/i)
   })
@@ -150,7 +162,7 @@ describe('leaving from the account page', () => {
   it('says an account that cannot be closed cannot be', async () => {
     const user = userEvent.setup({ delay: null })
     as('provider', { 'DELETE /me': () => apiError(403, 'account_revoked') })
-    renderApp('/member/account')
+    renderApp('/member/leave')
     await leave(user)
     expect(await screen.findByRole('alert')).toHaveTextContent('This account cannot be closed.')
   })
@@ -158,7 +170,7 @@ describe('leaving from the account page', () => {
   it('does not call the server without a password, and can be cancelled', async () => {
     const user = userEvent.setup({ delay: null })
     const api = as('provider')
-    renderApp('/member/account')
+    renderApp('/member/leave')
     await user.click(await screen.findByRole('button', { name: 'I want to leave' }))
     await user.click(screen.getByRole('button', { name: 'Close my account' }))
     expect(api.count('DELETE /me')).toBe(0)

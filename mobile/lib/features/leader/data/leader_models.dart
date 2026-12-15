@@ -48,6 +48,7 @@ class ApplicantRow {
     required this.requestedStatus,
     required this.homeGroup,
     required this.appliedAt,
+    this.introduction,
     required this.vouchCount,
     required this.vouchers,
     required this.canAdmitAsProvider,
@@ -61,6 +62,7 @@ class ApplicantRow {
     requestedStatus: json['requested_status'] as String?,
     homeGroup: _idName(json['home_group'])!,
     appliedAt: DateTime.parse(json['applied_at'] as String),
+    introduction: json['introduction'] as String?,
     vouchCount: json['vouch_count'] as int,
     vouchers: _vouchers(json['vouchers']),
     canAdmitAsProvider: json['can_admit_as_provider'] as bool,
@@ -74,6 +76,9 @@ class ApplicantRow {
   final String? requestedStatus;
   final IdName homeGroup;
   final DateTime appliedAt;
+
+  /// What they wrote to the leader when they joined.
+  final String? introduction;
   final int vouchCount;
   final List<Voucher> vouchers;
 
@@ -247,6 +252,7 @@ class PersonDetail {
     required this.statusSetByName,
     required this.flaggedForRecheck,
     required this.appliedAt,
+    this.introduction,
     required this.history,
     required this.chain,
     required this.vouches,
@@ -266,6 +272,7 @@ class PersonDetail {
     statusSetByName: _nameOf(json['status_set_by']),
     flaggedForRecheck: json['flagged_for_recheck'] as bool? ?? false,
     appliedAt: DateTime.parse(json['applied_at'] as String),
+    introduction: json['introduction'] as String?,
     history: [
       for (final item in json['history'] as List)
         HistoryEntry.fromJson(Map<String, Object?>.from(item as Map)),
@@ -293,6 +300,9 @@ class PersonDetail {
   /// Set by someone since revoked: a leader confirms the status to clear it.
   final bool flaggedForRecheck;
   final DateTime appliedAt;
+
+  /// What they wrote to the leader when they joined.
+  final String? introduction;
   final List<HistoryEntry> history;
   final List<ChainLink> chain;
   final List<Voucher> vouches;
@@ -341,6 +351,7 @@ class PersonDetail {
     statusSetByName: statusSetByName ?? this.statusSetByName,
     flaggedForRecheck: flagged ?? flaggedForRecheck,
     appliedAt: appliedAt,
+    introduction: introduction,
     history: history ?? this.history,
     chain: chain,
     vouches: vouches,
@@ -358,4 +369,33 @@ class AdmitResult {
 
   final String status;
   final String? requestedStatus;
+}
+
+/// Someone in the church who joined without choosing a group, waiting for a leader to place them.
+class PlacementRow {
+  const PlacementRow({
+    required this.id,
+    required this.fullName,
+    required this.area,
+    required this.createdAt,
+    this.introduction,
+    this.requestedStatus,
+  });
+
+  factory PlacementRow.fromJson(Map<String, Object?> json) => PlacementRow(
+    id: json['id'] as String,
+    fullName: json['full_name'] as String,
+    area: json['area'] as String,
+    introduction: json['introduction'] as String?,
+    requestedStatus: json['requested_status'] as String?,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
+
+  final String id;
+  final String fullName;
+  final String
+  area; // where they live, in their own few words; never an address
+  final String? introduction;
+  final String? requestedStatus;
+  final DateTime createdAt;
 }

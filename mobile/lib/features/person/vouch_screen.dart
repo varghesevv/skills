@@ -157,12 +157,18 @@ class _VouchScreenState extends ConsumerState<VouchScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            text('vouch.page.text', {
-              'name': info.applicantName,
-              'church': info.churchName,
-              'group': info.homeGroupName,
-              'goal': text('vouch.page.goal.${info.requestedStatus}'),
-            }),
+            info.homeGroupName == null
+                ? text('vouch.page.textNoGroup', {
+                    'name': info.applicantName,
+                    'church': info.churchName,
+                    'goal': text('vouch.page.goal.${info.requestedStatus}'),
+                  })
+                : text('vouch.page.text', {
+                    'name': info.applicantName,
+                    'church': info.churchName,
+                    'group': info.homeGroupName!,
+                    'goal': text('vouch.page.goal.${info.requestedStatus}'),
+                  }),
           ),
           const SizedBox(height: 8),
           Text(text('vouch.page.warning')),

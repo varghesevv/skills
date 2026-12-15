@@ -16,8 +16,7 @@ from app.schemas.notifications import NotificationList
 from app.schemas.signup import ApplicationUpdate
 from app.schemas.vouching import (
     VouchGivenList,
-    VouchLinkCreated,
-    VouchLinkState,
+    VouchLinkCurrent,
     VouchReceivedList,
 )
 from app.services import (
@@ -28,6 +27,8 @@ from app.services import (
     signup,
     vouching,
 )
+from app.services import to_do as to_do_service
+from app.services.to_do import ToDo
 
 router = APIRouter(tags=["me"])
 
@@ -92,25 +93,11 @@ def apply_provider(
 
 
 @router.get("/me/vouch-link")
-def vouch_link_state(
-    person: Member, db: Annotated[Session, Depends(get_session)]
-) -> VouchLinkState:
-    """Whether you have a vouch link that still works. The link itself is shown only when it is
-    made, because only a hash is kept; make a new one to share it again."""
-    link = vouching.active_link(db, person)
-    return VouchLinkState(active=link is not None, expires_at=link.expires_at if link else None)
-
-
-@router.post("/me/vouch-link", status_code=status.HTTP_201_CREATED)
-def make_vouch_link(
-    person: Member,
-    db: Annotated[Session, Depends(get_session)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> VouchLinkCreated:
-    """A new vouch link; the one before it stops working. The token is shown once. For a PENDING
-    applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise)."""
-    link, token = vouching.create_link(db, settings, person)
-    return VouchLinkCreated(token=token, expires_at=link.expires_at)
+def vouch_link(person: Member, db: Annotated[Session, Depends(get_session)]) -> VouchLinkCurrent:
+    """Your one vouch link, made the first time you ask; it does not expire and is not replaced.
+    For a PENDING applicant, or a SEARCHER who applies to provide (`409 not_applying` otherwise).
+    It ends when you are admitted, declined or leave."""
+    return VouchLinkCurrent(token=vouching.current_link(db, person))
 
 
 @router.get("/me/vouches")
@@ -177,3 +164,13 @@ def close_me(
         user_agent=request.headers.get("user-agent"),
     )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/me/to-do")
+def to_do(person: Member, db: Annotated[Session, Depends(get_session)]) -> ToDo:
+    """How many things wait for you in each leader's menu, for the small numbers on Leader, Admin
+    and Owner: `leader` (applicants and provider requests in scope, people to re-check, moves
+    waiting for your agreement), `admin` (open home group requests in scope, and a handover of the
+    OWNER role offered to you), `owner` (the ADMINs' open requests to hand over). Zero for whatever
+    is not yours."""
+    return to_do_service.counts(db, person)

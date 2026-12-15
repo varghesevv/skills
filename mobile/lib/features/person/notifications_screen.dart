@@ -16,6 +16,7 @@ String notificationText(AppText text, NotificationItem item) {
       : item.subjectName;
   return switch (item.kind) {
     'applicant_new' => text('notifications.applicant_new', {'name': name}),
+    'placement_new' => text('notifications.placement_new', {'name': name}),
     'vouch_received' => text('notifications.vouch_received', {'name': name}),
     'admitted' => text('notifications.admitted', {'name': name}),
     'provider_application' => text('notifications.provider_application', {
@@ -30,6 +31,10 @@ String notificationText(AppText text, NotificationItem item) {
     'group_request_declined' => text('notifications.group_request_declined', {
       'name': name,
     }),
+    'leader_volunteered' ||
+    'home_volunteered' ||
+    'home_paired' ||
+    'host_stopped' ||
     'move_requested' ||
     'move_completed' ||
     'move_cancelled' ||

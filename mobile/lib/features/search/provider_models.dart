@@ -25,7 +25,7 @@ class GivenRating {
   final String id;
   final String providerId;
   final String? providerName;
-  final int rating; // 1 to 10
+  final int rating; // 1 to 5
   final String? comment;
   final DateTime ratedOn;
 }

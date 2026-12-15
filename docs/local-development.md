@@ -187,7 +187,7 @@ web-1     |   ➜  Local:   http://localhost:5173/
 
 This terminal now belongs to the application. Leave it open; press `Ctrl+C` to stop it. (To run it in the background instead, use `make up`, and `make logs` to watch.)
 
-On the first start the API also creates all database tables and the starting labels (skills, languages, timings, nativity, skill levels) by itself. You do not run any database command.
+On the first start the API also creates all database tables and the starting labels (skills, languages, timings, skill levels) by itself. You do not run any database command.
 
 ### 4.3 Check that it works
 
@@ -242,13 +242,13 @@ Password for all of them: the value of `DEMO_USER_PASSWORD` in your `.env`. To r
 sed -n 's/^DEMO_USER_PASSWORD=//p' .env
 ```
 
-If an OWNER exists already (you set up Skills first, section 5.3), that OWNER keeps their church and the demo adds to it; no second OWNER is made. The demo is made once: the history of people is append-only, so it cannot be removed row by row. To start over, wipe the database (`make reset-db`).
+If an OWNER exists already (you set up Skills first, section 5.3 or 5.4), that OWNER keeps their church and the demo adds to it; no second OWNER is made. The demo is made once: the history of people is append-only, so it cannot be removed row by row. To start over, wipe the database (`make reset-db`).
 
 ### 5.2 A large realistic data set (about 200 people)
 
 5.1 and 5.2 are alternatives: run one of them on a fresh database. To switch from one to the other, wipe the database first (`make reset-db`).
 
-This creates 3 churches with 3 home groups each and 200 people (providers with varied skills, skill levels, timings, languages and nativity; searchers; applicants with vouches; a few revoked people), plus ratings, number reveals and planned time off, and the named cast of 5.1. It writes a login list as a CSV file:
+This creates 3 churches with 3 home groups each and 200 people (providers with varied skills, skill levels, timings and languages; searchers; applicants with vouches; a few revoked people), plus ratings, number reveals and planned time off, and the named cast of 5.1. It writes a login list as a CSV file:
 
 ```bash
 docker compose exec -T \
@@ -260,18 +260,29 @@ Check it: `wc -l demo-logins.csv` should say `210` (209 people, that is the 200,
 
 `demo-logins.csv` has the columns `status, email, password, name, church, home_group`. **It contains the demo password.** Git ignores files with this name, but never share it. The command refuses when demo people already exist (see 5.1 for starting over). Open the CSV in a spreadsheet and pick any row to log in as that person.
 
-### 5.3 Create your own OWNER account
+### 5.3 Or start from your own initial config (`backend/initial.json`)
+
+Instead of the command in 5.4, you can describe the structure in a file, and the API creates it when it starts (story S100): the OWNER, their church (the OWNER is its ADMIN), its home groups with their leaders, and the default verification conditions. Searchers and providers join through the app as usual.
+
+1. Copy `backend/initial.example.json` to `backend/initial.json` and edit it. `backend/schema.json` describes every field (editors that read `"$schema"` check the file as you type). Put your own email in `owner.email` and in `organisation.admin.email` (the OWNER is the ADMIN of their own church). The file holds no passwords; the names, emails and mobile numbers of the leaders can be placeholders.
+2. Start the stack on an empty database (`docker compose down -v`, then `docker compose up -d --build`). The API creates the tables and the structure, and writes a one-time setup code to its log: `docker compose logs api | grep "setup code"`. While setup is not done, every start writes a new code and the old one stops working.
+3. Open <http://localhost:5173/setup>, enter the code, then your own details and password, the real details of each leader, and confirm or edit the conditions. You are logged in as the OWNER.
+4. Each leader's set-your-password link (`/set-password?token=...`, valid 7 days) is in the API log: `docker compose logs api | grep set-password`.
+
+**The file can hold personal details, and the repository is public: never commit it.** Git and the Docker image ignore `initial.json`. Each home group needs a `location`: a Google Maps link (or an address), shown to its members as a small map, and a `capacity`: how many people it holds (1 to 1000), its leader and applicants included. Each group also needs an `area`: a few public words on where it meets, such as "Al Barsha, near the Mall of the Emirates" (2 to 120 characters). Anyone choosing a group sees the area; only members see the location. The area is needed when the file creates the groups; an installation set up before areas were required still starts without them, and its leaders set them on My group. A group may also give its `meeting`: `{"day": "thursday", "starts": "19:30", "ends": "21:30"}` (a day of the week, then a 24-hour start and finish on that day), shown to everyone choosing a group. A group may also name its `host`: the member in whose home it meets (a name, email and mobile number, like a leader; never the group's leader or the ADMIN). The host joins that group as a member with host status Host, their home is the group's home offer, and the group then needs its `meeting`; the host chooses their password through a link in the log, like a leader. The file also names the one `currency` of every price, for example `"AED"` (an ISO 4217 code in capitals): providers give their hourly rate in it, and the search page says "All prices are in AED"; it is read at every start. It may give a `purpose`: one line on what Skills is for, shown at the top of Join, for example `"A trusted network for skilled Christian professionals"` (up to 200 characters, read at every start; left out, the apps show that same line). Later starts check only the structure (church, groups, who leads them) against the database (a group with no location, area, meeting or capacity yet gets the file's; one set in the app is kept), and the API **refuses to start** when they differ (the log says what differs). After a change in the app (a new group, a new leader), update the file or delete it. Without a file, the API starts as before.
+
+### 5.4 Create your own OWNER account
 
 ```bash
 docker compose exec api python -m app.cli create-owner --name "Your Name" --email you@example.com --mobile +971500000000 --church "Your church" --group "Your home group"
 ```
 
-It asks for a password twice (you will not see what you type). In `local` the password must be at least 10 characters. It refuses when an OWNER already exists, and the demo data (5.2) makes one. So run it **before** generating the demo data if you want your own OWNER (the demo then adds to your church); otherwise skip it and sign in as the demo OWNER from `demo-logins.csv`.
+It asks for a password twice (you will not see what you type). In `local` the password must be at least 10 characters. It refuses when an OWNER already exists, and the demo data (5.2) makes one. So run it **before** generating the demo data if you want your own OWNER (the demo then adds to your church); otherwise skip it and log in as the demo OWNER from `demo-logins.csv`.
 
-### 5.4 Log in
+### 5.5 Log in
 
-1. Open <http://localhost:5173> and choose **Sign in** (`/sign-in`). There is one sign-in page for everyone; **Join** (`/sign-up`) is for a new person.
-2. Enter the email and password of one of the people from 5.1 or 5.2 (or your own OWNER from 5.3). The page you land on (`/member`) and its menu depend on that person's status.
+1. Open <http://localhost:5173> and choose **Log in** (`/sign-in`). There is one log-in page for everyone; **Join** (`/sign-up`) is for a new person.
+2. Enter the email and password of one of the people from 5.1 or 5.2 (or your own people from 5.3 or 5.4). The page you land on (`/member`) and its menu depend on that person's status.
 3. Try each status to see its pages (a higher status sees what the lower ones see):
    - **Applicant** (`ann.applicant@...`): the application, the vouches received, a vouch link to share, change or leave.
    - **Searcher** (`sam.searcher@...`): find providers, a provider's page, rate, Reveal a number, ratings I gave, vouch for others.
@@ -359,6 +370,14 @@ npm run e2e
 ```
 
 Screenshots of every page are kept in `frontend/playwright-report` and `frontend/test-results`.
+
+**Setting Skills up from an initial config, end to end** (story S100; real API and database, nothing mocked):
+
+```bash
+sh scripts/e2e-stack.sh
+```
+
+It starts a second stack next to yours (Compose project `skills-e2e`, ports 55432, 58000 and 55173; your stack and its data are not touched) from an empty database and a generated initial config, then checks in a browser: the setup code from the API log, the setup page (the leader and the group's host), a leader's set-your-password link from the log, and the leader admitting an applicant only once every condition is ticked. It removes the stack afterwards (`E2E_KEEP=1` keeps it). Set `E2E_OWNER_EMAIL` to try your own address: Skills sends no email yet, so nothing is sent to it. About a minute, most of it starting the stack.
 
 ### Backend
 
@@ -473,7 +492,7 @@ Still stuck? Copy the error text (never the contents of `.env`), look in `docker
 | **Docker Compose** | The tool that starts all containers together from `docker-compose.yml`. |
 | **Migration** | A versioned script that changes the database structure (Alembic). |
 | **Seed** | Creating starting or demo data. |
-| **Label** | A choice such as a skill, language, timing, nativity or skill level that describes a provider. |
+| **Label** | A choice such as a skill, language, timing or skill level that describes a provider. |
 | **Vouch** | A member of a church saying "I know this person", for someone who has applied (an applicant, or a searcher who asks to become a provider). |
 | **Status** | What a person may do: applicant (pending), searcher, provider, group leader (verifier), church admin or owner. Applicants and members are admitted, revoked or reinstated by their group leader; leaders are appointed by their church admin, and church admins by the owner ([verification rules](verification.md)). The status is read from the database on every request. |
 | **Token** | The proof of login the site sends with every request. The API is stateless: no server-side sessions. |

@@ -41,6 +41,8 @@ class Admitted extends Outcome {
 }
 
 /// Admit as a searcher or a provider, or decline (which asks first, because it cannot be undone).
+/// Admitting confirms every verification condition: the Admit buttons work only when each is
+/// ticked (docs/verification.md, "What verified means"), and the server checks it again.
 /// [canAdmitAsProvider] only switches the provider button off; the server decides.
 class AdmitControls extends ConsumerStatefulWidget {
   const AdmitControls({
@@ -69,6 +71,7 @@ class _AdmitControlsState extends ConsumerState<AdmitControls> {
   bool _confirming = false;
   bool _busy = false;
   String? _error;
+  final _ticked = <String>{};
 
   Future<void> _run(Future<void> Function() action) async {
     setState(() {
@@ -88,10 +91,10 @@ class _AdmitControlsState extends ConsumerState<AdmitControls> {
     }
   }
 
-  Future<void> _admit(String to) => _run(() async {
+  Future<void> _admit(String to, List<String> conditions) => _run(() async {
     final result = await ref
         .read(leaderRepositoryProvider)
-        .admit(widget.id, to);
+        .admit(widget.id, to, conditions);
     if (!mounted) return;
     widget.onDone(
       ref.read(appTextProvider)('leader.admit.done', {'name': widget.name}),
@@ -115,24 +118,51 @@ class _AdmitControlsState extends ConsumerState<AdmitControls> {
   Widget build(BuildContext context) {
     final text = ref.watch(appTextProvider);
     final name = {'name': widget.name};
+    final loaded = ref.watch(verificationConditionsProvider);
+    // The buttons appear once the conditions are known, so they are never offered unticked.
+    if (loaded.isLoading) return const SizedBox.shrink();
+    final conditions = loaded.value ?? const <String>[];
+    final allTicked = loaded.hasValue && conditions.every(_ticked.contains);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_error != null) MessageBanner(_error!),
+        if (loaded.hasError) MessageBanner(leaderProblem(text, loaded.error!)),
+        if (!_confirming && conditions.isNotEmpty) ...[
+          Text(text('leader.conditions', name)),
+          for (final (index, wording) in conditions.indexed)
+            CheckboxListTile(
+              key: Key('condition-${widget.id}-$index'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(wording),
+              value: _ticked.contains(wording),
+              onChanged: _busy
+                  ? null
+                  : (checked) => setState(
+                      () => checked == true
+                          ? _ticked.add(wording)
+                          : _ticked.remove(wording),
+                    ),
+            ),
+          const SizedBox(height: 8),
+        ],
         if (!_confirming) ...[
           if (!widget.upgrade) ...[
             FilledButton(
               key: Key('admit-searcher-${widget.id}'),
-              onPressed: _busy ? null : () => _admit('searcher'),
+              onPressed: _busy || !allTicked
+                  ? null
+                  : () => _admit('searcher', conditions),
               child: Text(text('leader.admit.searcher', name)),
             ),
             const SizedBox(height: 8),
           ],
           FilledButton(
             key: Key('admit-provider-${widget.id}'),
-            onPressed: _busy || !widget.canAdmitAsProvider
+            onPressed: _busy || !widget.canAdmitAsProvider || !allTicked
                 ? null
-                : () => _admit('provider'),
+                : () => _admit('provider', conditions),
             child: Text(text('leader.admit.provider', name)),
           ),
           if (!widget.canAdmitAsProvider)

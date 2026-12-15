@@ -22,10 +22,9 @@ const detailKey = (id: string) => ['provider-public', id] as const
 const OTHER_GROUPS: readonly { type: LabelType; title: StringKey }[] = [
   { type: 'language', title: 'labels.language' },
   { type: 'timing', title: 'labels.timing' },
-  { type: 'nativity', title: 'labels.nativity' },
 ]
 
-const SCORES = Array.from({ length: 10 }, (_, index) => {
+const SCORES = Array.from({ length: 5 }, (_, index) => {
   const value = String(index + 1)
   return { value, label: value }
 })

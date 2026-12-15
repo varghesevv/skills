@@ -15,7 +15,9 @@ from app.models.labels import Label, PersonLabel
 from app.models.ratings import Rating
 from app.models.reports import ReportRun, ReportSchedule
 from app.models.reveals import PhoneReveal
+from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import (
+    AdminHandoverRequest,
     AdminInvitation,
     ContactView,
     GroupInvitation,
@@ -24,9 +26,11 @@ from app.models.trust import (
     MoveRequest,
     Notification,
     StatusChange,
+    StepDownRequest,
     Vouch,
     VouchLink,
 )
+from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 
 __all__ = [
     "AdminInvitation",
@@ -40,14 +44,18 @@ __all__ = [
     "DeviceToken",
     "GroupInvitation",
     "GroupRequest",
+    "AdminHandoverRequest",
     "HandoverRequest",
+    "StepDownRequest",
     "HomeGroup",
+    "InitialSetup",
     "MoveRequest",
     "Notification",
     "Person",
     "PushOutbox",
     "StatusChange",
     "Vouch",
+    "VerificationCondition",
     "VouchLink",
     "Base",
     "PersonLabel",
@@ -60,4 +68,10 @@ __all__ = [
     "ReportRun",
     "ReportSchedule",
     "Rating",
+    "HomeOffer",
+    "LeaderOffer",
+    "LeaderOfferSlot",
 ]
+
+# Keeps hosting in step with moves, closings and revocations, before every flush (D-57).
+import app.services.hosting  # noqa: E402, F401

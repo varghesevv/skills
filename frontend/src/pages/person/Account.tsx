@@ -5,13 +5,12 @@ import { updateMe } from '../../api/person'
 import { useAuth, usePerson } from '../../auth/AuthContext'
 import { t } from '../../i18n'
 import { errorMessage, serverFieldErrors } from '../../shared/errors'
-import ThemeChoice from '../../shared/ThemeChoice'
 import { Alert, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { accountDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
-import LeaveAccount from './LeaveAccount'
+import ApplicationChoice from './ApplicationChoice'
 
-/** The account and settings of a person: their details, and closing the account. */
+/** The account and settings of a person: their details. Leaving is a page of its own, in the profile menu. */
 export default function Account() {
   usePageTitle(t('account.title'))
   const person = usePerson()
@@ -95,10 +94,7 @@ export default function Account() {
           {save.isPending ? t('account.saving') : t('account.save')}
         </button>
       </form>
-      <section className="card">
-        <ThemeChoice />
-      </section>
-      <LeaveAccount />
+      {person.status === 'pending' && <ApplicationChoice />}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { fetchMe } from '../../../api/auth'
@@ -25,7 +25,7 @@ import {
   useSuccessors,
 } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
-import { usePageTitle } from '../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 import { leadsOwnGroup } from '../leads'
 
 /** The role word of the status the outgoing OWNER becomes (provider or searcher). */
@@ -46,6 +46,8 @@ const WORDS: ErrorWords = {
 export default function HandoverPage() {
   const person = usePerson()
   usePageTitle(t('handover.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const current = useQuery({ queryKey: ['handover'], queryFn: fetchHandover })
   const isOwner = person.status === 'owner'
   // The outcome of an action stays here, outside the parts that give way to each other.
@@ -54,7 +56,9 @@ export default function HandoverPage() {
     <div className="container">
       <div className="card">
         <h1>{t('handover.title')}</h1>
-        <p className="lead">{isOwner ? t('handover.leadOwner') : t('handover.leadAdmin')}</p>
+        {!embedded && (
+          <p className="lead">{isOwner ? t('handover.leadOwner') : t('handover.leadAdmin')}</p>
+        )}
         {notice && (
           <Alert kind="success" focus>
             {notice}

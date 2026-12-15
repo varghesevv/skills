@@ -1,0 +1,10 @@
+# Overrides docker-compose.yml for the full-stack end-to-end test (scripts/e2e-stack.sh).
+# It runs as its own Compose project (skills-e2e) on other ports, so the stack you work with,
+# and its database, are left alone. The initial config is the one the script writes, never
+# backend/initial.json.
+services:
+  api:
+    environment:
+      INITIAL_CONFIG_PATH: /e2e/initial.json
+    volumes:
+      - ${E2E_WORK_DIR:?Run scripts/e2e-stack.sh}:/e2e:ro

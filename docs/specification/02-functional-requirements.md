@@ -6,7 +6,7 @@ These requirements follow the [verification rules](../verification.md) ([ADR-001
 
 | ID | Requirement |
 |---|---|
-| FR-C-01 | A person MUST sign up with full name (2 to 200 characters), email, mobile number and password. Email and mobile number MUST each be unique among open accounts across the whole installation, revoked accounts included. |
+| FR-C-01 | A person MUST join with full name (2 to 200 characters), email, mobile number and password. Email and mobile number MUST each be unique among open accounts across the whole installation, revoked accounts included. |
 | FR-C-02 | A person MUST log in with email and password and receive tokens (see API). There is one login for everyone; the token identifies the person only, and the status is read from the server on every request (ADR-0017). |
 | FR-C-03 | A person MUST be able to reset a forgotten password through a one-time, expiring link sent by email. |
 | FR-C-04 | Every login attempt (success or failure) MUST be recorded in login history. |
@@ -23,15 +23,15 @@ These requirements follow the [verification rules](../verification.md) ([ADR-001
 
 | ID | Requirement |
 |---|---|
-| FR-J-01 | Anyone MUST be able to sign up. The applicant MUST choose a church, then one of its home groups (each shown with its name and its leader's name), and whether they apply as a searcher or a provider. Sign-up is complete only when a group is chosen, so nobody is PENDING without a home group. The list of churches, groups and leader names is public (the sign-up screen has no account yet) and rate limited per IP; leader names are shown because choosing a group needs them (D-19). |
-| FR-J-02 | Signing up through a home group's invitation link MUST select the church and the group automatically. |
+| FR-J-01 | Anyone MUST be able to join. The applicant MUST choose a church, then one of its home groups (each shown with its name and its leader's name), and whether they apply as a searcher or a provider. Joining is complete only when a group is chosen, so nobody is PENDING without a home group. The list of churches, groups and leader names is public (the sign-up screen has no account yet) and rate limited per IP; leader names are shown because choosing a group needs them (D-19). |
+| FR-J-02 | Joining through a home group's invitation link MUST select the church and the group automatically. |
 | FR-J-03 | A new account starts as PENDING. The chosen group's leader MUST be notified. |
 | FR-J-04 | While PENDING, an applicant MUST be able to choose a different church or group, or change what they apply for. The newly chosen leader is notified, and vouches already received still count. |
 | FR-J-05 | A PENDING applicant can see the list of churches and their home groups with leaders, and nothing else. They are not searchable and cannot search. |
 | FR-J-06 | Each applicant MUST get a vouch link to send to people who know them. Vouches are given only through that link. |
 | FR-J-07 | Anyone admitted (SEARCHER or above) and not revoked MUST be able to vouch for an applicant, and to withdraw the vouch until the applicant is admitted. Nobody can vouch for themselves. Vouches by a revoked person no longer count for applicants still PENDING. |
 | FR-J-08 | A verifier with authority over an applicant MUST be able to admit them once they have the vouches their role needs: for a SEARCHER, the leader's own sign-off; for a PROVIDER, the leader's sign-off and at least one live vouch from another admitted person in any church. The ADMIN's sign-off counts as the leader's for any group in the church. |
-| FR-J-09 | A verifier MUST be able to decline an applicant. This closes the application like leaving: nobody is put on the revoked list, and the person may sign up again. |
+| FR-J-09 | A verifier MUST be able to decline an applicant. This closes the application like leaving: nobody is put on the revoked list, and the person may join again. |
 | FR-J-10 | A SEARCHER MUST be able to apply to become a PROVIDER with the same vouches as a new provider applicant, using their vouch link, and keep searching meanwhile. |
 | FR-J-11 | The link and invitation endpoints MUST resist guessing and flooding: long random tokens stored hashed, expiry, rate limits, and no sign of whether a link exists. |
 
@@ -72,7 +72,7 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 | FR-X-01 | A PENDING applicant, SEARCHER or PROVIDER MUST be able to close their own account. They leave their group without being revoked, and nobody they admitted is flagged. |
 | FR-X-02 | A VERIFIER or ADMIN MUST step down through succession before closing their account; the OWNER hands over first. A VERIFIER who is their group's only member closes the group instead. |
 | FR-X-03 | Closed accounts MUST be kept, never deleted: the row stays with `closed_at` set, the personal fields are cleared, and the history keeps the ids of who changed what. The same flow is the in-app "delete account" the app stores require. |
-| FR-X-04 | A person who has left MAY sign up again with the same email and mobile number; this creates a new account as PENDING. |
+| FR-X-04 | A person who has left MAY join again with the same email and mobile number; this creates a new account as PENDING. |
 
 ## OWNER and ADMIN
 
@@ -90,8 +90,8 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 | ID | Requirement |
 |---|---|
 | FR-P-01 | Maintain profile: full name, mobile number, WhatsApp availability (yes/no), nationality, primary language. |
-| FR-P-02 | Set hourly rate, currency (ISO 4217) and whether the rate is negotiable. |
-| FR-P-03 | Select labels: skills (each with a skill level), languages, timings, nativity. |
+| FR-P-02 | Set hourly rate and whether the rate is negotiable. Every price is in the one currency of Skills, set in initial.json (AED); there is no currency to choose. |
+| FR-P-03 | Select labels: skills (each with a skill level), languages, timings. |
 | FR-P-04 | Add, edit and delete unavailability periods (from < to). |
 | FR-P-05 | View own ratings and comments. |
 | FR-P-06 | View their home group, church and status, and who vouched for them. |
@@ -103,7 +103,7 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 |---|---|
 | FR-M-01 | Search providers (see Search). Only admitted PROVIDERs and above are listed. |
 | FR-M-02 | View a provider detail page: labels, rate, ratings, church and home group, availability. |
-| FR-M-03 | Rate a provider 1-10 with an optional comment. One rating per rater and provider, editable (Q5). A person cannot rate themselves. |
+| FR-M-03 | Rate a provider 1 to 5 (averages are shown out of 5.0) with an optional comment. One rating per rater and provider, editable (Q5). A person cannot rate themselves. |
 | FR-M-04 | View ratings they have given. |
 | FR-M-05 | Search results and the detail page MUST show a provider's mobile number greyed out (a placeholder, not the real number) with a Reveal button. |
 | FR-M-06 | Reveal MUST ask the server for the number. On a phone or tablet it then opens the dialler (`tel:`); on a computer it shows the number. The number MUST NOT be in the page source, in any search or profile response, or in any browser cache. The only other place a number appears is the verifier screens (FR-V-05). |
@@ -113,8 +113,8 @@ A VERIFIER's scope is their home group (and people revoked from it), an ADMIN's 
 
 | ID | Requirement |
 |---|---|
-| FR-S-01 | Filter by skill (any/all), skill level, language, timing, nativity. |
-| FR-S-02 | Filter by maximum rate, currency and negotiable only. |
+| FR-S-01 | Filter by skill (any/all), skill level, language, timing. |
+| FR-S-02 | Filter by maximum rate (in the currency of Skills; the search page says "All prices are in AED" beside its heading) and negotiable only. |
 | FR-S-03 | Filter by availability on a given date range (excludes overlapping unavailability). |
 | FR-S-04 | Filter by church or home group, and by minimum average rating. |
 | FR-S-05 | Sort by rating, rate, newest. Results MUST be paginated. |

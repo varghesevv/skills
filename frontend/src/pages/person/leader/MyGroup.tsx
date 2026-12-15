@@ -13,6 +13,9 @@ import { Alert, SelectField } from '../../../shared/ui'
 import { PERSON_HOME } from '../../../portals/config'
 import { leadsOwnGroup } from '../leads'
 import { usePageTitle } from '../../../shared/usePageTitle'
+import { groupOption } from '../../../shared/places'
+import { AreaPanel, CapacityPanel, LocationPanel, MeetingPanel } from './GroupLocation'
+import { StepDownPanel } from './StepDown'
 
 /** Where closing a group needs other words than the shared ones. */
 const WORDS: ErrorWords = {
@@ -74,6 +77,11 @@ export default function MyGroup() {
         {group && leadsOwnGroup(person) && (
           <>
             <p className="lead">{t('myGroup.lead', { group: name })}</p>
+            <LocationPanel group={group} />
+            <AreaPanel group={group} />
+            <MeetingPanel group={group} />
+            <CapacityPanel group={group} />
+            {person.status === 'verifier' && <StepDownPanel />}
             {close.error && (
               <Alert kind="error" focus>
                 {errorMessage(close.error, WORDS)}
@@ -116,7 +124,7 @@ export default function MyGroup() {
                   onChange={setTarget}
                   options={[
                     { value: '', label: t('myGroup.close.choose') },
-                    ...others.map((g) => ({ value: g.id, label: g.name })),
+                    ...others.map(groupOption),
                   ]}
                 />
                 {!keeps && (

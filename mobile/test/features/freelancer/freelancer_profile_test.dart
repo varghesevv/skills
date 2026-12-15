@@ -76,7 +76,7 @@ void main() {
           },
           'level': {
             'id': 'v1',
-            'label_name': '80%',
+            'label_name': 'Expert',
             'label_type': 'skill_level',
             'is_active': true,
           },
@@ -93,7 +93,7 @@ void main() {
       ];
     final profile = parse(data);
     expect(profile.labels.map((l) => l.label.name), ['Plumbing', 'English']);
-    expect(profile.labels.first.level?.name, '80%');
+    expect(profile.labels.first.level?.name, 'Expert');
     expect(profile.labels.last.level, isNull);
   });
 

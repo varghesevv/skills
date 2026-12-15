@@ -138,16 +138,27 @@ def test_a_mobile_number_that_belongs_to_someone_else_is_refused(
 @pytest.mark.parametrize(
     "extra",
     [
-        {"rate_per_hour": 10},  # no currency
-        {"rate_currency": "AED"},  # no rate
-        {"rate_per_hour": 10, "rate_currency": "aed"},  # not capitals
-        {"rate_per_hour": -1, "rate_currency": "AED"},  # negative
+        {"rate_per_hour": -1},  # negative
+        {"rate_per_hour": "a lot"},
     ],
 )
-def test_a_rate_needs_a_valid_currency(
+def test_a_rate_must_be_a_valid_amount(
     client: TestClient, world: World, extra: dict[str, Any]
 ) -> None:
     assert put_profile(client, add_member(world, "provider"), **extra).status_code == 422
+
+
+@pytest.mark.parametrize("sent", [None, "USD", "aed"])
+def test_a_rate_is_in_the_currency_of_skills_whatever_is_sent(
+    client: TestClient, world: World, sent: str | None
+) -> None:
+    member = add_member(world, "provider")
+    extra = {} if sent is None else {"rate_currency": sent}
+    response = put_profile(client, member, rate_per_hour=40, **extra)
+    assert response.status_code == 200
+    assert response.json()["rate_currency"] == "AED"
+    without = put_profile(client, member, rate_currency="AED")
+    assert without.json()["rate_currency"] is None
 
 
 # ---- labels -------------------------------------------------------------------------------
@@ -156,14 +167,14 @@ def test_a_rate_needs_a_valid_currency(
 def test_labels_with_skill_levels_and_replacing_the_set(client: TestClient, world: World) -> None:
     member = add_member(world, "provider")
     headers = headers_of(client, member)
-    plumbing = label_id(world.session, "skill", "plumbing")
-    basic = label_id(world.session, "skill_level", "basic")
+    plumbing = label_id(world.session, "skill", "Plumbing")
+    basic = label_id(world.session, "skill_level", "Standard")
     english = label_id(world.session, "language", "English")
     body = {"labels": [{"label_id": plumbing, "level_label_id": basic}, {"label_id": english}]}
     response = client.put(f"{API}/freelancers/me/labels", json=body, headers=headers)
     assert response.status_code == 200, response.text
     by_name = {item["label"]["label_name"]: item for item in response.json()}
-    assert by_name["plumbing"]["level"]["label_name"] == "basic"
+    assert by_name["Plumbing"]["level"]["label_name"] == "Standard"
     assert by_name["English"]["level"] is None
     rows = world.session.scalars(
         select(PersonLabel).where(PersonLabel.person_id == member.person.id)
@@ -174,6 +185,34 @@ def test_labels_with_skill_levels_and_replacing_the_set(client: TestClient, worl
     again = client.put(f"{API}/freelancers/me/labels", json=only_english, headers=headers)
     assert [item["label"]["label_name"] for item in again.json()] == ["English"]
     assert len(client.get(f"{API}/freelancers/me", headers=headers).json()["labels"]) == 1
+
+
+def test_a_searcher_who_applied_to_provide_chooses_skills_but_is_not_listed(
+    client: TestClient, world: World
+) -> None:
+    applying = add_member(world, "searcher", requested_status="provider")
+    headers = headers_of(client, applying)
+    plumbing = label_id(world.session, "skill", "Plumbing")
+    body = {"labels": [{"label_id": plumbing}]}
+    response = client.put(f"{API}/freelancers/me/labels", json=body, headers=headers)
+    assert response.status_code == 200, response.text
+    me = client.get(f"{API}/freelancers/me", headers=headers)
+    assert [item["label"]["label_name"] for item in me.json()["labels"]] == ["Plumbing"]
+    # Search lists providers only: the applicant is not found until admitted.
+    found = client.get(f"{API}/search/freelancers?skill=Plumbing", headers=headers).json()
+    assert applying.person.id not in {item["id"] for item in found["items"]}
+
+
+def test_a_searcher_who_has_not_applied_cannot_choose_skills(
+    client: TestClient, world: World
+) -> None:
+    headers = headers_of(client, add_member(world, "searcher"))
+    plumbing = label_id(world.session, "skill", "Plumbing")
+    body = {"labels": [{"label_id": plumbing}]}
+    refused = client.put(f"{API}/freelancers/me/labels", json=body, headers=headers)
+    assert refused.status_code == 403
+    assert refused.json()["error"]["code"] == "not_admitted"
+    assert client.get(f"{API}/freelancers/me", headers=headers).status_code == 403
 
 
 def test_labels_of_one_person_are_not_another_persons(client: TestClient, world: World) -> None:
@@ -201,8 +240,8 @@ def test_labels_of_one_person_are_not_another_persons(client: TestClient, world:
 )
 def test_invalid_label_selections_are_refused(client: TestClient, world: World, name: str) -> None:
     member = add_member(world, "provider")
-    plumbing = label_id(world.session, "skill", "plumbing")
-    basic = label_id(world.session, "skill_level", "basic")
+    plumbing = label_id(world.session, "skill", "Plumbing")
+    basic = label_id(world.session, "skill_level", "Standard")
     english = label_id(world.session, "language", "English")
     bodies = {
         "level on a language": [{"label_id": english, "level_label_id": basic}],
@@ -328,8 +367,8 @@ def _label(session: Session, label_type: str, name: str) -> Label:
 def test_a_level_belongs_only_to_a_skill_and_must_be_a_level(world: World) -> None:
     session = world.session
     person = world.add_person("provider")
-    skill = _label(session, "skill", "plumbing")
-    level = _label(session, "skill_level", "basic")
+    skill = _label(session, "skill", "Plumbing")
+    level = _label(session, "skill_level", "Standard")
     language = _label(session, "language", "English")
     session.add(PersonLabel(person_id=person.id, label_id=skill.id, level_label_id=level.id))
     session.flush()  # a level on a skill is accepted

@@ -3,56 +3,14 @@ import '../../../core/api/parse.dart';
 import '../../leader/data/leader_models.dart';
 import 'group_models.dart';
 
-/// The calls to start a home group (docs/specification/04-api.md).
+/// The calls about home groups: moves, stepping down, invitations and closing
+/// (docs/specification/04-api.md).
 class GroupRepository {
   GroupRepository(this._api);
 
   final ApiClient _api;
 
   static const pageSize = 50;
-
-  /// An ADMIN sees the open requests of their church (the OWNER those of every church); anyone
-  /// else their own.
-  Future<LeaderPage<GroupRequestRow>> requests({int offset = 0}) async =>
-      parseResponse(
-        await _api.get(
-          '/group-requests',
-          query: {'limit': pageSize, 'offset': offset},
-        ),
-        (json) => LeaderPage(
-          items: [
-            for (final item in json['items'] as List)
-              GroupRequestRow.fromJson(Map<String, Object?>.from(item as Map)),
-          ],
-          total: json['total'] as int,
-        ),
-      );
-
-  /// An ADMIN or the OWNER start the group at once. Throws `ApiException` (`group_name_taken`,
-  /// `request_open`, `successor_required`, `not_admitted`).
-  Future<GroupAsked> ask(String name, {String? successorId}) async =>
-      parseResponse(
-        await _api.post(
-          '/group-requests',
-          body: {'group_name': name, 'successor_id': ?successorId},
-        ),
-        GroupAsked.fromJson,
-      );
-
-  /// Throws `ApiException` (`not_open`, `successor_required`, `successor_not_member`,
-  /// `requester_unavailable`, `group_name_taken`).
-  Future<String> approve(String id, {String? successorId}) async =>
-      parseResponse(
-        await _api.post(
-          '/group-requests/$id/approve',
-          body: {'successor_id': ?successorId},
-        ),
-        (json) => (json['group'] as Map)['name'] as String,
-      );
-
-  Future<void> decline(String id) async {
-    await _api.post('/group-requests/$id/decline');
-  }
 
   /// The moves that concern you, as the member or as the leader of either group, newest first.
   Future<LeaderPage<MoveRow>> moves({int offset = 0}) async => parseResponse(
@@ -105,6 +63,30 @@ class GroupRepository {
       (json['leader'] as Map)['name'] as String,
     ),
   );
+
+  /// The leader's open request to step down, if any: its id and when it was asked.
+  Future<(String id, DateTime asked)?> myStepDown() async =>
+      parseResponse(await _api.get('/step-down-requests/mine'), (json) {
+        final request = json['request'];
+        if (request is! Map) return null;
+        return (
+          request['id'] as String,
+          DateTime.parse(request['created_at'] as String),
+        );
+      });
+
+  /// A VERIFIER asks the ADMIN to appoint who leads their group from now on. Throws
+  /// `ApiException` (`step_down_open`, `status_not_allowed`).
+  Future<void> askToStepDown(String reason) async {
+    await _api.post(
+      '/step-down-requests',
+      body: {'reason': reason.trim().isEmpty ? null : reason.trim()},
+    );
+  }
+
+  Future<void> withdrawStepDown(String id) async {
+    await _api.post('/step-down-requests/$id/withdraw');
+  }
 
   /// The links to the leader's group that still work, without tokens. Throws `ApiException`
   /// (`no_home_group` for an ADMIN or the OWNER who has handed their group on).

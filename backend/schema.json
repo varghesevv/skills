@@ -1,0 +1,460 @@
+{
+  "$defs": {
+    "AdminEntry": {
+      "additionalProperties": false,
+      "description": "The church's ADMIN, who is the OWNER.",
+      "properties": {
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "homegroup": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The home group the ADMIN belongs to, when they do not lead one. Needed only when the organisation has more than one home group.",
+          "title": "Homegroup"
+        },
+        "mobile": {
+          "description": "A placeholder: 7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
+          "title": "Mobile",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "mobile"
+      ],
+      "title": "AdminEntry",
+      "type": "object"
+    },
+    "HomeGroupEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "area": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The area the group meets in, in a few words, such as \"Al Barsha, near the Clock Tower\". Public: anyone choosing a group sees it, unlike the location. Needed for every group the file creates; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
+          "title": "Area"
+        },
+        "capacity": {
+          "description": "How many people the group holds (1 to 1000), its leader and applicants included (docs/verification.md, \"Home group leaders\", step 6). Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app.",
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PersonEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The member in whose home the group meets, if any (docs/verification.md, \"Volunteers\"). A SEARCHER of the group, never its leader or the ADMIN, and the host of no other group; the group then needs its meeting, the time their home is offered. Optional, and read only when the file creates the groups."
+        },
+        "location": {
+          "description": "Where the group meets: a Google Maps link (or an address). Only its members, its leader, the ADMIN and the OWNER see it. Set when the group is created; a group already in the database gets it if it has none.",
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Location",
+          "type": "string"
+        },
+        "meeting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meeting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the group meets: the day of the week (\"thursday\") and when it starts and finishes, 24-hour clock (\"19:30\", \"21:30\"). Public: anyone choosing a group sees it. Optional. Set when the group is created; a group already in the database gets it if it has none. After that only its leader changes it, in the app."
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "verifier": {
+          "$ref": "#/$defs/PersonEntry",
+          "description": "The group's leader. May be the organisation's ADMIN (same email)."
+        }
+      },
+      "required": [
+        "name",
+        "location",
+        "capacity",
+        "verifier"
+      ],
+      "title": "HomeGroupEntry",
+      "type": "object"
+    },
+    "HomepageEntry": {
+      "additionalProperties": false,
+      "description": "The words at the top of the home page, before anyone logs in. Read at every start, so a\nchange here shows after a restart. Term tokens such as {freelancers} may be used.",
+      "properties": {
+        "blurb": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Blurb",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "blurb"
+      ],
+      "title": "HomepageEntry",
+      "type": "object"
+    },
+    "LabelEntry": {
+      "additionalProperties": false,
+      "description": "A word as the app shows it, for example `{\"one\": \"Church\", \"many\": \"Churches\"}`.",
+      "properties": {
+        "many": {
+          "description": "The plural, as written at the start of a line.",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Many",
+          "type": "string"
+        },
+        "one": {
+          "description": "The singular, as written at the start of a line.",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "One",
+          "type": "string"
+        }
+      },
+      "required": [
+        "one",
+        "many"
+      ],
+      "title": "LabelEntry",
+      "type": "object"
+    },
+    "LabelsEntry": {
+      "additionalProperties": false,
+      "description": "Display words that replace the installation's own, wherever the app shows them.",
+      "properties": {
+        "admin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "freelancer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "homegroup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "organisation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "verifier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "workhost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LabelEntry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "LabelsEntry",
+      "type": "object"
+    },
+    "Meeting": {
+      "description": "One day of the week, from `starts` to `ends` (\"19:30\" to \"21:30\"), the same day.",
+      "properties": {
+        "day": {
+          "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ],
+          "title": "Day",
+          "type": "string"
+        },
+        "ends": {
+          "description": "When it finishes, after it starts, the same day",
+          "format": "time",
+          "title": "Ends",
+          "type": "string"
+        },
+        "starts": {
+          "description": "When it starts, 24-hour clock, such as 19:30",
+          "format": "time",
+          "title": "Starts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "day",
+        "starts",
+        "ends"
+      ],
+      "title": "Meeting",
+      "type": "object"
+    },
+    "OrganisationEntry": {
+      "additionalProperties": false,
+      "description": "The church.",
+      "properties": {
+        "admin": {
+          "$ref": "#/$defs/AdminEntry"
+        },
+        "homegroups": {
+          "items": {
+            "$ref": "#/$defs/HomeGroupEntry"
+          },
+          "minItems": 1,
+          "title": "Homegroups",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "admin",
+        "homegroups"
+      ],
+      "title": "OrganisationEntry",
+      "type": "object"
+    },
+    "OwnerEntry": {
+      "additionalProperties": false,
+      "description": "The OWNER, named by email. The OWNER is the church's ADMIN, so this is `organisation.admin`\nand their name and mobile number are there.",
+      "properties": {
+        "email": {
+          "description": "Must be the email of organisation.admin.",
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "title": "OwnerEntry",
+      "type": "object"
+    },
+    "PersonEntry": {
+      "additionalProperties": false,
+      "description": "A placeholder for a person: the OWNER enters their real details on the setup page.",
+      "properties": {
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "mobile": {
+          "description": "A placeholder: 7 to 15 digits, optionally starting with +; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
+          "title": "Mobile",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "mobile"
+      ],
+      "title": "PersonEntry",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each\ngroup's leader, with placeholder details, and the default wording of the verification\nconditions. No passwords. Searchers and providers are not in the file: they join in the app.",
+  "properties": {
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "$Schema"
+    },
+    "currency": {
+      "description": "The one currency of every price in Skills, as an ISO 4217 code in capitals, for example \"AED\". Providers give their hourly rate in it.",
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "homegroup-conditions": {
+      "description": "The default wording of the conditions a verifier ticks before Admit (docs/verification.md, 'What verified means'). The OWNER confirms or edits it at setup; it is fixed after that.",
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Homegroup-Conditions",
+      "type": "array"
+    },
+    "homepage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HomepageEntry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The home page's title and blurb. Left out: the apps' own words."
+    },
+    "labels": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LabelsEntry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Words shown instead of the installation's own, for example {\"organisation\": {\"one\": \"Church\", \"many\": \"Churches\"}}. Read at every start."
+    },
+    "organisation": {
+      "$ref": "#/$defs/OrganisationEntry"
+    },
+    "owner": {
+      "$ref": "#/$defs/OwnerEntry"
+    },
+    "purpose": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "One line on what Skills is for, shown at the top of Join, for example \"A trusted network for skilled Christian professionals\". Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
+      "title": "Purpose"
+    }
+  },
+  "required": [
+    "owner",
+    "homegroup-conditions",
+    "organisation",
+    "currency"
+  ],
+  "title": "Skills initial config (initial.json)",
+  "type": "object"
+}

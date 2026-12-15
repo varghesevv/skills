@@ -36,7 +36,7 @@ Map<String, Object?> _provider({Map<String, Object?>? mine, String id = _id}) =>
           },
           'level': {
             'id': 'l1',
-            'label_name': 'basic',
+            'label_name': 'Standard',
             'label_type': 'skill_level',
             'is_active': true,
           },
@@ -51,7 +51,7 @@ Map<String, Object?> _provider({Map<String, Object?>? mine, String id = _id}) =>
           'level': null,
         },
       ],
-      'average_rating': 8.5,
+      'average_rating': 4.3,
       'rating_count': 4,
       'church': {'id': 'church-1', 'name': 'Grace Church'},
       'home_group': {'id': 'group-1', 'name': 'Riverside'},
@@ -79,7 +79,7 @@ Map<String, Object?> _ratings(int n) => {
   'items': [
     for (var i = 0; i < n; i++)
       {
-        'rating': 9,
+        'rating': 5,
         'comment': 'Very good $i',
         'rated_on': '2026-11-01T10:00:00Z',
       },
@@ -100,14 +100,13 @@ Map<String, Object?> _row() => {
   'rate_per_hour': 45.5,
   'rate_currency': 'AED',
   'is_rate_negotiable': true,
-  'average_rating': 8.5,
+  'average_rating': 4.3,
   'rating_count': 4,
   'skills': [
-    {'name': 'plumbing', 'level': 'basic'},
+    {'name': 'plumbing', 'level': 'Standard'},
   ],
   'languages': ['English'],
   'timings': <Object?>[],
-  'nativity': <Object?>[],
 };
 
 Future<TestApp> _open(
@@ -202,9 +201,9 @@ void main() {
       (tester) async {
         await _open(tester);
         expect(find.text('45.50 AED per hour · negotiable'), findsOneWidget);
-        expect(find.text('Rated 8.5 by 4'), findsOneWidget);
+        expect(find.text('4.3 out of 5.0 (4)'), findsOneWidget);
         expect(find.text('Grace Church · Riverside'), findsOneWidget);
-        expect(find.text('plumbing · basic'), findsOneWidget);
+        expect(find.text('plumbing · Standard'), findsOneWidget);
         expect(find.text('English'), findsWidgets);
         expect(find.textContaining('Very good 0'), findsOneWidget);
         expect(find.textContaining('+971'), findsNothing);
@@ -415,19 +414,19 @@ void main() {
         arrange: (a) => a.reply(
           'POST',
           '/ratings',
-          FakeReply(201, _given(8, comment: 'Great')),
+          FakeReply(201, _given(4, comment: 'Great')),
         ),
       );
       await tester.tap(find.byKey(const Key('rating-score')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('8').last);
+      await tester.tap(find.text('4').last);
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('rating-comment')), 'Great');
       await tester.tap(find.byKey(const Key('rating-save')));
       await tester.pumpAndSettle();
       expect(app.adapter.seen.lastWhere((r) => r.path == '/ratings').body, {
         'provider_id': _id,
-        'rating': 8,
+        'rating': 4,
         'comment': 'Great',
       });
       expect(find.text('Saved.'), findsOneWidget);
@@ -438,17 +437,17 @@ void main() {
     ) async {
       final app = await _open(
         tester,
-        arrange: (a) => a.reply('POST', '/ratings', FakeReply(201, _given(8))),
+        arrange: (a) => a.reply('POST', '/ratings', FakeReply(201, _given(4))),
       );
       // The page reloads after saving, now with the rating the person gave.
       app.adapter.setReply(
         'GET',
         '/freelancers/$_id',
-        FakeReply(200, _provider(mine: _given(8))),
+        FakeReply(200, _provider(mine: _given(4))),
       );
       await tester.tap(find.byKey(const Key('rating-score')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('8').last);
+      await tester.tap(find.text('4').last);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('rating-save')));
       await tester.pumpAndSettle();
@@ -461,14 +460,14 @@ void main() {
     ) async {
       final app = await _open(
         tester,
-        provider: _provider(mine: _given(7)),
+        provider: _provider(mine: _given(3)),
         arrange: (a) =>
-            a.reply('PUT', '/ratings/rt-1', FakeReply(200, _given(9))),
+            a.reply('PUT', '/ratings/rt-1', FakeReply(200, _given(5))),
       );
       expect(find.text('Change your rating'), findsOneWidget);
       await tester.tap(find.byKey(const Key('rating-score')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('9').last);
+      await tester.tap(find.text('5').last);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('rating-save')));
       await tester.pumpAndSettle();

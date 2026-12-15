@@ -97,8 +97,8 @@ def test_the_whole_way_from_applying_to_being_admitted(
     searcher = add_member(world, "searcher", group=group)
     voucher = add_member(world, "provider")
     apply(client, searcher)
-    link = client.post(f"{API}/me/vouch-link", headers=headers_of(client, searcher))
-    assert link.status_code == 201
+    link = client.get(f"{API}/me/vouch-link", headers=headers_of(client, searcher))
+    assert link.status_code == 200
     token = link.json()["token"]
     assert (
         client.post(
@@ -216,9 +216,7 @@ def test_declining_a_request_ends_it_and_leaves_a_searcher(
     searcher = add_member(world, "searcher", group=group)
     voucher = add_member(world, "provider")
     apply(client, searcher)
-    token = client.post(f"{API}/me/vouch-link", headers=headers_of(client, searcher)).json()[
-        "token"
-    ]
+    token = client.get(f"{API}/me/vouch-link", headers=headers_of(client, searcher)).json()["token"]
     client.post(
         f"{API}/vouch-links/vouch", headers=headers_of(client, voucher), json={"token": token}
     )

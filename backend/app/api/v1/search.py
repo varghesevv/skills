@@ -13,6 +13,7 @@ from app.core.errors import ApiError
 from app.models.church import Person
 from app.schemas.common import Page, Pagination, pagination
 from app.schemas.search import SearchResult
+from app.services import app_config
 from app.services.search import SearchFilters, SortKey, search_freelancers
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -31,7 +32,6 @@ def search(
     skill_level: Annotated[str | None, Query(max_length=100)] = None,
     language: Names = None,
     timing: Names = None,
-    nativity: Names = None,
     max_rate: Annotated[Decimal | None, Query(ge=0)] = None,
     currency: Annotated[str | None, Query(min_length=3, max_length=3)] = None,
     negotiable: bool = False,
@@ -39,13 +39,14 @@ def search(
     available_to: AwareDatetime | None = None,
     church_id: uuid.UUID | None = None,
     home_group_id: uuid.UUID | None = None,
-    min_rating: Annotated[float | None, Query(ge=1, le=10)] = None,
+    min_rating: Annotated[float | None, Query(ge=1, le=5)] = None,
     name: Annotated[str | None, Query(max_length=100)] = None,
     sort: SortKey = "newest",
 ) -> Page[SearchResult]:
     """Find providers: open accounts of PROVIDER or above with at least one skill."""
+    # Every price is in the one currency of Skills: a highest rate is in it unless one is named.
     if max_rate is not None and currency is None:
-        raise ApiError(422, "currency_required", "max_rate needs a currency, for example AED")
+        currency = app_config.currency()
     if (available_from is None) != (available_to is None):
         raise ApiError(
             422, "availability_range", "available_from and available_to must be given together"
@@ -60,7 +61,6 @@ def search(
         skill_level=skill_level,
         languages=language or [],
         timings=timing or [],
-        nativity=nativity or [],
         max_rate=max_rate,
         currency=currency,
         negotiable=negotiable,

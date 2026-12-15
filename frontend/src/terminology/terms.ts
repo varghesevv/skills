@@ -90,4 +90,25 @@ export async function loadTerminology(): Promise<void> {
     // No config: keep the default.
   }
   setProfile(name)
+  // The server's words win: they carry the labels of initial.json (GET /api/v1/app/config).
+  try {
+    const response = await fetch('/api/v1/app/config')
+    if (response.ok && (response.headers.get('content-type') ?? '').includes('json')) {
+      const data = (await response.json()) as { terminology?: { terms?: Record<string, string> } }
+      setLabels(data.terminology?.terms)
+    }
+  } catch {
+    // The server cannot be reached: keep the profile's words.
+  }
+}
+
+/** Words that replace those of the active profile (the server's, with the labels of
+ *  initial.json). Only words are taken: a value that is not text is ignored. */
+export function setLabels(terms: Record<string, unknown> | undefined): void {
+  if (!terms) return
+  const words: Profile = {}
+  for (const [key, value] of Object.entries(terms)) {
+    if (typeof value === 'string' && key in PROFILES[DEFAULT_PROFILE]) words[key] = value
+  }
+  active = { ...active, ...words }
 }

@@ -28,4 +28,3 @@ class SearchResult(BaseModel):
     skills: list[SearchSkill]
     languages: list[str]
     timings: list[str]
-    nativity: list[str]

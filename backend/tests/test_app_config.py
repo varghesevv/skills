@@ -21,7 +21,9 @@ WEB_PROFILES = Path(__file__).resolve().parents[2] / "frontend/src/terminology/p
 
 
 @pytest.fixture(autouse=True)
-def fresh_settings() -> Iterator[None]:
+def fresh_settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    # A local .env may choose another word profile; these tests start from the default.
+    monkeypatch.setenv("TERMINOLOGY_PROFILE", "default")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   PASSWORD,
@@ -38,56 +38,44 @@ describe('sharing my vouch link', () => {
       json(200, { items: [{ id: 'group-1', name: 'Riverside', leader_name: 'Lena Leader' }] }),
   }
 
-  it('shows the link once when it is made, and says it will not be shown again', async () => {
+  it('shows the one link at the foot of the application, ready to copy, with no way to replace it', async () => {
     const user = userEvent.setup({ delay: null })
-    let active = false
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const api = signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson()),
-      'GET /me/vouch-link': () =>
-        json(
-          200,
-          active ? { active, expires_at: '2026-12-20T10:00:00Z' } : { active, expires_at: null },
-        ),
-      'POST /me/vouch-link': () => {
-        active = true
-        return json(201, { token: TOKEN, expires_at: '2026-12-20T10:00:00Z' })
-      },
+      'GET /me/vouch-link': () => json(200, { token: TOKEN }),
     })
     renderApp('/member')
-    expect(await screen.findByText('You have no link that works yet.')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: 'Make a link to share' }))
+    const card = (await screen.findByRole('heading', { name: 'Your application' })).closest(
+      '.card',
+    ) as HTMLElement
+    const field = await within(card).findByLabelText('Your vouch link')
+    const url = `${window.location.origin}/vouch/${TOKEN}`
+    expect(field).toHaveValue(url)
+    expect(
+      within(card).getByText(
+        'People who know you can vouch for you. Send them your vouch link above.',
+      ),
+    ).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Ask people who know you to vouch' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /make/i })).toBeNull()
+    expect(screen.queryByText(/expire|works until|not shown again/i)).toBeNull()
 
-    const field = await screen.findByLabelText('Your vouch link')
-    expect(field).toHaveValue(`${window.location.origin}/vouch/${TOKEN}`)
-    expect(screen.getByText('Copy this link now. It is not shown again.')).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Copy the link' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Make a new link' })).toBeVisible()
-    expect(api.count('POST /me/vouch-link')).toBe(1)
+    await user.click(within(card).getByRole('button', { name: 'Copy the link' }))
+    expect(writeText).toHaveBeenCalledWith(url)
+    expect(await within(card).findByRole('button', { name: 'Copied' })).toBeVisible()
+    expect(api.count('POST /me/vouch-link')).toBe(0)
   })
 
-  it('does not show the token again after a reload, only that a link works', async () => {
+  it('says when the link could not be fetched', async () => {
     signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson()),
-      'GET /me/vouch-link': () => json(200, { active: true, expires_at: '2026-12-20T10:00:00Z' }),
+      'GET /me/vouch-link': () => apiError(429, 'rate_limited', {}, { 'Retry-After': '120' }),
     })
     renderApp('/member')
-    expect(await screen.findByText(/You have a link that works until/)).toBeVisible()
-    expect(screen.queryByLabelText('Your vouch link')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Make a new link' })).toBeVisible()
-  })
-
-  it('says why making a link failed', async () => {
-    const user = userEvent.setup({ delay: null })
-    signedInAs(undefined, {
-      ...base,
-      'GET /me': () => json(200, makePerson()),
-      'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
-      'POST /me/vouch-link': () => apiError(429, 'rate_limited', {}, { 'Retry-After': '120' }),
-    })
-    renderApp('/member')
-    await user.click(await screen.findByRole('button', { name: 'Make a link to share' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/too many/i)
   })
 
@@ -95,7 +83,7 @@ describe('sharing my vouch link', () => {
     signedInAs(undefined, {
       ...base,
       'GET /me': () => json(200, makePerson({ vouch_count: 1 })),
-      'GET /me/vouch-link': () => json(200, { active: false, expires_at: null }),
+      'GET /me/vouch-link': () => json(200, { token: TOKEN }),
       'GET /me/vouches': () =>
         json(200, {
           items: [
@@ -117,6 +105,12 @@ describe('sharing my vouch link', () => {
         }),
     })
     renderApp('/member')
+    // The home no longer lists them: the Vouches icon in the bar, with the count, opens them.
+    await screen.findByRole('heading', { name: 'Your application' })
+    expect(screen.queryByRole('heading', { name: 'Vouches received' })).toBeNull()
+    const icon = screen.getByRole('link', { name: 'Vouches received: 1' })
+    expect(icon).toHaveTextContent('1')
+    await userEvent.setup({ delay: null }).click(icon)
     const section = (await screen.findByRole('heading', { name: 'Vouches received' })).closest(
       'section',
     )!
@@ -196,7 +190,7 @@ describe('the page a vouch link opens', () => {
     expect(api.count('POST /vouch-links/lookup')).toBe(0)
   })
 
-  it('sends a visitor to sign in and then back to the link', async () => {
+  it('sends a visitor to log in and then back to the link', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({
       ...routes,
@@ -204,7 +198,7 @@ describe('the page a vouch link opens', () => {
       'GET /me': () => json(200, provider()),
     })
     renderApp(`/vouch/${TOKEN}`)
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeVisible()
     await user.type(screen.getByLabelText('Email'), 'p@example.com')
     await user.type(screen.getByLabelText('Password'), PASSWORD)
     await user.click(screen.getByRole('button', { name: 'Log in' }))
@@ -256,15 +250,13 @@ describe('the vouches I gave', () => {
     expect(screen.queryByRole('button', { name: /Withdraw my vouch/ })).toBeNull()
   })
 
-  it('is reached from the home of an admitted person', async () => {
-    const user = userEvent.setup({ delay: null })
+  it('opens for an admitted person at its address', async () => {
     signedInAs(undefined, {
       [NOTES]: () => json(200, EMPTY_NOTES),
       'GET /me': () => json(200, provider()),
       'GET /me/vouches-given': () => json(200, { items: [] }),
     })
-    renderApp('/member')
-    await user.click(await screen.findByRole('link', { name: 'Vouches I gave' }))
+    renderApp('/member/vouches')
     expect(await screen.findByText('You have not vouched for anyone.')).toBeVisible()
   })
 })

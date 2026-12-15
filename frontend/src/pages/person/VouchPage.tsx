@@ -86,12 +86,18 @@ export default function VouchPage() {
   return (
     <Card>
       <p>
-        {t('vouch.page.text', {
-          name: data.applicant_name,
-          church: data.church_name,
-          group: data.home_group_name,
-          goal: t(`vouch.page.goal.${data.requested_status}`),
-        })}
+        {data.home_group_name
+          ? t('vouch.page.text', {
+              name: data.applicant_name,
+              church: data.church_name,
+              group: data.home_group_name,
+              goal: t(`vouch.page.goal.${data.requested_status}`),
+            })
+          : t('vouch.page.textNoGroup', {
+              name: data.applicant_name,
+              church: data.church_name,
+              goal: t(`vouch.page.goal.${data.requested_status}`),
+            })}
       </p>
       <p className="hint">{t('vouch.page.warning')}</p>
       {vouch.isError && (

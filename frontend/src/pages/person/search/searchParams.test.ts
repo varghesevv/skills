@@ -17,7 +17,7 @@ describe('search parameters', () => {
       ...EMPTY_FILTERS,
       skills: ['plumbing', 'carpentry'],
       skillMatch: 'all',
-      skillLevel: '50%',
+      skillLevel: 'High',
       maxRate: '60',
       currency: 'aed',
       negotiable: true,
@@ -26,7 +26,7 @@ describe('search parameters', () => {
     })
     expect(params.getAll('skill')).toEqual(['plumbing', 'carpentry'])
     expect(params.get('skill_match')).toBe('all')
-    expect(params.get('skill_level')).toBe('50%')
+    expect(params.get('skill_level')).toBe('High')
     expect(params.get('currency')).toBe('AED')
     expect(params.get('negotiable')).toBe('true')
     expect(params.get('sort')).toBe('rate')
@@ -54,10 +54,9 @@ describe('search parameters', () => {
   })
 
   it('checks the same rules as the API', () => {
-    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: '50' })).toHaveProperty('currency')
-    const badRate = validateFilters({ ...EMPTY_FILTERS, maxRate: 'abc', currency: 'AED' })
-    expect(badRate).toHaveProperty('maxRate')
-    expect(validateFilters({ ...EMPTY_FILTERS, currency: 'AE' })).toHaveProperty('currency')
+    // A highest rate needs no currency: every price is in the currency of Skills.
+    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: '50' })).toEqual({})
+    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: 'abc' })).toHaveProperty('maxRate')
     const onlyFrom = validateFilters({ ...EMPTY_FILTERS, availableFrom: '2026-12-01T09:00' })
     expect(onlyFrom).toHaveProperty('availableTo')
     const backwards = validateFilters({
@@ -66,7 +65,6 @@ describe('search parameters', () => {
       availableTo: '2026-12-01T09:00',
     })
     expect(backwards).toHaveProperty('availableTo')
-    expect(validateFilters({ ...EMPTY_FILTERS, maxRate: '50', currency: 'aed' })).toEqual({})
   })
 
   it('adds paging and counts active filters', () => {
@@ -76,6 +74,6 @@ describe('search parameters', () => {
     expect(query.get('skill')).toBe('x')
     expect(pageFromParams(new URLSearchParams('page=0'))).toBe(1)
     expect(pageFromParams(new URLSearchParams('page=4'))).toBe(4)
-    expect(activeFilterCount({ ...EMPTY_FILTERS, skills: ['a', 'b'], negotiable: true })).toBe(3)
+    expect(activeFilterCount({ ...EMPTY_FILTERS, skills: ['a', 'b'], negotiable: true })).toBe(1)
   })
 })

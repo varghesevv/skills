@@ -4,14 +4,13 @@ Decisions still needed from the product owner. When one is answered, record the 
 
 ## Defaults currently built into the schema
 
-Phase 2 implemented these defaults (change any with a new migration): Q2 `08-06` = 08:00 to 18:00; Q3 skill level per skill; Q5 one editable rating per work host and freelancer; Q6 vouches start `pending` until the freelancer accepts.
+Phase 2 implemented these defaults (change any with a new migration): Q3 skill level per skill; Q5 one editable rating per work host and freelancer; Q6 vouches start `pending` until the freelancer accepts.
 
 ## Open
 
 | # | Question | Why it matters | Default if unanswered |
 |---|---|---|---|
 | Q1 | Is there an admin role for reports and moderation, or do reports belong to organisations only? | Decides who sees platform-wide reports | Seeded admin role (spec assumes this) |
-| Q2 | What does timing label `08-06` mean? Should timings be free-form hour ranges instead of fixed labels? | Search filter and label design | Treat as 08:00-18:00 |
 | Q3 | Should skill level attach to each skill (plumbing at 80%) or be one level per profile? | Data model of `freelancer_label` | Per skill (spec assumes this) |
 | Q4 | Do work hosts create jobs/bookings and hire freelancers in the app, or only search and rate? | There is no job entity; ratings not tied to real work can be abused | Search and rate only |
 | Q5 | One rating per work host and freelancer, or one per engagement? | Unique constraint on ratings | One per pair, editable |
@@ -33,6 +32,7 @@ Phase 2 implemented these defaults (change any with a new migration): Q2 `08-06`
 
 ## Resolved
 
+- **Q2 (2026-12-13):** the timing labels are plain words, not hour ranges: Mornings, Office hours, Evenings, Weekends, Any time (migration 0028). The OWNER can rename or add them on the Labels page.
 - **Q-A8** Verification model and the app: the app moves to the church trust model together with the backend and the web, on the integration branch `model/verification`. Organisation-vouching screens are not built. Resolved 2026-11-12, see [roadmap](roadmap-verification-model.md) and [ADR-0016](adr/0016-church-trust-hierarchy-verification-model.md).
 - **Church trust model, planning answers** (adopted as the defaults in section 8 of the [roadmap](roadmap-verification-model.md); recorded 2026-11-12, to be corrected here if the owner answers differently): the merge policy is in [CONTRIBUTING.md](../CONTRIBUTING.md); ADR-0016 is accepted and ADR-0017 replaces ADR-0004; the demo data may be wiped; `/api/v1` is changed in place; the OWNER replaces the platform admin and manages labels; a searcher starts a chat; closing an account keeps the trust record and removes personal details.
 - **Q10** Database: PostgreSQL only, no SQLite. Confirmed 2026-10-20. See [ADR-0002](adr/0002-postgresql-as-the-only-database.md).

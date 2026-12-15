@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -16,16 +16,54 @@ const asPerson = (status: string = 'searcher') =>
   })
 
 describe('public pages', () => {
-  it('offers to sign up and to sign in on the landing page', async () => {
+  it('offers to join and to log in on the landing page', async () => {
     mockApi({})
     renderApp('/')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/find skilled/i)
     const signUp = screen.getAllByRole('link', { name: 'Join' }).map((l) => l.getAttribute('href'))
     expect(signUp).toContain('/sign-up')
     const signIn = screen
-      .getAllByRole('link', { name: 'Sign in' })
+      .getAllByRole('link', { name: 'Log in' })
       .map((l) => l.getAttribute('href'))
     expect(signIn).toContain('/sign-in')
+  })
+
+  it('shows the title and blurb of initial.json when the server has them', async () => {
+    mockApi({
+      'GET /app/config': () =>
+        json(200, {
+          terminology: { profile: 'default', terms: {} },
+          app: { min_version: '1.0.0', latest_version: '1.0.0' },
+          homepage: { title: 'Welcome to Grace', blurb: 'Ask the {freelancers} you trust.' },
+        }),
+    })
+    renderApp('/')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Welcome to Grace')
+    expect(screen.getByText('Ask the freelancers you trust.')).toBeVisible()
+  })
+
+  it('shows the purpose of initial.json at the top of Join', async () => {
+    mockApi({
+      'GET /app/config': () =>
+        json(200, {
+          terminology: { profile: 'default', terms: {} },
+          app: { min_version: '1.0.0', latest_version: '1.0.0' },
+          purpose: 'A trusted network for the {homegroups} of Grace',
+        }),
+      'GET /churches': () => json(200, { items: [] }),
+    })
+    renderApp('/sign-up')
+    expect(await screen.findByText('A trusted network for the home groups of Grace')).toBeVisible()
+  })
+
+  it('offers the day and night switch in the top bar before anyone logs in', async () => {
+    mockApi({})
+    renderApp('/')
+    const banner = within(await screen.findByRole('banner'))
+    expect(banner.getByRole('button', { name: 'Dark theme' })).toHaveAttribute(
+      'title',
+      'Appearance',
+    )
   })
 
   it('shows a not-found page', async () => {
@@ -39,7 +77,7 @@ describe('public pages', () => {
     async (path) => {
       mockApi({})
       renderApp(path)
-      const heading = path.startsWith('/register') ? 'Join' : 'Sign in'
+      const heading = path.startsWith('/register') ? 'Join' : 'Log in'
       expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
     },
   )
@@ -58,11 +96,11 @@ describe('the older portals', () => {
 
 describe('protected pages', () => {
   it.each(['/member', '/member/search', '/member/reports', '/member/account'])(
-    'sends a visitor from %s to sign in',
+    'sends a visitor from %s to log in',
     async (path) => {
       mockApi({})
       renderApp(path)
-      expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     },
   )
 
@@ -77,7 +115,7 @@ describe('protected pages', () => {
   it('does not open anything when the answer about who is signed in cannot be read', async () => {
     signedInAs(undefined, { ...quiet, 'GET /me': () => new Response('not json', { status: 200 }) })
     renderApp('/member')
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   })
 
   it('logs out: revokes the token, forgets it and returns to the sign-in page', async () => {
@@ -85,7 +123,7 @@ describe('protected pages', () => {
     const api = asPerson()
     renderApp('/member')
     await user.click(await screen.findByRole('button', { name: 'Log out' }))
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(api.last('POST /auth/logout')?.body).toEqual({
       refresh_token: tokens('2').refresh_token,
     })

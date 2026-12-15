@@ -20,6 +20,7 @@ const MESSAGES = {
   email_taken: 'error.emailTaken',
   invalid_password: 'error.invalidPassword', // secret-scan:allow (a message key)
   invalid_reset_token: 'error.invalidResetToken', // secret-scan:allow (a message key)
+  invalid_setup_code: 'error.invalidSetupCode',
   account_revoked: 'error.accountRevoked',
   not_admitted: 'error.generic',
 
@@ -37,6 +38,7 @@ const MESSAGES = {
   already_vouched: 'error.alreadyVouched',
   cannot_vouch_self: 'error.generic',
   not_enough_vouches: 'error.generic',
+  conditions_not_confirmed: 'error.conditionsNotConfirmed',
 
   // Statuses a leader sets.
   status_not_allowed: 'error.generic',
@@ -55,21 +57,32 @@ const MESSAGES = {
   invitation_exists: 'error.generic',
   owner_church: 'error.generic',
   group_name_taken: 'error.generic',
+  group_full: 'error.groupFull',
+  not_waiting: 'error.notWaiting',
+  not_placed: 'error.notPlaced',
   group_not_empty: 'error.generic',
   no_home_group: 'error.generic',
   request_open: 'error.generic',
   not_open: 'error.generic',
   requester_unavailable: 'error.generic',
+  leader_unavailable: 'error.generic',
+  // Volunteers (decision D-57).
+  offer_closed: 'error.generic',
+  host_not_admitted: 'error.generic',
+  not_free: 'error.generic',
+  home_in_use: 'error.generic',
+  outside_home_window: 'meeting.error.outsideHome',
   already_agreed: 'error.generic',
   request_stale: 'error.generic',
   move_not_agreed: 'error.generic',
   handover_open: 'error.generic',
+  admin_handover_open: 'error.generic',
+  step_down_open: 'stepDown.error.open',
 
   // Providers, labels, ratings and reveals.
   reveal_limit_reached: 'error.revealLimit',
   unavailability_overlaps: 'error.overlap',
   availability_range: 'error.availabilityRange',
-  currency_required: 'error.currencyRequired',
   unknown_label: 'error.labelProblem',
   invalid_level: 'error.labelProblem',
   duplicate_label: 'error.labelProblem',

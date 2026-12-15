@@ -74,12 +74,10 @@ describe('the provider pages', () => {
     renderApp('/member/profile')
     expect(await screen.findByLabelText('Full name')).toHaveValue('Fatima Khan')
     await ui.type(screen.getByLabelText('Rate per hour'), '30')
-    await ui.type(screen.getByLabelText('Currency'), 'AED')
     await ui.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
     expect(api.last('PUT /freelancers/me')?.body).toMatchObject({
       rate_per_hour: 30,
-      rate_currency: 'AED',
     })
   })
 
@@ -158,7 +156,7 @@ describe('the labels of the OWNER', () => {
     renderApp('/member/labels')
     expect(await screen.findByText('plumbing')).toBeVisible()
     expect(api.count('GET /labels?include_inactive=true')).toBe(1)
-    expect(screen.getByRole('link', { name: 'Labels' })).toBeVisible()
+    expect(screen.getByRole('link', { name: /^Owner/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it('lets the OWNER deactivate a label, and nobody else reach the page', async () => {

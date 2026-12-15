@@ -361,7 +361,6 @@ class _Labels extends StatelessWidget {
             group(text('labels.skill'), 'skill'),
             group(text('labels.language'), 'language'),
             group(text('labels.timing'), 'timing'),
-            group(text('labels.nativity'), 'nativity'),
           ],
         ),
       ),
@@ -481,7 +480,7 @@ class _RatingFormState extends ConsumerState<_RatingForm> {
                 errorText: _scoreError,
               ),
               items: [
-                for (var i = 1; i <= 10; i++)
+                for (var i = 1; i <= 5; i++)
                   DropdownMenuItem(value: i, child: Text('$i')),
               ],
               onChanged: (v) => setState(() {

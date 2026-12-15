@@ -10,8 +10,9 @@ How to read this document: section 0 lists the rules the design must keep, secti
 
 These come from the specification and the code. A step that breaks one is wrong, however good it looks.
 
-1. **No field the API lacks.** A search result has the name, nationality, languages, rate, currency, negotiable flag, average rating and count, church and home group (id and name only), skills with levels, timings and nativity. It has **no picture, no leader name, no match score and no number** (FR-P-07, FR-M-06). If a design needs more, change the API and the specification first.
+1. **No field the API lacks.** A search result has the name, nationality, languages, rate, currency, negotiable flag, average rating and count, church and home group (id and name only), skills with levels and timings. It has **no picture, no leader name, no match score and no number** (FR-P-07, FR-M-06). If a design needs more, change the API and the specification first.
 2. **Words come from `t()` and the terminology profile.** No English in components. Kinds of people and the structure are tokens (`{freelancers}`, `{Organisation}`, `{Homegroup}`, see `src/terminology/`), so an installation can name them differently. The words are the active profile that `GET /api/v1/app/config` serves (FR-C-08; the web app reads the same keys from `profiles.json`, and a test keeps the two equal). A label such as the home-group word is never typed into a component. Keys marked *new* below are added to `i18n/index.ts`.
+   One word for one thing, the same on the web, in the app and in the docs: **Log in** and **Log out** (never sign in, sign out), and **Join** for making an account (never sign up or register). The home page offers them once, in the top bar.
 3. **A higher status includes the lower.** Navigation follows one set of status rules (the ones `PersonLayout` has now), never a role switch.
 4. **Reveal is sacred** (FR-M-05 to FR-M-07). The number is asked for only on a press, lives in component state, is never cached or prefilled, opens the dialler on a phone, and a `429` shows the wait. Every reveal is logged and limited, so no shortcut key and no automatic reveal. A provider's own card has no Reveal, as now.
 5. **State in the URL.** Filters, sort and page stay in `searchParams.ts`, so a refresh, a share and Back work.
@@ -27,7 +28,7 @@ These come from the specification and the code. A step that breaks one is wrong,
 | Payment verified | **Church and home group line** with a shield icon | Every listed provider is already admitted, so a "Vouched" badge on every card says nothing. The card shows *who stands behind them*. The leader's name joins it once the API sends it (section 5) |
 | Find Work / Hire Talent | **Find {freelancers}** (everyone admitted) and a **My services** group (PROVIDER and above) | A grouped menu, not a mode switch. A SEARCHER never sees My services |
 | Match percentage | **Skill match**: of the skills searched, how many the provider has | Worked out in the browser from the filter and the result's `skills`. Shown only when skills are filtered with *any* |
-| Rate range | Highest rate, currency, negotiable only (FR-S-02) | |
+| Rate range | Highest rate (in the currency of Skills), negotiable only (FR-S-02) | |
 | Timezone overlap | **Available from / until** (FR-S-03) | The app has no timezones |
 | Engagement type | **Timing** (FR-S-01) | |
 | Apply from the slide-over | **Reveal** and **Rate** on the provider's page | The contact action is the conversion |
@@ -140,18 +141,26 @@ These are the breakpoints in [06-frontend.md](specification/06-frontend.md). Onl
 
 | Group | Who | Links (existing routes) |
 |---|---|---|
-| Find | SEARCHER and above | Find {freelancers}, Ratings I gave |
+| Find | SEARCHER and above | Search skills (a magnifier in the toolbar; the Find {freelancers} page), Ratings (three stars in the toolbar; the ratings the person gave) |
 | My services | PROVIDER and above | Profile, Skills and labels, Availability, My ratings |
 | Church | VERIFIER and above | Applicants, Members, To re-check, Revoked, My group, Invite to my group (only if they lead one), Moves |
-| Administration | ADMIN and OWNER | Groups, Reports, Handover |
-| Owner | OWNER | Views, Labels, Churches |
-| Account | everyone with an account | Notifications (with the unread count), My account, Android app, Privacy, Theme, Log out |
+| Admin | ADMIN and OWNER | Groups (with the new home group requests under them), Step-down requests, Reports; for an ADMIN also Handover role (asking the OWNER) and Owner handover (accepting the OWNER role when it is offered) |
+| Owner | OWNER | Views, Labels, Churches, Admin handovers (deciding the ADMINs' requests), Handover role |
 
-A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out.
+Leader shows only to someone who leads a home group, and is about that group alone (an ADMIN or the OWNER who leads one sees only their group's people there). An ADMIN or the OWNER finds the same lists for every group of the church (applicants, members, people to re-check, revoked) on the Admin tab. Leader, Admin and Owner are tabs, not menus: each opens its own page (`/member/leader`, `/member/admin`, `/member/owner`) where every link of its row below is a row with a triangle: clicking it turns the triangle and opens that screen in a panel underneath (several can be open; a closed one loads nothing; the screen keeps its own address too), and the tab stays marked as current on that page and on every screen it leads to. On a phone they are links in the Menu panel. After the button groups the toolbar shows the person's status ("Status: Owner"); on a phone it heads the Menu panel. Leader, Admin and Owner each carry a small red number at the top left of their button when something waits for the person in that menu (`GET /me/to-do`): applicants and provider requests, people to re-check and moves to agree under Leader (under Admin for someone who leads no group); home group requests (and, for an ADMIN, an offered handover of the OWNER role) under Admin; the ADMINs' handover requests under Owner. A screen reader hears it after the name, as "Leader (3 waiting)". Above 99 it shows 99+.
+| Account | everyone with an account | Notifications (with the unread count), My account, Android app, Privacy, Leave, Log out. The theme is a light/dark switch beside the bell (a circle half light, half dark), not in the menu |
+
+A revoked person gets only the revoked page, Privacy and Log out. An applicant gets Notifications, My account and Log out. On a wide screen their toolbar also shows the Use section (search, ratings and My services) as it will be once admitted, switched off: each icon says so when the pointer rests on it. The Menu of a narrow screen leaves it out. Their status reads "Status: Pending". Everyone not revoked has a Vouches icon (a shield with a tick) beside the bell, with the number of vouches that count now beside it; it opens the list of who vouched for them (`/member/vouches-received`).
+
+On a desktop there is one bar (2026-12-11): Skills, a **Use** group of joined buttons (Find, My services), to its right a **Lead** group, then a **Trust model** link, the bell (unread count) and the profile icon (Account) at the right end. Trust model (2026-12-13) shows in place of the page while it is open (any navigation puts it away): the conditions the OWNER set, headed "Conditions of joining the trusted network" (`GET /trust-model/conditions`), then the rules of each role (everyone, searchers, providers, leaders, the ADMIN, the OWNER) from docs/verification.md. Close, Escape or the link again put it away; on a phone the link is in the Menu panel. A revoked person has no link. On a tablet the groups move to a toolbar of their own under a top bar that keeps Skills and the two icons. The **Lead** group (Church, Administration, Owner) is left out below VERIFIER. There is no name search: the Find {freelancers} page searches by skills and filters (the API still takes `name`).
 
 ```
-Tablet and desktop
-[Skills]  Find providers · Ratings I gave · [My services ▾] · [Church ▾] · [Admin ▾]    [name…] [Notifications 3] [Account ▾]
+Desktop (one bar)
+[Skills]  USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]      (◐) (bell) 3  (profile icon) ▾
+
+Tablet (two bars: the groups need the whole width)
+[Skills]                                                                  (◐) (bell) 3  (profile icon) ▾
+USE [ (magnifier) | (three stars) | (shovel) ▾ ]   LEAD [ Leader ▾ | Admin ▾ | Owner ▾ ]
 
 Mobile
 [Skills]                                                                  [Notifications 3] [☰ Menu]
@@ -170,12 +179,12 @@ Mobile
 
 ### 2.3 Search and filters
 
-What exists: a filter panel (a right-hand drawer to 1023px, a column from 1024px), a name search, removable chips (`activeFilters.ts`), a sort select (**newest**, **best rated**, **lowest rate**), pages of 12 and a result count. The filters are a form with a **Show results** button.
+What exists: a filter panel (a right-hand drawer to 1023px; from 1024px a card in the main panel under the skills, its fields side by side, since 2026-12-13), the skills as ticks at the top of the main panel (2026-12-13: moved out of the filter panel, and the name search removed; a tick searches at once, Clear filters keeps them and the Filters count leaves them out), removable chips (`activeFilters.ts`), no sort select (removed 2026-12-13: newest first; the API still takes `sort`), pages of 12 and a result count. The filters are a form with a **Show results** button.
 
 Changes:
 
 - **Apply as you change, on desktop.** From 1024px the filters apply when a control changes: at once for selects, checkboxes and switches, after 400ms for typed text and numbers. A new request replaces the old one. The old results stay visible, dimmed, until the new ones arrive (the query already keeps the previous data), and the result count is a polite live region. On mobile and tablet the panel keeps **Show results**, because applying while the panel covers the results shows the person nothing.
-- **The filters stay the ones in the code:** skills with any / all and level, language, timing, nativity, highest rate with currency, negotiable only, available from and until, church, home group, minimum average rating (a select of 5 to 9) and the name. The rate stays a number field. A slider alone is hard with a keyboard or a screen reader, and a slider plus a number is two controls for one value.
+- **The filters stay the ones in the code:** skills with any / all and level, language, timing, highest rate with currency, negotiable only, available from and until, church, home group, minimum average rating (a select of 5 to 9) and the name. The rate stays a number field. A slider alone is hard with a keyboard or a screen reader, and a slider plus a number is two controls for one value.
 - **Sort has no "Best match".** The API sorts by rating, rate and newest only (FR-S-05). Skill match is shown on the card but is not a sort until the API has one.
 - **Chips** exist already: keep their remove buttons (`search.chip.remove`) and "Clear all filters". The mobile Filters button shows the count (`search.filtersActive` has it).
 - **An empty result** names a filter to relax, with a one-click removal beside the existing `search.none` text.
@@ -211,7 +220,7 @@ A **slide-over** (a panel over the results, with next and previous) is a later, 
 
 ### 2.6 Rules for every screen
 
-1. **The first screen after sign-in stays the member home** (`/member`), because what it shows depends on status (applicant, searcher, provider, leader). It gains a "Find {freelancers}" tile first for a SEARCHER and above.
+1. **The first screen after log-in stays the member home** (`/member`), because what it shows depends on status (applicant, searcher, provider, leader). It gains a "Find {freelancers}" tile first for a SEARCHER and above.
 2. No full-page reload for filtering or sorting.
 3. Every filter, sort and page is in the URL. The design does not keep the last search in the browser, because a name typed into a search is personal data (the access-log rule, ADR-0011).
 4. **Keyboard.** Every action works with Tab, Enter and Esc. The one shortcut is `/` to focus the name field, active only when no field has focus, and it comes last (step 6). No single-letter shortcut for an action (WCAG 2.1.4), and none for Reveal.
@@ -375,7 +384,7 @@ export function navFor(person: PersonMe): NavGroup[] {
   if (searcher) groups.push({ id: 'find', label: t('member.nav.label'), links: [/* search, ratings given */] })
   if (provider) groups.push({ id: 'services', label: t('nav.services'), links: [/* profile, skills, availability, ratings */] })
   if (leader) groups.push({ id: 'church', label: t('leader.nav.label'), links: [/* applicants … moves, flagged, revoked */] })
-  if (admin) groups.push({ id: 'admin', label: t('nav.admin'), links: [/* groups, reports, handover */] })
+  if (admin) groups.push({ id: 'admin', label: t('nav.admin'), links: [/* groups, reports; an ADMIN: hand over Admin role, Owner handover */] })
   if (person.status === 'owner') groups.push({ id: 'owner', label: t('nav.owner'), links: [/* views, labels, churches */] })
   return groups
 }

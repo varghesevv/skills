@@ -29,6 +29,7 @@ from app.schemas.profiles import (
     UnavailabilityIn,
     UnavailabilityOut,
 )
+from app.services import app_config
 from app.services.locks import lock_people
 from app.services.profiles import (
     person_labels,
@@ -42,6 +43,17 @@ from app.services.reveals import reveal_mobile_number
 router = APIRouter(prefix="/freelancers", tags=["freelancers"])
 
 ProviderOrAbove = Annotated[Person, Depends(current_person("provider"))]
+
+
+def _skills_owner(person: Annotated[Person, Depends(current_person("searcher"))]) -> Person:
+    """A PROVIDER or above, or a SEARCHER who has applied to provide: they may choose their skills
+    already, but search lists them only once admitted as a PROVIDER (docs/verification.md)."""
+    if person.status == "searcher" and person.requested_status != "provider":
+        raise ApiError(403, "not_admitted", "This is not available to you yet")
+    return person
+
+
+SkillsOwner = Annotated[Person, Depends(_skills_owner)]
 
 
 def _me_response(db: Session, me: Person) -> FreelancerMe:
@@ -65,7 +77,7 @@ def _me_response(db: Session, me: Person) -> FreelancerMe:
 
 
 @router.get("/me")
-def get_me(provider: ProviderOrAbove, db: Session = Depends(get_session)) -> FreelancerMe:
+def get_me(provider: SkillsOwner, db: Session = Depends(get_session)) -> FreelancerMe:
     return _me_response(db, provider)
 
 
@@ -80,7 +92,8 @@ def update_me(
     provider.nationality = body.nationality
     provider.primary_language = body.primary_language
     provider.rate_per_hour = body.rate_per_hour
-    provider.rate_currency = body.rate_currency
+    # Every price is in the one currency of Skills (initial.json).
+    provider.rate_currency = app_config.currency() if body.rate_per_hour is not None else None
     provider.is_rate_negotiable = body.is_rate_negotiable
     try:
         db.commit()
@@ -94,7 +107,7 @@ def update_me(
 
 @router.put("/me/labels")
 def replace_labels(
-    body: LabelsUpdate, provider: ProviderOrAbove, db: Session = Depends(get_session)
+    body: LabelsUpdate, provider: SkillsOwner, db: Session = Depends(get_session)
 ) -> list[FreelancerLabelOut]:
     """Replace the person's whole label set. Skill levels attach to a specific skill."""
     chosen = [selection.label_id for selection in body.labels]

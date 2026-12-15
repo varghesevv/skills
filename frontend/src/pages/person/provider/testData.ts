@@ -12,13 +12,21 @@ export function label(
 
 export const PLUMBING = label('sk1', 'plumbing', 'skill')
 export const CARPENTRY = label('sk2', 'carpentry', 'skill')
-export const BASIC = label('lv1', 'basic', 'skill_level')
-export const HALF = label('lv2', '50%', 'skill_level')
-export const EIGHTY = label('lv3', '80%', 'skill_level')
+export const STANDARD = label('lv1', 'Standard', 'skill_level')
+export const HIGH = label('lv2', 'High', 'skill_level')
+export const EXPERT = label('lv3', 'Expert', 'skill_level')
 export const ENGLISH = label('lg1', 'English', 'language')
 export const WEEKENDS = label('tm1', 'weekends', 'timing')
 
-export const ALL_LABELS: LabelOut[] = [PLUMBING, CARPENTRY, BASIC, HALF, EIGHTY, ENGLISH, WEEKENDS]
+export const ALL_LABELS: LabelOut[] = [
+  PLUMBING,
+  CARPENTRY,
+  STANDARD,
+  HIGH,
+  EXPERT,
+  ENGLISH,
+  WEEKENDS,
+]
 
 export function makeProfile(overrides: Partial<ProviderProfile> = {}): ProviderProfile {
   return {

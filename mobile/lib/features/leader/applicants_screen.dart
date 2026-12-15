@@ -160,6 +160,18 @@ class _Applicant extends StatelessWidget {
                 }),
               ].join(' · '),
             ),
+            if (row.introduction case final introduction?)
+              Semantics(
+                label: text('leader.introduction', {'name': row.fullName}),
+                child: Padding(
+                  key: Key('introduction-${row.id}'),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    introduction,
+                    style: const TextStyle(fontStyle: FontStyle.italic),
+                  ),
+                ),
+              ),
             Text(
               [
                 row.vouchCount == 1

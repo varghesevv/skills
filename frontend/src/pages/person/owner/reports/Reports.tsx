@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
@@ -8,12 +9,14 @@ import { t } from '../../../../i18n'
 import { OWNER_REPORT_HISTORY, OWNER_REPORT_SCHEDULES } from '../../../../portals/config'
 import { ReportCard } from '../../../../shared/ReportCard'
 import { QueryBoundary } from '../../../../shared/ui'
-import { usePageTitle } from '../../../../shared/usePageTitle'
+import { EmbeddedContext, usePageTitle } from '../../../../shared/usePageTitle'
 import { REPORTS_KEY } from './keys'
 
 /** The reports an ADMIN (their own church) or the OWNER (every church, or one) may run. */
 export default function Reports() {
   usePageTitle(t('adminReports.title'))
+  // In a panel of a tab, the sentence that explains the screen is behind the info icon instead.
+  const embedded = useContext(EmbeddedContext)
   const person = usePerson()
   const owner = person.status === 'owner'
   const query = useQuery({ queryKey: REPORTS_KEY, queryFn: listReports })
@@ -22,7 +25,9 @@ export default function Reports() {
   return (
     <div className="container">
       <h1>{t('adminReports.title')}</h1>
-      <p className="lead">{owner ? t('adminReports.lead') : t('reports.leadAdmin')}</p>
+      {!embedded && (
+        <p className="lead">{owner ? t('adminReports.lead') : t('reports.leadAdmin')}</p>
+      )}
       {owner && (
         <p>
           <Link to={OWNER_REPORT_HISTORY}>{t('reports.history.link')}</Link>{' '}

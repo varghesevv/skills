@@ -15,7 +15,7 @@ type FieldShared = {
 }
 
 type TextFieldProps = FieldShared & {
-  type?: 'text' | 'email' | 'tel' | 'password' | 'datetime-local' | 'date'
+  type?: 'text' | 'email' | 'tel' | 'password' | 'datetime-local' | 'date' | 'time'
   list?: string
   autoComplete?: string
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode']
@@ -86,10 +86,13 @@ export function PasswordField(props: Omit<TextFieldProps, 'type' | 'adornment'>)
 }
 
 export function SelectField(
-  props: FieldShared & { options: readonly { value: string; label: string }[] },
+  props: FieldShared & {
+    options: readonly { value: string; label: string; disabled?: boolean }[]
+  },
 ) {
   const id = useId()
   const errorId = `${id}-error`
+  const hintId = `${id}-hint`
   return (
     <div className={`field ${props.className ?? ''}`.trim()}>
       <label htmlFor={id}>{props.label}</label>
@@ -99,14 +102,19 @@ export function SelectField(
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
         aria-invalid={props.error ? true : undefined}
-        aria-describedby={describedBy(props.error && errorId)}
+        aria-describedby={describedBy(props.hint && hintId, props.error && errorId)}
       >
         {props.options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </option>
         ))}
       </select>
+      {props.hint && (
+        <p className="field-hint" id={hintId}>
+          {props.hint}
+        </p>
+      )}
       {props.error && (
         <p className="field-error" id={errorId}>
           {props.error}

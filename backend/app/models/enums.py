@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-LABEL_TYPES = ("skill", "language", "timing", "nativity", "skill_level")
+LABEL_TYPES = ("skill", "language", "timing", "skill_level")
 CHAT_SIDES = ("starter", "provider")
 PUSH_PLATFORMS = ("android",)
 PUSH_STATES = ("pending", "sent", "cancelled")
@@ -24,6 +24,7 @@ STATUS_CHANGE_KINDS = (
 )
 Status = Literal["revoked", "pending", "searcher", "provider", "verifier", "admin", "owner"]
 STATUS_RANK = {status: rank for rank, status in enumerate(STATUSES)}
+HOST_STATUSES = ("none", "pending_host", "host")
 GROUP_REQUEST_STATES = ("open", "approved", "declined")
 REPORT_RUN_STATUSES = ("running", "succeeded", "failed")
 

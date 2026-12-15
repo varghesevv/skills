@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { fetchHomeGroups } from '../../../api/person'
 import type { IdName, LabelOut } from '../../../api/types'
-import { t, type StringKey } from '../../../i18n'
+import { t } from '../../../i18n'
 import { SelectField, TextField } from '../../../shared/ui'
 import type { FieldErrors } from '../../../shared/validation'
 import { sortLevels } from '../provider/LabelsPage'
-import { EMPTY_FILTERS, paramsFromValues, validateFilters, type FilterValues } from './searchParams'
+import { paramsFromValues, validateFilters, type FilterValues } from './searchParams'
 
 /** A change of a typed value waits this long for the next key before the search is made. */
 export const LIVE_DELAY_MS = 400
@@ -69,18 +69,12 @@ function CheckGroup({
 
 const RATING_OPTIONS = [
   { value: '', label: t('search.anyRating') },
-  ...[5, 6, 7, 8, 9].map((rating) => ({
-    value: String(rating),
-    label: t('search.ratingAtLeast', { rating }),
+  // Averages are out of 5: a choice finds providers rated at least that many stars.
+  ...([1, 2, 3, 4] as const).map((stars) => ({
+    value: String(stars),
+    label: t(`search.stars.${stars}`),
   })),
 ]
-
-const SORT_KEYS: { value: FilterValues['sort']; label: StringKey }[] = [
-  { value: 'newest', label: 'search.sort.newest' },
-  { value: 'rating', label: 'search.sort.rating' },
-  { value: 'rate', label: 'search.sort.rate' },
-]
-export const SORT_OPTIONS = SORT_KEYS.map((item) => ({ value: item.value, label: t(item.label) }))
 
 export default function FilterForm({
   labels,
@@ -145,8 +139,7 @@ export default function FilterForm({
 
   function set<K extends keyof FilterValues>(name: K, value: FilterValues[K]) {
     const typed =
-      typeof value === 'string' &&
-      ['maxRate', 'currency', 'availableFrom', 'availableTo'].includes(name)
+      typeof value === 'string' && ['maxRate', 'availableFrom', 'availableTo'].includes(name)
     change({ ...latest.current, [name]: value }, typed)
   }
 
@@ -156,54 +149,19 @@ export default function FilterForm({
     submit(values)
   }
 
-  // The same two buttons at the top (kept in view while scrolling) and at the bottom.
-  const actions = (
+  // Below 1024px the filters apply from this button, kept in view while scrolling. Clear filters
+  // sits beside the Filters heading (SearchPage).
+  const actions = live ? null : (
     <div className="row-actions">
-      {!live && (
-        <button type="submit" className="btn btn-primary">
-          {t('search.apply')}
-        </button>
-      )}
-      <button
-        type="button"
-        className="btn btn-quiet"
-        onClick={() => {
-          clearTimeout(timer.current)
-          setErrors({})
-          const cleared = { ...EMPTY_FILTERS, sort: values.sort }
-          latest.current = cleared
-          setValues(cleared)
-          applied.current = paramsFromValues(cleared).toString()
-          onApply(cleared)
-        }}
-      >
-        {t('search.clear')}
+      <button type="submit" className="btn btn-primary">
+        {t('search.apply')}
       </button>
     </div>
   )
 
   return (
     <form onSubmit={onSubmit} noValidate className="stack">
-      <div className="filter-actions-top">{actions}</div>
-      <CheckGroup
-        legend={t('labels.skill')}
-        options={names('skill')}
-        selected={values.skills}
-        startOpen
-        onChange={(next) => set('skills', next)}
-      />
-      {values.skills.length > 1 && (
-        <SelectField
-          label={t('search.skillMatch')}
-          name="skill_match"
-          value={values.skillMatch}
-          onChange={(value) => set('skillMatch', value === 'all' ? 'all' : 'any')}
-          options={[
-            { value: 'any', label: t('search.matchAny') },
-            { value: 'all', label: t('search.matchAll') },
-          ]}
-        />
-      )}
+      {actions && <div className="filter-actions-top">{actions}</div>}
       <SelectField
         label={t('search.skillLevel')}
         name="skill_level"
@@ -226,12 +184,6 @@ export default function FilterForm({
         selected={values.timings}
         onChange={(next) => set('timings', next)}
       />
-      <CheckGroup
-        legend={t('labels.nativity')}
-        options={names('nativity')}
-        selected={values.nativity}
-        onChange={(next) => set('nativity', next)}
-      />
       <TextField
         label={t('search.maxRate')}
         name="max_rate"
@@ -240,25 +192,6 @@ export default function FilterForm({
         onChange={(value) => set('maxRate', value)}
         error={errors.maxRate}
       />
-      <TextField
-        label={t('profile.currency')}
-        name="currency"
-        autoComplete="off"
-        maxLength={3}
-        hint={t('profile.currencyHint')}
-        value={values.currency}
-        onChange={(value) => set('currency', value)}
-        error={errors.currency}
-      />
-      <div className="field field-check">
-        <input
-          id="filter-negotiable"
-          type="checkbox"
-          checked={values.negotiable}
-          onChange={(event) => set('negotiable', event.target.checked)}
-        />
-        <label htmlFor="filter-negotiable">{t('search.negotiable')}</label>
-      </div>
       <TextField
         label={t('search.availableFrom')}
         name="available_from"

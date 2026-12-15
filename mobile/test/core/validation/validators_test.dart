@@ -134,14 +134,12 @@ void main() {
       String nationality = '',
       String language = '',
       String rate = '',
-      String currency = '',
     }) => validateFreelancerProfile(
       fullNameValue: name,
       mobileNumber: mobileNumber,
       nationality: nationality,
       primaryLanguage: language,
       ratePerHour: rate,
-      rateCurrency: currency,
     );
 
     test('a profile without a rate is valid', () => expect(check(), isEmpty));
@@ -155,22 +153,8 @@ void main() {
       }
     });
 
-    test('currency is three letters in any case', () {
-      expect(currency('aed'), isNull);
-      expect(currency(' USD '), isNull);
-      expect(normaliseCurrency(' usd '), 'USD');
-      expect(currency('US'), 'validation.currency');
-      expect(currency('USDX'), 'validation.currency');
-      expect(currency('U5D'), 'validation.currency');
-    });
-
-    test('a rate and a currency go together', () {
-      expect(check(rate: '30', currency: 'AED'), isEmpty);
-      expect(check(rate: '30')['rate_currency'], 'validation.rateTogether');
-      expect(
-        check(currency: 'AED')['rate_per_hour'],
-        'validation.rateTogether',
-      );
+    test('a rate needs no currency: it is in the currency of Skills', () {
+      expect(check(rate: '30'), isEmpty);
     });
 
     test('the other fields use the same rules as registration', () {

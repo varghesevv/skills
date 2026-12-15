@@ -11,6 +11,8 @@ from app.core.security import Principal, create_access_token
 from app.models.labels import Label
 
 API = "/api/v1"
+# When a home group meets, as a request to start one gives it: Thursdays, 19:30 to 21:30.
+MEETING = {"day": "thursday", "starts": "19:30", "ends": "21:30"}
 
 
 @dataclass

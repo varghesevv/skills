@@ -7,6 +7,10 @@ import '../../core/validation/validators.dart' as rules;
 import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/message_banner.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/auth/person_me.dart';
+import 'application_choice.dart';
+import 'leave_account.dart';
+import 'vouch_share.dart';
 
 /// The person's details: name and mobile number can be changed; the address they sign in with is
 /// shown and cannot be changed here.
@@ -120,6 +124,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               onPressed: _busy ? null : _save,
               child: Text(_busy ? text('common.saving') : text('common.save')),
             ),
+            if (person != null && person.status == PersonStatus.pending) ...[
+              const Divider(height: 32),
+              ApplicationChoice(person: person),
+              // The home keeps only the link; the vouches it has brought are listed here.
+              const Divider(height: 32),
+              const VouchesReceived(),
+              // An admitted member leaves from the bottom of their home; an applicant here.
+              const Divider(height: 32),
+              const LeaveAccount(),
+            ],
           ],
         ),
       ),

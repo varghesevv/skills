@@ -6,16 +6,28 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import current_person
 from app.core.db import get_session
-from app.models.church import Person
+from app.models.church import HomeGroup, Person
 from app.schemas.church import IdName
-from app.schemas.home_groups import GroupClose, GroupClosed, LeaderChange, LeaderChanged
-from app.services import closing, succession
+from app.schemas.home_groups import (
+    AreaChange,
+    CapacityChange,
+    GroupClose,
+    GroupClosed,
+    GroupLocation,
+    LeaderChange,
+    LeaderChanged,
+    LocationChange,
+)
+from app.schemas.meeting import Meeting, meeting_of
+from app.services import closing, group_location, succession
+from app.services.capacity import group_places_left
 from app.services.succession import end_commit
 
 router = APIRouter(prefix="/home-groups", tags=["home-groups"])
 
 Admin = Annotated[Person, Depends(current_person("admin"))]
 Leader = Annotated[Person, Depends(current_person("verifier"))]
+Member = Annotated[Person, Depends(current_person("searcher"))]
 
 
 @router.put("/{group_id}/leader")
@@ -62,4 +74,84 @@ def close_group(
         closed_group=IdName(id=closed.id, name=closed.name),
         joined_group=IdName(id=joined.id, name=joined.name),
         status=me.status if me else leader.status,
+    )
+
+
+@router.get("/{group_id}/location")
+def read_location(
+    group_id: uuid.UUID,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Where an open home group meets: an address, place name or Google Maps link, or `null`. Its
+    members (SEARCHER or above), its leader, the ADMIN of its church and the OWNER; `404` for
+    anyone else. `can_edit` says whether the caller may change it."""
+    group = group_location.read(db, member, group_id)
+    return _details(db, group, can_edit=group_location.can_edit(member, group))
+
+
+@router.put("/{group_id}/location")
+def change_location(
+    group_id: uuid.UUID,
+    body: LocationChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set or clear where a home group meets. Only the group's leader; someone who may only see
+    it (a member, the ADMIN of its church, the OWNER) gets `403 status_not_allowed`, anyone else
+    `404`."""
+    group = group_location.set_location(db, member, group_id, body.location)
+    return _details(db, group, can_edit=True)
+
+
+@router.put("/{group_id}/area")
+def change_area(
+    group_id: uuid.UUID,
+    body: AreaChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set or clear the area a home group meets in, in a few words (up to 120 characters). It is
+    public: anyone choosing a group sees it, unlike the location. Only the group's leader; someone
+    who may only see it gets `403 status_not_allowed`, anyone else `404`."""
+    group = group_location.set_area(db, member, group_id, body.area)
+    return _details(db, group, can_edit=True)
+
+
+@router.put("/{group_id}/meeting")
+def change_meeting(
+    group_id: uuid.UUID,
+    body: Meeting,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set the day of the week the group meets, and when it starts and finishes (the finish after
+    the start, the same day). Public: anyone choosing a group sees it. Only the group's leader;
+    someone who may only see it gets `403 status_not_allowed`, anyone else `404`."""
+    group = group_location.set_meeting(db, member, group_id, body)
+    return _details(db, group, can_edit=True)
+
+
+@router.put("/{group_id}/capacity")
+def change_capacity(
+    group_id: uuid.UUID,
+    body: CapacityChange,
+    member: Member,
+    db: Annotated[Session, Depends(get_session)],
+) -> GroupLocation:
+    """Set how many a home group holds (1 to 1000), its leader and applicants included. Only the
+    group's leader; someone who may only see it gets `403 status_not_allowed`, anyone else `404`.
+    A capacity below the people already in it removes nobody: the group just takes nobody new."""
+    group = group_location.set_capacity(db, member, group_id, body.capacity)
+    return _details(db, group, can_edit=True)
+
+
+def _details(db: Session, group: HomeGroup, *, can_edit: bool) -> GroupLocation:
+    return GroupLocation(
+        location=group.location,
+        area=group.area,
+        meeting=meeting_of(group),
+        can_edit=can_edit,
+        capacity=group.capacity,
+        places_left=group_places_left(db, group),
     )

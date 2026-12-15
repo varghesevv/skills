@@ -219,7 +219,9 @@ void signedInAsPerson(
       '/auth/refresh',
       FakeReply(200, tokens(fresh('a'), fresh('r'))),
     )
-    ..reply('GET', '/me', FakeReply(200, person ?? personJson()));
+    ..reply('GET', '/me', FakeReply(200, person ?? personJson()))
+    // No verification conditions unless a test gives some (story S100).
+    ..reply('GET', '/verifier/conditions', FakeReply(200, {'items': []}));
 }
 
 /// Answers the date picker with prepared moments, in order, instead of showing the dial.

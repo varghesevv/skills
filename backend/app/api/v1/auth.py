@@ -26,7 +26,8 @@ def signup(
     db: Session = Depends(get_session),
     settings: Settings = Depends(get_settings),
 ) -> SignupResponse:
-    """Public. Creates a PENDING person in the chosen home group and tells its leader."""
+    """Public. Creates a PENDING person in the chosen home group and tells its leader; or, for
+    someone asking to be placed, a PENDING person in the church and tells every leader in it."""
     signup_limiter.check(client_address(request), settings.signup_max_per_hour)
     person = signup_service.sign_up(
         db,
@@ -38,6 +39,10 @@ def signup(
         requested_status=body.requested_status,
         home_group_id=body.home_group_id,
         invitation_token=body.invitation_token,
+        church_id=body.church_id,
+        placement_area=body.placement_area,
+        introduction=body.introduction,
+        home_offer=body.home_offer,
     )
     return SignupResponse(id=person.id)
 

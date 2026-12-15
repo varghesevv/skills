@@ -183,6 +183,12 @@ function PersonView({
         <dd>{formatDate(data.applied_at)}</dd>
       </dl>
       <p className="hint">{t('leader.person.numberNote')}</p>
+      {data.introduction && (
+        <>
+          <h2>{t('leader.person.introduction')}</h2>
+          <blockquote className="introduction">{data.introduction}</blockquote>
+        </>
+      )}
 
       {(data.status === 'pending' || isUpgrade(data)) && (
         <AdmitControls

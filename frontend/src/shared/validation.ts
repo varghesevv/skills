@@ -29,35 +29,19 @@ const newPassword = z
 
 const optionalText = z.string().trim().max(100, 'validation.tooLong')
 
-export const providerProfileSchema = z
-  .object({
-    full_name: fullName,
-    mobile_number: mobile,
-    whatsapp_availability: z.boolean(),
-    nationality: optionalText,
-    primary_language: optionalText,
-    // Up to 8 digits and 2 decimals, as the API stores numeric(10,2). Empty means no rate.
-    rate_per_hour: z
-      .string()
-      .trim()
-      .regex(/^(\d{1,8}(\.\d{1,2})?)?$/, 'validation.rate'),
-    // Three capital letters (ISO 4217). Typed in any case and corrected here.
-    rate_currency: z
-      .string()
-      .trim()
-      .transform((value) => value.toUpperCase())
-      .pipe(z.string().regex(/^([A-Z]{3})?$/, 'validation.currency')),
-    is_rate_negotiable: z.boolean(),
-  })
-  .superRefine((value, context) => {
-    if ((value.rate_per_hour === '') !== (value.rate_currency === '')) {
-      context.addIssue({
-        code: 'custom',
-        path: [value.rate_per_hour === '' ? 'rate_per_hour' : 'rate_currency'],
-        message: 'validation.rateTogether',
-      })
-    }
-  })
+export const providerProfileSchema = z.object({
+  full_name: fullName,
+  mobile_number: mobile,
+  whatsapp_availability: z.boolean(),
+  nationality: optionalText,
+  primary_language: optionalText,
+  // Up to 8 digits and 2 decimals, as the API stores numeric(10,2). Empty means no rate.
+  rate_per_hour: z
+    .string()
+    .trim()
+    .regex(/^(\d{1,8}(\.\d{1,2})?)?$/, 'validation.rate'),
+  is_rate_negotiable: z.boolean(),
+})
 
 export const labelNameSchema = z.object({
   label_name: z.string().trim().min(1, 'validation.required').max(100, 'validation.tooLong'),
@@ -66,7 +50,7 @@ export const labelNameSchema = z.object({
 export const ratingSchema = z.object({
   rating: z
     .string()
-    .regex(/^(10|[1-9])$/, 'validation.ratingChoose')
+    .regex(/^[1-5]$/, 'validation.ratingChoose')
     .transform(Number),
   comment: z.string().trim().max(2000, 'validation.commentLong'),
 })
@@ -96,9 +80,21 @@ export const acceptInvitationSchema = z.object({
   mobile_number: mobile,
   password: newPassword,
   home_group_name: z.string().trim().min(2, 'validation.orgName').max(200, 'validation.orgName'),
+  home_group_area: z.string().trim().min(2, 'validation.area').max(120, 'validation.area'),
 })
 
 export const resetPasswordSchema = z.object({ new_password: newPassword })
+
+/** Setup from the initial config: the OWNER's own details and password. */
+export const setupOwnerSchema = signupDetailsSchema
+
+/** Setup: the real details of a leader named in the initial config. */
+export const setupPersonSchema = z.object({ full_name: fullName, email, mobile_number: mobile })
+
+/** Setup: the wording of one verification condition. */
+export const setupConditionSchema = z.object({
+  wording: z.string().trim().min(1, 'validation.required').max(500, 'validation.tooLong'),
+})
 
 export type FieldErrors = Record<string, string>
 

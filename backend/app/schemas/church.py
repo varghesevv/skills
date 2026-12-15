@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
 from app.schemas.auth import Mobile, PersonName
+from app.schemas.meeting import Meeting
 
 
 class ChurchSummary(BaseModel):
@@ -19,6 +20,10 @@ class HomeGroupSummary(BaseModel):
     id: uuid.UUID
     name: str
     leader_name: str  # a name is needed to choose a group; nothing else about the leader
+    area: str | None = None  # the public area it meets in; never the exact location
+    meeting: Meeting | None = None  # the day and times it meets; public
+    # How many more people it can take; null: no limit. A full group (0) cannot be chosen.
+    places_left: int | None = None
 
 
 class HomeGroupList(BaseModel):
@@ -45,11 +50,15 @@ class PersonMeResponse(BaseModel):
     status: str
     requested_status: str | None
     church: IdName
-    home_group: IdName | None  # none for a revoked person
+    home_group: IdName | None  # none for a revoked person, or one waiting to be placed
+    placement_area: str | None = None  # while waiting to be placed: the area they gave
     leader: NameRef | None  # the leader of the home group
     status_set_by: NameRef | None  # none for a new applicant
     flagged_for_recheck: bool
     vouch_count: Annotated[int, Field(ge=0)]  # live vouches received
+    # Beside the status (decision D-57): "pending_host" with a home offered, "host" while a group
+    # meets in their home.
+    host_status: Literal["none", "pending_host", "host"] = "none"
 
 
 class CloseAccountRequest(BaseModel):
