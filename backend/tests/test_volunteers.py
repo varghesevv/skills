@@ -367,3 +367,33 @@ def test_a_member_appointed_to_lead_another_way_no_longer_offers_to_lead(
     session.flush()
     offer = session.scalar(select(LeaderOffer).where(LeaderOffer.person_id == sam.person.id))
     assert offer is not None and offer.closed_at is not None
+
+
+def test_a_home_offered_while_applying_goes_with_its_host_to_another_church(
+    client: TestClient, session: Session, world: World
+) -> None:
+    """Found by the random walk: a home offered in one church, whose host then chose a group in
+    another, was paired into the first church and failed on the database."""
+    _, other_group, _ = world.add_church()
+    ann = add_member(world, "pending")
+    home = offer_home(client, ann).json()["id"]
+    moved = client.put(
+        f"{API}/me/application",
+        headers=headers_of(client, ann),
+        json={"home_group_id": str(other_group.id)},
+    )
+    assert moved.status_code in (200, 204), moved.text
+    offer = session.get_one(HomeOffer, home)
+    assert offer.church_id == other_group.church_id
+    sam = add_member(world, "searcher")
+    leader = offer_to_lead(client, sam).json()["id"]
+    owner = owner_member(world)
+    assert pair(client, owner, leader, home).status_code == 404  # not in the first church now
+
+    # And if an offer is ever left behind in the old church, pairing refuses it plainly.
+    offer.church_id = world.church.id
+    session.get_one(Person, ann.person.id).status = "searcher"
+    session.flush()
+    refused = pair(client, owner, leader, home)
+    assert refused.status_code == 409, refused.text
+    assert refused.json()["error"]["code"] == "host_not_admitted"

@@ -400,9 +400,19 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
         or home.withdrawn_at is not None
     ):
         raise ApiError(409, "offer_closed", "This offer is no longer open. Reload.")
-    if leader is None or leader.closed_at is not None or leader.status not in MEMBERS:
+    if (
+        leader is None
+        or leader.closed_at is not None
+        or leader.status not in MEMBERS
+        or leader.church_id != church_id
+    ):
         raise ApiError(409, "leader_unavailable", "The leader can no longer lead a group")
-    if host is None or host.closed_at is not None or host.status not in MEMBERS:
+    if (
+        host is None
+        or host.closed_at is not None
+        or host.status not in MEMBERS
+        or host.church_id != church_id
+    ):
         raise ApiError(
             409, "host_not_admitted", "The host must be an admitted member of the church"
         )
