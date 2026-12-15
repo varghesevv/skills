@@ -653,7 +653,7 @@ const en = {
   'trustModel.title': 'Trust model',
   'trustModel.close': 'Close',
   'trustModel.lead':
-    'Skills is a trusted network of Christians who want to provide professional skills to other Christians who are seeking them.',
+    'Skills is a trusted network where Christians provide professional skills to people from their churches who are seeking them.',
   'trustModel.conditions.title': 'Conditions of joining the trusted network',
   'trustModel.conditions.lead':
     'Before admitting someone, their {homegroup} leader confirms that they meet these conditions. Everyone admitted meets the first list; {a_freelancer} meets both.',
@@ -663,7 +663,7 @@ const en = {
   'trustModel.roles.title': 'How it works',
   'trustModel.everyone.title': 'Everyone',
   'trustModel.everyone.1':
-    'Everyone belongs to exactly one {homegroup}, and so to one {organisation}. One account per person: an email or phone number cannot be used twice.',
+    'Everyone belongs to exactly one {homegroup}, and attends a participating {organisation}. One account per person: an email or phone number cannot be used twice.',
   'trustModel.everyone.2': 'Nobody can change their own status.',
   'trustModel.everyone.5':
     'An admitted member moves to another {homegroup} of their {organisation} when both {verifiers} agree.',

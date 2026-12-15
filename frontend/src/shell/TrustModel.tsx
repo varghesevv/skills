@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 
+import { fetchAppConfig } from '../api/app'
 import { fetchTrustConditions } from '../api/setup'
 import { t, type StringKey } from '../i18n'
 import { QueryBoundary } from '../shared/ui'
+import { applyTerms } from '../terminology/terms'
 
 /** The rules of each role, from docs/verification.md, in plain words. */
 const ROLES: { title: StringKey; rules: StringKey[] }[] = [
@@ -53,6 +55,13 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
     queryFn: fetchTrustConditions,
     staleTime: Infinity,
   })
+  // The opening line may come from initial.json (`mission-statement`); else the app's own.
+  const appConfig = useQuery({
+    queryKey: ['app-config'],
+    queryFn: fetchAppConfig,
+    staleTime: 300_000,
+  })
+  const mission = appConfig.data?.mission_statement
   useEffect(() => heading.current?.focus(), [])
 
   return (
@@ -74,7 +83,7 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
             {t('trustModel.close')}
           </button>
         </div>
-        <p className="lead">{t('trustModel.lead')}</p>
+        <p className="lead">{mission ? applyTerms(mission) : t('trustModel.lead')}</p>
 
         <section className="card trust-model-card" aria-labelledby="trust-model-conditions">
           <h3 id="trust-model-conditions">{t('trustModel.conditions.title')}</h3>

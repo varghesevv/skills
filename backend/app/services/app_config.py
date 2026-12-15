@@ -29,6 +29,16 @@ def set_purpose(purpose: str | None) -> None:
     _purpose = purpose
 
 
+# The opening line of the Trust model, from `mission-statement` in initial.json (None: the apps'
+# own words).
+_mission_statement: str | None = None
+
+
+def set_mission_statement(statement: str | None) -> None:
+    global _mission_statement
+    _mission_statement = statement
+
+
 # The one currency of every price in Skills, from `currency` in initial.json (AED without a file).
 DEFAULT_CURRENCY = "AED"
 _currency: str = DEFAULT_CURRENCY
@@ -76,5 +86,6 @@ def build_app_config(settings: Settings) -> AppConfig:
         ),
         homepage=_homepage,
         purpose=_purpose,
+        mission_statement=_mission_statement,
         currency=_currency,
     )

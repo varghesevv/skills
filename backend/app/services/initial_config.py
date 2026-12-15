@@ -5,8 +5,8 @@ names the church ("organisation"), its home groups, and who holds which role: th
 the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
 placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
 of the verification conditions (`searcher-conditions`, and the extra `provider-conditions`), and
-may give the home page's title and blurb (`homepage`) and the line at the top of Join (`purpose`),
-both served in GET /app/config.
+may give the home page's title and blurb (`homepage`), the line at the top of Join (`purpose`)
+and the opening line of the Trust model (`mission-statement`), all served in GET /app/config.
 It holds no passwords. Searchers and providers are never in it: they sign up and are admitted in
 the app, with their vouches.
 
@@ -310,6 +310,17 @@ class InitialConfig(_Entry):
             description="One line on what Skills is for, shown at the top of Join, for example "
             '"A trusted network for skilled Christian professionals". Read at every start. '
             "Left out: the apps' own words. Term tokens such as {homegroups} may be used."
+        ),
+    ] = None
+    mission_statement: Annotated[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+        | None,
+        Field(
+            alias="mission-statement",
+            description="What Skills is for, the opening line of the Trust model, for example "
+            '"Skills is a trusted network where Christians provide professional skills to people '
+            'from their churches who are seeking them." Read at every start. Left out: the '
+            "apps' own words. Term tokens such as {homegroups} may be used.",
         ),
     ] = None
 
@@ -782,6 +793,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
     """Called when the API starts. Raises InitialConfigError, which stops the start-up."""
     app_config.set_homepage(None)
     app_config.set_purpose(None)
+    app_config.set_mission_statement(None)
     app_config.set_labels({})
     app_config.set_currency(None)
     if not settings.initial_config_path:
@@ -796,6 +808,7 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         Homepage(title=homepage.title, blurb=homepage.blurb) if homepage else None
     )
     app_config.set_purpose(config.purpose)
+    app_config.set_mission_statement(config.mission_statement)
     app_config.set_labels(config.labels.terms() if config.labels else {})
     app_config.set_currency(config.currency)
     with session_factory() as db:

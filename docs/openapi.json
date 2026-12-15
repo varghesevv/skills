@@ -459,6 +459,17 @@
               }
             ]
           },
+          "mission_statement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission Statement"
+          },
           "purpose": {
             "anyOf": [
               {
