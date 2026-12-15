@@ -2,6 +2,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/paged.dart';
 import '../../../core/api/parse.dart';
+import '../../../core/pin.dart';
 import 'freelancer_profile.dart';
 import 'label.dart';
 import 'received_rating.dart';
@@ -27,11 +28,34 @@ class FreelancerRepository {
     FreelancerProfile.fromJson,
   );
 
+  /// Where an address most likely is on the map, or null when it cannot be found (D-61).
+  Future<Pin?> findPlace(String address) async =>
+      Pin.fromJson(await _api.get('/places/find', query: {'q': address}));
+
   /// Every active label (`GET /labels`): the choices on the labels screen.
   Future<List<Label>> labelCatalog() async {
     final data = await _api.get('/labels');
     if (data is! List) throw const ApiException.badResponse();
     return [for (final item in data) parseResponse(item, Label.fromJson)];
+  }
+
+  /// The skills I suggested that still wait for the OWNER (D-63).
+  Future<List<SkillSuggestion>> mySuggestions() async {
+    final data = await _api.get('/freelancers/me/skill-suggestions');
+    if (data is! List) throw const ApiException.badResponse();
+    return [
+      for (final item in data) parseResponse(item, SkillSuggestion.fromJson),
+    ];
+  }
+
+  /// Suggests a skill missing from the list; the OWNER approves or declines it.
+  Future<SkillSuggestion> suggestSkill(String name) async => parseResponse(
+    await _api.post('/freelancers/me/skill-suggestions', body: {'name': name}),
+    SkillSuggestion.fromJson,
+  );
+
+  Future<void> withdrawSuggestion(String id) async {
+    await _api.delete('/freelancers/me/skill-suggestions/$id');
   }
 
   /// Replaces the whole label set (`PUT /freelancers/me/labels`).

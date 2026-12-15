@@ -19,6 +19,7 @@ from app.core.security import verify_dummy, verify_password
 from app.models.auth import LoginHistory, PasswordResetToken, RefreshToken
 from app.models.chat import DeviceToken, PushOutbox
 from app.models.church import Person
+from app.models.labels import SkillSuggestion
 from app.models.trust import GroupInvitation, VouchLink
 from app.services.auth import check_throttle, clean_ip, record_attempt
 
@@ -47,6 +48,9 @@ def clear_accounts(db: Session, people: list[Person], now: datetime) -> None:
         person.home_group_id = None
         person.placement_area = None
         person.full_name = person.email = person.mobile_number = person.password_hash = None
+        person.pin_lat = person.pin_lng = None
+        person.business_address = None
+        person.about_me = None
         person.flagged_for_recheck = False
     # No session, reset link or invitation of theirs works any more, and the address, the
     # network address and the browser of their login attempts are forgotten.
@@ -67,6 +71,8 @@ def clear_accounts(db: Session, people: list[Person], now: datetime) -> None:
             )
             .values(used_at=now)
         )
+        # A skill they suggested no longer waits for the OWNER (decision D-63).
+        db.execute(delete(SkillSuggestion).where(SkillSuggestion.person_id.in_(chunk)))
         db.execute(
             update(VouchLink)
             .where(VouchLink.person_id.in_(chunk), VouchLink.revoked_at.is_(None))

@@ -212,6 +212,35 @@ describe('provider detail', () => {
     expect(screen.getByText(/Dec/)).toBeVisible()
   })
 
+  it('shows the business address, how far they travel and About me, when given', async () => {
+    asMember({
+      [detail]: () =>
+        json(
+          200,
+          makePerson({
+            business_address: 'Office 12, Al Barsha 1, Dubai',
+            travel_radius_km: 15,
+            about_me: 'Eight years of cleaning in Dubai.',
+          }),
+        ),
+      [ratings]: emptyRatings,
+    })
+    renderApp(`/member/providers/${PERSON_ID}`)
+    expect(await screen.findByText('Office 12, Al Barsha 1, Dubai')).toBeVisible()
+    expect(screen.getByText('15 km')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'About me' })).toBeVisible()
+    expect(screen.getByText('Eight years of cleaning in Dubai.')).toBeVisible()
+  })
+
+  it('leaves out the address, the radius and About me when not given', async () => {
+    asMember({ [detail]: () => json(200, makePerson()), [ratings]: emptyRatings })
+    renderApp(`/member/providers/${PERSON_ID}`)
+    await screen.findByRole('heading', { name: 'Anita Sharma' })
+    expect(screen.queryByText('Business address')).toBeNull()
+    expect(screen.queryByText('Travels up to')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'About me' })).toBeNull()
+  })
+
   it('creates a rating, then offers to change it', async () => {
     const user = ui()
     let mine: ReturnType<typeof makePerson>['my_rating'] = null
@@ -444,19 +473,23 @@ describe('mobile number reveal', () => {
 })
 
 describe('who may search', () => {
-  it.each(['searcher', 'provider', 'verifier', 'admin', 'owner'])(
-    'shows the menu to a %s',
-    async (status) => {
-      asMember({}, status)
-      renderApp('/member')
-      const nav = await screen.findByRole('navigation', { name: 'Find freelancers' })
-      expect(
-        within(nav)
-          .getAllByRole('link')
-          .map((link) => link.getAttribute('aria-label') ?? link.textContent),
-      ).toEqual(['Search skills', 'Ratings'])
-    },
-  )
+  // The stars are the ratings a searcher gave; for a provider, the ones given to them.
+  it.each([
+    ['searcher', 'Ratings'],
+    ['provider', 'My ratings'],
+    ['verifier', 'My ratings'],
+    ['admin', 'My ratings'],
+    ['owner', 'My ratings'],
+  ])('shows the menu to a %s', async (status, stars) => {
+    asMember({}, status)
+    renderApp('/member')
+    const nav = await screen.findByRole('navigation', { name: 'Find freelancers' })
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('aria-label') ?? link.textContent),
+    ).toEqual(['Search skills', stars])
+  })
 
   it.each(['/member/search', `/member/providers/${PERSON_ID}`, '/member/ratings-given'])(
     'sends an applicant from %s to their home without a call',

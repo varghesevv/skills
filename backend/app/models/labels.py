@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
@@ -7,6 +8,7 @@ from sqlalchemy import (
     Index,
     String,
     UniqueConstraint,
+    func,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -51,3 +53,16 @@ class PersonLabel(Base):
         ),
         Index(None, "label_id"),
     )
+
+
+class SkillSuggestion(UUIDPrimaryKeyMixin, Base):
+    """A skill a provider cannot find in the list, waiting for the OWNER (decision D-63). It is
+    deleted when the OWNER decides: approved, it becomes a skill; declined, it is gone."""
+
+    __tablename__ = "skill_suggestions"
+
+    person_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    __table_args__ = (Index(None, "person_id"),)

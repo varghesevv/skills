@@ -72,7 +72,7 @@ function StarsIcon() {
   )
 }
 
-/** A shovel: the menu of a freelancer's own services. The icon is by Magnific from
+/** A shovel: a provider's own page. The icon is by Magnific from
  *  Flaticon, credited on the privacy page; it is drawn in the text colour through a mask. */
 function ShovelIcon() {
   return <span className="mask-icon mask-icon--shovel" aria-hidden="true" />
@@ -307,7 +307,13 @@ export default function PersonLayout() {
               aria-label={item.label}
               title={item.hint ?? item.label}
             >
-              {item.icon === 'search' ? <SearchIcon /> : <StarsIcon />}
+              {item.icon === 'search' ? (
+                <SearchIcon />
+              ) : item.icon === 'services' ? (
+                <ShovelIcon />
+              ) : (
+                <StarsIcon />
+              )}
             </NavLink>
           ) : (
             <NavLink key={item.to} className="btn btn-quiet" to={item.to}>
@@ -323,10 +329,6 @@ export default function PersonLayout() {
           panel={!wide}
           onNavigate={close}
           count={leads ? (waiting[group.id] ?? 0) : 0}
-          {...(group.id === 'services' && {
-            icon: <ShovelIcon />,
-            buttonClassName: 'btn btn-quiet toolbar-icon',
-          })}
         />
       </nav>
     )

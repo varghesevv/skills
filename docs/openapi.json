@@ -1372,6 +1372,28 @@
       },
       "FreelancerMe": {
         "properties": {
+          "about_me": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About Me"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -1423,6 +1445,16 @@
             ],
             "title": "Nationality"
           },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "primary_language": {
             "anyOf": [
               {
@@ -1456,6 +1488,17 @@
             ],
             "title": "Rate Per Hour"
           },
+          "travel_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Radius Km"
+          },
           "whatsapp_availability": {
             "title": "Whatsapp Availability",
             "type": "boolean"
@@ -1472,6 +1515,10 @@
           "rate_per_hour",
           "rate_currency",
           "is_rate_negotiable",
+          "about_me",
+          "business_address",
+          "travel_radius_km",
+          "pin",
           "labels",
           "created_at"
         ],
@@ -1481,6 +1528,17 @@
       "FreelancerPublic": {
         "description": "What a SEARCHER or above sees of a provider. Never the email or the mobile number.",
         "properties": {
+          "about_me": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About Me"
+          },
           "average_rating": {
             "anyOf": [
               {
@@ -1491,6 +1549,17 @@
               }
             ],
             "title": "Average Rating"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address"
           },
           "church": {
             "$ref": "#/components/schemas/IdName"
@@ -1583,6 +1652,17 @@
             "title": "Rating Count",
             "type": "integer"
           },
+          "travel_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Radius Km"
+          },
           "unavailable": {
             "items": {
               "$ref": "#/components/schemas/UnavailabilityOut"
@@ -1604,6 +1684,9 @@
           "rate_per_hour",
           "rate_currency",
           "is_rate_negotiable",
+          "about_me",
+          "business_address",
+          "travel_radius_km",
           "labels",
           "average_rating",
           "rating_count",
@@ -1617,6 +1700,30 @@
       "FreelancerUpdate": {
         "description": "Replaces the editable profile fields (PUT).",
         "properties": {
+          "about_me": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About Me"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address"
+          },
           "full_name": {
             "anyOf": [
               {
@@ -1650,6 +1757,16 @@
               }
             ],
             "title": "Nationality"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "primary_language": {
             "anyOf": [
@@ -1688,6 +1805,19 @@
               }
             ],
             "title": "Rate Per Hour"
+          },
+          "travel_radius_km": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Radius Km"
           },
           "whatsapp_availability": {
             "default": false,
@@ -5157,6 +5287,101 @@
         "title": "SignupResponse",
         "type": "object"
       },
+      "SkillApproval": {
+        "description": "The name to add the skill under, if the OWNER corrects it; else the suggested one.",
+        "properties": {
+          "label_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Name"
+          }
+        },
+        "title": "SkillApproval",
+        "type": "object"
+      },
+      "SkillSuggestionIn": {
+        "description": "A skill the provider cannot find in the list (decision D-63).",
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "SkillSuggestionIn",
+        "type": "object"
+      },
+      "SkillSuggestionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ],
+        "title": "SkillSuggestionOut",
+        "type": "object"
+      },
+      "SkillSuggestionWaiting": {
+        "description": "A suggestion as the OWNER sees it: who made it, and in which church.",
+        "properties": {
+          "church": {
+            "$ref": "#/components/schemas/IdName"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/IdName"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "person",
+          "church"
+        ],
+        "title": "SkillSuggestionWaiting",
+        "type": "object"
+      },
       "StartConversation": {
         "properties": {
           "provider_id": {
@@ -7495,6 +7720,123 @@
         ]
       }
     },
+    "/api/v1/freelancers/me/skill-suggestions": {
+      "get": {
+        "description": "The skills I have suggested that still wait for the OWNER (decision D-63).",
+        "operationId": "my_skill_suggestions_api_v1_freelancers_me_skill_suggestions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillSuggestionOut"
+                  },
+                  "title": "Response My Skill Suggestions Api V1 Freelancers Me Skill Suggestions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Skill Suggestions",
+        "tags": [
+          "freelancers"
+        ]
+      },
+      "post": {
+        "description": "Suggests a skill missing from the list; the OWNER approves or declines it.",
+        "operationId": "suggest_skill_api_v1_freelancers_me_skill_suggestions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillSuggestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillSuggestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suggest Skill",
+        "tags": [
+          "freelancers"
+        ]
+      }
+    },
+    "/api/v1/freelancers/me/skill-suggestions/{suggestion_id}": {
+      "delete": {
+        "operationId": "withdraw_skill_suggestion_api_v1_freelancers_me_skill_suggestions__suggestion_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Skill Suggestion",
+        "tags": [
+          "freelancers"
+        ]
+      }
+    },
     "/api/v1/freelancers/me/unavailability": {
       "get": {
         "operationId": "list_unavailability_api_v1_freelancers_me_unavailability_get",
@@ -8459,6 +8801,137 @@
           }
         ],
         "summary": "Create Label",
+        "tags": [
+          "labels"
+        ]
+      }
+    },
+    "/api/v1/labels/suggestions": {
+      "get": {
+        "description": "The skills providers have suggested, oldest first, waiting for the OWNER.",
+        "operationId": "list_suggestions_api_v1_labels_suggestions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillSuggestionWaiting"
+                  },
+                  "title": "Response List Suggestions Api V1 Labels Suggestions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Suggestions",
+        "tags": [
+          "labels"
+        ]
+      }
+    },
+    "/api/v1/labels/suggestions/{suggestion_id}/approve": {
+      "post": {
+        "description": "Adds the skill, under a corrected name if given, ticked for the person who suggested it.",
+        "operationId": "approve_suggestion_api_v1_labels_suggestions__suggestion_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Suggestion",
+        "tags": [
+          "labels"
+        ]
+      }
+    },
+    "/api/v1/labels/suggestions/{suggestion_id}/decline": {
+      "post": {
+        "operationId": "decline_suggestion_api_v1_labels_suggestions__suggestion_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline Suggestion",
         "tags": [
           "labels"
         ]
@@ -10216,6 +10689,64 @@
         "summary": "Take",
         "tags": [
           "placements"
+        ]
+      }
+    },
+    "/api/v1/places/find": {
+      "get": {
+        "description": "Where an address most likely is on a map; null when it cannot be found.",
+        "operationId": "find_api_v1_places_find_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "minLength": 3,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Pin"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Find Api V1 Places Find Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find",
+        "tags": [
+          "places"
         ]
       }
     },

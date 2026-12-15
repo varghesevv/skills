@@ -16,6 +16,7 @@ const as = (status: string, routes: Record<string, () => Response> = {}) =>
   })
 
 describe('the provider menu', () => {
+  // The spade is one link to the whole profile: details, skills, about me, timings, availability.
   it.each(['provider', 'verifier', 'admin', 'owner'])('is shown to a %s', async (status) => {
     as(status)
     renderApp('/member')
@@ -23,8 +24,8 @@ describe('the provider menu', () => {
     expect(
       within(nav)
         .getAllByRole('link')
-        .map((link) => link.textContent),
-    ).toEqual(['Profile', 'Skills and labels', 'Availability', 'My ratings'])
+        .map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')]),
+    ).toEqual([['Profile', '/member/profile']])
   })
 
   it.each(['pending', 'searcher'])('is not shown to a %s', async (status) => {
@@ -58,7 +59,9 @@ describe('who may open the provider pages', () => {
       const api = as(status)
       renderApp('/member/labels')
       expect(await screen.findByText(/^Welcome/)).toBeVisible()
-      expect(api.calls.some((c) => c.key.startsWith('GET /labels'))).toBe(false)
+      // The OWNER's Labels screen is not shown, and no label is added or changed.
+      expect(screen.queryByRole('heading', { name: 'Labels' })).toBeNull()
+      expect(api.calls.some((c) => /^(POST|PATCH|PUT|DELETE) \/labels/.test(c.key))).toBe(false)
     },
   )
 })
@@ -68,13 +71,16 @@ describe('the provider pages', () => {
     const ui = userEvent.setup({ delay: null })
     const api = as('provider', {
       'GET /freelancers/me': () => json(200, makeProfile()),
+      'GET /labels': () => json(200, ALL_LABELS),
       'PUT /freelancers/me': () =>
         json(200, makeProfile({ nationality: 'Indian', rate_per_hour: 30, rate_currency: 'AED' })),
+      'PUT /freelancers/me/labels': () => json(200, []),
     })
     renderApp('/member/profile')
     expect(await screen.findByLabelText('Full name')).toHaveValue('Fatima Khan')
     await ui.type(screen.getByLabelText('Rate per hour'), '30')
-    await ui.click(screen.getByRole('button', { name: 'Save' }))
+    // The details panel comes first; each panel below has its own Save.
+    await ui.click(screen.getAllByRole('button', { name: 'Save' })[0]!)
     expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
     expect(api.last('PUT /freelancers/me')?.body).toMatchObject({
       rate_per_hour: 30,
@@ -103,7 +109,7 @@ describe('the provider pages', () => {
         ]),
     })
     renderApp('/member/availability')
-    expect(await screen.findByRole('heading', { name: /Availability/ })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /Periods away/ })).toBeVisible()
   })
 
   it('lists the ratings the person received', async () => {

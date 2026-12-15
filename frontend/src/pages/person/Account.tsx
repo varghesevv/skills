@@ -73,11 +73,11 @@ export default function Account() {
         />
         <TextField
           label={t('field.mobile')}
+          placeholder={t('field.mobilePlaceholder')}
           name="mobile_number"
           type="tel"
           autoComplete="tel"
           inputMode="tel"
-          hint={t('field.mobileHint')}
           value={mobile}
           onChange={(value) => {
             setSaved(false)

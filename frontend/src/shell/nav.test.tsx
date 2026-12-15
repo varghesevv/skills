@@ -103,17 +103,28 @@ const LEADING = { leader: { name: 'Nadia Applicant' } }
 describe('the top bar', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('shows a group as a button that opens and closes its links', async () => {
-    const user = userEvent.setup()
+  it('takes a provider straight to their profile from the spade, with no menu', async () => {
     as('provider')
     renderApp('/member')
-    const button = await screen.findByRole('button', { name: 'My services' })
-    expect(button).toHaveAttribute('aria-expanded', 'false')
-    await user.click(button)
-    expect(button).toHaveAttribute('aria-expanded', 'true')
-    await user.keyboard('{Escape}')
-    expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(button).toHaveFocus()
+    const spade = await screen.findByRole('link', { name: 'Profile' })
+    expect(spade).toHaveAttribute('href', '/member/profile')
+    expect(screen.queryByRole('button', { name: 'My services' })).toBeNull()
+  })
+
+  it('takes a provider to the ratings given to them, and a searcher to the ones they gave', async () => {
+    as('provider')
+    const { unmount } = renderApp('/member')
+    expect(await screen.findByRole('link', { name: 'My ratings' })).toHaveAttribute(
+      'href',
+      '/member/ratings',
+    )
+    unmount()
+    as('searcher')
+    renderApp('/member')
+    expect(await screen.findByRole('link', { name: 'Ratings' })).toHaveAttribute(
+      'href',
+      '/member/ratings-given',
+    )
   })
 
   it('opens the Trust model under the bars: the conditions, then the rules of each role', async () => {
@@ -154,7 +165,7 @@ describe('the top bar', () => {
     as('searcher')
     renderApp('/member')
     await screen.findByRole('link', { name: /Notifications/ })
-    expect(screen.queryByRole('button', { name: 'My services' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Profile' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Leader' })).toBeNull()
   })
 
@@ -201,11 +212,11 @@ describe('the top bar', () => {
       'title',
       'Search',
     )
-    expect(within(bar).getByRole('link', { name: 'Ratings' })).toHaveAttribute('title', 'Ratings')
-    expect(within(bar).getByRole('button', { name: 'My services' })).toHaveAttribute(
+    expect(within(bar).getByRole('link', { name: 'My ratings' })).toHaveAttribute(
       'title',
-      'My services',
+      'My ratings',
     )
+    expect(within(bar).getByRole('link', { name: 'Profile' })).toHaveAttribute('title', 'Profile')
     expect(screen.queryByRole('search')).toBeNull()
   })
 
@@ -222,7 +233,7 @@ describe('the top bar', () => {
     const bar = search.closest('.toolbar') as HTMLElement
     expect(within(bar).getByText('Use')).toBeInTheDocument()
     expect(within(bar).queryByText('Lead')).toBeNull()
-    for (const name of ['Search skills', 'Ratings', 'My services']) {
+    for (const name of ['Search skills', 'Ratings', 'Profile']) {
       expect(within(bar).getByRole('button', { name })).toBeDisabled()
     }
     expect(search).toHaveAttribute('title', 'Search: available once you are admitted')
@@ -326,7 +337,7 @@ describe('the tiles of the member home', () => {
   ] as const)('are only what the bars do not have, for a %s', async (status, first) => {
     as(status)
     renderApp('/member')
-    await screen.findByRole('heading', { level: 1 })
+    await screen.findByRole('heading', { name: /^Welcome/ })
     const tiles = [...document.querySelectorAll('.tiles a')].map((a) => a.textContent)
     expect(tiles).toEqual(first)
     expect(screen.getByText(/^Organisation: .+, Home group: .+$/)).toBeVisible()

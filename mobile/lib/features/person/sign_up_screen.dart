@@ -283,9 +283,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ),
           AppTextField(
             label: text('field.mobile'),
+            placeholder: text('field.mobilePlaceholder'),
             controller: _mobile,
             error: error('mobile_number'),
-            hint: text('field.mobileHint'),
             keyboardType: TextInputType.phone,
             autofillHints: const [AutofillHints.telephoneNumber],
           ),

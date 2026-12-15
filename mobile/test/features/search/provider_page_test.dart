@@ -211,6 +211,36 @@ void main() {
     );
 
     testWidgets(
+      'show the business address, how far they travel and About me, when given',
+      (tester) async {
+        await _open(
+          tester,
+          provider: {
+            ..._provider(),
+            'business_address': 'Office 12, Al Barsha 1, Dubai',
+            'travel_radius_km': 15,
+            'about_me': 'Eight years of cleaning in Dubai.',
+          },
+        );
+        expect(find.text('Office 12, Al Barsha 1, Dubai'), findsOneWidget);
+        expect(find.text('Travels up to'), findsOneWidget);
+        expect(find.text('15 km'), findsOneWidget);
+        expect(find.text('About me'), findsOneWidget);
+        expect(find.text('Eight years of cleaning in Dubai.'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'leave out the address, the radius and About me when not given',
+      (tester) async {
+        await _open(tester);
+        expect(find.text('Business address'), findsNothing);
+        expect(find.text('Travels up to'), findsNothing);
+        expect(find.text('About me'), findsNothing);
+      },
+    );
+
+    testWidgets(
       'a provider sees their own page without the rating form and Reveal',
       (tester) async {
         await _open(

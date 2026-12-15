@@ -25,8 +25,7 @@ import Downloads from './pages/person/Downloads'
 import AdminLabelsPage from './pages/person/owner/Labels'
 import AvailabilityPage from './pages/person/provider/AvailabilityPage'
 import Frame from './pages/person/provider/Frame'
-import LabelsPage from './pages/person/provider/LabelsPage'
-import ProfilePage from './pages/person/provider/ProfilePage'
+import ProfilePage, { SkillsOrProfile } from './pages/person/provider/ProfilePage'
 import ProviderPage from './pages/person/search/ProviderPage'
 import RatingsGiven from './pages/person/search/RatingsGiven'
 import SearchPage from './pages/person/search/SearchPage'
@@ -153,7 +152,7 @@ export default function App() {
             </Route>
             <Route element={<RequireSkillsOwner />}>
               <Route element={<Frame />}>
-                <Route path={PERSON_SKILLS.slice(1)} element={<LabelsPage />} />
+                <Route path={PERSON_SKILLS.slice(1)} element={<SkillsOrProfile />} />
               </Route>
             </Route>
             <Route element={<RequireLeader />}>

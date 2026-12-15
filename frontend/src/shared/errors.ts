@@ -82,6 +82,8 @@ const MESSAGES = {
   // Providers, labels, ratings and reveals.
   reveal_limit_reached: 'error.revealLimit',
   unavailability_overlaps: 'error.overlap',
+  already_suggested: 'error.alreadySuggested',
+  one_skill: 'error.oneSkill',
   availability_range: 'error.availabilityRange',
   unknown_label: 'error.labelProblem',
   invalid_level: 'error.labelProblem',

@@ -647,6 +647,47 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/freelancers/me/skill-suggestions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * My Skill Suggestions
+     * @description The skills I have suggested that still wait for the OWNER (decision D-63).
+     */
+    get: operations['my_skill_suggestions_api_v1_freelancers_me_skill_suggestions_get']
+    put?: never
+    /**
+     * Suggest Skill
+     * @description Suggests a skill missing from the list; the OWNER approves or declines it.
+     */
+    post: operations['suggest_skill_api_v1_freelancers_me_skill_suggestions_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/freelancers/me/skill-suggestions/{suggestion_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Withdraw Skill Suggestion */
+    delete: operations['withdraw_skill_suggestion_api_v1_freelancers_me_skill_suggestions__suggestion_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/freelancers/me/unavailability': {
     parameters: {
       query?: never
@@ -938,6 +979,63 @@ export interface paths {
     put?: never
     /** Create Label */
     post: operations['create_label_api_v1_labels_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/labels/suggestions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Suggestions
+     * @description The skills providers have suggested, oldest first, waiting for the OWNER.
+     */
+    get: operations['list_suggestions_api_v1_labels_suggestions_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/labels/suggestions/{suggestion_id}/approve': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Approve Suggestion
+     * @description Adds the skill, under a corrected name if given, ticked for the person who suggested it.
+     */
+    post: operations['approve_suggestion_api_v1_labels_suggestions__suggestion_id__approve_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/labels/suggestions/{suggestion_id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Decline Suggestion */
+    post: operations['decline_suggestion_api_v1_labels_suggestions__suggestion_id__decline_post']
     delete?: never
     options?: never
     head?: never
@@ -1605,6 +1703,26 @@ export interface paths {
      *     chose a group themselves or they left; `409 group_full` when my group has no room.
      */
     post: operations['take_api_v1_placements__person_id__take_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/places/find': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Find
+     * @description Where an address most likely is on a map; null when it cannot be found.
+     */
+    get: operations['find_api_v1_places_find_get']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -2986,6 +3104,10 @@ export interface components {
     }
     /** FreelancerMe */
     FreelancerMe: {
+      /** About Me */
+      about_me: string | null
+      /** Business Address */
+      business_address: string | null
       /**
        * Created At
        * Format: date-time
@@ -3008,12 +3130,15 @@ export interface components {
       mobile_number: string
       /** Nationality */
       nationality: string | null
+      pin: components['schemas']['Pin'] | null
       /** Primary Language */
       primary_language: string | null
       /** Rate Currency */
       rate_currency: string | null
       /** Rate Per Hour */
       rate_per_hour: number | null
+      /** Travel Radius Km */
+      travel_radius_km: number | null
       /** Whatsapp Availability */
       whatsapp_availability: boolean
     }
@@ -3022,8 +3147,12 @@ export interface components {
      * @description What a SEARCHER or above sees of a provider. Never the email or the mobile number.
      */
     FreelancerPublic: {
+      /** About Me */
+      about_me: string | null
       /** Average Rating */
       average_rating: number | null
+      /** Business Address */
+      business_address: string | null
       church: components['schemas']['IdName']
       /** Full Name */
       full_name: string | null
@@ -3048,6 +3177,8 @@ export interface components {
       rate_per_hour: number | null
       /** Rating Count */
       rating_count: number
+      /** Travel Radius Km */
+      travel_radius_km: number | null
       /** Unavailable */
       unavailable: components['schemas']['UnavailabilityOut'][]
       /** Whatsapp Availability */
@@ -3058,6 +3189,10 @@ export interface components {
      * @description Replaces the editable profile fields (PUT).
      */
     FreelancerUpdate: {
+      /** About Me */
+      about_me?: string | null
+      /** Business Address */
+      business_address?: string | null
       /** Full Name */
       full_name?: string | null
       /**
@@ -3069,12 +3204,15 @@ export interface components {
       mobile_number: string
       /** Nationality */
       nationality?: string | null
+      pin?: components['schemas']['Pin'] | null
       /** Primary Language */
       primary_language?: string | null
       /** Rate Currency */
       rate_currency?: string | null
       /** Rate Per Hour */
       rate_per_hour?: number | string | null
+      /** Travel Radius Km */
+      travel_radius_km?: number | null
       /**
        * Whatsapp Availability
        * @default false
@@ -4412,6 +4550,57 @@ export interface components {
        * @constant
        */
       status: 'pending'
+    }
+    /**
+     * SkillApproval
+     * @description The name to add the skill under, if the OWNER corrects it; else the suggested one.
+     */
+    SkillApproval: {
+      /** Label Name */
+      label_name?: string | null
+    }
+    /**
+     * SkillSuggestionIn
+     * @description A skill the provider cannot find in the list (decision D-63).
+     */
+    SkillSuggestionIn: {
+      /** Name */
+      name: string
+    }
+    /** SkillSuggestionOut */
+    SkillSuggestionOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+    }
+    /**
+     * SkillSuggestionWaiting
+     * @description A suggestion as the OWNER sees it: who made it, and in which church.
+     */
+    SkillSuggestionWaiting: {
+      church: components['schemas']['IdName']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      person: components['schemas']['IdName']
     }
     /** StartConversation */
     StartConversation: {
@@ -5862,6 +6051,88 @@ export interface operations {
       }
     }
   }
+  my_skill_suggestions_api_v1_freelancers_me_skill_suggestions_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SkillSuggestionOut'][]
+        }
+      }
+    }
+  }
+  suggest_skill_api_v1_freelancers_me_skill_suggestions_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SkillSuggestionIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SkillSuggestionOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  withdraw_skill_suggestion_api_v1_freelancers_me_skill_suggestions__suggestion_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        suggestion_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_unavailability_api_v1_freelancers_me_unavailability_get: {
     parameters: {
       query?: never
@@ -6441,6 +6712,90 @@ export interface operations {
         content: {
           'application/json': components['schemas']['LabelOut']
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_suggestions_api_v1_labels_suggestions_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SkillSuggestionWaiting'][]
+        }
+      }
+    }
+  }
+  approve_suggestion_api_v1_labels_suggestions__suggestion_id__approve_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        suggestion_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SkillApproval']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LabelOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  decline_suggestion_api_v1_labels_suggestions__suggestion_id__decline_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        suggestion_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {
@@ -7530,6 +7885,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Placed']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  find_api_v1_places_find_get: {
+    parameters: {
+      query: {
+        q: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Pin'] | null
         }
       }
       /** @description Validation Error */

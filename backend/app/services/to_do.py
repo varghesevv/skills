@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.church import HomeGroup, Person
 from app.models.enums import STATUS_RANK
+from app.models.labels import SkillSuggestion
 from app.models.trust import AdminHandoverRequest, HandoverRequest, MoveRequest
 from app.models.volunteers import HomeOffer
 from app.services import step_down, verifier_views
@@ -96,5 +97,5 @@ def counts(db: Session, person: Person) -> ToDo:
     if person.status == "owner":
         owner = _count(
             db, select(AdminHandoverRequest.id).where(AdminHandoverRequest.outcome.is_(None))
-        )
+        ) + _count(db, select(SkillSuggestion.id))
     return ToDo(leader=leader, admin=admin, owner=owner)

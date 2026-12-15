@@ -79,7 +79,7 @@ Condition = Annotated[
 MobileNumber = Annotated[
     Mobile,
     Field(
-        description="A placeholder: 7 to 15 digits, optionally starting with +; spaces and "
+        description="A placeholder: + then 7 to 15 digits; spaces and "
         "dashes are ignored. Unique in the file. The real number is entered at setup."
     ),
 ]

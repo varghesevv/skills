@@ -1125,7 +1125,8 @@ fieldset legend {
 }
 .check-item select {
   margin-inline-start: 2.75rem;
-  width: calc(100% - 2.75rem);
+  width: calc((100% - 2.75rem) / 2);
+  min-width: 8rem;
 }
 
 .vouch-head {
@@ -1434,7 +1435,7 @@ input[aria-invalid='true'] {
     grid-template-columns: repeat(4, 1fr);
   }
   .check-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
   /* The filters are a column to the left of the main panel, their fields one under another. */
   .search-layout {
@@ -2345,4 +2346,338 @@ a.toolbar-group {
 }
 .group-pin {
   margin-block-end: 1rem;
+}
+
+/* ---------- Provider profile: the details, then availability, on one page ---------- */
+
+.profile-form {
+  gap: 0.75rem 1.25rem;
+  align-items: start;
+}
+.profile-checks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-self: end;
+  padding-bottom: 0.5rem;
+}
+.profile-section {
+  margin-top: 2rem;
+}
+.profile-section + .card {
+  margin-top: 2rem;
+}
+.label-group-heading {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.label-group-wrap + .label-group-wrap {
+  margin-top: 1.25rem;
+}
+.profile-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+/* The details are short (a name, a number, a rate), so their boxes are half their column. */
+
+/* Two short fields side by side, such as the name and the mobile number. */
+.profile-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: start;
+}
+/* On a phone the two are one above the other, so neither box is squeezed. */
+@media (max-width: 599px) {
+  .profile-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A rate is a few digits, so its box is an eighth of the column (enough for "1500"). */
+.profile-rate .input-row {
+  width: 12.5%;
+  min-width: 4.5rem;
+}
+/* The rate box with the Negotiable tick and the WhatsApp link beside it. */
+.profile-rate-row {
+  display: flex;
+  align-items: end;
+  gap: 0 1.5rem;
+  flex-wrap: wrap;
+}
+.profile-rate-row .profile-rate .input-row {
+  width: 6rem;
+}
+.profile-rate-row .profile-checks {
+  padding-bottom: 0.15rem;
+}
+/* A box half the width of its column, such as the primary language. */
+.profile-half .input-row {
+  width: 50%;
+}
+/* The primary language box with the language ticks in the same row, beside it. */
+.profile-lang-row {
+  display: flex;
+  gap: 0.75rem 2rem;
+  align-items: start;
+  flex-wrap: wrap;
+}
+.profile-lang-row .profile-half .input-row {
+  width: 10rem;
+}
+.profile-lang-row .plain-fieldset legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.profile-lang-row .profile-languages {
+  flex-wrap: nowrap;
+  min-height: 2.6rem;
+  align-items: center;
+}
+.profile-lang-row > .field,
+.profile-lang-row > .plain-fieldset {
+  flex: 0 0 auto;
+  width: auto;
+}
+.profile-lang-row .plain-fieldset legend {
+  font-size: inherit;
+}
+.profile-lang-row {
+  flex-wrap: nowrap;
+  gap: 1.25rem;
+}
+.profile-lang-row .profile-languages {
+  gap: 0 1rem;
+}
+/* The mobile number box, with the WhatsApp mark beside it. */
+.profile-mobile .input-row {
+  align-items: center;
+  width: 14rem;
+  max-width: 100%;
+}
+.whatsapp-link {
+  display: inline-flex;
+  flex: none;
+}
+/* How far she will travel, in kilometres, beside Negotiable. */
+.profile-radius .input-row {
+  width: 7rem;
+  align-items: center;
+}
+.input-unit {
+  color: var(--muted);
+}
+/* Many languages wrap onto a second line instead of widening the details half. */
+.profile-lang-row > .plain-fieldset {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.profile-lang-row .profile-languages {
+  flex-wrap: wrap;
+}
+/* The business address above the map, in the right half. */
+.profile-place {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+/* About me: the box's own label is hidden, as the panel's heading says it. */
+.about-me label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.about-count {
+  margin: -0.5rem 0 0;
+  font-size: 0.875rem;
+}
+.about-text {
+  white-space: pre-line;
+}
+/* A skill group's name sits level with its ticks. */
+.check-grid .skill-group {
+  align-items: center;
+}
+.check-grid .skill-group > .skill-group-name {
+  align-self: center;
+  min-height: 2.75rem;
+}
+
+/* "Suggest missing skill" takes a row of its own after the last skill (D-63). */
+.check-grid > .suggest-skill-item {
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 100%;
+  margin-top: 0.5rem;
+}
+.suggest-skill {
+  max-width: 100%;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.5rem;
+}
+.suggest-skill-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.suggest-skill-row input {
+  flex: 1;
+  min-width: 0;
+}
+.suggest-skill-label {
+  font-weight: 600;
+}
+.suggest-waiting {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.suggest-waiting li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.25rem 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2, rgba(0, 0, 0, 0.05));
+  font-size: 0.9rem;
+}
+.suggest-waiting button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  color: inherit;
+}
+
+/* A bigger group of skills (IT) is a panel that opens and closes, across the whole row. */
+.check-grid > .skill-panel {
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+}
+.skill-panel summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.skill-panel-count {
+  font-weight: 400;
+  margin-inline-start: 0.25rem;
+}
+.skill-panel-list {
+  padding-block: 0.25rem 0.75rem;
+}
+.skill-panel summary {
+  list-style: none;
+}
+.skill-panel summary::-webkit-details-marker {
+  display: none;
+}
+.skill-panel-chevron {
+  margin-inline-start: auto;
+  transition: transform 0.15s;
+}
+.skill-panel details[open] .skill-panel-chevron {
+  transform: rotate(180deg);
+}
+
+/* The one skill level, below the skills. */
+.skill-level-field {
+  margin: 1rem 0 0.5rem;
+  max-width: 24rem;
+}
+
+/* The first group, below the single skills, stands a little apart from them. */
+.check-grid > .check-item + .skill-group,
+.check-grid > .check-item + .skill-panel {
+  margin-top: 0.75rem;
+}
+/* Inside the IT panel, two skills to a row: the panel is only as wide as Real estate. */
+@media (min-width: 768px) {
+  .check-grid.skill-panel-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.suggest-skill-row {
+  flex-wrap: wrap;
+}
+.suggest-skill-label {
+  white-space: nowrap;
+}
+.suggest-skill-row input {
+  flex: 1 1 8rem;
+}
+
+/* The skill level and, in the skills panel, its Save on one line. */
+.skill-level-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 0.5rem;
+}
+.skill-level-row .skill-level-field {
+  margin: 0;
+  flex: 0 1 24rem;
+}
+.skill-level-row .btn {
+  min-width: 8rem;
+}
+
+/* A panel's own Save, inside it below its ticks (Timings). */
+.panel-save {
+  margin-top: 1rem;
+}
+.panel-save .btn {
+  min-width: 8rem;
+}
+
+/* A section of the profile that opens and closes (Availability). */
+.section-panel {
+  padding-block: 0;
+}
+.section-panel summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+}
+.section-panel summary::-webkit-details-marker {
+  display: none;
+}
+.section-panel summary h2 {
+  margin: 0;
+}
+.section-panel-chevron {
+  margin-inline-start: auto;
+  transition: transform 0.15s;
+}
+.section-panel[open] .section-panel-chevron {
+  transform: rotate(180deg);
+}
+.section-panel-body {
+  padding-bottom: 1rem;
+}
+
+/* The map's credit line: its links underlined, so they stand out from the text without colour. */
+.leaflet-container .leaflet-control-attribution a {
+  text-decoration: underline;
 }

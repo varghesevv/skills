@@ -195,7 +195,7 @@ Leading a group and hosting it are separate offers, usually from different peopl
 
    **Waiting to be placed.** Someone who asked to be placed is PENDING in the church but in no group yet. The request goes to the leaders, not to the ADMIN: every leader of an open group in that church is notified and sees them in a list of people waiting to be placed, with the area they gave, their introduction and what they are applying for. Any one of those leaders can **take them into their own group** (if it is not full). The first to do so wins: the person becomes an ordinary PENDING applicant in that group, the area they gave is no longer kept, and they leave the other leaders' lists. They are then vouched for and admitted in the usual way. Nobody can admit someone who is still waiting: only a group's leader (or the ADMIN or the OWNER) admits, and only once they are in a group. While waiting, the person can still choose a group themselves (see point 2), and vouches can already be given.
 2. **Changing the choice.** While still PENDING, an applicant can choose a different church or group, or change what they are applying for. The newly chosen leader is notified, and any vouches already received still count. Someone waiting to be placed who chooses a group stops waiting.
-3. Every profile has a picture, name, email, phone number, status, home group, the vouches received, and the ID of the verifier who set their current status (empty for new applicants).
+3. Every profile has a picture, name, email, phone number, status, home group, the vouches received, and the ID of the verifier who set their current status (empty for new applicants). A PROVIDER (or anyone above) may also drop a **pin** roughly where they are based. Only they, the church's ADMIN and the OWNER can see it; searchers never see it, and it is cleared when the account closes (decision D-60). They may also give a **business address**, written as they like; unlike the pin, every member who can see their profile sees it, searchers included. It is optional, so a provider who works from home need not publish where they live, and it is cleared when the account closes (decision D-61). Their **About me**, up to 500 characters of their own words, is seen the same way, by every member who can see their profile, and is also cleared when the account closes (decision D-62). The OWNER keeps the one list of skills that every church shares. A provider offers **one skill** from it, at a skill level they choose (decision D-64). A provider who cannot find their skill in it may **suggest a missing skill**. The suggestion waits for the OWNER, who approves it, perhaps correcting its name, or declines it. Until then nobody else sees it, and it is not searched. An approved skill joins the list for everyone and becomes the skill of the person who suggested it, in place of the one they had; either way they are told (decision D-63).
 4. **One account per person.** Email and phone number must each be unique among open accounts across all of Skills, so nobody can hold two accounts. Revoked accounts count as open, which is what stops a revoked person joining again.
 5. While someone is PENDING, others vouch for them. Anyone admitted (SEARCHER or above) and not REVOKED can vouch.
 6. **Finding applicants.** PENDING applicants are not searchable. After joining, an applicant gets a vouch link to send to people who know them, and vouches are given through that link. There is **one link per application**: it is made for them and is always on their home, ready to copy or share. It does not expire and cannot be replaced; it stops working once they are admitted, declined or leave. Only admitted members can vouch through it, and the leader sees every voucher's name, so a link passed on costs little.
@@ -313,6 +313,9 @@ interface Person {
   lastHomeGroupId: Id | null;    // set on revocation: the group they were removed from, so its leader keeps them in scope
   statusSetById: Id | null;      // who set the current status; null for new applicants, the first OWNER, an OWNER appointed by the operators, and everyone created from the initial config
   requestedStatus: Status.SEARCHER | Status.PROVIDER | null; // chosen at sign-up; also set when a searcher applies to provide
+  pin: Pin | null;               // roughly where a provider is based; seen only by them, the ADMIN and the OWNER, never by searchers; cleared on closing
+  aboutMe: string | null;        // a provider's own words about themselves (≤500 chars), optional; seen by everyone who sees their profile; cleared on closing
+  businessAddress: string | null; // a provider's business address (≤300 chars), optional; seen by everyone who sees their profile, searchers included; cleared on closing
   flaggedForRecheck: boolean;    // set when whoever set their current status is revoked
   introduction: string | null;   // written when joining (≤2000 chars); seen only by those who may admit them
   hostStatus: HostStatus;        // NONE unless they offer a home: PENDING_HOST with an open home offer not in use,
@@ -429,6 +432,13 @@ interface MoveRequest {          // moving between groups by agreement, no ADMIN
   agreedByToLeader: boolean;     // the move happens when all three agree
 }
 
+interface SkillSuggestion {       // a skill a provider cannot find in the list, waiting for the OWNER (D-63)
+  id: Id;
+  personId: Id;                  // who suggested it: PROVIDER or above, or a SEARCHER who has applied to provide
+  name: string;                  // as they typed it (≤100 chars); not the name of a skill already in the list
+  createdAt: Date;               // the suggestion is deleted when the OWNER decides: approved, it becomes a skill
+}                                // and the suggester's one skill (D-64); declined, it is gone. Both notify them
+
 interface VerificationCondition { // one list for every church; ticked by the verifier at every Admit
   position: number;              // 1, 2, ...
   wording: string;               // default from initial.json; confirmed or edited once at setup, fixed after
@@ -532,7 +542,9 @@ Every operation marked † appoints a successor in the same transaction (see [Su
 | Admit | Group leader, ADMIN, OWNER | PENDING (in a group, not waiting to be placed) → SEARCHER/PROVIDER, or SEARCHER → PROVIDER, if `canAdmit` and the verifier confirmed every verification condition (`confirmedConditions`) |
 | Decline | Group leader, ADMIN, OWNER | Sets `closedAt` on the application; not revoked; can join again |
 | Apply to provide | SEARCHER | Sets `requestedStatus` to PROVIDER; status unchanged; notifies the group's leader; vouch link as for an applicant |
-| Choose own skills | PROVIDER or above; a SEARCHER whose `requestedStatus` is PROVIDER | Replaces the person's own skills, languages and timings (with a skill level each). A SEARCHER who has applied to provide can choose them already, but is listed in search only once admitted as a PROVIDER |
+| Choose own skills | PROVIDER or above; a SEARCHER whose `requestedStatus` is PROVIDER | Replaces the person's own skill, languages and timings. One skill, with its level (D-64); someone who chose several before keeps them until they change their skill. A SEARCHER who has applied to provide can choose them already, but is listed in search only once admitted as a PROVIDER |
+| Suggest a skill | PROVIDER or above; a SEARCHER whose `requestedStatus` is PROVIDER | Opens a `SkillSuggestion` with a name not already a skill or waiting; seen only by them and the OWNER; notifies the OWNER |
+| Approve or decline a suggested skill | OWNER | Approve: creates the skill (under the name given, or a corrected one) and makes it the skill of the person who suggested it, in place of the one they had, at the level they had (else the first). Decline: nothing is created. Either way the suggestion is deleted and they are notified |
 | Decline a provider request | Group leader, ADMIN, OWNER | Clears `requestedStatus` on a SEARCHER; status unchanged, no history row, nothing closed; the vouch link ends; notifies the person |
 | Move member | Member + leader of the group they leave + leader of the group they join (`MoveRequest`), or the ADMIN / OWNER directly | Moves an admitted member to another group in the same church. Leaders step down as group leader first †; an ADMIN or the OWNER hands their group on and keeps their status. |
 | Leave | PENDING, SEARCHER or PROVIDER | Sets `closedAt` (account kept for history); not revoked; nobody flagged; can join again as a new account. Leaders step down first (a VERIFIER through a step-down request, an ADMIN through a handover request) †; the OWNER hands over |

@@ -63,6 +63,12 @@ String? _byCode(ApiException e) {
       return 'Please correct the highlighted fields.';
     case 'unavailability_overlaps':
       return 'This period overlaps one you already have.';
+    case 'label_exists':
+      return 'This skill is already in the list.';
+    case 'already_suggested':
+      return 'This skill has already been suggested.';
+    case 'one_skill':
+      return 'Choose one skill.';
     case 'unknown_label':
     case 'invalid_level':
     case 'duplicate_label':

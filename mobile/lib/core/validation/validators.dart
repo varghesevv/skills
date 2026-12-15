@@ -43,7 +43,7 @@ String? orgName(String value) {
 String? mobile(String value) =>
     _mobile.hasMatch(normaliseMobile(value)) ? null : 'validation.mobile';
 
-final _mobile = RegExp(r'^\+?[0-9]{7,15}$');
+final _mobile = RegExp(r'^\+[0-9]{7,15}$');
 
 String normaliseMobile(String value) => value.replaceAll(RegExp(r'[ -]'), '');
 
@@ -115,12 +115,26 @@ String? rate(String value) =>
     ? null
     : 'validation.rate';
 
+/// How far a provider travels: a whole number of km from 1 to 500. Empty means "not said".
+String? travelRadius(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return null;
+  final km = int.tryParse(v);
+  return km != null && km >= 1 && km <= 500 ? null : 'validation.radius';
+}
+
+/// A business address: at most 300 characters. Empty means none.
+String? businessAddress(String value) =>
+    value.trim().length <= 300 ? null : 'validation.address';
+
 FieldKeys validateFreelancerProfile({
   required String fullNameValue,
   required String mobileNumber,
   required String nationality,
   required String primaryLanguage,
   required String ratePerHour,
+  String travelRadiusKm = '',
+  String address = '',
 }) {
   final failed = _collect({
     'full_name': () => fullName(fullNameValue),
@@ -128,6 +142,8 @@ FieldKeys validateFreelancerProfile({
     'nationality': () => optionalText(nationality),
     'primary_language': () => optionalText(primaryLanguage),
     'rate_per_hour': () => rate(ratePerHour),
+    'travel_radius_km': () => travelRadius(travelRadiusKm),
+    'business_address': () => businessAddress(address),
   });
   return failed;
 }

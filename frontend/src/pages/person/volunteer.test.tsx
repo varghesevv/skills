@@ -23,7 +23,7 @@ describe('a member volunteers', () => {
     )
     renderApp('/member/volunteer')
     await screen.findByRole('heading', { name: 'Lead a home group' })
-    const free = screen.getByRole('group', { name: 'Availability' })
+    const free = screen.getByRole('group', { name: 'When you are free' })
     await user.click(within(free).getByRole('checkbox', { name: 'Tuesday' }))
     await user.click(within(free).getByRole('checkbox', { name: 'Thursday' }))
     // As for a home: the times open at 20:00 to 22:00, and the leader widens them.
@@ -71,7 +71,7 @@ describe('a member volunteers', () => {
     await user.click(await screen.findByRole('tab', { name: 'Home' }))
     await user.type(await screen.findByLabelText('Address'), 'Marina Tower 4')
     await user.type(screen.getByLabelText('Its area, in a few words'), 'Dubai Marina')
-    const when = screen.getByRole('group', { name: 'Availability' })
+    const when = screen.getByRole('group', { name: 'When you can host' })
     await user.click(within(when).getByRole('checkbox', { name: 'Thursday' }))
     await user.click(within(when).getByRole('checkbox', { name: 'Tuesday' }))
     // The window opens at 20:00 to 22:00; the host widens it.
@@ -259,7 +259,7 @@ describe('the times a leader is free', () => {
       { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
     )
     renderApp('/member/volunteer')
-    const free = await screen.findByRole('group', { name: 'Availability' })
+    const free = await screen.findByRole('group', { name: 'When you are free' })
     expect(
       within(free)
         .getAllByRole('checkbox')
@@ -278,7 +278,7 @@ describe('the times on offer', () => {
   it('are every half hour: a start from 18:00 to 21:00, a finish from 19:00 to 22:00', async () => {
     signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
     renderApp('/member/volunteer')
-    const free = await screen.findByRole('group', { name: 'Availability' })
+    const free = await screen.findByRole('group', { name: 'When you are free' })
     const values = (label: string) =>
       within(within(free).getByLabelText(label))
         .getAllByRole('option')

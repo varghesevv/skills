@@ -206,6 +206,10 @@ def test_the_events_so_far_all_write_a_known_kind(
         "step_down_requested",
         "step_down_declined",
         "step_down_withdrawn",
+        # Suggested skills (D-63) are covered in test_skill_suggestions.py.
+        "skill_suggested",
+        "skill_approved",
+        "skill_declined",
     }
     assert written == set(notifications.KINDS) - others
 

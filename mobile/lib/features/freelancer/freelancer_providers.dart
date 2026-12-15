@@ -21,6 +21,11 @@ final labelCatalogProvider = FutureProvider.autoDispose<List<Label>>(
   (ref) => ref.watch(freelancerRepositoryProvider).labelCatalog(),
 );
 
+/// The skills I suggested that still wait for the OWNER (D-63).
+final mySuggestionsProvider = FutureProvider.autoDispose<List<SkillSuggestion>>(
+  (ref) => ref.watch(freelancerRepositoryProvider).mySuggestions(),
+);
+
 /// The freelancer's unavailable periods, oldest first.
 final unavailabilityProvider = FutureProvider.autoDispose<List<Unavailability>>(
   (ref) async {

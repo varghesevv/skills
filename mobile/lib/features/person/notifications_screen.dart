@@ -44,6 +44,8 @@ String notificationText(AppText text, NotificationItem item) {
     'provider_declined' => text('notifications.provider_declined', {
       'name': name,
     }),
+    'skill_suggested' => text('notifications.skill_suggested', {'name': name}),
+    'skill_approved' || 'skill_declined' => text('notifications.${item.kind}'),
     _ => text('notifications.unknown'),
   };
 }

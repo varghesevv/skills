@@ -31,6 +31,7 @@ export function PinMap({
 }) {
   const box = useRef<HTMLDivElement>(null)
   const marker = useRef<L.Marker | null>(null)
+  const shown = useRef<L.Map | null>(null)
   const changed = useRef(onChange)
   changed.current = onChange
 
@@ -60,16 +61,24 @@ export function PinMap({
       })
     }
     marker.current = pin
+    shown.current = map
     return () => {
       map.remove()
       marker.current = null
+      shown.current = null
     }
     // The map is made once; later pins move the marker below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    if (value && marker.current) marker.current.setLatLng([value.lat, value.lng])
+    if (!value || !marker.current) return
+    marker.current.setLatLng([value.lat, value.lng])
+    // A pin set from outside the map, such as from an address, may be out of sight: show it.
+    const map = shown.current
+    if (map && !map.getBounds().contains([value.lat, value.lng])) {
+      map.setView([value.lat, value.lng], 15)
+    }
   }, [value])
 
   return (

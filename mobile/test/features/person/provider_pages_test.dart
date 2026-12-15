@@ -12,12 +12,9 @@ import '../../support/test_app.dart';
 
 const _noNotes = {'items': [], 'total': 0, 'unread_count': 0};
 
-const _tiles = [
-  'provider-profile',
-  'provider-skills',
-  'provider-availability',
-  'provider-ratings',
-];
+// The profile holds her skills, About me and timings, and links to her availability, as on
+// the web; so the home has two tiles.
+const _tiles = ['provider-profile', 'provider-ratings'];
 
 Map<String, Object?> _profile() => {
   'id': 'p1',
@@ -54,8 +51,12 @@ Future<TestApp> _open(
 void main() {
   group('who has the provider pages', () {
     for (final status in ['provider', 'verifier', 'admin', 'owner']) {
-      testWidgets('a $status finds the four pages on the home', (tester) async {
+      testWidgets('a $status finds the profile and ratings on the home', (
+        tester,
+      ) async {
         await _open(tester, status);
+        expect(find.byKey(const Key('provider-skills')), findsNothing);
+        expect(find.byKey(const Key('provider-availability')), findsNothing);
         for (final key in _tiles) {
           // A long list builds its rows lazily; scroll until the tile exists.
           await tester.scrollUntilVisible(
@@ -108,8 +109,9 @@ void main() {
         final app = await _open(
           tester,
           'provider',
-          arrange: (a) =>
-              a.reply('GET', '/freelancers/me', FakeReply(200, _profile())),
+          arrange: (a) => a
+            ..reply('GET', '/freelancers/me', FakeReply(200, _profile()))
+            ..reply('GET', '/labels', FakeReply(200, <Object?>[])),
         );
         await tapKey(tester, 'provider-profile');
         expect(find.text('Pat Provider'), findsWidgets);
@@ -179,30 +181,36 @@ void main() {
       expect(find.text('Fine'), findsOneWidget);
     });
 
-    testWidgets('the availability lists the periods', (tester) async {
-      await _open(
-        tester,
-        'verifier',
-        arrange: (a) => a.reply(
-          'GET',
-          '/freelancers/me/unavailability',
-          FakeReply(200, <Object?>[]),
-        ),
-      );
-      await tapKey(tester, 'provider-availability');
-      expect(find.byKey(const Key('add-period')), findsOneWidget);
-    });
-
-    testWidgets('the skills and labels open', (tester) async {
+    testWidgets('the profile holds the skills and opens the availability', (
+      tester,
+    ) async {
       await _open(
         tester,
         'owner',
         arrange: (a) => a
           ..reply('GET', '/freelancers/me', FakeReply(200, _profile()))
-          ..reply('GET', '/labels', FakeReply(200, <Object?>[])),
+          ..reply('GET', '/labels', FakeReply(200, <Object?>[]))
+          ..reply(
+            'GET',
+            '/freelancers/me/unavailability',
+            FakeReply(200, <Object?>[]),
+          ),
       );
-      await tapKey(tester, 'provider-skills');
-      expect(find.text('Skills and labels'), findsWidgets);
+      await tapKey(tester, 'provider-profile');
+      final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      for (
+        var i = 0;
+        i < 20 && find.text('Skills and labels').evaluate().isEmpty;
+        i++
+      ) {
+        page.position.jumpTo(page.position.pixels + 300);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Skills and labels'), findsOneWidget);
+      page.position.jumpTo(page.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'open-availability');
+      expect(find.byKey(const Key('add-period')), findsOneWidget);
     });
   });
 }

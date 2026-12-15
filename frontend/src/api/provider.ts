@@ -20,7 +20,26 @@ export const getProfile = () => request<ProviderProfile>('/freelancers/me')
 export const updateProfile = (body: ProfileUpdate) =>
   request<ProviderProfile>('/freelancers/me', { method: 'PUT', body })
 
+/** Where an address most likely is on a map, or null when it cannot be found (D-61). */
+export const findPlace = (q: string) =>
+  request<components['schemas']['Pin'] | null>(`/places/find?q=${encodeURIComponent(q)}`)
+
 export const listLabels = () => request<LabelOut[]>('/labels')
+
+export type SkillSuggestion = components['schemas']['SkillSuggestionOut']
+
+/** The skills I suggested that still wait for the OWNER (D-63). */
+export const listMySuggestions = () =>
+  request<SkillSuggestion[]>('/freelancers/me/skill-suggestions')
+
+export const suggestSkill = (name: string) =>
+  request<SkillSuggestion>('/freelancers/me/skill-suggestions', {
+    method: 'POST',
+    body: { name },
+  })
+
+export const withdrawSuggestion = (id: string) =>
+  request<void>(`/freelancers/me/skill-suggestions/${id}`, { method: 'DELETE' })
 
 export const replaceLabels = (labels: LabelSelection[]) =>
   request<ProviderLabel[]>('/freelancers/me/labels', { method: 'PUT', body: { labels } })

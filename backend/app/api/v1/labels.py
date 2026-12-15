@@ -9,10 +9,12 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_person
 from app.core.db import get_session
 from app.core.errors import ApiError
-from app.models.church import Person
+from app.models.church import Church, Person
 from app.models.labels import Label
+from app.schemas.church import IdName
 from app.schemas.common import LabelOut
-from app.schemas.profiles import LabelCreate, LabelUpdate
+from app.schemas.profiles import LabelCreate, LabelUpdate, SkillApproval, SkillSuggestionWaiting
+from app.services import skill_suggestions
 from app.services.profiles import label_out
 
 router = APIRouter(prefix="/labels", tags=["labels"])
@@ -80,3 +82,43 @@ def update_label(
         db.rollback()
         raise ApiError(409, "label_exists", "This label already exists") from None
     return label_out(label)
+
+
+# ---- suggested skills (decision D-63) ----------------------------------------------------------
+
+
+@router.get("/suggestions")
+def list_suggestions(
+    _: AdminOnly, db: Session = Depends(get_session)
+) -> list[SkillSuggestionWaiting]:
+    """The skills providers have suggested, oldest first, waiting for the OWNER."""
+    rows = skill_suggestions.waiting(db)
+    churches = {c.id: c for c in db.scalars(select(Church))}
+    return [
+        SkillSuggestionWaiting(
+            id=suggestion.id,
+            name=suggestion.name,
+            created_at=suggestion.created_at,
+            person=IdName(id=person.id, name=person.full_name or ""),
+            church=IdName(id=person.church_id, name=churches[person.church_id].name),
+        )
+        for suggestion, person in rows
+    ]
+
+
+@router.post("/suggestions/{suggestion_id}/approve")
+def approve_suggestion(
+    suggestion_id: uuid.UUID,
+    body: SkillApproval,
+    _: AdminOnly,
+    db: Session = Depends(get_session),
+) -> LabelOut:
+    """Adds the skill, under a corrected name if given, ticked for the person who suggested it."""
+    return label_out(skill_suggestions.approve(db, suggestion_id, body.label_name))
+
+
+@router.post("/suggestions/{suggestion_id}/decline", status_code=status.HTTP_204_NO_CONTENT)
+def decline_suggestion(
+    suggestion_id: uuid.UUID, _: AdminOnly, db: Session = Depends(get_session)
+) -> None:
+    skill_suggestions.decline(db, suggestion_id)

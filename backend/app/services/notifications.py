@@ -38,6 +38,7 @@ from app.services.ownership import OWNER_APPOINTED, OWNER_HANDED_OVER
 from app.services.provider_upgrade import PROVIDER_APPLICATION, PROVIDER_DECLINED
 from app.services.revocation import REINSTATED, REVOKED
 from app.services.signup import NEW_APPLICANT, NEW_PLACEMENT
+from app.services.skill_suggestions import SKILL_APPROVED, SKILL_DECLINED, SKILL_SUGGESTED
 from app.services.step_down import (
     STEP_DOWN_DECLINED,
     STEP_DOWN_REQUESTED,
@@ -98,6 +99,9 @@ KINDS = (
     HOME_VOLUNTEERED,
     HOME_PAIRED,
     HOST_STOPPED,
+    SKILL_SUGGESTED,
+    SKILL_APPROVED,
+    SKILL_DECLINED,
 )
 
 

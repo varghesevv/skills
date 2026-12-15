@@ -13,6 +13,7 @@ import { usePageTitle } from '../../shared/usePageTitle'
 import ApplicantHome from './ApplicantHome'
 import { LocationPanel } from './leader/GroupLocation'
 import { leadsOwnGroup } from './leads'
+import ProfilePage from './provider/ProfilePage'
 import VouchShare from './VouchShare'
 
 /** What a person sees after signing in depends on their status, read from the server. */
@@ -49,15 +50,24 @@ function MemberHome() {
   // A page that changed who the person is leaves its outcome here (see MyGroup).
   const [notice] = useState(takeFlash)
   usePageTitle(t('nav.home'))
+  // A provider lands on their profile (details, skills and labels, availability), the page they
+  // keep up to date most; the rest of the home page follows it.
+  const provider = person.status === 'provider'
   return (
     <div className="container">
+      {provider && <ProfilePage />}
       <div className="card">
         {notice && (
           <Alert kind="success" focus>
             {notice}
           </Alert>
         )}
-        <h1>{t('member.welcome', { name: person.full_name })}</h1>
+        {/* A provider's page starts with their profile and its heading: one h1 a page. */}
+        {provider ? (
+          <h2>{t('member.welcome', { name: person.full_name })}</h2>
+        ) : (
+          <h1>{t('member.welcome', { name: person.full_name })}</h1>
+        )}
         <p>
           {t('member.church', { name: person.church.name })}
           {person.home_group ? `, ${t('member.group', { name: person.home_group.name })}` : ''}

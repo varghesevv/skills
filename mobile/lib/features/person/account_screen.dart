@@ -102,9 +102,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             AppTextField(
               key: const Key('account-mobile'),
               label: text('field.mobile'),
+              placeholder: text('field.mobilePlaceholder'),
               controller: _mobile,
               error: _mobileError,
-              hint: text('field.mobileHint'),
               keyboardType: TextInputType.phone,
               onChanged: () => setState(() => _saved = false),
             ),

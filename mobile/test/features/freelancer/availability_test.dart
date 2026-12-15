@@ -8,6 +8,7 @@ import 'package:skills_app/core/validation/validators.dart';
 import 'package:skills_app/core/format.dart';
 import 'package:skills_app/core/providers.dart';
 import 'package:skills_app/features/freelancer/data/unavailability.dart';
+import 'package:skills_app/features/person/person_router_paths.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
@@ -49,7 +50,7 @@ Future<TestApp> openAvailability(
       );
     },
   );
-  await tapKey(tester, 'provider-availability');
+  await openAt(tester, personAvailability);
   return app;
 }
 

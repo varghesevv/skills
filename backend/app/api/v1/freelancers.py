@@ -16,6 +16,7 @@ from app.models.labels import Label, PersonLabel
 from app.models.ratings import Rating
 from app.schemas.church import IdName
 from app.schemas.common import Page, Pagination, pagination
+from app.schemas.pin import pin_of, set_pin
 from app.schemas.profiles import (
     FreelancerLabelOut,
     FreelancerMe,
@@ -26,10 +27,12 @@ from app.schemas.profiles import (
     PublicRating,
     RevealedMobile,
     RevealRequest,
+    SkillSuggestionIn,
+    SkillSuggestionOut,
     UnavailabilityIn,
     UnavailabilityOut,
 )
-from app.services import app_config
+from app.services import app_config, skill_suggestions
 from app.services.locks import lock_people
 from app.services.profiles import (
     person_labels,
@@ -68,6 +71,10 @@ def _me_response(db: Session, me: Person) -> FreelancerMe:
         rate_per_hour=to_float(me.rate_per_hour),
         rate_currency=me.rate_currency,
         is_rate_negotiable=me.is_rate_negotiable,
+        about_me=me.about_me,
+        business_address=me.business_address,
+        travel_radius_km=me.travel_radius_km,
+        pin=pin_of(me),
         labels=person_labels(db, me.id),
         created_at=me.created_at,
     )
@@ -95,6 +102,14 @@ def update_me(
     # Every price is in the one currency of Skills (initial.json).
     provider.rate_currency = app_config.currency() if body.rate_per_hour is not None else None
     provider.is_rate_negotiable = body.is_rate_negotiable
+    if "about_me" in body.model_fields_set:
+        provider.about_me = (body.about_me or "").strip() or None
+    if "business_address" in body.model_fields_set:
+        provider.business_address = (body.business_address or "").strip() or None
+    if "travel_radius_km" in body.model_fields_set:
+        provider.travel_radius_km = body.travel_radius_km
+    if "pin" in body.model_fields_set:
+        set_pin(provider, body.pin)
     try:
         db.commit()
     except IntegrityError:
@@ -103,6 +118,33 @@ def update_me(
             409, "account_exists", "An account with these details already exists"
         ) from None
     return _me_response(db, provider)
+
+
+@router.get("/me/skill-suggestions")
+def my_skill_suggestions(
+    provider: SkillsOwner, db: Session = Depends(get_session)
+) -> list[SkillSuggestionOut]:
+    """The skills I have suggested that still wait for the OWNER (decision D-63)."""
+    return [
+        SkillSuggestionOut(id=s.id, name=s.name, created_at=s.created_at)
+        for s in skill_suggestions.mine(db, provider)
+    ]
+
+
+@router.post("/me/skill-suggestions", status_code=status.HTTP_201_CREATED)
+def suggest_skill(
+    body: SkillSuggestionIn, provider: SkillsOwner, db: Session = Depends(get_session)
+) -> SkillSuggestionOut:
+    """Suggests a skill missing from the list; the OWNER approves or declines it."""
+    s = skill_suggestions.suggest(db, provider, body.name)
+    return SkillSuggestionOut(id=s.id, name=s.name, created_at=s.created_at)
+
+
+@router.delete("/me/skill-suggestions/{suggestion_id}", status_code=status.HTTP_204_NO_CONTENT)
+def withdraw_skill_suggestion(
+    suggestion_id: uuid.UUID, provider: SkillsOwner, db: Session = Depends(get_session)
+) -> None:
+    skill_suggestions.withdraw(db, provider, suggestion_id)
 
 
 @router.put("/me/labels")
@@ -133,6 +175,19 @@ def replace_labels(
             )
     # One replacement at a time per person: a double submit waits instead of failing on the key.
     lock_people(db, [provider.id])
+    # A provider offers one skill (decision D-64). Someone who chose several before keeps them
+    # while they save their other labels, until they change their skill.
+    skills = {s.label_id for s in body.labels if found[s.label_id].label_type == "skill"}
+    if len(skills) > 1:
+        current = set(
+            db.scalars(
+                select(PersonLabel.label_id)
+                .join(Label, Label.id == PersonLabel.label_id)
+                .where(PersonLabel.person_id == provider.id, Label.label_type == "skill")
+            )
+        )
+        if skills != current:
+            raise ApiError(422, "one_skill", "Choose one skill")
     db.execute(delete(PersonLabel).where(PersonLabel.person_id == provider.id))
     db.add_all(
         PersonLabel(person_id=provider.id, label_id=s.label_id, level_label_id=s.level_label_id)
@@ -264,6 +319,9 @@ def public_profile(
         rate_per_hour=to_float(provider.rate_per_hour),
         rate_currency=provider.rate_currency,
         is_rate_negotiable=provider.is_rate_negotiable,
+        about_me=provider.about_me,
+        business_address=provider.business_address,
+        travel_radius_km=provider.travel_radius_km,
         labels=person_labels(db, provider.id),
         average_rating=average,
         rating_count=count,

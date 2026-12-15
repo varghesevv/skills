@@ -11,6 +11,10 @@ type FieldShared = {
   onChange: (value: string) => void
   error?: string
   hint?: string
+  // Ghost text inside an empty box, such as an example value.
+  placeholder?: string
+  // Called when the box loses focus, such as to act on what was typed.
+  onBlur?: () => void
   className?: string
 }
 
@@ -42,9 +46,11 @@ export function TextField(props: TextFieldProps) {
           type={props.type ?? 'text'}
           value={props.value}
           onChange={(event) => props.onChange(event.target.value)}
+          onBlur={props.onBlur}
           autoComplete={props.autoComplete}
           inputMode={props.inputMode}
           maxLength={props.maxLength}
+          placeholder={props.placeholder}
           list={props.list}
           aria-invalid={props.error ? true : undefined}
           aria-describedby={describedBy(props.hint && hintId, props.error && errorId)}

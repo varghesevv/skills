@@ -33,6 +33,9 @@ export function makePerson(overrides: Partial<ProviderPublic> = {}): ProviderPub
     rate_per_hour: 50,
     rate_currency: 'AED',
     is_rate_negotiable: true,
+    travel_radius_km: null,
+    business_address: null,
+    about_me: null,
     labels: [
       {
         label: { id: 'sk1', label_name: 'plumbing', label_type: 'skill', is_active: true },
