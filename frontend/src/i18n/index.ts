@@ -428,8 +428,8 @@ const en = {
   'group.pinSaved': 'The pin was saved.',
   'group.pinClear': 'Remove the pin',
   'group.community': 'In {community}',
-  'volunteers.nav': 'Volunteers',
-  'volunteers.title': 'Volunteers',
+  'volunteers.nav': 'Volunteer homes and leaders',
+  'volunteers.title': 'Volunteer homes and leaders',
   'volunteers.lead':
     'Members who offer to lead a {homegroup}, and homes offered for one. Choose a leader for a home to start a new {homegroup}.',
   'volunteers.homes': 'Homes',
