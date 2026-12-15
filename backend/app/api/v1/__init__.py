@@ -9,6 +9,7 @@ from app.api.v1 import (
     chat_moderation,
     churches,
     communities,
+    feedback,
     freelancers,
     group_invitations,
     home_groups,
@@ -32,6 +33,7 @@ from app.api.v1 import (
 
 api_v1_router = APIRouter(prefix="/api/v1")
 ROUTERS = (
+    feedback,
     app_info,
     admin_handover,
     admin_invitations,

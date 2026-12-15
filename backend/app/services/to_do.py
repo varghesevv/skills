@@ -13,6 +13,7 @@ from app.models.labels import SkillSuggestion
 from app.models.trust import AdminHandoverRequest, HandoverRequest, MoveRequest
 from app.models.volunteers import HomeOffer
 from app.services import step_down, verifier_views
+from app.services.feedback import new_count_query
 
 
 class ToDo(BaseModel):
@@ -95,7 +96,11 @@ def counts(db: Session, person: Person) -> ToDo:
         admin += _count(db, requests) + _count(db, step_down.open_query(person))
     owner = 0
     if person.status == "owner":
-        owner = _count(
-            db, select(AdminHandoverRequest.id).where(AdminHandoverRequest.outcome.is_(None))
-        ) + _count(db, select(SkillSuggestion.id))
+        owner = (
+            _count(
+                db, select(AdminHandoverRequest.id).where(AdminHandoverRequest.outcome.is_(None))
+            )
+            + _count(db, select(SkillSuggestion.id))
+            + _count(db, new_count_query())
+        )
     return ToDo(leader=leader, admin=admin, owner=owner)

@@ -210,6 +210,10 @@ def test_the_events_so_far_all_write_a_known_kind(
         "skill_suggested",
         "skill_approved",
         "skill_declined",
+        "feedback_sent",
+        "feedback_planned",
+        "feedback_done",
+        "feedback_wont",
     }
     assert written == set(notifications.KINDS) - others
 

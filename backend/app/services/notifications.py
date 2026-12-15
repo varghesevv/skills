@@ -25,6 +25,7 @@ from app.services.admin_handover import (
 from app.services.admission import ADMITTED
 from app.services.church_invitations import CHURCH_CREATED
 from app.services.closing import GROUP_CLOSED
+from app.services.feedback import FEEDBACK_DONE, FEEDBACK_PLANNED, FEEDBACK_SENT, FEEDBACK_WONT
 from app.services.handover import HANDOVER_CANCELLED, HANDOVER_REQUESTED
 from app.services.hosting import HOST_STOPPED
 from app.services.moves import (
@@ -102,6 +103,10 @@ KINDS = (
     SKILL_SUGGESTED,
     SKILL_APPROVED,
     SKILL_DECLINED,
+    FEEDBACK_SENT,
+    FEEDBACK_PLANNED,
+    FEEDBACK_DONE,
+    FEEDBACK_WONT,
 )
 
 

@@ -11,6 +11,7 @@ from app.models.chat import (
     PushOutbox,
 )
 from app.models.church import Church, HomeGroup, Person
+from app.models.feedback import Feedback
 from app.models.labels import Label, PersonLabel, SkillSuggestion
 from app.models.ratings import Rating
 from app.models.reports import ReportRun, ReportSchedule
@@ -60,6 +61,7 @@ __all__ = [
     "Base",
     "PersonLabel",
     "SkillSuggestion",
+    "Feedback",
     "PersonUnavailability",
     "Label",
     "LoginHistory",

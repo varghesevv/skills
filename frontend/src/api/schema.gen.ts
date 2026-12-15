@@ -1136,6 +1136,31 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/me/feedback': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * My Feedback
+     * @description The feedback I sent, newest first, with what the OWNER made of it.
+     */
+    get: operations['my_feedback_api_v1_me_feedback_get']
+    put?: never
+    /**
+     * Send Feedback
+     * @description Tell the OWNER about a bug, a missing feature or an idea (decision D-65). Any admitted
+     *     member may; `page` is where they were on the site.
+     */
+    post: operations['send_feedback_api_v1_me_feedback_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/me/home-offers': {
     parameters: {
       query?: never
@@ -1594,6 +1619,48 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/owner/feedback': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Feedback List
+     * @description All feedback, newest first, optionally of one `status`. Paged: `limit` (1 to 100, default
+     *     50) and `offset`.
+     */
+    get: operations['feedback_list_api_v1_owner_feedback_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/owner/feedback/{feedback_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Mark Feedback
+     * @description Mark feedback new, planned, done or won't do. The sender is told of planned, done and
+     *     won't do.
+     */
+    patch: operations['mark_feedback_api_v1_owner_feedback__feedback_id__patch']
     trace?: never
   }
   '/api/v1/owner/handover': {
@@ -3067,6 +3134,106 @@ export interface components {
       size_bytes: number
       /** Version */
       version: string
+    }
+    /**
+     * FeedbackIn
+     * @description A bug, a missing feature or an idea about the site, and the page it is about.
+     */
+    FeedbackIn: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'bug' | 'missing' | 'idea'
+      /** Page */
+      page?: string | null
+      /** Text */
+      text: string
+    }
+    /** FeedbackList */
+    FeedbackList: {
+      /** Items */
+      items: components['schemas']['FeedbackRead'][]
+      /** Total */
+      total: number
+    }
+    /** FeedbackOut */
+    FeedbackOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'bug' | 'missing' | 'idea'
+      /** Page */
+      page: string | null
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'new' | 'planned' | 'done' | 'wont'
+      /** Text */
+      text: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /**
+     * FeedbackRead
+     * @description Feedback as the OWNER reads it: who sent it, and from which church. A sender who has left
+     *     has an empty name.
+     */
+    FeedbackRead: {
+      church: components['schemas']['IdName']
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'bug' | 'missing' | 'idea'
+      /** Page */
+      page: string | null
+      person: components['schemas']['IdName']
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'new' | 'planned' | 'done' | 'wont'
+      /** Text */
+      text: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /** FeedbackStatusIn */
+    FeedbackStatusIn: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'new' | 'planned' | 'done' | 'wont'
     }
     /** FlaggedList */
     FlaggedList: {
@@ -6980,6 +7147,59 @@ export interface operations {
       }
     }
   }
+  my_feedback_api_v1_me_feedback_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeedbackOut'][]
+        }
+      }
+    }
+  }
+  send_feedback_api_v1_me_feedback_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedbackIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeedbackOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   add_home_api_v1_me_home_offers_post: {
     parameters: {
       query?: never
@@ -7709,6 +7929,74 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ContactViewList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  feedback_list_api_v1_owner_feedback_get: {
+    parameters: {
+      query?: {
+        status?: ('new' | 'planned' | 'done' | 'wont') | null
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeedbackList']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  mark_feedback_api_v1_owner_feedback__feedback_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        feedback_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeedbackStatusIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FeedbackOut']
         }
       }
       /** @description Validation Error */
