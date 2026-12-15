@@ -294,7 +294,7 @@ describe('the pages of the Leader, Admin and Owner tabs', () => {
     const { unmount } = renderApp('/member/admin')
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
     const main = within(screen.getByRole('main'))
-    expect(main.getByRole('button', { name: 'Home groups' })).toHaveAttribute(
+    expect(main.getByRole('button', { name: 'Existing home groups' })).toHaveAttribute(
       'aria-expanded',
       'false',
     )
