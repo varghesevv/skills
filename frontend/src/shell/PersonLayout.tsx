@@ -386,10 +386,12 @@ export default function PersonLayout() {
   // Who the person is, after the button groups (on a phone, at the top of the Menu panel).
   const status = (
     <p className="toolbar-status">
-      {t('member.yourStatus', {
-        // In the bar an applicant is simply Pending; elsewhere it says what they wait for.
-        status: person.status === 'pending' ? t('status.pending.short') : statusWord(person),
-      })}
+      {t('member.yourStatus', { status: '' })}
+      {/* The status in its role's colour. In the bar an applicant is simply Pending; elsewhere
+          it says what they wait for. */}
+      <span className={`status-tag status-tag--${person.status}`}>
+        {person.status === 'pending' ? t('status.pending.short') : statusWord(person)}
+      </span>
       {/* Hosting sits beside the status, never in it (decision D-57). */}
       {person.host_status && person.host_status !== 'none' && (
         <> · {t(`host.status.${person.host_status}`)}</>

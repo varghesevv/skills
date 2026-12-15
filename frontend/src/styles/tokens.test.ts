@@ -55,6 +55,23 @@ const PAIRS: [string, string, number][] = [
   ['--focus', '--bg', 3],
   ['--focus', '--surface', 3],
   ['--focus', '--accent-bg', 3],
+  // The site's colour: the top bars, and their hovered and current buttons.
+  ['--site-ink', '--site', 4.5],
+  ['--site-muted', '--site', 4.5],
+  ['--site-ink', '--site-hover', 4.5],
+  ['--site-ink', '--site-current', 4.5],
+  ['--site-line', '--site', 3],
+  // Each role's colour on its own background (status tags), and as a dot on the page.
+  ['--role-searcher', '--role-searcher-bg', 4.5],
+  ['--role-provider', '--role-provider-bg', 4.5],
+  ['--role-verifier', '--role-verifier-bg', 4.5],
+  ['--role-admin', '--role-admin-bg', 4.5],
+  ['--role-owner', '--role-owner-bg', 4.5],
+  ['--role-searcher', '--surface', 3],
+  ['--role-provider', '--surface', 3],
+  ['--role-verifier', '--surface', 3],
+  ['--role-admin', '--surface', 3],
+  ['--role-owner', '--surface', 3],
 ]
 
 describe.each([

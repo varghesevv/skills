@@ -266,7 +266,9 @@ describe('the top bar', () => {
     }
     expect(search).toHaveAttribute('title', 'Search: available once you are admitted')
     expect(within(bar).queryByRole('link', { name: 'Search skills' })).toBeNull()
-    expect(within(bar).getByText(/Status: Pending/)).toBeInTheDocument()
+    // The status is a tag in its role's colour, after the word Status.
+    expect(bar.querySelector('.toolbar-status')).toHaveTextContent('Status: Pending')
+    expect(within(bar).getByText('Pending')).toHaveClass('status-tag', 'status-tag--pending')
   })
 
   it('shows how many things wait in Leader, Admin and Owner', async () => {

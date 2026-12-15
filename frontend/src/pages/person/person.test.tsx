@@ -404,8 +404,9 @@ describe('the home of a person by status', () => {
     })
     renderApp('/member')
     expect(await screen.findByRole('heading', { name: 'Welcome, Pia Provider' })).toBeVisible()
-    const status = screen.getByText(/Status: Freelancer/)
+    const status = document.querySelector<HTMLElement>('.toolbar-status')!
     expect(status).toHaveTextContent('Status: Freelancer · Riverside')
+    expect(within(status).getByText('Freelancer')).toHaveClass('status-tag--provider')
     expect(within(status).getByRole('img', { name: 'My home group' })).toBeInTheDocument()
   })
 
@@ -466,7 +467,7 @@ describe('change of choice and leaving', () => {
     await screen.findByRole('heading', { name: 'Your application' })
     expect(screen.queryByRole('heading', { name: 'Change your choice' })).toBeNull()
     // The bar says their status in one word.
-    expect(screen.getByText(/Status: Pending/)).toBeInTheDocument()
+    expect(document.querySelector('.toolbar-status')).toHaveTextContent('Status: Pending')
     // Leaving is in the profile menu, not on the home.
     expect(screen.queryByRole('button', { name: 'I want to leave' })).toBeNull()
     expect(
