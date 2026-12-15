@@ -200,13 +200,15 @@ describe('the page a vouch link opens', () => {
     expect(api.count('POST /vouch-links/lookup')).toBe(1)
   })
 
-  it('tells a searcher not marked Christian that only Christians vouch', async () => {
+  it('tells a searcher not marked Christian only that vouching is not open to them', async () => {
     const api = signedInAs(undefined, {
       ...routes,
       'GET /me': () => json(200, makePerson({ status: 'searcher' })),
     })
     renderApp(`/vouch/${TOKEN}`)
-    expect(await screen.findByText(/Only Christians can vouch/)).toBeVisible()
+    expect(await screen.findByText('Vouching is not open to you.')).toBeVisible()
+    // A plain searcher never sees the Christian flag, only what they cannot do (D-67).
+    expect(document.body.textContent).not.toMatch(/Christian/)
     expect(api.count('POST /vouch-links/lookup')).toBe(0)
   })
 

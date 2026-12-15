@@ -80,9 +80,11 @@ void main() {
           adapter..reply('GET', '/me/volunteering', FakeReply(200, _none)),
     );
     expect(
-      find.textContaining('Only Christians offer to lead'),
+      find.text('Offering to lead a home group is not open to you.'),
       findsOneWidget,
     );
+    // A plain searcher never sees the Christian flag (D-67).
+    expect(find.textContaining('Christian'), findsNothing);
   });
 
   testWidgets('a member offers to lead, saying when they are free', (

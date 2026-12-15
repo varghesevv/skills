@@ -184,8 +184,7 @@ const en = {
   'vouch.page.self': 'This is your own link. Send it to someone who knows you.',
   'vouch.page.notAdmitted':
     'Only people who have been admitted can vouch. You will be able to once your {homegroup} leader admits you.',
-  'vouch.page.searcher':
-    'Only Christians can vouch: providers, leaders, and {workhosts} marked Christian. Your {homegroup} leader can mark you as a Christian.',
+  'vouch.page.searcher': 'Vouching is not open to you.',
   'vouch.page.limit': 'You have vouched many times today. Try again later.',
   'vouch.page.home': 'Back to my page',
   'vouch.given.title': 'People I vouched for',
@@ -372,8 +371,7 @@ const en = {
   'volunteer.lead.open':
     'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
-  'volunteer.lead.searcher':
-    'Only Christians offer to lead: providers, and {workhosts} marked Christian. Your {homegroup} leader can mark you as a Christian.',
+  'volunteer.lead.searcher': 'Offering to lead a {homegroup} is not open to you.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
   'volunteer.lead.when': 'When you are free',
   'volunteer.lead.area': 'Where you live, in a few words',

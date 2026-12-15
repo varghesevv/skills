@@ -327,7 +327,7 @@ describe('the Volunteer tabs', () => {
     expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
   })
 
-  it('open on Home for a searcher not marked Christian, whose Lead tab says why', async () => {
+  it('open on Home for a searcher not marked Christian, whose Lead tab says it is not open to them', async () => {
     const user = userEvent.setup({ delay: null })
     signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
     renderApp('/member/volunteer')
@@ -336,7 +336,11 @@ describe('the Volunteer tabs', () => {
       'true',
     )
     await user.click(screen.getByRole('tab', { name: 'Lead' }))
-    expect(await screen.findByText(/Only Christians offer to lead/)).toBeVisible()
+    expect(
+      await screen.findByText('Offering to lead a home group is not open to you.'),
+    ).toBeVisible()
+    // A plain searcher never sees the Christian flag, only what they cannot do (D-67).
+    expect(document.body.textContent).not.toMatch(/Christian/)
     expect(screen.queryByRole('group', { name: 'When you are free' })).toBeNull()
   })
 

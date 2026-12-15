@@ -287,10 +287,9 @@ void main() {
           fresh('tok'),
           person: personJson(status: 'searcher', requested: null),
         );
-        expect(
-          find.textContaining('Only Christians can vouch'),
-          findsOneWidget,
-        );
+        expect(find.text('Vouching is not open to you.'), findsOneWidget);
+        // A plain searcher never sees the Christian flag (D-67).
+        expect(find.textContaining('Christian'), findsNothing);
         expect(find.byKey(const Key('vouch-submit')), findsNothing);
         expect(app.adapter.count('POST', '/vouch-links/lookup'), 0);
       },

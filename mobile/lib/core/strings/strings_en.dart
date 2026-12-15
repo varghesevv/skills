@@ -279,7 +279,7 @@ const stringsEn = <String, String>{
   'vouch.page.bad':
       'This link is not valid any more. Ask the person for a new one.',
   'vouch.page.self': 'This is your own link. Send it to someone who knows you.',
-  'vouch.page.searcher': 'Only Christians can vouch: providers, leaders, and {workhosts} marked Christian. Your {homegroup} leader can mark you as a Christian.',
+  'vouch.page.searcher': 'Vouching is not open to you.',
   'vouch.page.notAdmitted': 'Only people who have been admitted can vouch. You will be able to once your {homegroup} leader admits you.',
   'vouch.page.limit': 'You have vouched many times today. Try again later.',
   'vouch.paste.open': 'Vouch for someone',
@@ -632,7 +632,8 @@ const stringsEn = <String, String>{
   'volunteer.lead.open': 'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
-  'volunteer.lead.searcher': 'Only Christians offer to lead: providers, and {workhosts} marked Christian. Your {homegroup} leader can mark you as a Christian.',
+  'volunteer.lead.searcher':
+      'Offering to lead a {homegroup} is not open to you.',
   'volunteer.lead.when': 'When you are free',
   'volunteer.timeNeeded':
       'Tick at least one day, and give the start and finish times.',
