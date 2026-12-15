@@ -696,8 +696,7 @@ const en = {
   'trustModel.admin.1':
     'Every {organisation} has exactly one {admin} ({a_freelancer} or above), appointed by the {owner}.',
   'trustModel.admin.2': 'Approves new {homegroups} and appoints their {verifiers}.',
-  'trustModel.admin.3':
-    'Can admit, move and change the status of anyone in their {organisation} below {admin}.',
+  'trustModel.admin.3': 'Can admit, move and change the status of anyone in their {organisation}.',
   'trustModel.owner.title': '{Owner}',
   'trustModel.owner.1':
     'There is exactly one {owner}, who set Skills up with the conditions above, creates {organisations} and appoints their {admins}.',
