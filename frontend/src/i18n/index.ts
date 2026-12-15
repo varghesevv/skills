@@ -1241,8 +1241,8 @@ const en = {
   'reports.order': 'The end date must not be before the start date.',
   'reports.tooLong': 'A report covers at most {days} days.',
   'reports.noRows': 'Nothing to show yet.',
-  'nav.adminLabels': 'Labels',
-  'adminLabels.title': 'Labels',
+  'nav.adminLabels': 'Missing skills labels',
+  'adminLabels.title': 'Missing skills labels',
   'adminLabels.lead':
     'Skills, levels, languages and availability people can choose from. Labels are never deleted; deactivate one to stop it being chosen.',
   'adminLabels.kind': 'Kind of label',
