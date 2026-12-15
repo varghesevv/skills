@@ -42,7 +42,7 @@ class P:
     requested_status: str | None = None
     closed_at: datetime | None = None
     id: uuid.UUID = field(default_factory=uuid.uuid4)
-    testimony_confirmed: bool = False
+    christian: bool = False
 
 
 def person(status: str, **extra: object) -> P:

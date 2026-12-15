@@ -381,7 +381,7 @@ def test_a_christian_searcher_vouches(client: TestClient, session: Session, worl
     """A searcher whose leader confirmed the provider conditions vouches like a provider (D-67)."""
     member = applicant(world, "provider")
     token = make_link(client, member)
-    christian = add_member(world, "searcher", testimony_confirmed=True)
+    christian = add_member(world, "searcher", christian=True)
     assert lookup(client, christian, token).status_code == 200
     assert vouch(client, christian, token).status_code == 201
     row = session.scalars(select(Vouch)).one()
@@ -391,7 +391,7 @@ def test_a_christian_searcher_vouches(client: TestClient, session: Session, worl
 def test_a_christian_searcher_does_not_vouch_for_themselves(
     client: TestClient, world: World
 ) -> None:
-    member = add_member(world, "searcher", requested_status="provider", testimony_confirmed=True)
+    member = add_member(world, "searcher", requested_status="provider", christian=True)
     token = make_link(client, member)
     assert vouch(client, member, token).status_code in (403, 404, 409)
 
@@ -399,6 +399,6 @@ def test_a_christian_searcher_does_not_vouch_for_themselves(
 def test_a_revoked_provider_loses_their_testimony(session: Session, world: World) -> None:
     """Revocation is a breach of trust, so it ends the testimony too (D-67)."""
     member = add_member(world, "provider")
-    assert member.person.testimony_confirmed
+    assert member.person.christian
     member.person.status = "revoked"
-    assert not member.person.testimony_confirmed
+    assert not member.person.christian

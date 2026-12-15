@@ -14,7 +14,7 @@ describe('a member volunteers', () => {
   it('offers to lead, with when they are free and how far they travel', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      { status: 'searcher' },
+      { status: 'searcher', christian: true },
       {
         ...quiet,
         'GET /me/volunteering': () => json(200, NONE),
@@ -255,7 +255,7 @@ describe('the times a leader is free', () => {
   it('are weekday boxes and one time, and need at least one day', async () => {
     const user = userEvent.setup({ delay: null })
     const api = signedInAs(
-      { status: 'searcher' },
+      { status: 'searcher', christian: true },
       { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
     )
     renderApp('/member/volunteer')
@@ -276,7 +276,10 @@ describe('the times a leader is free', () => {
 
 describe('the times on offer', () => {
   it('are every half hour: a start from 18:00 to 21:00, a finish from 19:00 to 22:00', async () => {
-    signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
+    signedInAs(
+      { status: 'searcher', christian: true },
+      { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
+    )
     renderApp('/member/volunteer')
     const free = await screen.findByRole('group', { name: 'When you are free' })
     const values = (label: string) =>
@@ -309,7 +312,10 @@ describe('the times on offer', () => {
 describe('the Volunteer tabs', () => {
   it('show Lead first, and Home in its own tab', async () => {
     const user = userEvent.setup({ delay: null })
-    signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
+    signedInAs(
+      { status: 'searcher', christian: true },
+      { ...quiet, 'GET /me/volunteering': () => json(200, NONE) },
+    )
     renderApp('/member/volunteer')
     const lead = await screen.findByRole('tab', { name: 'Lead' })
     expect(lead).toHaveAttribute('aria-selected', 'true')
@@ -319,6 +325,19 @@ describe('the Volunteer tabs', () => {
     expect(screen.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByLabelText('Address')).toBeVisible()
     expect(screen.queryByLabelText(/^How far you will travel/)).toBeNull()
+  })
+
+  it('open on Home for a searcher not marked Christian, whose Lead tab says why', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs({ status: 'searcher' }, { ...quiet, 'GET /me/volunteering': () => json(200, NONE) })
+    renderApp('/member/volunteer')
+    expect(await screen.findByRole('tab', { name: 'Home' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await user.click(screen.getByRole('tab', { name: 'Lead' }))
+    expect(await screen.findByText(/Only Christians offer to lead/)).toBeVisible()
+    expect(screen.queryByRole('group', { name: 'When you are free' })).toBeNull()
   })
 
   it('open on Home for an applicant, who can still open Lead', async () => {

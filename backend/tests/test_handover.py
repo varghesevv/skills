@@ -217,7 +217,7 @@ def test_a_provider_of_another_group_moves_in_to_lead_the_owners_group(
     the church and moves into it in the same step (docs/verification.md, "Succession")."""
     scene = Scene(world)
     scene.in_group.person.status = "searcher"
-    scene.in_group.person.testimony_confirmed = False
+    scene.in_group.person.christian = False
     session.flush()
     body = full_body(scene, successor_leader_id=str(scene.elsewhere.person.id))
     body["successor_admin_id"] = str(scene.elsewhere.person.id)

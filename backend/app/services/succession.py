@@ -27,7 +27,7 @@ from app.services.permissions import (
     LastChange,
     appoints_leaders_in,
     can_set_status,
-    has_testimony,
+    is_christian,
 )
 from app.services.status_history import last_change
 
@@ -64,26 +64,26 @@ def other_members(db: Session, group: HomeGroup, leader_id: uuid.UUID) -> list[P
 
 
 def _can_lead(person: Person) -> bool:
-    """Someone with a testimony (a PROVIDER or above, or a Christian searcher) who leads no group:
-    any other searcher need not have a testimony (D-66, D-67), and a VERIFIER leads a group of
-    their own."""
-    return person.closed_at is None and has_testimony(person) and person.status != "verifier"
+    """A Christian (a PROVIDER or above, or a searcher marked Christian) who leads no group: any
+    other searcher need not have a testimony (D-66, D-67), and a VERIFIER leads a group of their
+    own."""
+    return person.closed_at is None and is_christian(person) and person.status != "verifier"
 
 
 def pick_successor(
     db: Session, group: HomeGroup, leader: Person, successor_id: uuid.UUID
 ) -> Person:
     """The member the leader hands the group to (already locked by the caller): someone in the
-    group with a testimony (a PROVIDER or above, or a Christian searcher; D-67). When nobody in the
-    group can lead it (its other members are other searchers or applicants), a PROVIDER or
-    Christian searcher of another group of the church who leads none moves in to lead it;
-    `appoint` moves them (docs/verification.md, "Succession")."""
+    group who is a Christian (a PROVIDER or above, or a searcher marked Christian; D-67). When
+    nobody in the group can lead it (its other members are other searchers or applicants), a
+    PROVIDER or searcher marked Christian of another group of the church who leads none moves in
+    to lead it; `appoint` moves them (docs/verification.md, "Succession")."""
     successor = db.get(Person, successor_id)
     if successor is None or successor.id == leader.id:
         raise ApiError(
             409,
             "successor_not_member",
-            "The successor must be a provider (or above) or a Christian searcher, in the group",
+            "The successor must be a Christian in the group",
         )
     if successor.home_group_id == group.id and _can_lead(successor):
         return successor
@@ -93,7 +93,7 @@ def pick_successor(
         nobody_here
         and (
             successor.status == "provider"
-            or (successor.status == "searcher" and successor.testimony_confirmed)
+            or (successor.status == "searcher" and successor.christian)
         )
         and successor.closed_at is None
         and successor.church_id == group.church_id
@@ -105,7 +105,7 @@ def pick_successor(
     raise ApiError(
         409,
         "successor_not_member",
-        "The successor must be a provider (or above) or a Christian searcher, in the home group",
+        "The successor must be a Christian in the home group",
     )
 
 
@@ -248,20 +248,20 @@ def pick_church_successor(
     db: Session, church: Church, admin: Person, successor_id: uuid.UUID
 ) -> Person:
     """The member of the church who becomes its ADMIN (already locked by the caller): someone with
-    a testimony (a PROVIDER or above, or a Christian searcher; D-66, D-67)."""
+    a testimony (a PROVIDER or above, or a searcher marked Christian; D-66, D-67)."""
     successor = db.get(Person, successor_id)
     if (
         successor is None
         or successor.id == admin.id
         or successor.closed_at is not None
-        or not has_testimony(successor)
+        or not is_christian(successor)
         or successor.status in ("admin", "owner")
         or successor.church_id != church.id
     ):
         raise ApiError(
             409,
             "successor_not_member",
-            "The successor must be a provider (or above) or a Christian searcher, in the church",
+            "The successor must be a Christian in the church",
         )
     return successor
 

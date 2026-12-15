@@ -1,19 +1,24 @@
 import { t, type StringKey } from '../i18n'
 
-/** The word for someone's status. A searcher whose leader confirmed the provider conditions is a
- *  Christian searcher (D-67): still a SEARCHER, named apart from a plain one. */
-export function statusWord(person: { status: string; testimony_confirmed?: boolean }): string {
-  if (person.status === 'searcher' && person.testimony_confirmed) {
-    return t('status.christianSearcher')
-  }
+type Person = { status: string; christian?: boolean }
+
+/** The word for someone's status. A searcher marked Christian is still a searcher (D-67); the
+ *  flag is shown on its own, by `christianWord`. */
+export function statusWord(person: Person): string {
   return t(`status.${person.status}` as StringKey)
 }
 
-/** Whether the person has a testimony: a PROVIDER or above, or a Christian searcher. Vouching,
- *  offering to lead and being appointed need it (D-66, D-67); the server decides in the end. */
-export function hasTestimony(person: { status: string; testimony_confirmed?: boolean }): boolean {
+/** What the Christian column or fact says: "Yes", or nothing (D-67). */
+export function christianWord(person: Person): string {
+  return person.christian ? t('christian.yes') : ''
+}
+
+/** Whether the person is a Christian: a PROVIDER or above, or a searcher marked Christian.
+ *  Vouching, offering to lead and being appointed need it (D-66, D-67); the server decides in
+ *  the end. */
+export function isChristian(person: Person): boolean {
   return (
     ['provider', 'verifier', 'admin', 'owner'].includes(person.status) ||
-    (person.status === 'searcher' && !!person.testimony_confirmed)
+    (person.status === 'searcher' && !!person.christian)
   )
 }

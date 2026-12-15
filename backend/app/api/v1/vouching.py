@@ -19,7 +19,7 @@ router = APIRouter(tags=["vouching"])
 def _voucher(person: Annotated[Person, Depends(current_person("searcher"))]) -> Person:
     """Anyone with a testimony, in any church, may vouch: a PROVIDER or higher, or a Christian
     searcher. Any other searcher need not have a testimony (D-66, D-67)."""
-    if not permissions.has_testimony(person):
+    if not permissions.is_christian(person):
         raise ApiError(403, "not_admitted", "This is not available to you yet")
     return person
 

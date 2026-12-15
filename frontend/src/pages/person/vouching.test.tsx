@@ -190,6 +190,26 @@ describe('the page a vouch link opens', () => {
     expect(api.count('POST /vouch-links/lookup')).toBe(0)
   })
 
+  it('lets a searcher marked Christian vouch', async () => {
+    const api = signedInAs(undefined, {
+      ...routes,
+      'GET /me': () => json(200, makePerson({ status: 'searcher', christian: true })),
+    })
+    renderApp(`/vouch/${TOKEN}`)
+    expect(await screen.findByRole('button', { name: 'I vouch for Nadia Applicant' })).toBeVisible()
+    expect(api.count('POST /vouch-links/lookup')).toBe(1)
+  })
+
+  it('tells a searcher not marked Christian that only Christians vouch', async () => {
+    const api = signedInAs(undefined, {
+      ...routes,
+      'GET /me': () => json(200, makePerson({ status: 'searcher' })),
+    })
+    renderApp(`/vouch/${TOKEN}`)
+    expect(await screen.findByText(/Only Christians can vouch/)).toBeVisible()
+    expect(api.count('POST /vouch-links/lookup')).toBe(0)
+  })
+
   it('sends a visitor to log in and then back to the link', async () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({

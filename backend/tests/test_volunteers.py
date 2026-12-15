@@ -106,7 +106,7 @@ def test_only_a_provider_who_leads_nothing_offers_to_lead(
 
 def test_a_christian_searcher_offers_to_lead(client: TestClient, world: World) -> None:
     """A searcher whose leader confirmed the provider conditions leads like a provider (D-67)."""
-    christian = add_member(world, "searcher", testimony_confirmed=True)
+    christian = add_member(world, "searcher", christian=True)
     assert offer_to_lead(client, christian).status_code in (200, 201)
 
 

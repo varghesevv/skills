@@ -191,24 +191,24 @@ export function fetchPersonDetail(id: string) {
 }
 
 /** Admitting confirms every verification condition: `confirmed` is their wording, as ticked. */
-/** `testimony`: a searcher whose provider conditions are confirmed too (after the searcher ones in
- *  `confirmed`) is a Christian searcher, who vouches and leads (D-67). */
+/** `christian`: a searcher whose provider conditions are confirmed too (after the searcher ones in
+ *  `confirmed`) is a searcher marked Christian, who vouches and leads (D-67). */
 export function admitPerson(
   id: string,
   to: AppliedStatus,
   confirmed: string[] = [],
-  testimony = false,
+  christian = false,
 ) {
   return request<AdmitResult>(`/verifier/people/${id}/admit`, {
     method: 'POST',
-    body: { to, confirmed_conditions: confirmed, testimony },
+    body: { to, confirmed_conditions: confirmed, christian },
   })
 }
 
-/** Confirm the provider conditions for a searcher in scope: they become a Christian searcher
+/** Confirm the provider conditions for a searcher in scope: they become a searcher marked Christian
  *  (D-67). `confirmed` is every provider condition, in order. */
-export function confirmTestimony(id: string, confirmed: string[]) {
-  return request<AdmitResult>(`/verifier/people/${id}/testimony`, {
+export function confirmChristian(id: string, confirmed: string[]) {
+  return request<AdmitResult>(`/verifier/people/${id}/christian`, {
     method: 'POST',
     body: { confirmed_conditions: confirmed },
   })

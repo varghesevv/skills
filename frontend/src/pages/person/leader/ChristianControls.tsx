@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { confirmTestimony } from '../../../api/person'
+import { confirmChristian } from '../../../api/person'
 import { fetchVerificationConditions } from '../../../api/setup'
 import { t } from '../../../i18n'
 import { errorMessage } from '../../../shared/errors'
@@ -10,9 +10,9 @@ import type { Outcome } from './AdmitControls'
 import { LEADER_WORDS } from './leaderWords'
 
 /** For a plain searcher: the leader ticks every provider condition, such as a credible testimony,
- *  and confirms them, so the searcher becomes a Christian searcher who may vouch and lead (D-67).
+ *  and confirms them, so the searcher becomes a searcher marked Christian who may vouch and lead (D-67).
  *  Nothing shows when Skills was set up without provider conditions. */
-export default function TestimonyControls({
+export default function ChristianControls({
   id,
   name,
   onDone,
@@ -33,35 +33,35 @@ export default function TestimonyControls({
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const allTicked = forProvider.length > 0 && forProvider.every((w) => ticked[w])
   const confirm = useMutation({
-    mutationFn: () => confirmTestimony(id, forProvider),
+    mutationFn: () => confirmChristian(id, forProvider),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ['members'] })
-      onDone(t('leader.testimony.done', { name }), {
+      onDone(t('leader.christian.done', { name }), {
         status: result.status,
         requested_status: result.requested_status,
-        testimony_confirmed: result.testimony_confirmed,
+        christian: result.christian,
       })
     },
   })
   if (conditions.isPending || forProvider.length === 0) return null
 
   return (
-    <section className="form-grid" aria-labelledby={`testimony-${id}`}>
-      <h2 id={`testimony-${id}`} className="span-2">
-        {t('leader.testimony.title')}
+    <section className="form-grid" aria-labelledby={`christian-`}>
+      <h2 id={`christian-`} className="span-2">
+        {t('leader.christian.title')}
       </h2>
-      <p className="muted span-2">{t('leader.testimony.text', { name })}</p>
+      <p className="muted span-2">{t('leader.christian.text', { name })}</p>
       {confirm.error && (
         <Alert kind="error" focus>
           {errorMessage(confirm.error, LEADER_WORDS)}
         </Alert>
       )}
       <fieldset className="span-2">
-        <legend>{t('leader.testimony.legend', { name })}</legend>
+        <legend>{t('leader.christian.legend', { name })}</legend>
         {forProvider.map((wording, index) => (
           <CheckboxField
             key={wording}
-            name={`testimony-${id}-${index}`}
+            name={`christian--${index}`}
             label={wording}
             checked={!!ticked[wording]}
             onChange={(checked) => setTicked((current) => ({ ...current, [wording]: checked }))}
@@ -75,7 +75,7 @@ export default function TestimonyControls({
           disabled={confirm.isPending || !allTicked}
           onClick={() => confirm.mutate()}
         >
-          {t('leader.testimony.submit', { name })}
+          {t('leader.christian.submit', { name })}
         </button>
       </div>
     </section>

@@ -44,7 +44,7 @@ from app.models import (
 from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 from app.services import rate_limit
 from app.services.operators import SetupError, change_owner, create_first_owner
-from app.services.permissions import has_testimony
+from app.services.permissions import is_christian
 from tests.api_helpers import API
 from tests.trust_helpers import check_rules, make_person
 
@@ -593,7 +593,7 @@ class Run:
             # searcher is not appointed, D-66, D-67); for the group, someone of another group
             # moves in when nobody in it can lead.
             def can_take(p: Person) -> bool:
-                return p.id != owner.id and has_testimony(p) and p.status not in ("admin", "owner")
+                return p.id != owner.id and is_christian(p) and p.status not in ("admin", "owner")
 
             mine = [p for p in mine if can_take(p)] or mine
             leaders = [p for p in in_group if can_take(p) and p.status != "verifier"]

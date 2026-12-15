@@ -2257,10 +2257,34 @@ export interface paths {
      * @description Admit an applicant as a searcher or a provider. A provider needs a live vouch from
      *     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
      *     every searcher condition, followed for a provider by every provider condition, in order
-     *     (`409 conditions_not_confirmed`). A searcher admitted with `testimony` (and the provider
-     *     conditions after the searcher ones) is a Christian searcher (D-67).
+     *     (`409 conditions_not_confirmed`). A searcher admitted with `christian` (and the provider
+     *     conditions after the searcher ones) is a searcher marked Christian (D-67).
      */
     post: operations['admit_api_v1_verifier_people__person_id__admit_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/verifier/people/{person_id}/christian': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirm Christian
+     * @description Confirm the provider conditions (such as a credible testimony) for a searcher in your
+     *     scope, who becomes a searcher marked Christian and may then vouch and lead (D-67).
+     *     `confirmed_conditions` must be the wording of every provider condition, in order
+     *     (`409 conditions_not_confirmed`); a person who is not a searcher is `409 not_searcher`, and one
+     *     already confirmed `409 already_confirmed`.
+     */
+    post: operations['confirm_christian_api_v1_verifier_people__person_id__christian_post']
     delete?: never
     options?: never
     head?: never
@@ -2346,30 +2370,6 @@ export interface paths {
      */
     put: operations['set_status_api_v1_verifier_people__person_id__status_put']
     post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/verifier/people/{person_id}/testimony': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Confirm Testimony
-     * @description Confirm the provider conditions (such as a credible testimony) for a searcher in your
-     *     scope, who becomes a Christian searcher and may then vouch and lead (D-67).
-     *     `confirmed_conditions` must be the wording of every provider condition, in order
-     *     (`409 conditions_not_confirmed`); a person who is not a searcher is `409 not_searcher`, and one
-     *     already confirmed `409 already_confirmed`.
-     */
-    post: operations['confirm_testimony_api_v1_verifier_people__person_id__testimony_post']
     delete?: never
     options?: never
     head?: never
@@ -2727,15 +2727,15 @@ export interface components {
     /** AdmitRequest */
     AdmitRequest: {
       /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
+      /**
        * Confirmed Conditions
        * @default []
        */
       confirmed_conditions: string[]
-      /**
-       * Testimony
-       * @default false
-       */
-      testimony: boolean
       /**
        * To
        * @enum {string}
@@ -2745,6 +2745,11 @@ export interface components {
     /** AdmitResult */
     AdmitResult: {
       /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
+      /**
        * Id
        * Format: uuid
        */
@@ -2753,11 +2758,6 @@ export interface components {
       requested_status: string | null
       /** Status */
       status: string
-      /**
-       * Testimony Confirmed
-       * @default false
-       */
-      testimony_confirmed: boolean
     }
     /** AppConfig */
     AppConfig: {
@@ -2850,6 +2850,14 @@ export interface components {
       id: string
       /** Status */
       status: string
+    }
+    /** ChristianRequest */
+    ChristianRequest: {
+      /**
+       * Confirmed Conditions
+       * @default []
+       */
+      confirmed_conditions: string[]
     }
     /** ChurchClosed */
     ChurchClosed: {
@@ -3739,6 +3747,11 @@ export interface components {
     }
     /** MemberRow */
     MemberRow: {
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       /** Flagged For Recheck */
       flagged_for_recheck: boolean
       /** Full Name */
@@ -3752,11 +3765,6 @@ export interface components {
       /** Status */
       status: string
       status_set_by: components['schemas']['NameRef'] | null
-      /**
-       * Testimony Confirmed
-       * @default false
-       */
-      testimony_confirmed: boolean
     }
     /** MessageOut */
     MessageOut: {
@@ -4005,6 +4013,11 @@ export interface components {
       can_admit_as_provider: boolean
       /** Chain Of Trust */
       chain_of_trust: components['schemas']['ChainLink'][]
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       church: components['schemas']['IdName']
       /** Flagged For Recheck */
       flagged_for_recheck: boolean
@@ -4027,11 +4040,6 @@ export interface components {
       /** Status */
       status: string
       status_set_by: components['schemas']['NameRef'] | null
-      /**
-       * Testimony Confirmed
-       * @default false
-       */
-      testimony_confirmed: boolean
       /** Vouches */
       vouches: components['schemas']['Voucher'][]
     }
@@ -4040,6 +4048,11 @@ export interface components {
      * @description The calling person, as `GET /me` shows them (the status is never in the token).
      */
     PersonMeResponse: {
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       church: components['schemas']['IdName']
       /** Email */
       email: string
@@ -4069,11 +4082,6 @@ export interface components {
       /** Status */
       status: string
       status_set_by: components['schemas']['NameRef'] | null
-      /**
-       * Testimony Confirmed
-       * @default false
-       */
-      testimony_confirmed: boolean
       /**
        * User Type
        * @default person
@@ -4768,14 +4776,6 @@ export interface components {
       terms: {
         [key: string]: string
       }
-    }
-    /** TestimonyRequest */
-    TestimonyRequest: {
-      /**
-       * Confirmed Conditions
-       * @default []
-       */
-      confirmed_conditions: string[]
     }
     /**
      * TimeWindow
@@ -8839,6 +8839,41 @@ export interface operations {
       }
     }
   }
+  confirm_christian_api_v1_verifier_people__person_id__christian_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        person_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChristianRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdmitResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   decline_api_v1_verifier_people__person_id__decline_post: {
     parameters: {
       query?: never
@@ -8956,41 +8991,6 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['StatusResult']
-        }
-      }
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['HTTPValidationError']
-        }
-      }
-    }
-  }
-  confirm_testimony_api_v1_verifier_people__person_id__testimony_post: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        person_id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TestimonyRequest']
-      }
-    }
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AdmitResult']
         }
       }
       /** @description Validation Error */

@@ -14,8 +14,8 @@ import { usePageTitle } from '../../../shared/usePageTitle'
 import AdmitControls, { type Outcome } from './AdmitControls'
 import MoveControls from './MoveControls'
 import StatusControls, { type Change } from './StatusControls'
-import TestimonyControls from './TestimonyControls'
-import { statusWord } from '../../../shared/statusWord'
+import ChristianControls from './ChristianControls'
+import { christianWord, statusWord } from '../../../shared/statusWord'
 
 const KINDS = [
   'signup',
@@ -25,7 +25,7 @@ const KINDS = [
   'revoke',
   'reinstate',
   'reconfirm',
-  'testimony',
+  'christian',
   'handover',
   'operator',
 ] as const
@@ -90,8 +90,7 @@ export default function PersonDetail() {
                 ...previous.data,
                 status: outcome.status,
                 requested_status: outcome.requested_status,
-                testimony_confirmed:
-                  outcome.testimony_confirmed ?? previous.data.testimony_confirmed,
+                christian: outcome.christian ?? previous.data.christian,
               },
             }
           : previous,
@@ -168,6 +167,8 @@ function PersonView({
       <dl className="facts">
         <dt>{t('leader.person.status')}</dt>
         <dd>{statusWord(data)}</dd>
+        <dt>{t('christian.label')}</dt>
+        <dd>{christianWord(data) || '—'}</dd>
         <dt>{t('leader.person.church')}</dt>
         <dd>{data.church.name}</dd>
         <dt>{t('leader.person.group')}</dt>
@@ -205,8 +206,8 @@ function PersonView({
         />
       )}
 
-      {data.status === 'searcher' && !data.testimony_confirmed && (
-        <TestimonyControls id={data.id} name={data.full_name} onDone={onDone} />
+      {data.status === 'searcher' && !data.christian && (
+        <ChristianControls id={data.id} name={data.full_name} onDone={onDone} />
       )}
 
       <StatusControls person={data} onDone={onChanged} />

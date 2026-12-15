@@ -144,18 +144,19 @@ def test_a_provider_confirms_both_lists(
 def test_a_christian_searcher_is_admitted_with_both_lists(
     client: TestClient, world: World, session: Session
 ) -> None:
-    """A searcher whose provider conditions are confirmed too is a Christian searcher (D-67)."""
+    """A searcher whose provider conditions are confirmed too is a searcher marked Christian
+    (D-67)."""
     lead, group = leader(world)
     applicant = add_member(world, "pending", group=group, requested_status="searcher")
     url = f"/people/{applicant.person.id}/admit"
-    short = post(client, lead, url, to="searcher", testimony=True, confirmed_conditions=CONDITIONS)
+    short = post(client, lead, url, to="searcher", christian=True, confirmed_conditions=CONDITIONS)
     assert (short.status_code, code_of(short)) == (409, "conditions_not_confirmed")
     both = [*CONDITIONS, *PROVIDER_CONDITIONS]
-    response = post(client, lead, url, to="searcher", testimony=True, confirmed_conditions=both)
+    response = post(client, lead, url, to="searcher", christian=True, confirmed_conditions=both)
     assert response.status_code == 200, response.text
-    assert response.json()["testimony_confirmed"] is True
+    assert response.json()["christian"] is True
     person = session.get(Person, applicant.person.id)
-    assert person is not None and person.status == "searcher" and person.testimony_confirmed
+    assert person is not None and person.status == "searcher" and person.christian
     row = session.scalars(
         select(StatusChange).where(
             StatusChange.person_id == applicant.person.id, StatusChange.kind == "admit"
@@ -169,7 +170,7 @@ def test_a_leader_confirms_a_searchers_testimony_later(
 ) -> None:
     lead, group = leader(world)
     searcher = add_member(world, "searcher", group=group)
-    url = f"/people/{searcher.person.id}/testimony"
+    url = f"/people/{searcher.person.id}/christian"
     wrong = post(client, lead, url, confirmed_conditions=CONDITIONS)
     assert (wrong.status_code, code_of(wrong)) == (409, "conditions_not_confirmed")
     response = post(client, lead, url, confirmed_conditions=PROVIDER_CONDITIONS)
@@ -178,11 +179,11 @@ def test_a_leader_confirms_a_searchers_testimony_later(
         "id": None,
         "status": "searcher",
         "requested_status": None,
-        "testimony_confirmed": True,
+        "christian": True,
     }
     row = session.scalars(
         select(StatusChange).where(
-            StatusChange.person_id == searcher.person.id, StatusChange.kind == "testimony"
+            StatusChange.person_id == searcher.person.id, StatusChange.kind == "christian"
         )
     ).one()
     assert (row.from_status, row.to_status, row.changed_by_id) == (
@@ -194,8 +195,8 @@ def test_a_leader_confirms_a_searchers_testimony_later(
     again = post(client, lead, url, confirmed_conditions=PROVIDER_CONDITIONS)
     assert (again.status_code, code_of(again)) == (409, "already_confirmed")
     detail = get(client, lead, f"/people/{searcher.person.id}").json()
-    assert detail["testimony_confirmed"] is True
-    assert detail["history"][0]["kind"] == "testimony"
+    assert detail["christian"] is True
+    assert detail["history"][0]["kind"] == "christian"
 
 
 @pytest.mark.parametrize("status", ["pending", "provider"])
@@ -204,7 +205,7 @@ def test_only_a_searchers_testimony_is_confirmed(
 ) -> None:
     lead, group = leader(world)
     person = add_member(world, status, group=group)
-    url = f"/people/{person.person.id}/testimony"
+    url = f"/people/{person.person.id}/christian"
     response = post(client, lead, url, confirmed_conditions=PROVIDER_CONDITIONS)
     assert (response.status_code, code_of(response)) == (409, "not_searcher")
 
@@ -212,6 +213,6 @@ def test_only_a_searchers_testimony_is_confirmed(
 def test_a_leader_confirms_only_in_their_scope(client: TestClient, world: World) -> None:
     lead, _ = leader(world)
     elsewhere = add_member(world, "searcher")
-    url = f"/people/{elsewhere.person.id}/testimony"
+    url = f"/people/{elsewhere.person.id}/christian"
     response = post(client, lead, url, confirmed_conditions=PROVIDER_CONDITIONS)
     assert response.status_code == 404

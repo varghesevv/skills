@@ -54,7 +54,7 @@ export function makePerson(overrides: Partial<PersonMe> = {}): PersonMe {
     leader: { name: 'Lena Leader' },
     status_set_by: null,
     flagged_for_recheck: false,
-    testimony_confirmed: false,
+    christian: false,
     vouch_count: 0,
     host_status: 'none',
     ...leads,

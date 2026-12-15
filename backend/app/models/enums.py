@@ -19,7 +19,7 @@ STATUS_CHANGE_KINDS = (
     "revoke",
     "reinstate",
     "reconfirm",
-    "testimony",
+    "christian",
     "handover",
     "operator",
 )

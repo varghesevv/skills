@@ -62,7 +62,6 @@ const en = {
   'status.pending': 'Waiting to be admitted',
   'status.pending.short': 'Pending',
   'status.searcher': '{Workhost}',
-  'status.christianSearcher': 'Christian {workhost}',
   'status.provider': '{Freelancer}',
   'status.verifier': '{Verifier}',
   'status.admin': '{Admin}',
@@ -186,7 +185,7 @@ const en = {
   'vouch.page.notAdmitted':
     'Only people who have been admitted can vouch. You will be able to once your {homegroup} leader admits you.',
   'vouch.page.searcher':
-    'Only providers, leaders and Christian {workhosts} can vouch. Your {homegroup} leader can confirm you as a Christian {workhost}, or admit you as a provider.',
+    'Only Christians can vouch: providers, leaders, and {workhosts} marked Christian. Your {homegroup} leader can mark you as a Christian.',
   'vouch.page.limit': 'You have vouched many times today. Try again later.',
   'vouch.page.home': 'Back to my page',
   'vouch.given.title': 'People I vouched for',
@@ -259,7 +258,7 @@ const en = {
   'leader.applicant.noVouches': 'No vouches yet.',
   'leader.applicant.details': 'Details of {name}',
   'leader.admit.searcher': 'Admit {name} as {a_workhost}',
-  'leader.admit.christianSearcher': 'Admit {name} as a Christian {workhost}',
+  'leader.admit.christianSearcher': 'Admit {name} as {a_workhost}, marked Christian',
   'leader.admit.provider': 'Admit {name} as {a_freelancer}',
   'leader.admit.providerHint': 'Offering skills needs a vouch from someone besides you.',
   'leader.admit.done': '{name} was admitted.',
@@ -374,7 +373,7 @@ const en = {
     'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
   'volunteer.lead.searcher':
-    'Only providers and Christian {workhosts} offer to lead. Your {homegroup} leader can confirm you as a Christian {workhost}, or admit you as a provider.',
+    'Only Christians offer to lead: providers, and {workhosts} marked Christian. Your {homegroup} leader can mark you as a Christian.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
   'volunteer.lead.when': 'When you are free',
   'volunteer.lead.area': 'Where you live, in a few words',
@@ -659,7 +658,7 @@ const en = {
     'Skills is a trusted network of Christians who want to provide professional skills to other Christians who are seeking them.',
   'trustModel.conditions.title': 'Conditions of joining the trusted network',
   'trustModel.conditions.lead':
-    'Before admitting someone, their {homegroup} leader confirms that they meet these conditions. Everyone admitted meets the first list; {a_freelancer} meets both, and so does a Christian {workhost}.',
+    'Before admitting someone, their {homegroup} leader confirms that they meet these conditions. Everyone admitted meets the first list; {a_freelancer} meets both, and so does {a_workhost} marked Christian.',
   'trustModel.conditions.none': 'No conditions were set when Skills was set up.',
   'trustModel.conditions.searcher': 'Everyone admitted',
   'trustModel.conditions.provider': 'A provider also',
@@ -679,25 +678,25 @@ const en = {
     'Admitted by the {verifier} of their {homegroup}, whose own sign-off is the one vouch they need. They need not have a testimony.',
   'trustModel.searcher.2': 'Can find {freelancers} in every {organisation}.',
   'trustModel.searcher.3':
-    'Can offer their home for a {homegroup}, and can ask to become {a_freelancer}. A Christian {workhost}, whose leader also confirmed the provider conditions, can vouch and lead like {a_freelancer}; any other {workhost} cannot.',
+    'Can offer their home for a {homegroup}, and can ask to become {a_freelancer}. {A_workhost} marked Christian, whose leader also confirmed the provider conditions, can vouch and lead like {a_freelancer}; any other {workhost} cannot.',
   'trustModel.provider.title': '{Freelancers}',
   'trustModel.provider.1':
-    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from another {freelancer}, leader or Christian {workhost}, in any {organisation}. Others rely on {freelancers} for work and to bring people in, so they also meet the provider conditions, such as a credible testimony.',
+    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from another Christian ({a_freelancer}, a leader, or {a_workhost} marked Christian), in any {organisation}. Others rely on {freelancers} for work and to bring people in, so they also meet the provider conditions, such as a credible testimony.',
   'trustModel.provider.2': 'List their skills and services, and can also search.',
   'trustModel.provider.3':
     'Can vouch for people who are joining, offer to lead a {homegroup}, and be appointed a leader.',
   'trustModel.leader.title': '{Verifiers}',
   'trustModel.leader.1':
-    'Every {homegroup} has exactly one {verifier}, who belongs to it. Only {freelancers} and above, and Christian {workhosts}, lead.',
+    'Every {homegroup} has exactly one {verifier}, who belongs to it. Only Christians lead: {freelancers} and above, or {workhosts} marked Christian.',
   'trustModel.leader.2':
     'Admits or declines the people who ask to join their {homegroup}, and can change or revoke the status of its members.',
   'trustModel.leader.3':
     'Cannot undo a revocation or appointment made by the {admin} or the {owner}.',
   'trustModel.leader.4':
-    'To stop leading, asks the {admin} to appoint who leads next ({a_freelancer} or above, or a Christian {workhost}), so a {homegroup} is never without a {verifier}.',
+    'To stop leading, asks the {admin} to appoint who leads next (a Christian: {a_freelancer} or above, or {a_workhost} marked Christian), so a {homegroup} is never without a {verifier}.',
   'trustModel.admin.title': '{Admins}',
   'trustModel.admin.1':
-    'Every {organisation} has exactly one {admin} ({a_freelancer} or above, or a Christian {workhost}), appointed by the {owner}.',
+    'Every {organisation} has exactly one {admin} (a Christian: {a_freelancer} or above, or {a_workhost} marked Christian), appointed by the {owner}.',
   'trustModel.admin.2': 'Approves new {homegroups} and appoints their {verifiers}.',
   'trustModel.admin.3':
     'Can admit, move and change the status of anyone in their {organisation} below {admin}.',
@@ -904,13 +903,15 @@ const en = {
   'leader.history.revoke': 'Revoked',
   'leader.history.reinstate': 'Reinstated',
   'leader.history.reconfirm': 'Re-confirmed',
-  'leader.history.testimony': 'Testimony confirmed',
-  'leader.testimony.title': 'Christian {workhost}',
-  'leader.testimony.text':
+  'leader.history.christian': 'Marked Christian',
+  'leader.christian.title': 'Christian',
+  'christian.label': 'Christian',
+  'christian.yes': 'Yes',
+  'leader.christian.text':
     'If you know {name} as a Christian, confirm the provider conditions for them. They stay {a_workhost}, and can then vouch for others and offer to lead a {homegroup}.',
-  'leader.testimony.legend': 'Confirm that {name}:',
-  'leader.testimony.submit': 'Confirm {name} as a Christian {workhost}',
-  'leader.testimony.done': '{name} is now a Christian {workhost}.',
+  'leader.christian.legend': 'Confirm that {name}:',
+  'leader.christian.submit': 'Mark {name} as a Christian',
+  'leader.christian.done': '{name} is marked as a Christian.',
   'leader.history.handover': 'Handed over',
   'leader.history.operator': 'Changed by the operators',
   'leader.history.noone': 'the system',

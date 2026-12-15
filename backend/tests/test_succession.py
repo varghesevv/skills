@@ -115,8 +115,8 @@ def test_a_provider_becomes_the_leader_directly(
     session.refresh(pat.person)
     session.refresh(lead.person)
     assert pat.person.status == "verifier" and lead.person.status == "searcher"
-    # A leader who steps down to searcher keeps their testimony: a Christian searcher (D-67).
-    assert lead.person.testimony_confirmed
+    # A leader who steps down to searcher keeps their testimony: a searcher marked Christian (D-67).
+    assert lead.person.christian
     check_rules(session)
 
 
@@ -125,7 +125,7 @@ def test_a_christian_searcher_becomes_the_leader(
 ) -> None:
     """A searcher whose leader confirmed the provider conditions can be appointed (D-67)."""
     lead, group = leader(world)
-    sam = add_member(world, "searcher", group=group, testimony_confirmed=True)
+    sam = add_member(world, "searcher", group=group, christian=True)
     assert change_leader(client, owner_member(world), group, sam, "provider").status_code == 200
     session.refresh(sam.person)
     assert sam.person.status == "verifier"

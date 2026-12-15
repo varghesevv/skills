@@ -134,13 +134,11 @@ class Person(PinColumns, UUIDPrimaryKeyMixin, TimestampMixin, Base):
         Boolean, default=False, server_default=false()
     )
     # The provider conditions (such as a credible testimony) are confirmed (D-67). A SEARCHER with
-    # it is a Christian searcher, who vouches and leads like a PROVIDER. Set at admission or later
-    # by a leader, and whenever the person is PROVIDER or above, so someone who steps down to
-    # searcher stays a Christian searcher (see `_keep_testimony`). Cleared on revocation (a breach
-    # of trust) and when the account closes.
-    testimony_confirmed: Mapped[bool] = mapped_column(
-        Boolean, default=False, server_default=false()
-    )
+    # it is a searcher marked Christian, who vouches and leads like a PROVIDER. Set at admission or
+    # later by a leader, and whenever the person is PROVIDER or above, so someone who steps down to
+    # searcher stays a searcher marked Christian (see `_keep_christian`). Cleared on revocation (a
+    # breach of trust) and when the account closes.
+    christian: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # Beside the status, never part of it (decision D-57): "pending_host" with an open home offer
     # not in use, "host" while a group meets in their home.
     host_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none")
@@ -165,13 +163,13 @@ class Person(PinColumns, UUIDPrimaryKeyMixin, TimestampMixin, Base):
     closed_at: Mapped[datetime | None] = mapped_column()
 
     @validates("status")
-    def _keep_testimony(self, _key: str, status: str) -> str:
+    def _keep_christian(self, _key: str, status: str) -> str:
         """PROVIDER and above meet the provider conditions, so they keep them when they step down
         to searcher; a revocation ends them (D-67)."""
         if status == "revoked":
-            self.testimony_confirmed = False
+            self.christian = False
         elif STATUS_RANK.get(status, -1) >= STATUS_RANK["provider"]:  # the database checks the rest
-            self.testimony_confirmed = True
+            self.christian = True
         return status
 
     __table_args__ = (

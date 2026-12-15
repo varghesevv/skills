@@ -108,13 +108,13 @@ class PersonEntry(_Entry):
 class HostEntry(PersonEntry):
     """A group's host: a SEARCHER of the group."""
 
-    testimony_confirmed: Annotated[
+    christian: Annotated[
         bool,
         Field(
-            alias="testimony-confirmed",
-            description="True for a Christian searcher: their leader has confirmed the provider "
-            "conditions, such as a credible testimony, so they may vouch and lead (D-67). "
-            "False when left out.",
+            alias="christian",
+            description="True when the host is a Christian: their leader has confirmed the "
+            "provider conditions, such as a credible testimony, so they may vouch and lead "
+            "(D-67). False when left out.",
         ),
     ] = False
 
@@ -346,7 +346,7 @@ class PlannedPerson:
     status: Literal["owner", "verifier", "searcher"]  # a SEARCHER only as a group's host
     group: str  # their home group's name
     where: str  # where in the file, for messages
-    testimony_confirmed: bool = False  # a host who is a Christian searcher (D-67)
+    christian: bool = False  # a host who is a searcher marked Christian (D-67)
 
 
 @dataclass
@@ -457,10 +457,8 @@ def plan(config: InitialConfig) -> Plan:
                     status="searcher",
                     group=hosted[0],
                     where=where,
-                    testimony_confirmed=any(
-                        g.host.testimony_confirmed
-                        for g in org.homegroups
-                        if g.host and g.host.email == email
+                    christian=any(
+                        g.host.christian for g in org.homegroups if g.host and g.host.email == email
                     ),
                 )
             )
@@ -588,7 +586,7 @@ def apply(db: Session, planned: Plan) -> str:
                     # The group already meets in a host's home (D-57).
                     host_status="host" if person.email in hosts else "none",
                     # Leaders meet the provider conditions by their status (D-67).
-                    testimony_confirmed=person.testimony_confirmed or person.status != "searcher",
+                    christian=person.christian or person.status != "searcher",
                 )
             )
         db.flush()

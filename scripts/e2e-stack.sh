@@ -57,7 +57,7 @@ cat > "$E2E_WORK_DIR/initial.json" <<JSON
         "meeting": { "day": "thursday", "starts": "19:30", "ends": "21:30" },
         "capacity": 15,
         "verifier": { "name": "Lena Leader", "email": "$E2E_LEADER_EMAIL", "mobile": "+971500000102" },
-        "host": { "name": "Hana Host", "email": "$E2E_HOST_EMAIL", "mobile": "+971500000104", "testimony-confirmed": true }
+        "host": { "name": "Hana Host", "email": "$E2E_HOST_EMAIL", "mobile": "+971500000104", "christian": true }
       }
     ]
   }

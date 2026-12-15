@@ -127,7 +127,7 @@ def test_the_whole_way_from_applying_to_being_admitted(
         "id": str(searcher.person.id),
         "status": "provider",
         "requested_status": None,
-        "testimony_confirmed": True,
+        "christian": True,
     }
     change = session.scalars(
         select(StatusChange).where(StatusChange.person_id == searcher.person.id)

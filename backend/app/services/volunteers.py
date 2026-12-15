@@ -49,17 +49,15 @@ MEMBERS = ("searcher", "provider")  # who can host: admitted, leading no group
 
 
 def _may_lead(person: Person) -> bool:
-    """Who can offer to lead: a PROVIDER, or a Christian searcher, who therefore leads no group.
-    Any other searcher need not have a testimony (D-66, D-67)."""
-    return person.status == "provider" or (
-        person.status == "searcher" and person.testimony_confirmed
-    )
+    """Who can offer to lead: a PROVIDER, or a searcher marked Christian, who therefore leads no
+    group. Any other searcher need not have a testimony (D-66, D-67)."""
+    return person.status == "provider" or (person.status == "searcher" and person.christian)
 
 
 # The same, as a condition of a query.
 _MAY_LEAD = or_(
     Person.status == "provider",
-    and_(Person.status == "searcher", Person.testimony_confirmed.is_(True)),
+    and_(Person.status == "searcher", Person.christian.is_(True)),
 )
 
 
@@ -199,14 +197,15 @@ def _me(db: Session, person: Person) -> Person:
 
 
 def offer_to_lead(db: Session, person: Person, body: LeaderOfferIn) -> LeaderOfferOut:
-    """Open (or change) your offer to lead a home group. Only a PROVIDER or a Christian searcher,
-    who therefore leads no group: any other searcher need not have a testimony (D-66, D-67)."""
+    """Open (or change) your offer to lead a home group. Only a PROVIDER or a searcher marked
+    Christian, who therefore leads no group: any other searcher need not have a testimony (D-66,
+    D-67)."""
     me = _me(db, person)
     if not _may_lead(me):
         raise ApiError(
             403,
             "status_not_allowed",
-            "Only a provider or a Christian searcher who leads no home group offers to lead",
+            "Only a provider, or a searcher marked Christian, who leads no group offers to lead",
         )
     offer = _open_leader_offer(db, me.id)
     new = offer is None

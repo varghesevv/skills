@@ -40,8 +40,8 @@ class MemberRow(BaseModel):
     home_group: IdName | None
     status_set_by: NameRef | None
     flagged_for_recheck: bool
-    # A searcher whose leader confirmed the provider conditions: a Christian searcher (D-67).
-    testimony_confirmed: bool = False
+    # A searcher whose leader confirmed the provider conditions: a searcher marked Christian (D-67).
+    christian: bool = False
 
 
 class MemberList(BaseModel):
@@ -101,8 +101,8 @@ class PersonDetail(BaseModel):
     home_group: IdName | None  # for a revoked person, the group they were removed from
     status_set_by: NameRef | None
     flagged_for_recheck: bool
-    # A searcher whose leader confirmed the provider conditions: a Christian searcher (D-67).
-    testimony_confirmed: bool = False
+    # A searcher whose leader confirmed the provider conditions: a searcher marked Christian (D-67).
+    christian: bool = False
     applied_at: datetime
     introduction: str | None = None  # what they wrote to the leader when they joined
     history: list[HistoryEntry]  # newest first
@@ -121,11 +121,12 @@ class AdmitRequest(BaseModel):
         list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=40)
     ] = []
     # A searcher whose provider conditions are confirmed too (in `confirmed_conditions`, after the
-    # searcher ones): a Christian searcher, who vouches and leads (D-67). Ignored for a provider.
-    testimony: bool = False
+    # searcher ones): a searcher marked Christian, who vouches and leads (D-67). Ignored for a
+    # provider.
+    christian: bool = False
 
 
-class TestimonyRequest(BaseModel):
+class ChristianRequest(BaseModel):
     # The wording of every provider condition, in order, as ticked.
     confirmed_conditions: Annotated[
         list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=40)
@@ -136,7 +137,7 @@ class AdmitResult(BaseModel):
     id: uuid.UUID
     status: str
     requested_status: str | None
-    testimony_confirmed: bool = False
+    christian: bool = False
 
 
 Limit = Annotated[int, Field(ge=1, le=100)]

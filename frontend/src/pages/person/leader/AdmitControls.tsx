@@ -15,13 +15,13 @@ export type Outcome =
   | {
       status: PersonStatus
       requested_status: AppliedStatus | null
-      testimony_confirmed?: boolean
+      christian?: boolean
     }
 
 /** Admit as a searcher or a provider, or decline (which asks first, because it cannot be undone).
  *  Admitting confirms the conditions for that status (D-66): the searcher conditions, and for a
  *  provider the provider conditions too, such as a credible testimony. A searcher admitted with
- *  the provider conditions ticked too is a Christian searcher (D-67). Each Admit button works
+ *  the provider conditions ticked too is a searcher marked Christian (D-67). Each Admit button works
  *  only when its conditions are ticked (docs/verification.md, "What verified means"), and the
  *  server checks it again.
  *  `canAdmitAsProvider` only switches the provider button off; the server decides.
@@ -53,7 +53,7 @@ export default function AdmitControls({
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const searcherTicked = conditions.isSuccess && forSearcher.every((w) => ticked[w])
   const providerTicked = searcherTicked && forProvider.every((w) => ticked[w])
-  // A searcher whose provider conditions are ticked too is a Christian searcher (D-67).
+  // A searcher whose provider conditions are ticked too is a searcher marked Christian (D-67).
   const christian = providerTicked && forProvider.length > 0
   const opener = useReturnFocus<HTMLButtonElement>(confirming)
   const refresh = async () => {
@@ -70,7 +70,7 @@ export default function AdmitControls({
       onDone(t('leader.admit.done', { name }), {
         status: result.status,
         requested_status: result.requested_status,
-        testimony_confirmed: result.testimony_confirmed,
+        christian: result.christian,
       })
     },
   })

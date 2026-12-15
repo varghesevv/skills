@@ -57,7 +57,7 @@ def clear_accounts(db: Session, people: list[Person], now: datetime) -> None:
     # In one statement, not per row: some have it and some not, which would split the batch of
     # row updates above into one per person.
     for chunk in _slices(ids):
-        db.execute(update(Person).where(Person.id.in_(chunk)).values(testimony_confirmed=False))
+        db.execute(update(Person).where(Person.id.in_(chunk)).values(christian=False))
     for chunk in _slices(ids):
         db.execute(
             update(RefreshToken)

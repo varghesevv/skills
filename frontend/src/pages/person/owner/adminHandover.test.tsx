@@ -18,6 +18,7 @@ const row = (id: string, name: string, status: string) => ({
   home_group: { id: 'group-1', name: 'Riverside' },
   status_set_by: null,
   flagged_for_recheck: false,
+  christian: true,
 })
 const REQUEST = {
   id: 'r1',

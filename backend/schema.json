@@ -160,6 +160,12 @@
       "additionalProperties": false,
       "description": "A group's host: a SEARCHER of the group.",
       "properties": {
+        "christian": {
+          "default": false,
+          "description": "True when the host is a Christian: their leader has confirmed the provider conditions, such as a credible testimony, so they may vouch and lead (D-67). False when left out.",
+          "title": "Christian",
+          "type": "boolean"
+        },
         "email": {
           "format": "email",
           "title": "Email",
@@ -175,12 +181,6 @@
           "minLength": 2,
           "title": "Name",
           "type": "string"
-        },
-        "testimony-confirmed": {
-          "default": false,
-          "description": "True for a Christian searcher: their leader has confirmed the provider conditions, such as a credible testimony, so they may vouch and lead (D-67). False when left out.",
-          "title": "Testimony-Confirmed",
-          "type": "boolean"
         }
       },
       "required": [
