@@ -279,6 +279,7 @@ const stringsEn = <String, String>{
   'vouch.page.bad':
       'This link is not valid any more. Ask the person for a new one.',
   'vouch.page.self': 'This is your own link. Send it to someone who knows you.',
+  'vouch.page.searcher': 'Vouching is not open to you.',
   'vouch.page.notAdmitted': 'Only people who have been admitted can vouch. You will be able to once your {homegroup} leader admits you.',
   'vouch.page.limit': 'You have vouched many times today. Try again later.',
   'vouch.paste.open': 'Vouch for someone',
@@ -317,11 +318,25 @@ const stringsEn = <String, String>{
   'leader.applicant.vouchesFrom': 'Vouched by:',
   'leader.applicant.details': 'Details of {name}',
   'leader.admit.searcher': 'Admit {name} as {a_workhost}',
+  'leader.admit.christianSearcher':
+      'Admit {name} as {a_workhost}, marked Christian',
   'leader.admit.provider': 'Admit {name} as {a_freelancer}',
   'leader.admit.providerHint':
       'Offering skills needs a vouch from someone besides you.',
   'leader.admit.working': 'Working…',
   'leader.conditions': 'Before you admit {name}, confirm that they:',
+  'leader.conditions.provider':
+      'To admit {name} as {a_freelancer}, also confirm that they:',
+  'christian.label': 'Christian',
+  'christian.yes': 'Yes',
+  'leader.error.alreadyChristian':
+      'This person is already marked as a Christian.',
+  'leader.error.notSearcher': 'Only {a_workhost} is marked as a Christian.',
+  'leader.christian.title': 'Christian',
+  'leader.christian.text': 'If you know {name} as a Christian, confirm the provider conditions for them. They stay {a_workhost}, and can then vouch for others and offer to lead a {homegroup}.',
+  'leader.christian.legend': 'Confirm that {name}:',
+  'leader.christian.submit': 'Mark {name} as a Christian',
+  'leader.christian.done': '{name} is marked as a Christian.',
   'leader.admit.done': '{name} was admitted.',
   'leader.decline.open': 'Decline {name}',
   'leader.decline.warning': 'This closes the application of {name}. Nobody is revoked, and they can join again later.',
@@ -331,7 +346,7 @@ const stringsEn = <String, String>{
       'Offering skills needs a vouch from someone besides you.',
   'leader.error.notPending':
       'This person is no longer waiting. Reload the list.',
-  'leader.error.conditions': 'Tick every condition before you admit.',
+  'leader.error.conditions': 'Tick every condition first.',
   'leader.error.changed':
       'This person changed meanwhile. Reload and try again.',
   'leader.members.title': 'Members',
@@ -364,6 +379,7 @@ const stringsEn = <String, String>{
   'leader.history.revoke': 'Revoked',
   'leader.history.reinstate': 'Reinstated',
   'leader.history.reconfirm': 'Re-confirmed',
+  'leader.history.christian': 'Marked Christian',
   'leader.history.handover': 'Handed over',
   'leader.history.operator': 'Changed by the operators',
   'leader.history.noone': 'the system',
@@ -616,6 +632,8 @@ const stringsEn = <String, String>{
   'volunteer.lead.open': 'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
+  'volunteer.lead.searcher':
+      'Offering to lead a {homegroup} is not open to you.',
   'volunteer.lead.when': 'When you are free',
   'volunteer.timeNeeded':
       'Tick at least one day, and give the start and finish times.',

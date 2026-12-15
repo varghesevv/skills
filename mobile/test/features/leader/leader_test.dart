@@ -46,7 +46,9 @@ Map<String, Object?> _detail({
   String? requested = 'provider',
   List<Map<String, Object?>> vouches = const [],
   bool canProvider = false,
+  bool christian = false,
 }) => {
+  'christian': christian,
   'id': 'a1',
   'full_name': 'Nadia Applicant',
   'mobile_number': '+971 50 123 4567',
@@ -232,7 +234,11 @@ void main() {
         app.adapter.seen
             .singleWhere((r) => r.path == '/verifier/people/a2/admit')
             .body,
-        {'to': 'searcher', 'confirmed_conditions': <String>[]},
+        {
+          'to': 'searcher',
+          'confirmed_conditions': <String>[],
+          'christian': false,
+        },
       );
     });
 
@@ -248,8 +254,16 @@ void main() {
               '/verifier/conditions',
               FakeReply(200, {
                 'items': [
-                  {'position': 1, 'wording': 'Attends a home group'},
-                  {'position': 2, 'wording': 'Is known to the leader'},
+                  {
+                    'position': 1,
+                    'wording': 'Attends a home group',
+                    'applies_to': 'searcher',
+                  },
+                  {
+                    'position': 2,
+                    'wording': 'Is known to the leader',
+                    'applies_to': 'searcher',
+                  },
                 ],
               }),
             )
@@ -288,6 +302,80 @@ void main() {
               'Attends a home group',
               'Is known to the leader',
             ],
+            'christian': false,
+          },
+        );
+      },
+    );
+
+    testWidgets(
+      'admits a searcher marked Christian when the provider conditions are ticked too',
+      (tester) async {
+        final app = await _open(
+          tester,
+          'leader-applicants',
+          arrange: (a) => a
+            ..setReply(
+              'GET',
+              '/verifier/conditions',
+              FakeReply(200, {
+                'items': [
+                  {
+                    'position': 1,
+                    'wording': 'Attends a home group',
+                    'applies_to': 'searcher',
+                  },
+                  {
+                    'position': 2,
+                    'wording': 'Has a credible testimony',
+                    'applies_to': 'provider',
+                  },
+                ],
+              }),
+            )
+            ..reply('GET', '/verifier/applicants', FakeReply(200, list))
+            ..reply(
+              'POST',
+              '/verifier/people/a2/admit',
+              FakeReply(200, {
+                'id': 'a2',
+                'status': 'searcher',
+                'requested_status': null,
+                'christian': true,
+              }),
+            ),
+        );
+        final button = find.byKey(const Key('admit-searcher-a2'));
+        await tester.scrollUntilVisible(
+          button,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tapKey(tester, 'condition-a2-0');
+        // The searcher conditions alone: a plain searcher.
+        expect(find.text('Admit Sam Second as a work host'), findsOneWidget);
+        await tapKey(tester, 'provider-condition-a2-0');
+        expect(
+          find.text('Admit Sam Second as a work host, marked Christian'),
+          findsOneWidget,
+        );
+        await tapKey(tester, 'admit-searcher-a2');
+        // The next row does not take over the ticks of the one admitted.
+        expect(
+          find.text('Admit Nadia Applicant as a work host, marked Christian'),
+          findsNothing,
+        );
+        expect(
+          app.adapter.seen
+              .singleWhere((r) => r.path == '/verifier/people/a2/admit')
+              .body,
+          {
+            'to': 'searcher',
+            'confirmed_conditions': [
+              'Attends a home group',
+              'Has a credible testimony',
+            ],
+            'christian': true,
           },
         );
       },
@@ -325,7 +413,11 @@ void main() {
         app.adapter.seen
             .singleWhere((r) => r.path == '/verifier/people/a1/admit')
             .body,
-        {'to': 'provider', 'confirmed_conditions': <String>[]},
+        {
+          'to': 'provider',
+          'confirmed_conditions': <String>[],
+          'christian': false,
+        },
       );
     });
 
@@ -507,6 +599,15 @@ void main() {
         'flagged_for_recheck': true,
       },
       {
+        'id': 'm3',
+        'full_name': 'Cara Member',
+        'status': 'searcher',
+        'home_group': null,
+        'status_set_by': null,
+        'flagged_for_recheck': false,
+        'christian': true,
+      },
+      {
         'id': 'm2',
         'full_name': 'Bea Member',
         'status': 'searcher',
@@ -532,6 +633,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Bea Member'), findsOneWidget);
+      // The flag on its own: "Christian: Yes" for a Christian, nothing for a plain searcher.
+      expect(find.text('Work host · Christian: Yes'), findsOneWidget);
+      expect(find.text('Work host'), findsOneWidget);
       expect(find.textContaining('+971'), findsNothing);
     });
 
@@ -642,6 +746,7 @@ void main() {
       Map<String, Object?>? detail,
       FakeReply? reply,
       List<String>? called,
+      Map<String, Object?>? conditions,
     }) {
       return _open(
         tester,
@@ -654,6 +759,11 @@ void main() {
             }),
         ],
         arrange: (a) => a
+          ..setReply(
+            'GET',
+            '/verifier/conditions',
+            FakeReply(200, conditions ?? {'items': []}),
+          )
           ..reply(
             'GET',
             '/verifier/members',
@@ -821,6 +931,74 @@ void main() {
       );
       expect(button.onPressed, isNull);
     });
+
+    testWidgets('shows Christian: Yes, and offers nothing to mark', (
+      tester,
+    ) async {
+      await person(
+        tester,
+        detail: _detail(status: 'searcher', requested: null, christian: true),
+      );
+      expect(find.text('Christian'), findsOneWidget);
+      expect(find.text('Yes'), findsOneWidget);
+      expect(find.byKey(const Key('mark-christian-a1')), findsNothing);
+    });
+
+    testWidgets(
+      'marks a searcher as a Christian once the provider conditions are ticked',
+      (tester) async {
+        final app = await person(
+          tester,
+          detail: _detail(status: 'searcher', requested: null),
+          conditions: {
+            'items': [
+              {
+                'position': 1,
+                'wording': 'Attends a home group',
+                'applies_to': 'searcher',
+              },
+              {
+                'position': 2,
+                'wording': 'Has a credible testimony',
+                'applies_to': 'provider',
+              },
+            ],
+          },
+        );
+        app.adapter.reply(
+          'POST',
+          '/verifier/people/a1/christian',
+          FakeReply(200, {
+            'id': 'a1',
+            'status': 'searcher',
+            'requested_status': null,
+            'christian': true,
+          }),
+        );
+        final button = find.byKey(const Key('mark-christian-a1'));
+        await tester.scrollUntilVisible(
+          button,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.widget<FilledButton>(button).onPressed, isNull);
+        await tapKey(tester, 'christian-condition-a1-0');
+        await tapKey(tester, 'mark-christian-a1');
+        expect(
+          find.text('Nadia Applicant is marked as a Christian.'),
+          findsOneWidget,
+        );
+        expect(
+          app.adapter.seen
+              .singleWhere((r) => r.path == '/verifier/people/a1/christian')
+              .body,
+          {
+            'confirmed_conditions': ['Has a credible testimony'],
+          },
+        );
+        expect(find.byKey(const Key('mark-christian-a1')), findsNothing);
+      },
+    );
 
     testWidgets('an admitted person has no admit controls', (tester) async {
       await person(

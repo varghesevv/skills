@@ -39,7 +39,7 @@ class Scene:
         session.flush()
         lead.home_group_id = self.other_group.id
         session.add(lead)
-        self.elsewhere = add_member(world, "searcher", group=self.other_group)
+        self.elsewhere = add_member(world, "provider", group=self.other_group)
         self.church, self.group, self.admin = world.add_church("Hope Church")
         self.password = secrets.token_urlsafe(16)
         self.admin.password_hash = hash_password(self.password)
@@ -105,7 +105,7 @@ def test_the_operators_make_the_chosen_admin_the_owner_with_the_appointments(
     for person, expected in (
         (scene.admin, ("operator", "admin", "owner", None)),
         (world.owner, ("operator", "owner", "searcher", None)),
-        (scene.elsewhere.person, ("operator", "searcher", "admin", None)),
+        (scene.elsewhere.person, ("operator", "provider", "admin", None)),
         (scene.in_group.person, ("operator", "provider", "verifier", None)),
     ):
         assert expected in history(session, person)

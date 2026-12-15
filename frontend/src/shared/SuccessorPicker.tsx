@@ -6,6 +6,7 @@ import type { MemberRow } from '../api/types'
 import { t, type StringKey } from '../i18n'
 import { errorMessage } from './errors'
 import { Alert, SelectField } from './ui'
+import { isChristian, statusWord } from './statusWord'
 
 /** Where a successor comes from: the members of one home group, or of a whole church. A group
  *  that is not known yet (`undefined`) asks for nothing. */
@@ -18,11 +19,13 @@ const isLeftOut = (member: MemberRow, leftOut: LeftOut | undefined) =>
   typeof leftOut === 'function' ? leftOut(member) : member.id === leftOut
 
 /** Who may be chosen as a successor. This is the one place that decides it, for every screen that
- *  hands a group or a church on: today anyone on the list but the person being replaced. The server
+ *  hands a group or a church on: someone with a testimony on the list (a PROVIDER or above, or a
+ *  searcher marked Christian), but not the person being replaced. A plain searcher need not have a
+ *  testimony, so they are not appointed (D-66, D-67). The server
  *  decides in the end, and refuses anyone else with the code `successor_not_member`,
  *  which each screen words through its `ErrorWords`. */
 function mayBeChosen(member: MemberRow, leftOut: LeftOut | undefined): boolean {
-  return !isLeftOut(member, leftOut)
+  return isChristian(member) && !isLeftOut(member, leftOut)
 }
 
 /** The members a successor can be chosen from. Only the first page of the list is asked for, so a
@@ -74,7 +77,7 @@ export type Successors = ReturnType<typeof useSuccessors>
 export function successorOptions(rows: readonly MemberRow[], choose: string) {
   return [
     { value: '', label: choose },
-    ...rows.map((m) => ({ value: m.id, label: `${m.full_name} · ${t(`status.${m.status}`)}` })),
+    ...rows.map((m) => ({ value: m.id, label: `${m.full_name} · ${statusWord(m)}` })),
   ]
 }
 

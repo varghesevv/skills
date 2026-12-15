@@ -187,7 +187,7 @@ def test_nobody_admits_someone_still_waiting(client: TestClient, world: World) -
     _, waiting = ask_to_be_placed(client, world)
     assert waiting is not None
     conditions = client.get(CONDITIONS_URL, headers=headers_of(client, owner)).json()
-    wording = [c["wording"] for c in conditions["items"]]
+    wording = [c["wording"] for c in conditions["items"] if c["applies_to"] == "searcher"]
     refused = client.post(
         f"{API}/verifier/people/{waiting.person.id}/admit",
         headers=headers_of(client, owner),
@@ -221,7 +221,7 @@ def test_someone_waiting_can_be_vouched_for_leave_or_be_revoked(
     assert waiting is not None
     link = client.get(f"{API}/me/vouch-link", headers=headers_of(client, waiting))
     assert link.status_code == 200, link.text
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     info = client.post(
         f"{API}/vouch-links/lookup",
         headers=headers_of(client, voucher),

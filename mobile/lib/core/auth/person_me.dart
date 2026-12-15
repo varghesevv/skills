@@ -51,6 +51,7 @@ class PersonMe {
     required this.vouchCount,
     this.placementArea,
     this.hostStatus = 'none',
+    this.christian = false,
   });
 
   factory PersonMe.fromJson(Map<String, Object?> json) {
@@ -76,6 +77,7 @@ class PersonMe {
       vouchCount: json['vouch_count'] as int,
       placementArea: json['placement_area'] as String?,
       hostStatus: json['host_status'] as String? ?? 'none',
+      christian: json['christian'] as bool? ?? false,
     );
   }
 
@@ -104,4 +106,13 @@ class PersonMe {
   /// `none`, `pending_host` or `host`: whether they offer a home, beside their status and never
   /// part of it (decision D-57).
   final String hostStatus;
+
+  /// Their leader confirmed the provider conditions, such as a credible testimony (D-67). Set
+  /// for PROVIDER and above; on a searcher it is what marks them as a Christian.
+  final bool christian;
+
+  /// A Christian: PROVIDER or above, or a searcher marked Christian. Vouching and offering to
+  /// lead need it (D-66, D-67); the server decides in the end.
+  bool get isChristian =>
+      status.isProvider || (status == PersonStatus.searcher && christian);
 }

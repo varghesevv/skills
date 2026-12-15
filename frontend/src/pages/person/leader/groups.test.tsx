@@ -21,6 +21,7 @@ const row = (id: string, name: string, status: string, group = 'g1') => ({
   home_group: { id: group, name: 'Riverside' },
   status_set_by: null,
   flagged_for_recheck: false,
+  christian: true,
 })
 const TWO_GROUPS = () =>
   json(200, {
@@ -251,6 +252,7 @@ describe('move a member', () => {
     home_group: { id: 'g1', name: 'Riverside' },
     status_set_by: null,
     flagged_for_recheck: false,
+    christian: true,
     applied_at: '2026-11-10T08:00:00Z',
     history: [],
     chain_of_trust: [],

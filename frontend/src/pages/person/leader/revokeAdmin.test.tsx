@@ -19,6 +19,7 @@ const detail = (extra: Record<string, unknown> = {}) => ({
   home_group: { id: 'group-1', name: 'Harbour' },
   status_set_by: { name: 'Olive Owner' },
   flagged_for_recheck: false,
+  christian: true,
   applied_at: '2026-11-10T08:00:00Z',
   history: [],
   chain_of_trust: [],
@@ -33,6 +34,7 @@ const member = (id: string, name: string, status = 'provider') => ({
   home_group: { id: 'group-1', name: 'Harbour' },
   status_set_by: null,
   flagged_for_recheck: false,
+  christian: true,
 })
 const owner = (extra = {}) => ({
   ...quiet,
@@ -83,6 +85,7 @@ describe('the OWNER revokes an ADMIN', () => {
             status: 'revoked',
             home_group_id: null,
             flagged_for_recheck: false,
+            christian: true,
           }),
       }),
     )
@@ -118,6 +121,7 @@ describe('the OWNER revokes an ADMIN', () => {
             status: 'revoked',
             home_group_id: null,
             flagged_for_recheck: false,
+            christian: true,
           }),
       }),
     )
@@ -145,6 +149,7 @@ describe('the OWNER revokes an ADMIN', () => {
             status: 'revoked',
             home_group_id: null,
             flagged_for_recheck: false,
+            christian: true,
           }),
       }),
     )
@@ -234,6 +239,7 @@ describe('the OWNER revokes an ADMIN', () => {
             status: 'revoked',
             home_group_id: null,
             flagged_for_recheck: false,
+            christian: true,
           }),
       }),
     )

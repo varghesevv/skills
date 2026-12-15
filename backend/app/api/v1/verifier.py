@@ -9,7 +9,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_session
 from app.models.church import Person
 from app.schemas.moves import DirectMove, Moved
-from app.schemas.setup import VerificationConditionList, VerificationConditionOut
+from app.schemas.setup import VerificationConditionList
 from app.schemas.signup import (
     GroupInvitationCreated,
     GroupInvitationList,
@@ -19,6 +19,7 @@ from app.schemas.verifier import (
     AdmitRequest,
     AdmitResult,
     ApplicantList,
+    ChristianRequest,
     FlaggedList,
     Limit,
     MemberList,
@@ -150,14 +151,9 @@ def person(
 def conditions(
     verifier: Verifier, db: Annotated[Session, Depends(get_session)]
 ) -> VerificationConditionList:
-    """The verification conditions a verifier ticks before Admit, in order (story S100). Empty
-    when Skills was set up without them."""
-    return VerificationConditionList(
-        items=[
-            VerificationConditionOut(position=i, wording=w)
-            for i, w in enumerate(admission.current_conditions(db), start=1)
-        ]
-    )
+    """The conditions a verifier ticks before Admit (story S100, D-66): the searcher conditions,
+    then the provider conditions, each in order. Empty when Skills was set up without them."""
+    return VerificationConditionList(items=admission.condition_list(db))
 
 
 @router.post("/people/{person_id}/admit")
@@ -169,10 +165,38 @@ def admit(
 ) -> AdmitResult:
     """Admit an applicant as a searcher or a provider. A provider needs a live vouch from
     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
-    every current verification condition, in order (`409 conditions_not_confirmed`)."""
-    admitted = admission.admit(db, verifier, person_id, body.to, body.confirmed_conditions)
+    every searcher condition, followed for a provider by every provider condition, in order
+    (`409 conditions_not_confirmed`). A searcher admitted with `christian` (and the provider
+    conditions after the searcher ones) is a searcher marked Christian (D-67)."""
+    admitted = admission.admit(
+        db, verifier, person_id, body.to, body.confirmed_conditions, body.christian
+    )
     return AdmitResult(
-        id=admitted.id, status=admitted.status, requested_status=admitted.requested_status
+        id=admitted.id,
+        status=admitted.status,
+        requested_status=admitted.requested_status,
+        christian=admitted.christian,
+    )
+
+
+@router.post("/people/{person_id}/christian")
+def confirm_christian(
+    person_id: uuid.UUID,
+    body: ChristianRequest,
+    verifier: Verifier,
+    db: Annotated[Session, Depends(get_session)],
+) -> AdmitResult:
+    """Confirm the provider conditions (such as a credible testimony) for a searcher in your
+    scope, who becomes a searcher marked Christian and may then vouch and lead (D-67).
+    `confirmed_conditions` must be the wording of every provider condition, in order
+    (`409 conditions_not_confirmed`); a person who is not a searcher is `409 not_searcher`, and one
+    already confirmed `409 already_confirmed`."""
+    person = admission.confirm_christian(db, verifier, person_id, body.confirmed_conditions)
+    return AdmitResult(
+        id=person.id,
+        status=person.status,
+        requested_status=person.requested_status,
+        christian=person.christian,
     )
 
 

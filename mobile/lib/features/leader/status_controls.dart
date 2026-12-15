@@ -74,8 +74,9 @@ class _StatusControlsState extends ConsumerState<StatusControls> {
       if (!mounted) return;
       setState(() {
         _members = [
+          // Only a Christian takes over a group (D-66, D-67).
           for (final m in page.items)
-            if (m.id != widget.detail.id) m,
+            if (m.id != widget.detail.id && m.isChristian) m,
         ];
         _membersTotal = page.total;
       });

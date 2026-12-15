@@ -10,11 +10,20 @@ import { errorMessage } from '../../../shared/errors'
 import { Alert, CheckboxField } from '../../../shared/ui'
 import { LEADER_WORDS } from './leaderWords'
 
-export type Outcome = 'declined' | { status: PersonStatus; requested_status: AppliedStatus | null }
+export type Outcome =
+  | 'declined'
+  | {
+      status: PersonStatus
+      requested_status: AppliedStatus | null
+      christian?: boolean
+    }
 
 /** Admit as a searcher or a provider, or decline (which asks first, because it cannot be undone).
- *  Admitting confirms every verification condition: the Admit buttons work only when each is
- *  ticked (docs/verification.md, "What verified means"), and the server checks it again.
+ *  Admitting confirms the conditions for that status (D-66): the searcher conditions, and for a
+ *  provider the provider conditions too, such as a credible testimony. A searcher admitted with
+ *  the provider conditions ticked too is a searcher marked Christian (D-67). Each Admit button works
+ *  only when its conditions are ticked (docs/verification.md, "What verified means"), and the
+ *  server checks it again.
  *  `canAdmitAsProvider` only switches the provider button off; the server decides.
  *  `upgrade` is for a searcher who asks to become a provider: only the provider admission is
  *  offered, and declining ends the request and leaves them a searcher. */
@@ -38,21 +47,30 @@ export default function AdmitControls({
     queryFn: fetchVerificationConditions,
     staleTime: Infinity, // fixed once Skills is set up
   })
-  const wordings = conditions.data?.items.map((c) => c.wording) ?? []
+  const items = conditions.data?.items ?? []
+  const forSearcher = items.filter((c) => c.applies_to === 'searcher').map((c) => c.wording)
+  const forProvider = items.filter((c) => c.applies_to === 'provider').map((c) => c.wording)
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
-  const allTicked = conditions.isSuccess && wordings.every((w) => ticked[w])
+  const searcherTicked = conditions.isSuccess && forSearcher.every((w) => ticked[w])
+  const providerTicked = searcherTicked && forProvider.every((w) => ticked[w])
+  // A searcher whose provider conditions are ticked too is a searcher marked Christian (D-67).
+  const christian = providerTicked && forProvider.length > 0
   const opener = useReturnFocus<HTMLButtonElement>(confirming)
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['applicants'] })
     await queryClient.invalidateQueries({ queryKey: ['members'] })
   }
   const admit = useMutation({
-    mutationFn: (to: 'searcher' | 'provider') => admitPerson(id, to, wordings),
+    mutationFn: (to: 'searcher' | 'provider') =>
+      to === 'provider' || christian
+        ? admitPerson(id, to, [...forSearcher, ...forProvider], to === 'searcher')
+        : admitPerson(id, to, forSearcher),
     onSuccess: async (result) => {
       await refresh()
       onDone(t('leader.admit.done', { name }), {
         status: result.status,
         requested_status: result.requested_status,
+        christian: result.christian,
       })
     },
   })
@@ -78,13 +96,27 @@ export default function AdmitControls({
           {errorMessage(failure, LEADER_WORDS)}
         </Alert>
       )}
-      {!confirming && wordings.length > 0 && (
+      {!confirming && forSearcher.length > 0 && (
         <fieldset className="span-2">
           <legend>{t('leader.conditions', { name })}</legend>
-          {wordings.map((wording, index) => (
+          {forSearcher.map((wording, index) => (
             <CheckboxField
               key={wording}
               name={`condition-${id}-${index}`}
+              label={wording}
+              checked={!!ticked[wording]}
+              onChange={(checked) => setTicked((current) => ({ ...current, [wording]: checked }))}
+            />
+          ))}
+        </fieldset>
+      )}
+      {!confirming && forProvider.length > 0 && (
+        <fieldset className="span-2">
+          <legend>{t('leader.conditions.provider', { name })}</legend>
+          {forProvider.map((wording, index) => (
+            <CheckboxField
+              key={wording}
+              name={`provider-condition-${id}-${index}`}
               label={wording}
               checked={!!ticked[wording]}
               onChange={(checked) => setTicked((current) => ({ ...current, [wording]: checked }))}
@@ -101,16 +133,18 @@ export default function AdmitControls({
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || !allTicked}
+              disabled={busy || !searcherTicked}
               onClick={() => admit.mutate('searcher')}
             >
-              {t('leader.admit.searcher', { name })}
+              {christian
+                ? t('leader.admit.christianSearcher', { name })
+                : t('leader.admit.searcher', { name })}
             </button>
           )}
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy || !canAdmitAsProvider || !allTicked}
+            disabled={busy || !canAdmitAsProvider || !providerTicked}
             aria-describedby={!canAdmitAsProvider ? `hint-${id}` : undefined}
             onClick={() => admit.mutate('provider')}
           >

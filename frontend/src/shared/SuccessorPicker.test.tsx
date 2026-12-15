@@ -16,13 +16,15 @@ import {
 const GROUP = 'GET /verifier/members?limit=50&offset=0&home_group_id=g1'
 const CHURCH = 'GET /verifier/members?limit=50&offset=0&church_id=c1'
 
-const row = (id: string, name: string, status = 'searcher') => ({
+// A searcher marked Christian unless a test says otherwise: only a Christian is a successor (D-67).
+const row = (id: string, name: string, status = 'searcher', christian = true) => ({
   id,
   full_name: name,
   status,
   home_group: { id: 'g1', name: 'Riverside' },
   status_set_by: null,
   flagged_for_recheck: false,
+  christian,
 })
 
 /** A screen of its own that chooses a successor, the way the five screens do. */
@@ -101,6 +103,24 @@ describe('the choice of a successor', () => {
     expect(
       screen.queryByRole('option', { name: `Lena Leader · ${t('status.verifier')}` }),
     ).toBeNull()
+  })
+
+  it('offers only Christians: a searcher not marked Christian is not a successor', async () => {
+    mockApi({
+      [GROUP]: () =>
+        json(200, {
+          items: [
+            row('p2', 'Sam'),
+            row('p3', 'Ann', 'searcher', false),
+            row('p4', 'Pat', 'provider'),
+          ],
+          total: 3,
+        }),
+    })
+    show(<Harness />)
+    expect(await screen.findByRole('option', { name: /^Sam/ })).toBeVisible()
+    expect(screen.getByRole('option', { name: /^Pat/ })).toBeVisible()
+    expect(screen.queryByRole('option', { name: /^Ann/ })).toBeNull()
   })
 
   it('asks for the members of a church when the scope is a church', async () => {

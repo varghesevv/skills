@@ -95,6 +95,7 @@ class MemberRow {
     required this.homeGroupName,
     required this.statusSetByName,
     required this.flaggedForRecheck,
+    this.christian = false,
   });
 
   factory MemberRow.fromJson(Map<String, Object?> json) => MemberRow(
@@ -104,6 +105,7 @@ class MemberRow {
     homeGroupName: _idName(json['home_group'])?.name,
     statusSetByName: _nameOf(json['status_set_by']),
     flaggedForRecheck: json['flagged_for_recheck'] as bool,
+    christian: json['christian'] as bool? ?? false,
   );
 
   final String id;
@@ -112,6 +114,26 @@ class MemberRow {
   final String? homeGroupName;
   final String? statusSetByName;
   final bool flaggedForRecheck;
+
+  /// Marked Christian (D-67); shown as "Christian: Yes", or not at all.
+  final bool christian;
+
+  /// May lead a group or be appointed: PROVIDER or above, or a searcher marked Christian.
+  bool get isChristian => isChristianStatus(status, christian);
+}
+
+/// A Christian: PROVIDER or above, or a searcher marked Christian (D-66, D-67).
+bool isChristianStatus(String status, bool christian) =>
+    const ['provider', 'verifier', 'admin', 'owner'].contains(status) ||
+    (status == 'searcher' && christian);
+
+/// One verification condition, and whom it applies to: `searcher` (everyone admitted) or
+/// `provider` (a provider, or a searcher marked Christian, also meets it; D-66, D-67).
+class Condition {
+  const Condition(this.wording, this.appliesTo);
+
+  final String wording;
+  final String appliesTo;
 }
 
 /// A page of a list, with how many there are in all.
@@ -257,6 +279,7 @@ class PersonDetail {
     required this.chain,
     required this.vouches,
     required this.canAdmitAsProvider,
+    this.christian = false,
   });
 
   factory PersonDetail.fromJson(Map<String, Object?> json) => PersonDetail(
@@ -284,6 +307,7 @@ class PersonDetail {
     vouches: _vouchers(json['vouches']),
     // A server without the field (older than this app) gets the button switched off.
     canAdmitAsProvider: json['can_admit_as_provider'] as bool? ?? false,
+    christian: json['christian'] as bool? ?? false,
   );
 
   final String id;
@@ -310,8 +334,18 @@ class PersonDetail {
   /// The server's answer: may the caller admit this person as a provider now?
   final bool canAdmitAsProvider;
 
-  PersonDetail withStatus(String status, String? requestedStatus) =>
-      _copy(status: status, requestedStatus: requestedStatus);
+  /// Marked Christian (D-67): a searcher whose leader confirmed the provider conditions.
+  final bool christian;
+
+  PersonDetail withStatus(
+    String status,
+    String? requestedStatus, {
+    bool? christian,
+  }) => _copy(
+    status: status,
+    requestedStatus: requestedStatus,
+    christian: christian,
+  );
 
   /// After a revocation, a reinstatement or a re-confirmation: what the server's answer changed.
   PersonDetail withChange({
@@ -338,6 +372,7 @@ class PersonDetail {
     bool? flagged,
     String? statusSetByName,
     List<HistoryEntry>? history,
+    bool? christian,
   }) => PersonDetail(
     id: id,
     fullName: fullName,
@@ -356,19 +391,31 @@ class PersonDetail {
     chain: chain,
     vouches: vouches,
     canAdmitAsProvider: canAdmitAsProvider,
+    // Revocation ends it; reaching PROVIDER or above sets it (as the server does).
+    christian:
+        christian ??
+        (status == 'revoked'
+            ? false
+            : this.christian || isChristianStatus(status, false)),
   );
 }
 
 class AdmitResult {
-  const AdmitResult({required this.status, required this.requestedStatus});
+  const AdmitResult({
+    required this.status,
+    required this.requestedStatus,
+    this.christian = false,
+  });
 
   factory AdmitResult.fromJson(Map<String, Object?> json) => AdmitResult(
     status: json['status'] as String,
     requestedStatus: json['requested_status'] as String?,
+    christian: json['christian'] as bool? ?? false,
   );
 
   final String status;
   final String? requestedStatus;
+  final bool christian;
 }
 
 /// Someone in the church who joined without choosing a group, waiting for a leader to place them.

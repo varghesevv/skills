@@ -3,11 +3,13 @@
   "owner": {
     "email": "owner@example.com"
   },
-  "homegroup-conditions": [
-    "Attends a home group with reasonable consistency",
-    "Is known to the home group's leader",
-    "Has a credible profession of Christian faith",
-    "Adheres to their church's constitution"
+  "searcher-conditions": [
+    "Attends their home group reasonably regularly",
+    "Attends their church reasonably regularly",
+    "Agrees with their church's constitution"
+  ],
+  "provider-conditions": [
+    "Has a credible testimony"
   ],
   "currency": "AED",
   "organisation": {
@@ -33,7 +35,8 @@
         "host": {
           "name": "Hana Host",
           "email": "host@example.com",
-          "mobile": "+971500000003"
+          "mobile": "+971500000003",
+          "christian": true
         }
       }
     ]

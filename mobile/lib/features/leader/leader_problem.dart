@@ -21,6 +21,10 @@ String leaderProblem(AppText text, Object error) {
         return text('leader.error.notFlagged');
       case 'successor_required':
         return text('leader.error.successor');
+      case 'already_confirmed':
+        return text('leader.error.alreadyChristian');
+      case 'not_searcher':
+        return text('leader.error.notSearcher');
       case 'state_changed':
         return text('leader.error.changed');
     }

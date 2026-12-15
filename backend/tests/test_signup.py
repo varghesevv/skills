@@ -277,7 +277,7 @@ def test_choosing_a_group_in_another_church_moves_the_applicant_there(
 def test_vouches_already_received_still_count_after_a_change(
     client: TestClient, world: World
 ) -> None:
-    voucher = world.add_person("searcher")
+    voucher = world.add_person("provider")
     member = applicant(world)
     world.session.add(Vouch(applicant_id=member.person.id, voucher_id=voucher.id))
     world.session.flush()

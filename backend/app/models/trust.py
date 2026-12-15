@@ -33,8 +33,9 @@ class StatusChange(UUIDPrimaryKeyMixin, Base):
     changed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     kind: Mapped[str] = mapped_column(String(20))
     # On an "admit": the wording of each verification condition the verifier ticked (all of the
-    # current ones; empty when there are none). NULL for every other kind, and for admissions
-    # made before conditions were recorded.
+    # current ones; empty when there are none). On a "christian" (a leader confirming the provider
+    # conditions for a searcher, D-67; from and to are both searcher): the provider conditions.
+    # NULL for every other kind, and for admissions made before conditions were recorded.
     confirmed_conditions: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     at: Mapped[datetime] = mapped_column(server_default=func.now())
 
@@ -53,7 +54,8 @@ class StatusChange(UUIDPrimaryKeyMixin, Base):
             "changed_by_id IS DISTINCT FROM person_id OR kind = 'handover'", name="not_self"
         ),
         CheckConstraint(
-            "confirmed_conditions IS NULL OR kind = 'admit'", name="conditions_only_on_admit"
+            "confirmed_conditions IS NULL OR kind IN ('admit', 'christian')",
+            name="conditions_only_on_admit",
         ),
         Index("ix_status_changes_person_at", "person_id", "at"),
         Index(None, "changed_by_id"),

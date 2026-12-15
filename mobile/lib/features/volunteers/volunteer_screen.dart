@@ -137,7 +137,8 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                     header: true,
                     child: Text(text('volunteer.lead.title'), style: title),
                   ),
-                  if (member)
+                  // Only a Christian offers to lead (D-66, D-67).
+                  if (member && person!.isChristian)
                     _LeaderForm(
                       key: ValueKey(mine.leaderOffer?.id ?? 'none'),
                       offer: mine.leaderOffer,
@@ -148,6 +149,8 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                     Text(
                       pending
                           ? text('volunteer.lead.pending')
+                          : status == PersonStatus.searcher
+                          ? text('volunteer.lead.searcher')
                           : text('volunteer.lead.leader'),
                     ),
                 ],

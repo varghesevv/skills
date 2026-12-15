@@ -72,7 +72,7 @@
         "host": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PersonEntry"
+              "$ref": "#/$defs/HostEntry"
             },
             {
               "type": "null"
@@ -154,6 +154,41 @@
         "blurb"
       ],
       "title": "HomepageEntry",
+      "type": "object"
+    },
+    "HostEntry": {
+      "additionalProperties": false,
+      "description": "A group's host: a SEARCHER of the group.",
+      "properties": {
+        "christian": {
+          "default": false,
+          "description": "True when the host is a Christian: their leader has confirmed the provider conditions, such as a credible testimony, so they may vouch and lead (D-67). False when left out.",
+          "title": "Christian",
+          "type": "boolean"
+        },
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "mobile": {
+          "description": "A placeholder: + then 7 to 15 digits; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
+          "title": "Mobile",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "mobile"
+      ],
+      "title": "HostEntry",
       "type": "object"
     },
     "LabelEntry": {
@@ -407,7 +442,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each\ngroup's leader, with placeholder details, and the default wording of the verification\nconditions. No passwords. Searchers and providers are not in the file: they join in the app.",
+  "description": "The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each\ngroup's leader, with placeholder details, and the default wording of the searcher and\nprovider conditions. No passwords. Searchers and providers are not in the file: they join in\nthe app.",
   "properties": {
     "$schema": {
       "anyOf": [
@@ -426,18 +461,6 @@
       "pattern": "^[A-Z]{3}$",
       "title": "Currency",
       "type": "string"
-    },
-    "homegroup-conditions": {
-      "description": "The default wording of the conditions a verifier ticks before Admit (docs/verification.md, 'What verified means'). The OWNER confirms or edits it at setup; it is fixed after that.",
-      "items": {
-        "maxLength": 500,
-        "minLength": 1,
-        "type": "string"
-      },
-      "maxItems": 20,
-      "minItems": 1,
-      "title": "Homegroup-Conditions",
-      "type": "array"
     },
     "homepage": {
       "anyOf": [
@@ -469,6 +492,18 @@
     "owner": {
       "$ref": "#/$defs/OwnerEntry"
     },
+    "provider-conditions": {
+      "default": [],
+      "description": "The extra conditions a verifier also ticks before admitting a provider, such as a credible testimony (D-66). Only the extra ones: a provider meets the searcher conditions too. Confirmed or edited at setup like the searcher conditions.",
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Provider-Conditions",
+      "type": "array"
+    },
     "purpose": {
       "anyOf": [
         {
@@ -483,11 +518,23 @@
       "default": null,
       "description": "One line on what Skills is for, shown at the top of Join, for example \"A trusted network for skilled Christian professionals\". Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
       "title": "Purpose"
+    },
+    "searcher-conditions": {
+      "description": "The default wording of the conditions a verifier ticks before admitting anyone (docs/verification.md, 'What verified means'). The OWNER confirms or edits it at setup; it is fixed after that.",
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Searcher-Conditions",
+      "type": "array"
     }
   },
   "required": [
     "owner",
-    "homegroup-conditions",
+    "searcher-conditions",
     "organisation",
     "currency"
   ],

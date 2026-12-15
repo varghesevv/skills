@@ -60,9 +60,9 @@ def test_me_shows_the_person_their_church_group_and_leader(
 
 def test_me_counts_only_live_vouches(client: TestClient, world: World) -> None:
     applicant = add_member(world, "pending")
-    good = world.add_person("searcher")
+    good = world.add_person("provider")
     withdrawn = world.add_person("provider")
-    revoked = world.add_person("searcher")
+    revoked = world.add_person("provider")
     for voucher in (good, withdrawn, revoked):
         world.session.add(Vouch(applicant_id=applicant.person.id, voucher_id=voucher.id))
     world.session.flush()

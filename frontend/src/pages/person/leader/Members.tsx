@@ -9,6 +9,7 @@ import { usePerson } from '../../../auth/AuthContext'
 import { Pager, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { ListScopeContext, useListGroupId } from './scope'
+import { christianWord, statusWord } from '../../../shared/statusWord'
 
 const FILTERS = ['searcher', 'provider', 'verifier', 'admin', 'owner'] as const
 type Filter = (typeof FILTERS)[number]
@@ -107,6 +108,7 @@ export default function Members() {
                       <tr>
                         <th scope="col">{t('leader.members.col.name')}</th>
                         {!status && <th scope="col">{t('leader.members.col.status')}</th>}
+                        <th scope="col">{t('christian.label')}</th>
                         {showGroup && <th scope="col">{t('leader.members.col.group')}</th>}
                         <th scope="col">{t('leader.members.col.admittedBy')}</th>
                       </tr>
@@ -129,10 +131,11 @@ export default function Members() {
                           {!status && (
                             <td>
                               <span className={`status-tag status-tag--${row.status}`}>
-                                {t(`status.${row.status}`)}
+                                {statusWord(row)}
                               </span>
                             </td>
                           )}
+                          <td>{christianWord(row)}</td>
                           {showGroup && <td>{row.home_group?.name ?? '—'}</td>}
                           <td className="muted">{row.status_set_by?.name ?? '—'}</td>
                         </tr>

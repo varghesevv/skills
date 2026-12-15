@@ -22,6 +22,7 @@ import GroupMenu, { Count, CountWords } from './GroupMenu'
 import TrustModel from './TrustModel'
 import { atLeast, navFor, sectionsOf, type NavGroup } from './nav'
 import { useDesktop, useWide } from './useWide'
+import { statusWord } from '../shared/statusWord'
 
 /** A magnifying glass: the link to the freelancer search. */
 function SearchIcon() {
@@ -387,8 +388,7 @@ export default function PersonLayout() {
     <p className="toolbar-status">
       {t('member.yourStatus', {
         // In the bar an applicant is simply Pending; elsewhere it says what they wait for.
-        status:
-          person.status === 'pending' ? t('status.pending.short') : t(`status.${person.status}`),
+        status: person.status === 'pending' ? t('status.pending.short') : statusWord(person),
       })}
       {/* Hosting sits beside the status, never in it (decision D-57). */}
       {person.host_status && person.host_status !== 'none' && (

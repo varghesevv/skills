@@ -340,6 +340,7 @@ def test_admit_a_searcher_changes_everything_together(
         "id": str(applicant.person.id),
         "status": "searcher",
         "requested_status": None,
+        "christian": False,
     }
     session.refresh(applicant.person)
     assert applicant.person.status == "searcher"
@@ -374,7 +375,7 @@ def test_a_provider_needs_a_vouch_from_someone_besides_the_leader(
     assert refused.json()["error"]["code"] == "not_enough_vouches"
     add_vouch(world, applicant, lead)  # the leader's own vouch is their sign-off, not a second one
     assert admit(client, lead, applicant, "provider").status_code == 409
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     add_vouch(world, applicant, voucher, withdrawn_at=datetime.now(UTC))
     assert admit(client, lead, applicant, "provider").status_code == 409  # withdrawn
     session.execute(Vouch.__table__.update().values(withdrawn_at=None))

@@ -88,6 +88,7 @@ Map<String, Object?> personJson({
   Map<String, Object?>? group = const {'id': 'group-1', 'name': 'Riverside'},
   String? leader = 'Lena Leader',
   String id = 'p1',
+  bool christian = false,
 }) => {
   'user_type': 'person',
   'id': id,
@@ -102,6 +103,7 @@ Map<String, Object?> personJson({
   'status_set_by': null,
   'flagged_for_recheck': false,
   'vouch_count': vouches,
+  'christian': christian,
 };
 
 class TestApp {

@@ -200,6 +200,9 @@ class _Applicant extends StatelessWidget {
               ),
             ),
             AdmitControls(
+              // Each row keeps its own ticks: when a row leaves the list, the next one does
+              // not take them over.
+              key: ValueKey('admit-${row.id}'),
               id: row.id,
               name: row.fullName,
               canAdmitAsProvider: row.canAdmitAsProvider,

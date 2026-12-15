@@ -78,7 +78,7 @@ def kinds(session: Session, person: Person) -> list[str]:
 def test_a_member_offers_to_lead_changes_it_and_withdraws(
     client: TestClient, session: Session, world: World
 ) -> None:
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     made = offer_to_lead(client, sam)
     assert made.status_code == 200, made.text
     assert made.json()["area"] == "Al Barsha" and len(made.json()["availability"]) == 2
@@ -95,12 +95,19 @@ def test_a_member_offers_to_lead_changes_it_and_withdraws(
     assert mine["leader_offer"] is None
 
 
-@pytest.mark.parametrize("status", ["pending", "verifier"])
-def test_only_an_admitted_member_who_leads_nothing_offers_to_lead(
+@pytest.mark.parametrize("status", ["pending", "searcher", "verifier"])
+def test_only_a_provider_who_leads_nothing_offers_to_lead(
     client: TestClient, world: World, status: str
 ) -> None:
+    # A searcher need not have a testimony, so they do not lead (D-66).
     refused = offer_to_lead(client, add_member(world, status))
     assert refused.status_code == 403
+
+
+def test_a_christian_searcher_offers_to_lead(client: TestClient, world: World) -> None:
+    """A searcher whose leader confirmed the provider conditions leads like a provider (D-67)."""
+    christian = add_member(world, "searcher", christian=True)
+    assert offer_to_lead(client, christian).status_code in (200, 201)
 
 
 def test_a_member_offers_their_home_and_is_a_pending_host_until_it_is_withdrawn(
@@ -156,7 +163,7 @@ def test_an_applicant_offers_their_home_when_joining_and_it_waits_until_they_are
     board = client.get(f"{API}/volunteers", headers=headers_of(client, owner)).json()
     [home] = board["homes"]
     assert home["home"]["host_admitted"] is False and home["home"]["capacity"] == 10
-    lead = add_member(world, "searcher")
+    lead = add_member(world, "provider")
     leader_offer = offer_to_lead(client, lead).json()["id"]
     refused = pair(client, owner, leader_offer, home["home"]["id"])
     assert refused.status_code == 409 and refused.json()["error"]["code"] == "host_not_admitted"
@@ -166,7 +173,7 @@ def test_the_admin_pairs_a_leader_and_a_home_into_a_new_group(
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)  # the ADMIN of their own church
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     leader_offer = offer_to_lead(client, sam).json()["id"]
     home_id = offer_home(client, mia).json()["id"]
@@ -219,7 +226,7 @@ def test_a_leader_is_offered_only_for_homes_on_a_day_they_are_free_while_it_is(
     client: TestClient, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     leader_offer = offer_to_lead(client, sam).json()["id"]
     home_id = offer_home(client, mia, when("sunday", "10:00", "12:00")).json()["id"]
@@ -233,7 +240,7 @@ def test_a_window_that_only_touches_the_leaders_time_is_no_match(
     client: TestClient, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     leader_offer = offer_to_lead(client, sam).json()["id"]  # Thursdays from 19:00
     mia = add_member(world, "provider")
     home_id = offer_home(client, mia, when("thursday", "17:00", "19:00")).json()["id"]
@@ -246,7 +253,7 @@ def test_the_leader_narrows_the_meeting_inside_the_homes_days_and_window(
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     home_id = offer_home(client, mia).json()["id"]
     group_id = pair(client, owner, offer_to_lead(client, sam).json()["id"], home_id).json()[
@@ -295,7 +302,7 @@ def test_each_church_pairs_its_own_volunteers(
     hope_admin = Member(admin, secrets.token_urlsafe(16))
     admin.password_hash = hash_password(hope_admin.password)
     session.flush()
-    sam = add_member(world, "searcher", church_id=church.id, home_group_id=group.id)
+    sam = add_member(world, "provider", church_id=church.id, home_group_id=group.id)
     mia = add_member(world, "provider", church_id=church.id, home_group_id=group.id)
     leader_offer = offer_to_lead(client, sam).json()["id"]
     home_id = offer_home(client, mia).json()["id"]
@@ -314,7 +321,7 @@ def test_a_host_who_stops_hosting_leaves_the_group_its_details_and_the_admin_is_
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     home_id = offer_home(client, mia).json()["id"]
     pair(client, owner, offer_to_lead(client, sam).json()["id"], home_id)
@@ -332,7 +339,7 @@ def test_a_revoked_host_stops_hosting_and_their_offers_end(
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     home_id = offer_home(client, mia).json()["id"]
     pair(client, owner, offer_to_lead(client, sam).json()["id"], home_id)
@@ -360,7 +367,7 @@ def test_a_revoked_host_stops_hosting_and_their_offers_end(
 def test_a_member_appointed_to_lead_another_way_no_longer_offers_to_lead(
     client: TestClient, session: Session, world: World
 ) -> None:
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     offer_to_lead(client, sam)
     sam.person.status = "verifier"  # as a succession would make them
     world.add_group(sam.person, "Sam's group")
@@ -385,7 +392,7 @@ def test_a_home_offered_while_applying_goes_with_its_host_to_another_church(
     assert moved.status_code in (200, 204), moved.text
     offer = session.get_one(HomeOffer, home)
     assert offer.church_id == other_group.church_id
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     leader = offer_to_lead(client, sam).json()["id"]
     owner = owner_member(world)
     assert pair(client, owner, leader, home).status_code == 404  # not in the first church now

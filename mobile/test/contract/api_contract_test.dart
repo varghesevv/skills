@@ -160,6 +160,7 @@ void main() {
       'GET /verifier/members': '200',
       'GET /verifier/people/{person_id}': '200',
       'POST /verifier/people/{person_id}/admit': '200',
+      'POST /verifier/people/{person_id}/christian': '200',
       'GET /verifier/conditions': '200',
       'POST /verifier/people/{person_id}/decline': '204',
       'GET /verifier/revoked': '200',
@@ -488,19 +489,32 @@ void main() {
           requestSchema('POST', '/verifier/people/{person_id}/admit'),
           'AdmitRequest',
         );
-        expect(properties('AdmitRequest'), {'to', 'confirmed_conditions'});
+        expect(properties('AdmitRequest'), {
+          'to',
+          'confirmed_conditions',
+          'christian',
+        });
+        expect(
+          requestSchema('POST', '/verifier/people/{person_id}/christian'),
+          'ChristianRequest',
+        );
+        expect(properties('ChristianRequest'), {'confirmed_conditions'});
         expect(
           responseSchema('GET', '/verifier/conditions', '200'),
           'VerificationConditionList',
         );
-        expect(properties('VerificationConditionOut'), {'position', 'wording'});
+        expect(properties('VerificationConditionOut'), {
+          'position',
+          'wording',
+          'applies_to',
+        });
         expect(
           responseSchema('POST', '/verifier/people/{person_id}/admit', '200'),
           'AdmitResult',
         );
         expect(
           properties('AdmitResult'),
-          containsAll(['status', 'requested_status']),
+          containsAll(['status', 'requested_status', 'christian']),
         );
       },
     );

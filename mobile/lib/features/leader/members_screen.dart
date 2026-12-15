@@ -122,6 +122,8 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                   subtitle: Text(
                     [
                       text('status.${row.status}'),
+                      if (row.christian)
+                        '${text('christian.label')}: ${text('christian.yes')}',
                       ?row.homeGroupName,
                       if (row.statusSetByName != null)
                         text('leader.members.admittedBy', {
