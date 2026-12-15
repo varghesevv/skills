@@ -46,7 +46,7 @@ describe('who sees the log', () => {
     renderApp('/member/views')
     expect(await screen.findByText(/^Welcome/)).toBeVisible()
     expect(api.count(ALL)).toBe(0)
-    expect(screen.queryByRole('link', { name: 'Number views' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Who saw phone numbers' })).toBeNull()
   })
 
   it('sends a signed-out visitor to log in', async () => {

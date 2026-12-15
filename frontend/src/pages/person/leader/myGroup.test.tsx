@@ -358,7 +358,7 @@ describe('the pin of my group', () => {
     expect(await screen.findByText('The pin was saved.')).toBeVisible()
   })
 
-  it('shows a member the pin but no way to move it', async () => {
+  it('shows a member the pin on My account, but no way to move it', async () => {
     signedInAs(undefined, {
       ...quiet,
       'GET /me': () => json(200, makePerson({ status: 'searcher' })),
@@ -371,7 +371,7 @@ describe('the pin of my group', () => {
           can_edit: false,
         }),
     })
-    renderApp('/member')
+    renderApp('/member/account')
     expect(await screen.findByText('In Naif')).toBeVisible()
     expect(screen.getByRole('img', { name: 'Where it meets, on the map' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove the pin' })).toBeNull()

@@ -294,7 +294,7 @@ describe('the pages of the Leader, Admin and Owner tabs', () => {
     const { unmount } = renderApp('/member/admin')
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
     const main = within(screen.getByRole('main'))
-    expect(main.getByRole('button', { name: 'Home groups' })).toHaveAttribute(
+    expect(main.getByRole('button', { name: 'Existing home groups' })).toHaveAttribute(
       'aria-expanded',
       'false',
     )
@@ -304,7 +304,9 @@ describe('the pages of the Leader, Admin and Owner tabs', () => {
     as('owner')
     renderApp('/member/owner')
     expect(await screen.findByRole('heading', { level: 1, name: 'Owner' })).toBeVisible()
-    expect(within(screen.getByRole('main')).getByRole('button', { name: 'Labels' })).toBeVisible()
+    expect(
+      within(screen.getByRole('main')).getByRole('button', { name: 'Missing skills labels' }),
+    ).toBeVisible()
   })
 
   it('open a screen in a panel under its row, and close it again', async () => {
@@ -359,7 +361,12 @@ describe('the Owner tab', () => {
   it('puts the sentence that explains each screen behind an info icon by its name', async () => {
     as('owner', LEADING)
     renderApp('/member/owner')
-    for (const name of ['Number views', 'Labels', 'Admin handovers', 'Handover role']) {
+    for (const name of [
+      'Who saw phone numbers',
+      'Missing skills labels',
+      'Admin handovers',
+      'Handover role',
+    ]) {
       const info = await screen.findByRole('button', { name: `About ${name}` })
       expect(info).toHaveAccessibleDescription(/\w+/)
     }

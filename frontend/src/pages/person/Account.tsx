@@ -9,6 +9,8 @@ import { Alert, TextField } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import { accountDetailsSchema, validate, type FieldErrors } from '../../shared/validation'
 import ApplicationChoice from './ApplicationChoice'
+import { LocationPanel } from './leader/GroupLocation'
+import { leadsOwnGroup } from './leads'
 
 /** The account and settings of a person: their details. Leaving is a page of its own, in the profile menu. */
 export default function Account() {
@@ -94,6 +96,12 @@ export default function Account() {
           {save.isPending ? t('account.saving') : t('account.save')}
         </button>
       </form>
+      {/* Where their group meets, its pin included; its leader sees it on My group. */}
+      {person.home_group && !leadsOwnGroup(person) && (
+        <div className="card">
+          <LocationPanel group={person.home_group} />
+        </div>
+      )}
       {person.status === 'pending' && <ApplicationChoice />}
     </div>
   )

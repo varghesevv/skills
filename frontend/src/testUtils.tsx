@@ -107,6 +107,9 @@ export function signedInAs(person: Partial<PersonMe> = {}, routes: Record<string
     'POST /auth/logout': () => json(204),
     // No verification conditions unless a test gives some (story S100).
     'GET /verifier/conditions': () => json(200, { items: [] }),
+    // My account shows where the home group meets; none is set unless a test gives one.
+    'GET /home-groups/group-1/location': () =>
+      json(200, { location: null, pin: null, community: null, can_edit: false }),
     ...routes,
   })
 }

@@ -10,7 +10,6 @@ import '../chat/chat_paths.dart';
 import '../chat/chat_providers.dart';
 import '../chat/live/chat_live.dart';
 import '../chat/push/push_registration.dart';
-import '../groups/group_pin_panel.dart';
 import '../leader/leader_paths.dart';
 import 'applicant_home.dart';
 import 'person_providers.dart';
@@ -178,9 +177,6 @@ class _Member extends ConsumerWidget {
           ),
         Text([person.church.name, ?person.homeGroup?.name].join(', ')),
         const SizedBox(height: 8),
-        // A member sees where their group meets; its leader sees it on My group (D-59).
-        if (person.homeGroup case final group? when !leadsOwnGroup(person))
-          GroupPinPanel(groupId: group.id),
         if (person.status.isLeader) ...[
           ListTile(
             key: const Key('leader-applicants'),

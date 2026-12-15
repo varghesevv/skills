@@ -125,11 +125,12 @@ export function navFor(person: PersonMe): NavGroup[] {
       inline: false,
       home: ADMIN_HOME,
       links: [
+        // Join requests first: the list that most often has someone waiting.
+        link(LEADER_APPLICANTS, 'leader.nav.applicants'),
         link(ADMIN_GROUPS, 'admin.nav.groups'),
         link(ADMIN_VOLUNTEERS, 'volunteers.nav'),
         link(ADMIN_STEP_DOWNS, 'stepDowns.nav'),
         // The same lists as the Leader tab's, for every group of the church.
-        link(LEADER_APPLICANTS, 'leader.nav.applicants'),
         link(LEADER_MEMBERS, 'leader.nav.members'),
         link(LEADER_FLAGGED, 'leader.nav.flagged'),
         link(LEADER_REVOKED, 'leader.nav.revoked'),

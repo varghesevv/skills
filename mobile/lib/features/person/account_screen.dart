@@ -8,7 +8,9 @@ import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/message_banner.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/person_me.dart';
+import '../groups/group_pin_panel.dart';
 import 'application_choice.dart';
+import 'leads.dart';
 import 'leave_account.dart';
 import 'vouch_share.dart';
 
@@ -124,6 +126,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               onPressed: _busy ? null : _save,
               child: Text(_busy ? text('common.saving') : text('common.save')),
             ),
+            // Where their group meets; its leader sees it on My group (D-59).
+            if (person?.homeGroup case final group?
+                when !leadsOwnGroup(person!)) ...[
+              const Divider(height: 32),
+              GroupPinPanel(groupId: group.id),
+            ],
             if (person != null && person.status == PersonStatus.pending) ...[
               const Divider(height: 32),
               ApplicationChoice(person: person),
