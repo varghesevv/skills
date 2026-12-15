@@ -133,6 +133,13 @@ class Person(PinColumns, UUIDPrimaryKeyMixin, TimestampMixin, Base):
     flagged_for_recheck: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
     )
+    # A SEARCHER whose leader confirmed the provider conditions (such as a credible testimony):
+    # a Christian searcher, who vouches and leads like a PROVIDER (D-67). Set at admission or later
+    # by a leader, never cleared but by closing the account. Meaningless at PROVIDER and above,
+    # who meet those conditions by their status.
+    testimony_confirmed: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
     # Beside the status, never part of it (decision D-57): "pending_host" with an open home offer
     # not in use, "host" while a group meets in their home.
     host_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none")

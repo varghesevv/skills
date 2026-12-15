@@ -14,6 +14,8 @@ import { usePageTitle } from '../../../shared/usePageTitle'
 import AdmitControls, { type Outcome } from './AdmitControls'
 import MoveControls from './MoveControls'
 import StatusControls, { type Change } from './StatusControls'
+import TestimonyControls from './TestimonyControls'
+import { statusWord } from '../../../shared/statusWord'
 
 const KINDS = [
   'signup',
@@ -23,6 +25,7 @@ const KINDS = [
   'revoke',
   'reinstate',
   'reconfirm',
+  'testimony',
   'handover',
   'operator',
 ] as const
@@ -87,6 +90,8 @@ export default function PersonDetail() {
                 ...previous.data,
                 status: outcome.status,
                 requested_status: outcome.requested_status,
+                testimony_confirmed:
+                  outcome.testimony_confirmed ?? previous.data.testimony_confirmed,
               },
             }
           : previous,
@@ -162,7 +167,7 @@ function PersonView({
       {done && <Alert kind="success">{done}</Alert>}
       <dl className="facts">
         <dt>{t('leader.person.status')}</dt>
-        <dd>{t(`status.${data.status}`)}</dd>
+        <dd>{statusWord(data)}</dd>
         <dt>{t('leader.person.church')}</dt>
         <dd>{data.church.name}</dd>
         <dt>{t('leader.person.group')}</dt>
@@ -198,6 +203,10 @@ function PersonView({
           upgrade={isUpgrade(data)}
           onDone={onDone}
         />
+      )}
+
+      {data.status === 'searcher' && !data.testimony_confirmed && (
+        <TestimonyControls id={data.id} name={data.full_name} onDone={onDone} />
       )}
 
       <StatusControls person={data} onDone={onChanged} />

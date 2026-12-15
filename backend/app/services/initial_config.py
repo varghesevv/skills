@@ -105,6 +105,20 @@ class PersonEntry(_Entry):
     mobile: MobileNumber
 
 
+class HostEntry(PersonEntry):
+    """A group's host: a SEARCHER of the group."""
+
+    testimony_confirmed: Annotated[
+        bool,
+        Field(
+            alias="testimony-confirmed",
+            description="True for a Christian searcher: their leader has confirmed the provider "
+            "conditions, such as a credible testimony, so they may vouch and lead (D-67). "
+            "False when left out.",
+        ),
+    ] = False
+
+
 class AdminEntry(PersonEntry):
     """The church's ADMIN, who is the OWNER."""
 
@@ -172,7 +186,7 @@ class HomeGroupEntry(_Entry):
         Field(description="The group's leader. May be the organisation's ADMIN (same email)."),
     ]
     host: Annotated[
-        PersonEntry | None,
+        HostEntry | None,
         Field(
             description="The member in whose home the group meets, if any (docs/verification.md, "
             '"Volunteers"). A SEARCHER of the group, never its leader or the ADMIN, and the host '
@@ -332,6 +346,7 @@ class PlannedPerson:
     status: Literal["owner", "verifier", "searcher"]  # a SEARCHER only as a group's host
     group: str  # their home group's name
     where: str  # where in the file, for messages
+    testimony_confirmed: bool = False  # a host who is a Christian searcher (D-67)
 
 
 @dataclass
@@ -442,6 +457,11 @@ def plan(config: InitialConfig) -> Plan:
                     status="searcher",
                     group=hosted[0],
                     where=where,
+                    testimony_confirmed=any(
+                        g.host.testimony_confirmed
+                        for g in org.homegroups
+                        if g.host and g.host.email == email
+                    ),
                 )
             )
             continue
@@ -567,6 +587,7 @@ def apply(db: Session, planned: Plan) -> str:
                     password_hash=UNUSABLE_HASH,  # nobody signs in before setup
                     # The group already meets in a host's home (D-57).
                     host_status="host" if person.email in hosts else "none",
+                    testimony_confirmed=person.testimony_confirmed,
                 )
             )
         db.flush()

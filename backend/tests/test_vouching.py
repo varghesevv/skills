@@ -375,3 +375,22 @@ def test_the_lists_are_bounded_and_empty_when_there_is_nothing(
         assert vouch(client, add_member(world, "provider"), token).status_code == 201
     items = client.get(f"{API}/me/vouches", headers=headers_of(client, member)).json()["items"]
     assert len(items) == 1
+
+
+def test_a_christian_searcher_vouches(client: TestClient, session: Session, world: World) -> None:
+    """A searcher whose leader confirmed the provider conditions vouches like a provider (D-67)."""
+    member = applicant(world, "provider")
+    token = make_link(client, member)
+    christian = add_member(world, "searcher", testimony_confirmed=True)
+    assert lookup(client, christian, token).status_code == 200
+    assert vouch(client, christian, token).status_code == 201
+    row = session.scalars(select(Vouch)).one()
+    assert row.voucher_id == christian.person.id
+
+
+def test_a_christian_searcher_does_not_vouch_for_themselves(
+    client: TestClient, world: World
+) -> None:
+    member = add_member(world, "searcher", requested_status="provider", testimony_confirmed=True)
+    token = make_link(client, member)
+    assert vouch(client, member, token).status_code in (403, 404, 409)

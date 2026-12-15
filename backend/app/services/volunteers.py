@@ -11,7 +11,7 @@ in as a member. Keeping hosting in step with everything else is `hosting.py`'s."
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -46,7 +46,21 @@ HOME_VOLUNTEERED = "home_volunteered"  # to the ADMIN: someone offers their home
 HOME_PAIRED = "home_paired"  # to the host: a group now meets in their home (subject: its leader)
 
 MEMBERS = ("searcher", "provider")  # who can host: admitted, leading no group
-LEADERS = ("provider",)  # who can offer to lead: a searcher need not have a testimony (D-66)
+
+
+def _may_lead(person: Person) -> bool:
+    """Who can offer to lead: a PROVIDER, or a Christian searcher, who therefore leads no group.
+    Any other searcher need not have a testimony (D-66, D-67)."""
+    return person.status == "provider" or (
+        person.status == "searcher" and person.testimony_confirmed
+    )
+
+
+# The same, as a condition of a query.
+_MAY_LEAD = or_(
+    Person.status == "provider",
+    and_(Person.status == "searcher", Person.testimony_confirmed.is_(True)),
+)
 
 
 def _name(person: Person | None) -> str:
@@ -185,14 +199,14 @@ def _me(db: Session, person: Person) -> Person:
 
 
 def offer_to_lead(db: Session, person: Person, body: LeaderOfferIn) -> LeaderOfferOut:
-    """Open (or change) your offer to lead a home group. Only a PROVIDER, who therefore leads no
-    group: a searcher need not have a testimony (D-66)."""
+    """Open (or change) your offer to lead a home group. Only a PROVIDER or a Christian searcher,
+    who therefore leads no group: any other searcher need not have a testimony (D-66, D-67)."""
     me = _me(db, person)
-    if me.status not in LEADERS:
+    if not _may_lead(me):
         raise ApiError(
             403,
             "status_not_allowed",
-            "Only a provider who leads no home group offers to lead",
+            "Only a provider or a Christian searcher who leads no home group offers to lead",
         )
     offer = _open_leader_offer(db, me.id)
     new = offer is None
@@ -318,7 +332,7 @@ def board(db: Session, admin: Person) -> VolunteerBoard:
                 LeaderOffer.church_id == church_id,
                 LeaderOffer.closed_at.is_(None),
                 Person.closed_at.is_(None),
-                Person.status.in_(LEADERS),
+                _MAY_LEAD,
             )
             .order_by(LeaderOffer.created_at)
         ).all()
@@ -403,7 +417,7 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
     if (
         leader is None
         or leader.closed_at is not None
-        or leader.status not in LEADERS
+        or not _may_lead(leader)
         or leader.church_id != church_id
     ):
         raise ApiError(409, "leader_unavailable", "The leader can no longer lead a group")

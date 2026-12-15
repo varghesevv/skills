@@ -196,7 +196,12 @@ def appoint(
         if (
             successor.closed_at is not None
             or successor.church_id != group.church_id
-            or successor.status != "provider"  # a searcher need not have a testimony (D-66)
+            # A provider or a Christian searcher: any other searcher need not have a testimony
+            # (D-66, D-67).
+            or not (
+                successor.status == "provider"
+                or (successor.status == "searcher" and successor.testimony_confirmed)
+            )
             or source is None
             or source.closed_at is not None
         ):

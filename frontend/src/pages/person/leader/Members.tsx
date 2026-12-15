@@ -9,6 +9,7 @@ import { usePerson } from '../../../auth/AuthContext'
 import { Pager, QueryBoundary } from '../../../shared/ui'
 import { usePageTitle } from '../../../shared/usePageTitle'
 import { ListScopeContext, useListGroupId } from './scope'
+import { statusWord } from '../../../shared/statusWord'
 
 const FILTERS = ['searcher', 'provider', 'verifier', 'admin', 'owner'] as const
 type Filter = (typeof FILTERS)[number]
@@ -129,7 +130,7 @@ export default function Members() {
                           {!status && (
                             <td>
                               <span className={`status-tag status-tag--${row.status}`}>
-                                {t(`status.${row.status}`)}
+                                {statusWord(row)}
                               </span>
                             </td>
                           )}

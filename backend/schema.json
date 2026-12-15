@@ -72,7 +72,7 @@
         "host": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PersonEntry"
+              "$ref": "#/$defs/HostEntry"
             },
             {
               "type": "null"
@@ -154,6 +154,41 @@
         "blurb"
       ],
       "title": "HomepageEntry",
+      "type": "object"
+    },
+    "HostEntry": {
+      "additionalProperties": false,
+      "description": "A group's host: a SEARCHER of the group.",
+      "properties": {
+        "email": {
+          "format": "email",
+          "title": "Email",
+          "type": "string"
+        },
+        "mobile": {
+          "description": "A placeholder: + then 7 to 15 digits; spaces and dashes are ignored. Unique in the file. The real number is entered at setup.",
+          "title": "Mobile",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        },
+        "testimony-confirmed": {
+          "default": false,
+          "description": "True for a Christian searcher: their leader has confirmed the provider conditions, such as a credible testimony, so they may vouch and lead (D-67). False when left out.",
+          "title": "Testimony-Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "mobile"
+      ],
+      "title": "HostEntry",
       "type": "object"
     },
     "LabelEntry": {

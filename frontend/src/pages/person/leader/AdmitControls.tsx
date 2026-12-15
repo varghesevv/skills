@@ -10,11 +10,18 @@ import { errorMessage } from '../../../shared/errors'
 import { Alert, CheckboxField } from '../../../shared/ui'
 import { LEADER_WORDS } from './leaderWords'
 
-export type Outcome = 'declined' | { status: PersonStatus; requested_status: AppliedStatus | null }
+export type Outcome =
+  | 'declined'
+  | {
+      status: PersonStatus
+      requested_status: AppliedStatus | null
+      testimony_confirmed?: boolean
+    }
 
 /** Admit as a searcher or a provider, or decline (which asks first, because it cannot be undone).
  *  Admitting confirms the conditions for that status (D-66): the searcher conditions, and for a
- *  provider the provider conditions too, such as a credible testimony. Each Admit button works
+ *  provider the provider conditions too, such as a credible testimony. A searcher admitted with
+ *  the provider conditions ticked too is a Christian searcher (D-67). Each Admit button works
  *  only when its conditions are ticked (docs/verification.md, "What verified means"), and the
  *  server checks it again.
  *  `canAdmitAsProvider` only switches the provider button off; the server decides.
@@ -46,6 +53,8 @@ export default function AdmitControls({
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const searcherTicked = conditions.isSuccess && forSearcher.every((w) => ticked[w])
   const providerTicked = searcherTicked && forProvider.every((w) => ticked[w])
+  // A searcher whose provider conditions are ticked too is a Christian searcher (D-67).
+  const christian = providerTicked && forProvider.length > 0
   const opener = useReturnFocus<HTMLButtonElement>(confirming)
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['applicants'] })
@@ -53,12 +62,15 @@ export default function AdmitControls({
   }
   const admit = useMutation({
     mutationFn: (to: 'searcher' | 'provider') =>
-      admitPerson(id, to, to === 'provider' ? [...forSearcher, ...forProvider] : forSearcher),
+      to === 'provider' || christian
+        ? admitPerson(id, to, [...forSearcher, ...forProvider], to === 'searcher')
+        : admitPerson(id, to, forSearcher),
     onSuccess: async (result) => {
       await refresh()
       onDone(t('leader.admit.done', { name }), {
         status: result.status,
         requested_status: result.requested_status,
+        testimony_confirmed: result.testimony_confirmed,
       })
     },
   })
@@ -124,7 +136,9 @@ export default function AdmitControls({
               disabled={busy || !searcherTicked}
               onClick={() => admit.mutate('searcher')}
             >
-              {t('leader.admit.searcher', { name })}
+              {christian
+                ? t('leader.admit.christianSearcher', { name })
+                : t('leader.admit.searcher', { name })}
             </button>
           )}
           <button

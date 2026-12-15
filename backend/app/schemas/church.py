@@ -57,6 +57,8 @@ class PersonMeResponse(BaseModel):
     leader: NameRef | None  # the leader of the home group
     status_set_by: NameRef | None  # none for a new applicant
     flagged_for_recheck: bool
+    # A searcher whose leader confirmed the provider conditions: a Christian searcher (D-67).
+    testimony_confirmed: bool = False
     vouch_count: Annotated[int, Field(ge=0)]  # live vouches received
     # Beside the status (decision D-57): "pending_host" with a home offered, "host" while a group
     # meets in their home.

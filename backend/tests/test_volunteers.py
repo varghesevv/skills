@@ -104,6 +104,12 @@ def test_only_a_provider_who_leads_nothing_offers_to_lead(
     assert refused.status_code == 403
 
 
+def test_a_christian_searcher_offers_to_lead(client: TestClient, world: World) -> None:
+    """A searcher whose leader confirmed the provider conditions leads like a provider (D-67)."""
+    christian = add_member(world, "searcher", testimony_confirmed=True)
+    assert offer_to_lead(client, christian).status_code in (200, 201)
+
+
 def test_a_member_offers_their_home_and_is_a_pending_host_until_it_is_withdrawn(
     client: TestClient, session: Session, world: World
 ) -> None:

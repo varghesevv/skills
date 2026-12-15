@@ -21,6 +21,7 @@ import {
 } from '../../../shared/SuccessorPicker'
 import { Alert, QueryBoundary, SelectField } from '../../../shared/ui'
 import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
+import { statusWord } from '../../../shared/statusWord'
 
 const MINE = ['step-down', 'mine'] as const
 const OPEN = ['step-down', 'open'] as const
@@ -193,7 +194,7 @@ function Decide({ request, onNotice }: { request: StepDown; onNotice: (message: 
     { value: '', label: t('stepDowns.choose') },
     ...choices.map((m) => ({
       value: m.id,
-      label: [m.full_name, t(`status.${m.status}`), m.home_group?.name].filter(Boolean).join(' · '),
+      label: [m.full_name, statusWord(m), m.home_group?.name].filter(Boolean).join(' · '),
     })),
   ]
   return (

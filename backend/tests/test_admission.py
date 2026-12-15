@@ -340,6 +340,7 @@ def test_admit_a_searcher_changes_everything_together(
         "id": str(applicant.person.id),
         "status": "searcher",
         "requested_status": None,
+        "testimony_confirmed": False,
     }
     session.refresh(applicant.person)
     assert applicant.person.status == "searcher"

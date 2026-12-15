@@ -35,6 +35,7 @@ const MESSAGES = {
   not_pending: 'error.notPending',
   not_applying: 'error.generic',
   not_searcher: 'error.generic',
+  already_confirmed: 'error.generic',
   already_vouched: 'error.alreadyVouched',
   cannot_vouch_self: 'error.generic',
   not_enough_vouches: 'error.generic',

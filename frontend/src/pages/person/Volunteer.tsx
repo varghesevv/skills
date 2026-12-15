@@ -36,8 +36,10 @@ export default function Volunteer() {
   const member = person.status === 'searcher' || person.status === 'provider'
   const pending = person.status === 'pending'
   const leads = !member && !pending
-  // Only a provider offers to lead: a searcher need not have a testimony (D-66).
-  const mayLead = person.status === 'provider'
+  // Only a provider or a Christian searcher offers to lead: a plain searcher need not have a
+  // testimony (D-66, D-67).
+  const mayLead =
+    person.status === 'provider' || (person.status === 'searcher' && person.testimony_confirmed)
   // The tab is in the address (?tab=home), so a link or a reload opens the same one. An applicant
   // or a searcher can only offer a home, so theirs opens on Home.
   const [params, setParams] = useSearchParams()

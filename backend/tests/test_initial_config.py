@@ -785,6 +785,22 @@ def test_a_group_may_name_its_host_a_searcher_of_it() -> None:
     assert planned.hosts == {"Harbour": "hana@example.com"}
 
 
+@pytest.mark.db
+def test_a_host_may_be_a_christian_searcher(empty: Session) -> None:
+    """`testimony-confirmed` makes the host a Christian searcher (D-67); it is false when left
+    out."""
+    host = {
+        "name": "Hana Host",
+        "email": "hana@example.com",
+        "mobile": "+971500000003",
+        "testimony-confirmed": True,
+    }
+    _, people = applied(empty, _edit(lambda d: _with_host(d, host)))
+    hana = people["hana@example.com"]
+    assert (hana.status, hana.testimony_confirmed) == ("searcher", True)
+    assert not people["hal@example.com"].testimony_confirmed
+
+
 @pytest.mark.parametrize(
     "host",
     [

@@ -251,6 +251,7 @@ def members(
                 home_group=groups.get(p.home_group_id) if p.home_group_id else None,
                 status_set_by=_name_ref(names, p.status_set_by_id),
                 flagged_for_recheck=p.flagged_for_recheck,
+                testimony_confirmed=p.testimony_confirmed,
             )
             for p in rows
         ],
@@ -363,6 +364,7 @@ def person_detail(db: Session, actor: Person, person_id: uuid.UUID) -> PersonDet
         home_group=IdName(id=group.id, name=group.name) if group else None,
         status_set_by=_name_ref(names, person.status_set_by_id),
         flagged_for_recheck=person.flagged_for_recheck,
+        testimony_confirmed=person.testimony_confirmed,
         applied_at=person.created_at,
         introduction=person.introduction,
         history=[

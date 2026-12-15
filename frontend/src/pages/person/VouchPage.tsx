@@ -9,6 +9,7 @@ import { PERSON_HOME } from '../../portals/config'
 import { errorMessage, type ErrorWords } from '../../shared/errors'
 import { Alert } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
+import { hasTestimony } from '../../shared/statusWord'
 
 /** Where a vouch link needs other words than the shared ones. */
 const WORDS: ErrorWords = {
@@ -29,8 +30,9 @@ export default function VouchPage() {
   usePageTitle(t('vouch.page.title'))
   const { token = '' } = useParams()
   const person = usePerson()
-  // A PROVIDER or above vouches; a searcher need not have a testimony (D-66).
-  const admitted = !['pending', 'revoked', 'searcher'].includes(person.status)
+  // Someone with a testimony vouches: a PROVIDER or above, or a Christian searcher. A plain
+  // searcher need not have one (D-66, D-67).
+  const admitted = hasTestimony(person)
   // The lookup is a POST (the token stays out of the address) and is run once per link. It is
   // not a query, so the token is never part of a cache key.
   const info = useMutation({ mutationFn: lookupVouchLink })

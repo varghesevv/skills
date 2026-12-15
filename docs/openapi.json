@@ -383,6 +383,11 @@
             "title": "Confirmed Conditions",
             "type": "array"
           },
+          "testimony": {
+            "default": false,
+            "title": "Testimony",
+            "type": "boolean"
+          },
           "to": {
             "enum": [
               "searcher",
@@ -419,6 +424,11 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "testimony_confirmed": {
+            "default": false,
+            "title": "Testimony Confirmed",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3125,6 +3135,11 @@
                 "type": "null"
               }
             ]
+          },
+          "testimony_confirmed": {
+            "default": false,
+            "title": "Testimony Confirmed",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3808,6 +3823,11 @@
               }
             ]
           },
+          "testimony_confirmed": {
+            "default": false,
+            "title": "Testimony Confirmed",
+            "type": "boolean"
+          },
           "vouches": {
             "items": {
               "$ref": "#/components/schemas/Voucher"
@@ -3927,6 +3947,11 @@
                 "type": "null"
               }
             ]
+          },
+          "testimony_confirmed": {
+            "default": false,
+            "title": "Testimony Confirmed",
+            "type": "boolean"
           },
           "user_type": {
             "const": "person",
@@ -5650,6 +5675,22 @@
           "terms"
         ],
         "title": "Terminology",
+        "type": "object"
+      },
+      "TestimonyRequest": {
+        "properties": {
+          "confirmed_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Confirmed Conditions",
+            "type": "array"
+          }
+        },
+        "title": "TestimonyRequest",
         "type": "object"
       },
       "TimeWindow": {
@@ -12527,7 +12568,7 @@
     },
     "/api/v1/verifier/people/{person_id}/admit": {
       "post": {
-        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of\nevery searcher condition, followed for a provider by every provider condition, in order\n(`409 conditions_not_confirmed`).",
+        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of\nevery searcher condition, followed for a provider by every provider condition, in order\n(`409 conditions_not_confirmed`). A searcher admitted with `testimony` (and the provider\nconditions after the searcher ones) is a Christian searcher (D-67).",
         "operationId": "admit_api_v1_verifier_people__person_id__admit_post",
         "parameters": [
           {
@@ -12788,6 +12829,65 @@
           }
         ],
         "summary": "Set Status",
+        "tags": [
+          "verifier"
+        ]
+      }
+    },
+    "/api/v1/verifier/people/{person_id}/testimony": {
+      "post": {
+        "description": "Confirm the provider conditions (such as a credible testimony) for a searcher in your\nscope, who becomes a Christian searcher and may then vouch and lead (D-67).\n`confirmed_conditions` must be the wording of every provider condition, in order\n(`409 conditions_not_confirmed`); a person who is not a searcher is `409 not_searcher`, and one\nalready confirmed `409 already_confirmed`.",
+        "operationId": "confirm_testimony_api_v1_verifier_people__person_id__testimony_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestimonyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmitResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Testimony",
         "tags": [
           "verifier"
         ]

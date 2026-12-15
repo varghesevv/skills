@@ -35,7 +35,8 @@
         "host": {
           "name": "Hana Host",
           "email": "host@example.com",
-          "mobile": "+971500000003"
+          "mobile": "+971500000003",
+          "testimony-confirmed": true
         }
       }
     ]

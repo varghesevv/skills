@@ -127,6 +127,7 @@ MATRIX: dict[tuple[str, str], str] = {
     ("GET", "/verifier/flagged"): "verifier",
     ("GET", "/verifier/people/{person_id}"): "verifier",
     ("POST", "/verifier/people/{person_id}/admit"): "verifier",
+    ("POST", "/verifier/people/{person_id}/testimony"): "verifier",
     ("GET", "/verifier/conditions"): "verifier",
     ("GET", "/trust-model/conditions"): "pending",
     ("POST", "/verifier/people/{person_id}/decline"): "verifier",

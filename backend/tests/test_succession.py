@@ -118,6 +118,18 @@ def test_a_provider_becomes_the_leader_directly(
     check_rules(session)
 
 
+def test_a_christian_searcher_becomes_the_leader(
+    client: TestClient, session: Session, world: World
+) -> None:
+    """A searcher whose leader confirmed the provider conditions can be appointed (D-67)."""
+    lead, group = leader(world)
+    sam = add_member(world, "searcher", group=group, testimony_confirmed=True)
+    assert change_leader(client, owner_member(world), group, sam, "provider").status_code == 200
+    session.refresh(sam.person)
+    assert sam.person.status == "verifier"
+    check_rules(session)
+
+
 @pytest.mark.parametrize("status", ["pending", "searcher"])
 def test_an_applicant_or_a_searcher_cannot_lead(
     client: TestClient, world: World, status: str
