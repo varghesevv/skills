@@ -52,7 +52,7 @@ def test_offers_keep_their_pins_and_pairing_lists_the_nearest_leader_first(
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)
-    far, near, unknown = (add_member(world, "searcher") for _ in range(3))
+    far, near, unknown = (add_member(world, "provider") for _ in range(3))
     far_id = lead(client, far, MIRDIF).json()["id"]
     near_id = lead(client, near, JLT).json()["id"]
     unknown_id = lead(client, unknown, None).json()["id"]
@@ -90,7 +90,7 @@ def test_only_the_leader_sets_the_groups_pin_and_only_those_who_see_its_location
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     leader_offer = lead(client, sam, None).json()["id"]
     home_id = home(client, mia, None).json()["id"]
@@ -174,7 +174,7 @@ def test_people_choosing_a_group_see_its_community_never_its_pin(
     client: TestClient, session: Session, world: World
 ) -> None:
     owner = owner_member(world)
-    sam = add_member(world, "searcher")
+    sam = add_member(world, "provider")
     mia = add_member(world, "provider")
     leader_offer = lead(client, sam, None).json()["id"]
     home_id = home(client, mia, {"lat": 25.2200, "lng": 55.4200}).json()["id"]

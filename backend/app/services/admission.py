@@ -17,6 +17,7 @@ from app.core.errors import ApiError
 from app.models.church import Person
 from app.models.setup import VerificationCondition
 from app.models.trust import Notification, StatusChange, VouchLink
+from app.schemas.setup import VerificationConditionOut
 from app.services import account_closing, provider_upgrade, vouching
 from app.services.locks import locked_in_scope
 from app.services.permissions import (
@@ -28,11 +29,34 @@ from app.services.permissions import (
 ADMITTED = "admitted"  # notification kind: a leader admitted you
 
 
-def current_conditions(db: Session) -> list[str]:
-    """The wording of the verification conditions, in order; empty when there are none."""
+def current_conditions(db: Session, applies_to: str) -> list[str]:
+    """The wording of one list of conditions (`searcher` or `provider`), in order; empty when
+    there are none."""
     return list(
-        db.scalars(select(VerificationCondition.wording).order_by(VerificationCondition.position))
+        db.scalars(
+            select(VerificationCondition.wording)
+            .where(VerificationCondition.applies_to == applies_to)
+            .order_by(VerificationCondition.position)
+        )
     )
+
+
+def condition_list(db: Session) -> list[VerificationConditionOut]:
+    """Both lists, the searcher conditions first, each in its own order."""
+    return [
+        VerificationConditionOut(applies_to=applies_to, position=i, wording=wording)
+        for applies_to in ("searcher", "provider")
+        for i, wording in enumerate(current_conditions(db, applies_to), start=1)
+    ]
+
+
+def conditions_for(db: Session, to: str) -> list[str]:
+    """What a verifier confirms to admit someone as `to` (D-66): the searcher conditions, and for a
+    provider the provider conditions after them."""
+    conditions = current_conditions(db, "searcher")
+    if to == "provider":
+        conditions += current_conditions(db, "provider")
+    return conditions
 
 
 def admit(
@@ -42,10 +66,11 @@ def admit(
     to: str,
     confirmed_conditions: list[str] | None = None,
 ) -> Person:
-    """Admitting someone confirms every verification condition: the request must name each
-    current one (`409 conditions_not_confirmed` otherwise), and the history keeps the wording."""
+    """Admitting someone confirms the conditions for the status they are admitted to: the request
+    must name each, searcher conditions first (`409 conditions_not_confirmed` otherwise), and the
+    history keeps the wording."""
     applicant = locked_in_scope(db, actor, person_id)
-    conditions = current_conditions(db)
+    conditions = conditions_for(db, to)
     if [c.strip() for c in confirmed_conditions or []] != conditions:
         raise ApiError(
             409,

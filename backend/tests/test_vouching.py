@@ -72,7 +72,7 @@ def test_a_pending_applicant_is_given_one_link_that_does_not_expire(
 
 def test_the_link_is_the_same_every_time(client: TestClient, world: World) -> None:
     member = applicant(world)
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     first = make_link(client, member)
     assert make_link(client, member) == first
     assert lookup(client, voucher, first).status_code == 200
@@ -115,7 +115,7 @@ def test_the_link_shows_who_asks_and_what_for_but_no_number(
     client: TestClient, world: World
 ) -> None:
     member = applicant(world, "provider")
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     response = lookup(client, voucher, make_link(client, member))
     assert response.status_code == 200
     assert response.json() == {
@@ -143,8 +143,8 @@ def test_a_link_needs_a_login(client: TestClient, world: World) -> None:
     assert client.post(f"{API}/vouch-links/vouch", json={"token": token}).status_code == 401
 
 
-@pytest.mark.parametrize("status", ["searcher", "provider", "verifier"])
-def test_any_admitted_person_may_vouch_and_the_applicant_is_notified(
+@pytest.mark.parametrize("status", ["provider", "verifier"])
+def test_a_provider_or_above_may_vouch_and_the_applicant_is_notified(
     client: TestClient, session: Session, world: World, status: str
 ) -> None:
     member = applicant(world)
@@ -179,18 +179,28 @@ def test_the_owner_may_vouch(client: TestClient, world: World) -> None:
     assert vouch(client, voucher, make_link(client, applicant(world))).status_code == 201
 
 
+def test_a_searcher_cannot_vouch(client: TestClient, session: Session, world: World) -> None:
+    """A searcher need not have a testimony, so they do not vouch (D-66)."""
+    token = make_link(client, applicant(world, "provider"))
+    searcher = add_member(world, "searcher")
+    for call in (lookup, vouch):
+        response = call(client, searcher, token)
+        assert (response.status_code, response.json()["error"]["code"]) == (403, "not_admitted")
+    assert session.scalars(select(Vouch)).all() == []
+
+
 def test_nobody_vouches_for_themselves(client: TestClient, world: World) -> None:
+    # Only a searcher has a vouch link of their own and so could try; a searcher cannot vouch.
     member = add_member(world, "searcher", requested_status="provider")
     token = make_link(client, member)
     for call in (lookup, vouch):
         response = call(client, member, token)
         assert response.status_code == 403
-        assert response.json()["error"]["code"] == "cannot_vouch_self"
 
 
 def test_one_vouch_each(client: TestClient, session: Session, world: World) -> None:
     token = make_link(client, applicant(world))
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     assert vouch(client, voucher, token).status_code == 201
     again = vouch(client, voucher, token)
     assert again.status_code == 409
@@ -204,7 +214,7 @@ def test_a_vouch_can_be_withdrawn_and_given_again(
 ) -> None:
     member = applicant(world, "provider")
     token = make_link(client, member)
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     vouch_id = vouch(client, voucher, token).json()["id"]
     headers = headers_of(client, voucher)
     assert client.delete(f"{API}/vouches/{vouch_id}", headers=headers).status_code == 204
@@ -220,7 +230,7 @@ def test_a_vouch_can_be_withdrawn_and_given_again(
 
 def test_only_the_voucher_can_withdraw(client: TestClient, world: World) -> None:
     token = make_link(client, applicant(world))
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     vouch_id = vouch(client, voucher, token).json()["id"]
     other = add_member(world, "provider")
     response = client.delete(f"{API}/vouches/{vouch_id}", headers=headers_of(client, other))
@@ -229,7 +239,7 @@ def test_only_the_voucher_can_withdraw(client: TestClient, world: World) -> None
 
 def test_no_withdrawal_after_admission(client: TestClient, session: Session, world: World) -> None:
     member = applicant(world)
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     vouch_id = vouch(client, voucher, make_link(client, member)).json()["id"]
     member.person.status = "searcher"
     member.person.requested_status = None
@@ -244,7 +254,7 @@ def test_a_link_stops_working_once_the_person_is_admitted_or_gone(
     client: TestClient, session: Session, world: World
 ) -> None:
     member = applicant(world)
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     token = make_link(client, member)
     member.person.status = "searcher"
     member.person.requested_status = None
@@ -258,7 +268,7 @@ def test_every_failure_is_the_same_404(
     client: TestClient, session: Session, world: World, how: str
 ) -> None:
     member = applicant(world)
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     token = make_link(client, member)
     link = session.scalars(select(VouchLink)).one()
     if how == "unknown":
@@ -286,7 +296,7 @@ def test_a_revoked_voucher_does_not_count_and_cannot_vouch(
     client: TestClient, session: Session, world: World
 ) -> None:
     member = applicant(world)
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     vouch(client, voucher, make_link(client, member))
     session.execute(
         update(Person)
@@ -324,7 +334,7 @@ def test_vouches_per_day_are_limited(
     monkeypatch.setenv("VOUCH_MAX_PER_DAY", "2")
     get_settings.cache_clear()
     try:
-        voucher = add_member(world, "searcher")
+        voucher = add_member(world, "provider")
         tokens = [make_link(client, applicant(world)) for _ in range(3)]
         assert vouch(client, voucher, tokens[0]).status_code == 201
         assert vouch(client, voucher, tokens[1]).status_code == 201
@@ -341,7 +351,7 @@ def test_lookups_are_limited_per_address(
     monkeypatch.setenv("LINK_LOOKUP_MAX_PER_HOUR", "2")
     get_settings.cache_clear()
     try:
-        voucher = add_member(world, "searcher")
+        voucher = add_member(world, "provider")
         token = make_link(client, applicant(world))
         assert lookup(client, voucher, token).status_code == 200
         assert lookup(client, voucher, token).status_code == 200
@@ -362,6 +372,6 @@ def test_the_lists_are_bounded_and_empty_when_there_is_nothing(
     monkeypatch.setattr("app.services.vouching.MAX_LISTED", 1)
     token = make_link(client, member)
     for _ in range(2):
-        assert vouch(client, add_member(world, "searcher"), token).status_code == 201
+        assert vouch(client, add_member(world, "provider"), token).status_code == 201
     items = client.get(f"{API}/me/vouches", headers=headers_of(client, member)).json()["items"]
     assert len(items) == 1

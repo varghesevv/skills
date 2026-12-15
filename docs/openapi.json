@@ -379,7 +379,7 @@
               "maxLength": 500,
               "type": "string"
             },
-            "maxItems": 20,
+            "maxItems": 40,
             "title": "Confirmed Conditions",
             "type": "array"
           },
@@ -5090,17 +5090,6 @@
             "title": "Code",
             "type": "string"
           },
-          "conditions": {
-            "items": {
-              "maxLength": 500,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 20,
-            "minItems": 1,
-            "title": "Conditions",
-            "type": "array"
-          },
           "owner": {
             "$ref": "#/components/schemas/SetupOwnerDetails"
           },
@@ -5111,13 +5100,35 @@
             "maxItems": 200,
             "title": "People",
             "type": "array"
+          },
+          "provider_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Provider Conditions",
+            "type": "array"
+          },
+          "searcher_conditions": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Searcher Conditions",
+            "type": "array"
           }
         },
         "required": [
           "code",
           "owner",
           "people",
-          "conditions"
+          "searcher_conditions"
         ],
         "title": "SetupRequest",
         "type": "object"
@@ -5128,25 +5139,33 @@
             "title": "Church",
             "type": "string"
           },
-          "conditions": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Conditions",
-            "type": "array"
-          },
           "people": {
             "items": {
               "$ref": "#/components/schemas/SetupPerson"
             },
             "title": "People",
             "type": "array"
+          },
+          "provider_conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Provider Conditions",
+            "type": "array"
+          },
+          "searcher_conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Searcher Conditions",
+            "type": "array"
           }
         },
         "required": [
           "church",
           "people",
-          "conditions"
+          "searcher_conditions",
+          "provider_conditions"
         ],
         "title": "SetupView",
         "type": "object"
@@ -5825,6 +5844,14 @@
       },
       "VerificationConditionOut": {
         "properties": {
+          "applies_to": {
+            "enum": [
+              "searcher",
+              "provider"
+            ],
+            "title": "Applies To",
+            "type": "string"
+          },
           "position": {
             "title": "Position",
             "type": "integer"
@@ -5835,6 +5862,7 @@
           }
         },
         "required": [
+          "applies_to",
           "position",
           "wording"
         ],
@@ -9346,7 +9374,7 @@
         ]
       },
       "put": {
-        "description": "Offer to lead a home group, or change your open offer: when you are free each week, your\nown public area and how far you will travel. Only a SEARCHER or a PROVIDER (`403\nstatus_not_allowed`). The church's ADMIN is told of a new offer.",
+        "description": "Offer to lead a home group, or change your open offer: when you are free each week, your\nown public area and how far you will travel. Only a PROVIDER (`403 status_not_allowed`): a\nsearcher need not have a testimony (D-66). The church's ADMIN is told of a new offer.",
         "operationId": "offer_to_lead_api_v1_me_leader_offer_put",
         "requestBody": {
           "content": {
@@ -12006,7 +12034,7 @@
     },
     "/api/v1/trust-model/conditions": {
       "get": {
-        "description": "The conditions the OWNER set when Skills was set up, in order (docs/verification.md, \"What\nverified means\"). Every verifier confirms each of them before admitting anyone, so anyone who\nhas joined may read them. Empty when Skills was set up without them.",
+        "description": "The conditions the OWNER set when Skills was set up (docs/verification.md, \"What verified\nmeans\"): the searcher conditions, then the provider conditions, each in order. A verifier\nconfirms those for the status they admit someone to, so anyone who has joined may read them.\nEmpty when Skills was set up without them.",
         "operationId": "conditions_api_v1_trust_model_conditions_get",
         "responses": {
           "200": {
@@ -12113,7 +12141,7 @@
     },
     "/api/v1/verifier/conditions": {
       "get": {
-        "description": "The verification conditions a verifier ticks before Admit, in order (story S100). Empty\nwhen Skills was set up without them.",
+        "description": "The conditions a verifier ticks before Admit (story S100, D-66): the searcher conditions,\nthen the provider conditions, each in order. Empty when Skills was set up without them.",
         "operationId": "conditions_api_v1_verifier_conditions_get",
         "responses": {
           "200": {
@@ -12499,7 +12527,7 @@
     },
     "/api/v1/verifier/people/{person_id}/admit": {
       "post": {
-        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of\nevery current verification condition, in order (`409 conditions_not_confirmed`).",
+        "description": "Admit an applicant as a searcher or a provider. A provider needs a live vouch from\nsomeone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of\nevery searcher condition, followed for a provider by every provider condition, in order\n(`409 conditions_not_confirmed`).",
         "operationId": "admit_api_v1_verifier_people__person_id__admit_post",
         "parameters": [
           {

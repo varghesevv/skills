@@ -14,8 +14,8 @@ from app.services.rate_limit import link_lookup_limiter, vouch_attempt_limiter
 
 router = APIRouter(tags=["vouching"])
 
-# Anyone admitted may vouch: a SEARCHER or higher, in any church.
-Voucher = Annotated[Person, Depends(current_person("searcher"))]
+# A PROVIDER or higher, in any church, may vouch; a searcher need not have a testimony (D-66).
+Voucher = Annotated[Person, Depends(current_person("provider"))]
 
 
 @router.post("/vouch-links/lookup")

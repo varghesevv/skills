@@ -45,14 +45,16 @@ from tests.trust_helpers import World, check_rules
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 OWNER_PASSWORD = secrets.token_urlsafe(16)
-CONDITIONS = ["Attends a home group", "Is known to the leader", "Professes faith"]
+CONDITIONS = ["Attends a home group", "Is known to the leader", "Agrees with the constitution"]
+PROVIDER_CONDITIONS = ["Has a credible testimony"]
 
 
 def config_data() -> dict[str, Any]:
     """The OWNER leads Riverside; Hal leads Harbour."""
     return {
         "owner": {"email": "Owner@Example.com"},
-        "membership-conditions": list(CONDITIONS),
+        "searcher-conditions": list(CONDITIONS),
+        "provider-conditions": list(PROVIDER_CONDITIONS),
         "currency": "AED",
         "organisation": {
             "name": "Fellowship Example",
@@ -113,7 +115,7 @@ def test_schema_json_is_up_to_date() -> None:
 
 def test_the_schema_describes_the_file() -> None:
     schema = json.loads((BACKEND_DIR / "schema.json").read_text())
-    assert set(schema["required"]) == {"owner", "membership-conditions", "currency", "organisation"}
+    assert set(schema["required"]) == {"owner", "searcher-conditions", "currency", "organisation"}
     assert schema["additionalProperties"] is False
     # Searchers and providers join through the app, with their vouches: not in the file.
     assert set(schema["$defs"]["OrganisationEntry"]["properties"]) == {
@@ -129,7 +131,7 @@ def test_the_example_file_is_valid() -> None:
     planned = plan(parse((BACKEND_DIR / "initial.example.json").read_text()))
     assert sorted(p.status for p in planned.people) == ["owner", "searcher", "verifier"]
     assert planned.hosts == {"Deira": "host@example.com"}
-    assert len(planned.conditions) == 4
+    assert (len(planned.conditions), len(planned.provider_conditions)) == (3, 1)
 
 
 def test_who_is_who() -> None:
@@ -141,6 +143,7 @@ def test_who_is_who() -> None:
     assert (hal.status, hal.group, hal.mobile) == ("verifier", "Harbour", "+971500000002")
     assert planned.groups == {"Riverside": True, "Harbour": False}
     assert planned.conditions == CONDITIONS
+    assert planned.provider_conditions == PROVIDER_CONDITIONS
 
 
 @pytest.mark.parametrize(
@@ -149,8 +152,8 @@ def test_who_is_who() -> None:
         ("{not json", "not valid JSON"),
         (json.dumps({"owner": {"email": "a@example.com"}}), "organisation: Field required"),
         (
-            json.dumps(_edit(lambda d: d.update({"membership-conditions": []}))),
-            "membership-conditions",
+            json.dumps(_edit(lambda d: d.update({"searcher-conditions": []}))),
+            "searcher-conditions",
         ),
         (
             json.dumps(_edit(lambda d: d["owner"].update(password="x" * 12))),
@@ -207,7 +210,7 @@ def test_searchers_and_providers_are_not_allowed() -> None:
             "say which home group the ADMIN belongs to",
         ),
         (
-            lambda d: d.update({"membership-conditions": ["Same", "same"]}),
+            lambda d: d.update({"provider-conditions": ["Same", CONDITIONS[0].upper()]}),
             "the same condition is given twice",
         ),
     ],
@@ -285,10 +288,15 @@ def test_an_empty_database_gets_the_structure_and_a_setup_code(empty: Session) -
             (None, person.status, "operator", None)
         ]
 
-    stored = empty.scalars(
-        select(VerificationCondition.wording).order_by(VerificationCondition.position)
+    stored = empty.execute(
+        select(VerificationCondition.applies_to, VerificationCondition.wording).order_by(
+            VerificationCondition.applies_to.desc(), VerificationCondition.position
+        )
     ).all()
-    assert stored == CONDITIONS
+    assert [tuple(row) for row in stored] == [
+        *(("searcher", w) for w in CONDITIONS),
+        *(("provider", w) for w in PROVIDER_CONDITIONS),
+    ]
     setup = empty.get(InitialSetup, 1)
     assert setup is not None and setup.completed_at is None
     assert setup.code_hash is not None and code not in setup.code_hash  # only a hash is kept
@@ -525,7 +533,8 @@ def setup_body(code: str, view: dict[str, Any], **changes: Any) -> dict[str, Any
             }
             for i, p in enumerate(others)
         ],
-        "conditions": [*view["conditions"][:2], "Adheres to the church's constitution"],
+        "searcher_conditions": [*view["searcher_conditions"][:2], "Adheres to the constitution"],
+        "provider_conditions": view["provider_conditions"],
     }
     body.update(changes)
     return body
@@ -545,7 +554,8 @@ def test_the_setup_page_shows_the_structure(client: TestClient, empty: Session) 
     assert response.status_code == 200, response.text
     view = response.json()
     assert view["church"] == "Fellowship Example"
-    assert view["conditions"] == CONDITIONS
+    assert view["searcher_conditions"] == CONDITIONS
+    assert view["provider_conditions"] == PROVIDER_CONDITIONS
     owner, hal = view["people"]
     assert (owner["role"], owner["leads"], owner["email"]) == (
         "owner",
@@ -590,10 +600,15 @@ def test_setup_saves_everything_and_ends_the_code(
         "+447700900100",
     )
     assert hal.password_hash == UNUSABLE_HASH
-    stored = empty.scalars(
-        select(VerificationCondition.wording).order_by(VerificationCondition.position)
+    stored = empty.execute(
+        select(VerificationCondition.applies_to, VerificationCondition.wording).order_by(
+            VerificationCondition.applies_to.desc(), VerificationCondition.position
+        )
     ).all()
-    assert stored == body["conditions"]
+    assert [tuple(row) for row in stored] == [
+        *(("searcher", w) for w in body["searcher_conditions"]),
+        *(("provider", w) for w in body["provider_conditions"]),
+    ]
 
     # The code stops working; the setup page shows nothing any more.
     assert lookup(client, code).status_code == 400
@@ -630,7 +645,7 @@ def test_setup_needs_everyone_once_with_their_own_details(
     body["people"][0]["email"] = body["owner"]["email"]
     shared = client.post(url, json=body)
     assert (shared.status_code, code_of(shared)) == (409, "account_exists")
-    no_conditions = client.post(url, json=setup_body(code, view, conditions=[]))
+    no_conditions = client.post(url, json=setup_body(code, view, searcher_conditions=[]))
     assert no_conditions.status_code == 422
     short = setup_body(code, view)
     short["owner"]["password"] = "short"

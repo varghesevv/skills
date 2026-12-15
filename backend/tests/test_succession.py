@@ -106,15 +106,39 @@ def test_an_admin_replaces_a_leader_and_the_old_one_stays_as_a_provider(
     )
 
 
-def test_a_pending_member_or_a_searcher_becomes_the_leader_directly(
+def test_a_provider_becomes_the_leader_directly(
     client: TestClient, session: Session, world: World
 ) -> None:
     lead, group = leader(world)
-    pending = add_member(world, "pending", group=group)
-    assert change_leader(client, owner_member(world), group, pending, "searcher").status_code == 200
-    session.refresh(pending.person)
+    pat = add_member(world, "provider", group=group)
+    assert change_leader(client, owner_member(world), group, pat, "searcher").status_code == 200
+    session.refresh(pat.person)
     session.refresh(lead.person)
-    assert pending.person.status == "verifier" and lead.person.status == "searcher"
+    assert pat.person.status == "verifier" and lead.person.status == "searcher"
+    check_rules(session)
+
+
+@pytest.mark.parametrize("status", ["pending", "searcher"])
+def test_an_applicant_or_a_searcher_cannot_lead(
+    client: TestClient, world: World, status: str
+) -> None:
+    """A searcher need not have a testimony, so they are not appointed (D-66)."""
+    lead, group = leader(world)
+    member = add_member(world, status, group=group)
+    refused = change_leader(client, owner_member(world), group, member, "provider")
+    assert (refused.status_code, refused.json()["error"]["code"]) == (409, "successor_not_member")
+
+
+def test_a_provider_moves_in_to_lead_when_nobody_in_the_group_can(
+    client: TestClient, session: Session, world: World
+) -> None:
+    lead, group = leader(world)
+    add_member(world, "searcher", group=group)  # cannot lead
+    outsider = add_member(world, "provider")  # the first group
+    done = change_leader(client, owner_member(world), group, outsider, "provider")
+    assert done.status_code == 200, done.text
+    session.refresh(outsider.person)
+    assert (outsider.person.status, outsider.person.home_group_id) == ("verifier", group.id)
     check_rules(session)
 
 
@@ -123,6 +147,7 @@ def test_the_successor_must_be_a_member_of_the_group(
 ) -> None:
     lead, group = leader(world)
     owner = owner_member(world)
+    add_member(world, "provider", group=group)  # someone in the group can lead it
     outsider = add_member(world, "provider")  # the first group
     revoked = add_member(world, "revoked", last_home_group_id=group.id)
     for bad in (outsider, revoked, lead):

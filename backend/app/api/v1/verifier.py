@@ -9,7 +9,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_session
 from app.models.church import Person
 from app.schemas.moves import DirectMove, Moved
-from app.schemas.setup import VerificationConditionList, VerificationConditionOut
+from app.schemas.setup import VerificationConditionList
 from app.schemas.signup import (
     GroupInvitationCreated,
     GroupInvitationList,
@@ -150,14 +150,9 @@ def person(
 def conditions(
     verifier: Verifier, db: Annotated[Session, Depends(get_session)]
 ) -> VerificationConditionList:
-    """The verification conditions a verifier ticks before Admit, in order (story S100). Empty
-    when Skills was set up without them."""
-    return VerificationConditionList(
-        items=[
-            VerificationConditionOut(position=i, wording=w)
-            for i, w in enumerate(admission.current_conditions(db), start=1)
-        ]
-    )
+    """The conditions a verifier ticks before Admit (story S100, D-66): the searcher conditions,
+    then the provider conditions, each in order. Empty when Skills was set up without them."""
+    return VerificationConditionList(items=admission.condition_list(db))
 
 
 @router.post("/people/{person_id}/admit")
@@ -169,7 +164,8 @@ def admit(
 ) -> AdmitResult:
     """Admit an applicant as a searcher or a provider. A provider needs a live vouch from
     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
-    every current verification condition, in order (`409 conditions_not_confirmed`)."""
+    every searcher condition, followed for a provider by every provider condition, in order
+    (`409 conditions_not_confirmed`)."""
     admitted = admission.admit(db, verifier, person_id, body.to, body.confirmed_conditions)
     return AdmitResult(
         id=admitted.id, status=admitted.status, requested_status=admitted.requested_status

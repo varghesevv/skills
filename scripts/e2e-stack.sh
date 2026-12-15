@@ -36,11 +36,13 @@ mkdir -p "$E2E_WORK_DIR"
 cat > "$E2E_WORK_DIR/initial.json" <<JSON
 {
   "owner": { "email": "$E2E_OWNER_EMAIL" },
-  "membership-conditions": [
-    "Attends a home group with reasonable consistency",
-    "Is known to the home group's leader",
-    "Has a credible profession of Christian faith",
-    "Adheres to their church's constitution"
+  "searcher-conditions": [
+    "Attends their home group reasonably regularly",
+    "Attends their church reasonably regularly",
+    "Agrees with their church's constitution"
+  ],
+  "provider-conditions": [
+    "Has a credible testimony"
   ],
   "currency": "AED",
   "organisation": {

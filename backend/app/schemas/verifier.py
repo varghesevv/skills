@@ -110,10 +110,11 @@ class PersonDetail(BaseModel):
 
 class AdmitRequest(BaseModel):
     to: Literal["searcher", "provider"]
-    # The wording of every current verification condition, as ticked (docs/verification.md,
-    # "What verified means"). Empty when there are no conditions.
+    # The wording of every condition for the status admitted to, as ticked: the searcher
+    # conditions, then for a provider the provider conditions (docs/verification.md, "What
+    # verified means"). Empty when there are no conditions.
     confirmed_conditions: Annotated[
-        list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=20)
+        list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=40)
     ] = []
 
 

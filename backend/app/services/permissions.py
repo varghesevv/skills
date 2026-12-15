@@ -209,12 +209,12 @@ def can_reconfirm(actor: PersonLike, person: PersonLike, setter_level: int) -> b
 def can_vouch(voucher: PersonLike, applicant: PersonLike) -> bool:
     """Whether `voucher` may vouch for `applicant`: admitted, open, not themselves.
 
-    Any admitted person in any church may vouch (docs/verification.md, "Joining"), so church and
-    group are not compared.
+    Any PROVIDER or above in any church may vouch (docs/verification.md, "Joining"), so church
+    and group are not compared. A searcher may not: they need not have a testimony (D-66).
     """
     if voucher.closed_at is not None or voucher.id == applicant.id:
         return False
-    if rank(voucher.status) < rank("searcher"):
+    if rank(voucher.status) < rank("provider"):
         return False
     if applicant.closed_at is not None:
         return False
@@ -229,8 +229,8 @@ def live_vouches(
 ) -> list[UUID]:
     """Voucher ids of the vouches that count.
 
-    A vouch counts when it is not withdrawn and its voucher is still an open, admitted person
-    (not revoked, not closed). `vouches` are (voucher id, withdrawn_at) pairs; `vouchers` maps
+    A vouch counts when it is not withdrawn and its voucher is still open and a PROVIDER or above
+    (not revoked, not closed; D-66). `vouches` are (voucher id, withdrawn_at) pairs; `vouchers` maps
     voucher ids to the people.
     """
     return [
@@ -239,5 +239,5 @@ def live_vouches(
         if withdrawn_at is None
         and voucher_id in vouchers
         and vouchers[voucher_id].closed_at is None
-        and rank(vouchers[voucher_id].status) >= rank("searcher")
+        and rank(vouchers[voucher_id].status) >= rank("provider")
     ]

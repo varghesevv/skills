@@ -143,7 +143,7 @@ def test_all_their_sessions_links_and_login_traces_go(
 
 
 def test_the_vouches_they_gave_stay_but_stop_counting(client: TestClient, world: World) -> None:
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     applicant = add_member(world, "pending")
     world.session.add(Vouch(applicant_id=applicant.person.id, voucher_id=voucher.person.id))
     world.session.flush()

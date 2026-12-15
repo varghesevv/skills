@@ -35,7 +35,9 @@ class SetupPerson(BaseModel):
 class SetupView(BaseModel):
     church: str
     people: list[SetupPerson]  # the OWNER first
-    conditions: list[str]  # the default wording, in order
+    # The default wording, in order (D-66): for everyone admitted, and the extra ones for providers.
+    searcher_conditions: list[str]
+    provider_conditions: list[str]
 
 
 class SetupPersonDetails(BaseModel):
@@ -57,11 +59,16 @@ class SetupRequest(BaseModel):
     owner: SetupOwnerDetails
     # Everyone else in the file, each once: their real name, email and mobile number.
     people: Annotated[list[SetupPersonDetails], Field(max_length=200)]
-    conditions: Annotated[list[ConditionWording], Field(min_length=1, max_length=MAX_CONDITIONS)]
+    searcher_conditions: Annotated[
+        list[ConditionWording], Field(min_length=1, max_length=MAX_CONDITIONS)
+    ]
+    provider_conditions: Annotated[list[ConditionWording], Field(max_length=MAX_CONDITIONS)] = []
 
 
 class VerificationConditionOut(BaseModel):
-    position: int
+    # searcher: for everyone admitted; provider: the extra ones for PROVIDER and above (D-66).
+    applies_to: Literal["searcher", "provider"]
+    position: int  # within its list
     wording: str
 
 

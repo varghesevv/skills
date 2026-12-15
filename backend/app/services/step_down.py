@@ -196,14 +196,14 @@ def appoint(
         if (
             successor.closed_at is not None
             or successor.church_id != group.church_id
-            or successor.status not in ("searcher", "provider")
+            or successor.status != "provider"  # a searcher need not have a testimony (D-66)
             or source is None
             or source.closed_at is not None
         ):
             raise ApiError(
                 409,
                 "successor_not_member",
-                "The successor must be a member of the church who leads no group",
+                "The successor must be a provider in the church who leads no group",
             )
         moves._perform(db, successor, source, group, me)
     succession.replace_leader(db, me, group.id, successor.id, former_leader_status)

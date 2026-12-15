@@ -60,7 +60,7 @@ def test_the_owner_accepts_and_every_role_moves_in_one_step(
     owner = owner_member(world)
     second = Second(world)
     lena, _ = second.second_group()  # the leader of another group becomes the ADMIN
-    anna = second.person("searcher")  # a member of the ADMIN's group leads it from now on
+    anna = second.person("provider")  # a member of the ADMIN's group leads it from now on
     created = ask(
         client,
         second.admin,
@@ -201,7 +201,7 @@ def test_accepting_fails_when_someone_named_is_no_longer_eligible(
 ) -> None:
     owner = owner_member(world)
     second = Second(world)
-    anna = second.person("searcher")
+    anna = second.person("provider")
     created = ask(client, second.admin, body_for(anna, anna)).json()
     anna.person.status = "pending"  # Anna is no longer a member, as if she had been demoted
     session.flush()

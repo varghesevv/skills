@@ -58,22 +58,47 @@ def other_members(db: Session, group: HomeGroup, leader_id: uuid.UUID) -> list[P
     )
 
 
+def _can_lead(person: Person) -> bool:
+    """A PROVIDER or above who leads no group: a searcher need not have a testimony (D-66), and a
+    VERIFIER leads a group of their own."""
+    return (
+        person.closed_at is None
+        and STATUS_RANK[person.status] >= STATUS_RANK["provider"]
+        and person.status != "verifier"
+    )
+
+
 def pick_successor(
     db: Session, group: HomeGroup, leader: Person, successor_id: uuid.UUID
 ) -> Person:
-    """The member the leader hands the group to (already locked by the caller)."""
+    """The member the leader hands the group to (already locked by the caller): a PROVIDER or
+    above in the group. When nobody in the group can lead it (its other members are searchers or
+    applicants), a PROVIDER of another group of the church who leads none moves in to lead it;
+    `appoint` moves them (docs/verification.md, "Succession")."""
     successor = db.get(Person, successor_id)
-    if (
-        successor is None
-        or successor.id == leader.id
-        or successor.closed_at is not None
-        or successor.status in ("revoked", "verifier")  # a VERIFIER leads a group of their own
-        or successor.home_group_id != group.id
-    ):
+    if successor is None or successor.id == leader.id:
         raise ApiError(
-            409, "successor_not_member", "The successor must be a member of the home group"
+            409, "successor_not_member", "The successor must be a provider (or above) in the group"
         )
-    return successor
+    if successor.home_group_id == group.id and _can_lead(successor):
+        return successor
+    source = db.get(HomeGroup, successor.home_group_id) if successor.home_group_id else None
+    nobody_here = not any(_can_lead(p) for p in other_members(db, group, leader.id))
+    if (
+        nobody_here
+        and successor.status == "provider"
+        and successor.closed_at is None
+        and successor.church_id == group.church_id
+        and source is not None
+        and source.id != group.id
+        and source.closed_at is None
+    ):
+        return successor
+    raise ApiError(
+        409,
+        "successor_not_member",
+        "The successor must be a provider (or above) in the home group",
+    )
 
 
 def revoke_invitations(db: Session, leader: Person, group: HomeGroup) -> None:
@@ -90,7 +115,13 @@ def revoke_invitations(db: Session, leader: Person, group: HomeGroup) -> None:
 
 
 def appoint(db: Session, group: HomeGroup, successor: Person, actor: Person) -> None:
-    """Make the member the group's leader: a VERIFIER, unless they hold a higher status."""
+    """Make the member the group's leader: a VERIFIER, unless they hold a higher status. A
+    provider of another group (see `pick_successor`) moves in first."""
+    if successor.home_group_id != group.id:
+        from app.services import moves  # moves is lower in the order of services
+
+        source = db.get_one(HomeGroup, successor.home_group_id)
+        moves._perform(db, successor, source, group, actor)
     if STATUS_RANK[successor.status] < STATUS_RANK["verifier"]:
         previous = successor.status
         successor.status = "verifier"
@@ -208,16 +239,22 @@ def end_commit(db: Session) -> None:
 def pick_church_successor(
     db: Session, church: Church, admin: Person, successor_id: uuid.UUID
 ) -> Person:
-    """The member of the church who becomes its ADMIN (already locked by the caller)."""
+    """The member of the church who becomes its ADMIN (already locked by the caller): a PROVIDER
+    or above, since a searcher need not have a testimony (D-66)."""
     successor = db.get(Person, successor_id)
     if (
         successor is None
         or successor.id == admin.id
         or successor.closed_at is not None
-        or successor.status in ("revoked", "admin", "owner")
+        or STATUS_RANK[successor.status] < STATUS_RANK["provider"]
+        or successor.status in ("admin", "owner")
         or successor.church_id != church.id
     ):
-        raise ApiError(409, "successor_not_member", "The successor must be a member of the church")
+        raise ApiError(
+            409,
+            "successor_not_member",
+            "The successor must be a provider (or above) in the church",
+        )
     return successor
 
 

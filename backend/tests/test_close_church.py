@@ -173,7 +173,8 @@ def test_vouches_of_the_closed_stop_counting(
 ) -> None:
     hope = Hope(world)
     applicant = add_member(world, "pending", requested_status="provider")
-    session.add(Vouch(applicant_id=applicant.person.id, voucher_id=hope.people[0].id))
+    # hope.people[1] is a provider: a searcher's vouch would not count (D-66).
+    session.add(Vouch(applicant_id=applicant.person.id, voucher_id=hope.people[1].id))
     session.flush()
     me = lambda: client.get(  # noqa: E731
         f"{API}/me", headers=headers_of(client, applicant)

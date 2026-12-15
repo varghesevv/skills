@@ -50,7 +50,7 @@ class Scene:
         session.flush()
         lead.home_group_id = self.other_group.id
         session.add(lead)
-        self.elsewhere = add_member(world, "searcher", group=self.other_group)
+        self.elsewhere = add_member(world, "provider", group=self.other_group)
         self.church, self.group, admin = world.add_church("Hope Church")
         password = secrets.token_urlsafe(16)
         admin.password_hash = hash_password(password)
@@ -143,7 +143,7 @@ def test_the_chosen_admin_accepts_and_every_role_moves_in_one_step(
     assert history(session, world.owner) == [
         ("handover", "owner", "searcher", scene.admin.person.id)
     ]
-    assert ("appoint", "searcher", "admin", scene.admin.person.id) in history(
+    assert ("appoint", "provider", "admin", scene.admin.person.id) in history(
         session, scene.elsewhere.person
     )
     assert ("appoint", "provider", "verifier", scene.admin.person.id) in history(
