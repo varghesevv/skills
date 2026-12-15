@@ -145,6 +145,7 @@ describe('applicants', () => {
     expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
       to: 'searcher',
       confirmed_conditions: [],
+      christian: false,
     })
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'Nadia Applicant' })).toBeNull(),
@@ -159,8 +160,8 @@ describe('applicants', () => {
         'GET /verifier/conditions': () =>
           json(200, {
             items: [
-              { position: 1, wording: 'Attends a home group' },
-              { position: 2, wording: 'Is known to the leader' },
+              { position: 1, wording: 'Attends a home group', applies_to: 'searcher' },
+              { position: 2, wording: 'Is known to the leader', applies_to: 'searcher' },
             ],
           }),
         'POST /verifier/people/p1/admit': () =>
@@ -182,6 +183,44 @@ describe('applicants', () => {
     expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
       to: 'searcher',
       confirmed_conditions: ['Attends a home group', 'Is known to the leader'],
+      christian: false,
+    })
+  })
+
+  it('admits a searcher marked Christian when the provider conditions are ticked too', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(
+      undefined,
+      routes({
+        'GET /verifier/conditions': () =>
+          json(200, {
+            items: [
+              { position: 1, wording: 'Attends a home group', applies_to: 'searcher' },
+              { position: 2, wording: 'Has a credible testimony', applies_to: 'provider' },
+            ],
+          }),
+        'POST /verifier/people/p1/admit': () =>
+          json(200, { id: 'p1', status: 'searcher', requested_status: null, christian: true }),
+      }),
+    )
+    renderApp('/member/applicants')
+    const nadia = (await screen.findByRole('heading', { name: 'Nadia Applicant' })).closest('li')!
+    await user.click(await within(nadia).findByRole('checkbox', { name: 'Attends a home group' }))
+    // The searcher conditions alone: a plain searcher.
+    expect(
+      within(nadia).getByRole('button', { name: 'Admit Nadia Applicant as a work host' }),
+    ).toBeEnabled()
+    await user.click(within(nadia).getByRole('checkbox', { name: 'Has a credible testimony' }))
+    await user.click(
+      within(nadia).getByRole('button', {
+        name: 'Admit Nadia Applicant as a work host, marked Christian',
+      }),
+    )
+    expect(await screen.findByText('Nadia Applicant was admitted.')).toBeVisible()
+    expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
+      to: 'searcher',
+      confirmed_conditions: ['Attends a home group', 'Has a credible testimony'],
+      christian: true,
     })
   })
 
@@ -229,6 +268,7 @@ describe('applicants', () => {
     expect(api.last('POST /verifier/people/p1/admit')?.body).toEqual({
       to: 'provider',
       confirmed_conditions: [],
+      christian: false,
     })
   })
 
@@ -348,6 +388,7 @@ describe('members', () => {
         home_group: { id: 'group-1', name: 'Riverside' },
         status_set_by: { name: 'Lena Leader' },
         flagged_for_recheck: true,
+        christian: true,
       },
       {
         id: 'm2',
@@ -376,6 +417,29 @@ describe('members', () => {
     expect(screen.queryByRole('button', { name: 'Everyone' })).toBeNull()
     expect(screen.queryByRole('table')).toBeNull()
     expect(api.count(MEMBERS)).toBe(0)
+  })
+
+  it('shows a Christian column: Yes for a Christian, nothing for a plain searcher', async () => {
+    const user = userEvent.setup({ delay: null })
+    signedInAs(undefined, {
+      ...base,
+      'GET /me': () => json(200, leader()),
+      [SEARCHERS]: () =>
+        json(200, {
+          items: [
+            { ...MEMBER_LIST.items[1], id: 'm3', full_name: 'Cara Christian', christian: true },
+            MEMBER_LIST.items[1],
+          ],
+          total: 2,
+        }),
+    })
+    renderApp('/member/members')
+    await user.click(await screen.findByRole('button', { name: 'Work hosts' }))
+    expect(await screen.findByRole('columnheader', { name: 'Christian' })).toBeVisible()
+    const cara = screen.getByRole('link', { name: 'Cara Christian' }).closest('tr')!
+    const sam = screen.getByRole('link', { name: 'Sam Searcher' }).closest('tr')!
+    expect(within(cara).getByRole('cell', { name: 'Yes' })).toBeVisible()
+    expect(within(sam).queryByRole('cell', { name: 'Yes' })).toBeNull()
   })
 
   it('finds people by a part of their name, in a table with status and no number', async () => {
@@ -580,6 +644,56 @@ describe('one person', () => {
       await screen.findByText('The application of Nadia Applicant was declined.'),
     ).toBeVisible()
     expect(screen.queryByText('+971500000002')).toBeNull()
+  })
+
+  it('shows Christian: Yes for a searcher marked Christian, and offers nothing to mark', async () => {
+    signedInAs(
+      undefined,
+      routes({ ...DETAIL, status: 'searcher', requested_status: null, christian: true }),
+    )
+    renderApp('/member/people/p1')
+    await screen.findByRole('heading', { name: 'Nadia Applicant' })
+    expect(screen.getByText('Work host')).toBeVisible()
+    expect(screen.getByText('Christian', { selector: 'dt' }).nextElementSibling).toHaveTextContent(
+      'Yes',
+    )
+    expect(screen.queryByRole('button', { name: /Mark Nadia Applicant as a Christian/ })).toBeNull()
+  })
+
+  it('marks a searcher as a Christian once every provider condition is ticked', async () => {
+    const user = userEvent.setup({ delay: null })
+    const api = signedInAs(
+      undefined,
+      routes(
+        { ...DETAIL, status: 'searcher', requested_status: null, christian: false },
+        {
+          'GET /verifier/conditions': () =>
+            json(200, {
+              items: [
+                { position: 1, wording: 'Attends a home group', applies_to: 'searcher' },
+                { position: 2, wording: 'Has a credible testimony', applies_to: 'provider' },
+              ],
+            }),
+          'POST /verifier/people/p1/christian': () =>
+            json(200, { id: 'p1', status: 'searcher', requested_status: null, christian: true }),
+        },
+      ),
+    )
+    renderApp('/member/people/p1')
+    const mark = await screen.findByRole('button', { name: 'Mark Nadia Applicant as a Christian' })
+    expect(screen.getByText('Christian', { selector: 'dt' }).nextElementSibling).toHaveTextContent(
+      '—',
+    )
+    expect(mark).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Has a credible testimony' }))
+    await user.click(mark)
+    expect(await screen.findByText('Nadia Applicant is marked as a Christian.')).toBeVisible()
+    expect(api.last('POST /verifier/people/p1/christian')?.body).toEqual({
+      confirmed_conditions: ['Has a credible testimony'],
+    })
+    expect(screen.getByText('Christian', { selector: 'dt' }).nextElementSibling).toHaveTextContent(
+      'Yes',
+    )
   })
 
   it('puts only digits, plus and spaces into the telephone link', async () => {

@@ -40,6 +40,8 @@ class MemberRow(BaseModel):
     home_group: IdName | None
     status_set_by: NameRef | None
     flagged_for_recheck: bool
+    # A searcher whose leader confirmed the provider conditions: a searcher marked Christian (D-67).
+    christian: bool = False
 
 
 class MemberList(BaseModel):
@@ -99,6 +101,8 @@ class PersonDetail(BaseModel):
     home_group: IdName | None  # for a revoked person, the group they were removed from
     status_set_by: NameRef | None
     flagged_for_recheck: bool
+    # A searcher whose leader confirmed the provider conditions: a searcher marked Christian (D-67).
+    christian: bool = False
     applied_at: datetime
     introduction: str | None = None  # what they wrote to the leader when they joined
     history: list[HistoryEntry]  # newest first
@@ -110,10 +114,22 @@ class PersonDetail(BaseModel):
 
 class AdmitRequest(BaseModel):
     to: Literal["searcher", "provider"]
-    # The wording of every current verification condition, as ticked (docs/verification.md,
-    # "What verified means"). Empty when there are no conditions.
+    # The wording of every condition for the status admitted to, as ticked: the searcher
+    # conditions, then for a provider the provider conditions (docs/verification.md, "What
+    # verified means"). Empty when there are no conditions.
     confirmed_conditions: Annotated[
-        list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=20)
+        list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=40)
+    ] = []
+    # A searcher whose provider conditions are confirmed too (in `confirmed_conditions`, after the
+    # searcher ones): a searcher marked Christian, who vouches and leads (D-67). Ignored for a
+    # provider.
+    christian: bool = False
+
+
+class ChristianRequest(BaseModel):
+    # The wording of every provider condition, in order, as ticked.
+    confirmed_conditions: Annotated[
+        list[Annotated[str, StringConstraints(max_length=500)]], Field(max_length=40)
     ] = []
 
 
@@ -121,6 +137,7 @@ class AdmitResult(BaseModel):
     id: uuid.UUID
     status: str
     requested_status: str | None
+    christian: bool = False
 
 
 Limit = Annotated[int, Field(ge=1, le=100)]

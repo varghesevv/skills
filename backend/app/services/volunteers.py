@@ -1,18 +1,17 @@
 """Volunteer leaders and volunteer homes, paired by the church's ADMIN into new home groups
 (docs/verification.md, "Volunteers"; decision D-57).
 
-Any admitted SEARCHER or PROVIDER who leads no group can offer to lead, saying when they are free
-and how far they will travel. Anyone can offer their home (an applicant when joining), on some
-weekdays within a window of time (D-58). The ADMIN (the OWNER in their own church) pairs a leader
-with a home on one of its days: in one step the group is created with the home's details, meeting
-when both are free, the leader moves in as its VERIFIER and the host moves in as a member. Keeping
-hosting in step with everything else is `hosting.py`'s.
-"""
+Any PROVIDER who leads no group can offer to lead (a searcher need not have a testimony, D-66),
+saying when they are free and how far they will travel. Anyone can offer their home (an applicant
+when joining), on some weekdays within a window of time (D-58). The ADMIN (the OWNER in their own
+church) pairs a leader with a home on one of its days: in one step the group is created with the
+home's details, meeting when both are free, the leader moves in as its VERIFIER and the host moves
+in as a member. Keeping hosting in step with everything else is `hosting.py`'s."""
 
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -46,7 +45,20 @@ LEADER_VOLUNTEERED = "leader_volunteered"  # to the ADMIN: a member offers to le
 HOME_VOLUNTEERED = "home_volunteered"  # to the ADMIN: someone offers their home (subject: them)
 HOME_PAIRED = "home_paired"  # to the host: a group now meets in their home (subject: its leader)
 
-MEMBERS = ("searcher", "provider")
+MEMBERS = ("searcher", "provider")  # who can host: admitted, leading no group
+
+
+def _may_lead(person: Person) -> bool:
+    """Who can offer to lead: a PROVIDER, or a searcher marked Christian, who therefore leads no
+    group. Any other searcher need not have a testimony (D-66, D-67)."""
+    return person.status == "provider" or (person.status == "searcher" and person.christian)
+
+
+# The same, as a condition of a query.
+_MAY_LEAD = or_(
+    Person.status == "provider",
+    and_(Person.status == "searcher", Person.christian.is_(True)),
+)
 
 
 def _name(person: Person | None) -> str:
@@ -185,14 +197,15 @@ def _me(db: Session, person: Person) -> Person:
 
 
 def offer_to_lead(db: Session, person: Person, body: LeaderOfferIn) -> LeaderOfferOut:
-    """Open (or change) your offer to lead a home group. Only a SEARCHER or a PROVIDER, who
-    therefore leads no group."""
+    """Open (or change) your offer to lead a home group. Only a PROVIDER or a searcher marked
+    Christian, who therefore leads no group: any other searcher need not have a testimony (D-66,
+    D-67)."""
     me = _me(db, person)
-    if me.status not in MEMBERS:
+    if not _may_lead(me):
         raise ApiError(
             403,
             "status_not_allowed",
-            "Only an admitted searcher or provider who leads no home group offers to lead",
+            "Only a provider, or a searcher marked Christian, who leads no group offers to lead",
         )
     offer = _open_leader_offer(db, me.id)
     new = offer is None
@@ -318,7 +331,7 @@ def board(db: Session, admin: Person) -> VolunteerBoard:
                 LeaderOffer.church_id == church_id,
                 LeaderOffer.closed_at.is_(None),
                 Person.closed_at.is_(None),
-                Person.status.in_(MEMBERS),
+                _MAY_LEAD,
             )
             .order_by(LeaderOffer.created_at)
         ).all()
@@ -403,7 +416,7 @@ def pair(db: Session, admin: Person, body: Pairing) -> HomeGroup:
     if (
         leader is None
         or leader.closed_at is not None
-        or leader.status not in MEMBERS
+        or not _may_lead(leader)
         or leader.church_id != church_id
     ):
         raise ApiError(409, "leader_unavailable", "The leader can no longer lead a group")

@@ -15,11 +15,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1 import churches
+from app.core.security import hash_password
 from app.models import ContactView, Notification, Person, StatusChange, Vouch, VouchLink
 from app.services import rate_limit
 from app.services.operators import create_first_owner
 from tests.api_helpers import API
-from tests.trust_helpers import check_rules
+from tests.trust_helpers import check_rules, make_person
 
 pytestmark = pytest.mark.db
 
@@ -138,21 +139,37 @@ def test_the_trust_journey(client: TestClient, session: Session) -> None:
     refused = olive.post(f"/verifier/people/{ben.id}/admit", to="provider")
     assert refused.status_code == 409 and refused.json()["error"]["code"] == "not_enough_vouches"
 
-    # 5. Ann vouches for Ben through his link (once); Ben is told and counts two (Olive's, Ann's).
-    shown = ann.post("/vouch-links/lookup", token=link_of_ben["token"]).json()
+    # 5. Ann, a searcher, cannot vouch: she need not have a testimony (D-66). Pat, a provider in
+    # the group, vouches for Ben through his link (once); Ben is told and counts two.
+    assert ann.post("/vouch-links/vouch", token=link_of_ben["token"]).status_code == 403
+    pat_password = secrets.token_urlsafe(16)
+    pat_row = make_person(
+        None,
+        None,
+        "provider",
+        church_id=church["id"],
+        home_group_id=group,
+        full_name="Pat Person",
+        password_hash=hash_password(pat_password),
+    )
+    session.add(pat_row)
+    session.flush()
+    pat = Who(client, "Pat Person", pat_row.email or "", pat_password)
+    pat.me()
+    shown = pat.post("/vouch-links/lookup", token=link_of_ben["token"]).json()
     assert shown["applicant_name"] == ben.name and shown["requested_status"] == "provider"
     assert shown["already_vouched"] is False
-    assert ann.post("/vouch-links/vouch", token=link_of_ben["token"]).status_code == 201
-    assert ann.post("/vouch-links/vouch", token=link_of_ben["token"]).status_code == 409
+    assert pat.post("/vouch-links/vouch", token=link_of_ben["token"]).status_code == 201
+    assert pat.post("/vouch-links/vouch", token=link_of_ben["token"]).status_code == 409
     assert ben.me()["vouch_count"] == 2
     assert kinds(session, ben) == ["vouch_received", "vouch_received"]
-    given = ann.get("/me/vouches-given").json()["items"]
+    given = pat.get("/me/vouches-given").json()["items"]
     assert [(v["applicant_name"], v["can_withdraw"]) for v in given] == [(ben.name, True)]
 
     # 6. The leader's list puts Ben first, and says a provider can now be admitted.
     top = olive.get("/verifier/applicants").json()["items"][0]
     assert top["id"] == ben.id and top["vouch_count"] == 2 and top["can_admit_as_provider"] is True
-    assert {v["name"] for v in top["vouchers"]} == {ann.name, olive.name}
+    assert {v["name"] for v in top["vouchers"]} == {pat.name, olive.name}
 
     # 7. Cal's own link and Cal's vouch for Ben are refused until Cal is admitted.
     assert cal.post("/vouch-links/lookup", token=link_of_ben["token"]).status_code == 403
@@ -160,12 +177,12 @@ def test_the_trust_journey(client: TestClient, session: Session) -> None:
     # 8. Ben is admitted as a provider; the history, the link and the lists follow.
     assert olive.post(f"/verifier/people/{ben.id}/admit", to="provider").status_code == 200
     assert ben.me()["status"] == "provider" and ben.me()["vouch_count"] == 2
-    assert ann.post("/vouch-links/lookup", token=link_of_ben["token"]).status_code == 404
+    assert pat.post("/vouch-links/lookup", token=link_of_ben["token"]).status_code == 404
     ben_history = session.scalars(select(StatusChange).where(StatusChange.person_id == ben.id))
     # Rows made in one test transaction share a timestamp, so only the set of kinds is checked.
     assert sorted(c.kind for c in ben_history) == ["admit", "signup"]
     assert session.scalars(select(VouchLink).where(VouchLink.person_id == ben.id)).one().revoked_at
-    assert ann.get("/me/vouches-given").json()["items"][0]["can_withdraw"] is False
+    assert pat.get("/me/vouches-given").json()["items"][0]["can_withdraw"] is False
 
     # 9. A searcher asks to become a provider: Ann collects a vouch from Ben, and is admitted.
     assert ann.post("/me/apply-provider").json()["requested_status"] == "provider"
@@ -216,7 +233,7 @@ def test_the_trust_journey(client: TestClient, session: Session) -> None:
 
     # 11. The members' list, one person's page with the number (logged), and the chain of trust.
     members = olive.get("/verifier/members", status="provider").json()["items"]
-    assert {m["full_name"] for m in members} == {ann.name, ben.name}
+    assert {m["full_name"] for m in members} == {ann.name, ben.name, pat.name}
     assert "+9715" not in olive.get("/verifier/members").text
     found = olive.get("/verifier/members", name=" ANN P ").json()["items"]
     assert [m["full_name"] for m in found] == [ann.name]

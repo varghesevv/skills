@@ -191,7 +191,7 @@ def test_the_owner_hands_the_role_on_in_one_step(
     ada = Member(admin_two, secrets.token_urlsafe(16))
     admin_two.password_hash = hash_password(ada.password)
     session.flush()
-    elsewhere = add_member(world, "searcher", group=world.group)
+    elsewhere = add_member(world, "provider", group=world.group)
     check_rules(session)
 
     # 1. Only the OWNER proposes, and only to the ADMIN of another church.

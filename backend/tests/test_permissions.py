@@ -42,6 +42,7 @@ class P:
     requested_status: str | None = None
     closed_at: datetime | None = None
     id: uuid.UUID = field(default_factory=uuid.uuid4)
+    christian: bool = False
 
 
 def person(status: str, **extra: object) -> P:
@@ -263,14 +264,17 @@ def test_decline_follows_the_same_authority() -> None:
 @pytest.mark.parametrize("status", STATUSES)
 def test_who_can_vouch(status: str) -> None:
     applicant = person("pending")
-    assert can_vouch(person(status), applicant) is (status not in ("revoked", "pending"))
+    # A PROVIDER or above; a searcher need not have a testimony (D-66).
+    assert can_vouch(person(status), applicant) is (
+        status not in ("revoked", "pending", "searcher")
+    )
 
 
 def test_nobody_vouches_for_themselves_or_for_closed_accounts() -> None:
-    searcher = person("searcher")
-    assert not can_vouch(searcher, searcher)
-    assert not can_vouch(searcher, person("pending", closed_at=datetime.now(UTC)))
-    assert not can_vouch(person("searcher", closed_at=datetime.now(UTC)), person("pending"))
+    provider = person("provider", requested_status="provider")
+    assert not can_vouch(provider, provider)
+    assert not can_vouch(provider, person("pending", closed_at=datetime.now(UTC)))
+    assert not can_vouch(person("provider", closed_at=datetime.now(UTC)), person("pending"))
 
 
 def test_vouching_is_for_pending_applicants_or_searchers_applying_to_provide() -> None:
@@ -284,22 +288,23 @@ def test_vouching_is_for_pending_applicants_or_searchers_applying_to_provide() -
 
 def test_live_vouches_skip_withdrawn_revoked_pending_and_closed_vouchers() -> None:
     people = {
-        "good": person("searcher"),
+        "good": person("provider"),
+        "searcher": person("searcher"),
         "withdrawn": person("provider"),
         "revoked": person("revoked"),
         "pending": person("pending"),
-        "closed": person("searcher", closed_at=datetime.now(UTC)),
+        "closed": person("provider", closed_at=datetime.now(UTC)),
         "other_church": person("provider", church_id=CHURCH_B, home_group_id=GROUP_B1),
     }
     vouches = [(p.id, None) for name, p in people.items() if name != "withdrawn"]
     vouches.append((people["withdrawn"].id, datetime.now(UTC)))
     live = live_vouches(vouches, {p.id: p for p in people.values()})
-    # Any admitted person in any church counts.
+    # Any PROVIDER or above in any church counts; a searcher's does not (D-66).
     assert set(live) == {people["good"].id, people["other_church"].id}
 
 
 def test_a_voucher_from_another_church_counts_toward_provider_admission() -> None:
-    outsider = person("searcher", church_id=CHURCH_B, home_group_id=GROUP_B1)
+    outsider = person("provider", church_id=CHURCH_B, home_group_id=GROUP_B1)
     leader = person("verifier")
     assert can_vouch(outsider, person("pending"))
     assert can_admit(leader, person("pending"), "provider", [outsider.id])

@@ -6,7 +6,7 @@ server log (app/services/initial_config.py). With that code the OWNER, on the se
 
 - enters their own name, email, mobile number and password;
 - enters the name, email and mobile number of every leader in the file;
-- confirms or edits the wording of the verification conditions, which is fixed from then on.
+- confirms or edits the wording of the searcher and provider conditions, fixed from then on.
 
 The code then stops working. Each leader gets a set-your-password link (written to the server log
 until email is available) and chooses their own password: nobody knows another person's password.
@@ -26,6 +26,7 @@ from app.models.auth import PasswordResetToken
 from app.models.church import Church, HomeGroup, Person
 from app.models.setup import InitialSetup, VerificationCondition
 from app.schemas.setup import SetupPerson, SetupRequest, SetupView
+from app.services import admission
 from app.services.initial_config import hash_setup_code, open_setup
 
 logger = logging.getLogger(__name__)
@@ -84,14 +85,14 @@ def lookup(db: Session, code: str) -> SetupView:
             mobile_number=person.mobile_number or "",
         )
 
-    conditions = db.scalars(
-        select(VerificationCondition.wording).order_by(VerificationCondition.position)
-    ).all()
+    searcher = admission.current_conditions(db, "searcher")
+    provider = admission.current_conditions(db, "provider")
     db.rollback()  # releases the row lock; nothing changed
     return SetupView(
         church=church.name,
         people=[view(owner), *(view(p) for p in others)],
-        conditions=list(conditions),
+        searcher_conditions=searcher,
+        provider_conditions=provider,
     )
 
 
@@ -130,8 +131,12 @@ def complete(db: Session, settings: Settings, body: SetupRequest) -> None:
 
     db.execute(delete(VerificationCondition))
     db.flush()
-    for position, wording in enumerate(body.conditions, start=1):
-        db.add(VerificationCondition(position=position, wording=wording))
+    for applies_to, wordings in (
+        ("searcher", body.searcher_conditions),
+        ("provider", body.provider_conditions),
+    ):
+        for position, wording in enumerate(wordings, start=1):
+            db.add(VerificationCondition(applies_to=applies_to, position=position, wording=wording))
 
     setup.code_hash = None
     setup.completed_at = now

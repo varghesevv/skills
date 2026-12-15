@@ -44,8 +44,9 @@ from app.models import (
 from app.models.volunteers import HomeOffer, LeaderOffer, LeaderOfferSlot
 from app.services import rate_limit
 from app.services.operators import SetupError, change_owner, create_first_owner
+from app.services.permissions import is_christian
 from tests.api_helpers import API
-from tests.trust_helpers import check_rules
+from tests.trust_helpers import check_rules, make_person
 
 pytestmark = pytest.mark.db
 
@@ -297,6 +298,8 @@ class Run:
         if actor is None:
             return
         successors = self.member_of(group.id)
+        if self.rng.random() < 0.8:  # mostly a provider or above: a searcher is not appointed
+            successors = [p for p in successors if ORDER.index(p.status) >= 3] or successors
         self.call(
             "replace_leader",
             "PUT",
@@ -311,12 +314,25 @@ class Run:
         churches = self.churches()
         if owner and self.rng.random() < 0.9:
             churches = [c for c in churches if c.id != owner.church_id] or churches
+        if self.rng.random() < 0.8:  # mostly a church with someone who may succeed its ADMIN
+            churches = [
+                c
+                for c in churches
+                if any(
+                    p.church_id == c.id and p.id != c.admin_id and ORDER.index(p.status) >= 3
+                    for p in self.people()
+                )
+            ] or churches
         church = self.pick(churches)
         if not (owner and church):
             return
         members = [p for p in self.people() if p.church_id == church.id]
+        admin = self.session.get(Person, church.admin_id)
+        admin_group = admin.home_group_id if admin else None
         if self.rng.random() < 0.9:
             members = [p for p in members if p.id != church.admin_id] or members
+        if self.rng.random() < 0.8:  # mostly a provider or above: a searcher is not appointed
+            members = [p for p in members if ORDER.index(p.status) >= 3] or members
         self.call(
             "replace_admin",
             "PUT",
@@ -324,7 +340,11 @@ class Run:
             owner,
             successor_id=self.some_id(members),
             former_admin_status=self.pick(["provider", "searcher"]),
-            group_successor_id=self.maybe_id(members),
+            group_successor_id=self.maybe_id(
+                [p for p in self.member_of(admin_group) if ORDER.index(p.status) >= 3]
+                if self.rng.random() < 0.8
+                else members
+            ),
         )
 
     def ask_to_move(self) -> None:
@@ -424,7 +444,11 @@ class Run:
             self.call("close_church", "POST", f"/owner/churches/{church.id}/close", owner)
 
     def offer_to_lead(self) -> None:
-        who = self.pick(self.people("searcher", "provider", "verifier"))
+        # Mostly a provider: a searcher cannot lead (D-66), nor can a VERIFIER, who leads already.
+        statuses = (
+            ("provider",) if self.rng.random() < 0.8 else ("searcher", "provider", "verifier")
+        )
+        who = self.pick(self.people(*statuses))
         if not who:
             return
         day = self.rng.choice(["tuesday", "thursday"])
@@ -549,6 +573,12 @@ class Run:
         )
         if ok:
             self.passwords[uuid.UUID(body["id"])] = password
+            # A new church gains a provider, as the first church starts with two (see the walk).
+            admin = self.session.get(Person, uuid.UUID(body["id"]))
+            if admin is not None and admin.home_group_id is not None:
+                group = self.session.get_one(HomeGroup, admin.home_group_id)
+                self.session.add(make_person(None, group, "provider", church_id=admin.church_id))
+                self.session.flush()
 
     def propose_handover(self) -> None:
         owner = self.pick(self.people("owner"))
@@ -557,6 +587,17 @@ class Run:
             return
         church = self.people()
         mine = [p for p in church if p.church_id == owner.church_id]
+        in_group = self.member_of(owner.home_group_id)
+        if self.rng.random() < 0.8:
+            # Mostly someone who can take the role: not the OWNER, and with a testimony (a plain
+            # searcher is not appointed, D-66, D-67); for the group, someone of another group
+            # moves in when nobody in it can lead.
+            def can_take(p: Person) -> bool:
+                return p.id != owner.id and is_christian(p) and p.status not in ("admin", "owner")
+
+            mine = [p for p in mine if can_take(p)] or mine
+            leaders = [p for p in in_group if can_take(p) and p.status != "verifier"]
+            in_group = leaders or [p for p in mine if p.status == "provider"] or in_group
         self.call(
             "propose_handover",
             "POST",
@@ -564,7 +605,7 @@ class Run:
             owner,
             new_owner_id=self.some_id(admins),
             successor_admin_id=self.maybe_id(mine),
-            successor_leader_id=self.maybe_id(self.member_of(owner.home_group_id)),
+            successor_leader_id=self.maybe_id(in_group),
             former_owner_status=self.pick(["provider", "searcher"]),
         )
 
@@ -751,7 +792,7 @@ OPERATIONS: list[tuple[int, Callable[[Run], None]]] = [
     (6, Run.pair_volunteers),
     (2, Run.invite_church),
     (2, Run.accept_invitation),
-    (4, Run.propose_handover),
+    (6, Run.propose_handover),
     (4, Run.answer_handover),
     (1, Run.operators_change_owner),
     (1, Run.close_account),
@@ -769,6 +810,12 @@ def test_random_sequences_keep_the_rules(client: TestClient, session: Session, s
         church_name="Grace Church",
         group_name="Riverside",
     )
+    # Two providers in Riverside, as a church has when it starts: a searcher cannot vouch or lead
+    # (D-66), so without them the walk would seldom admit a provider or start a group.
+    group = session.scalars(select(HomeGroup)).one()
+    for _ in range(2):
+        session.add(make_person(None, group, "provider", church_id=group.church_id))
+    session.flush()
     run = Run(client, session, seed)
     run.check()
     weights = [w for w, _ in OPERATIONS]

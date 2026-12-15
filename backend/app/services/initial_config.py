@@ -4,8 +4,9 @@ Story S100 (stories/s100-initial-config.md, docs/verification.md "Creating a chu
 names the church ("organisation"), its home groups, and who holds which role: the OWNER (who is
 the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
 placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
-of the verification conditions (`homegroup-conditions`), and may give the home page's title and
-blurb (`homepage`) and the line at the top of Join (`purpose`), both served in GET /app/config.
+of the verification conditions (`searcher-conditions`, and the extra `provider-conditions`), and
+may give the home page's title and blurb (`homepage`) and the line at the top of Join (`purpose`),
+both served in GET /app/config.
 It holds no passwords. Searchers and providers are never in it: they sign up and are admitted in
 the app, with their vouches.
 
@@ -104,6 +105,20 @@ class PersonEntry(_Entry):
     mobile: MobileNumber
 
 
+class HostEntry(PersonEntry):
+    """A group's host: a SEARCHER of the group."""
+
+    christian: Annotated[
+        bool,
+        Field(
+            alias="christian",
+            description="True when the host is a Christian: their leader has confirmed the "
+            "provider conditions, such as a credible testimony, so they may vouch and lead "
+            "(D-67). False when left out.",
+        ),
+    ] = False
+
+
 class AdminEntry(PersonEntry):
     """The church's ADMIN, who is the OWNER."""
 
@@ -171,7 +186,7 @@ class HomeGroupEntry(_Entry):
         Field(description="The group's leader. May be the organisation's ADMIN (same email)."),
     ]
     host: Annotated[
-        PersonEntry | None,
+        HostEntry | None,
         Field(
             description="The member in whose home the group meets, if any (docs/verification.md, "
             '"Volunteers"). A SEARCHER of the group, never its leader or the ADMIN, and the host '
@@ -237,8 +252,9 @@ class LabelsEntry(_Entry):
 
 class InitialConfig(_Entry):
     """The structure of Skills: the church, its home groups, the OWNER (its ADMIN) and each
-    group's leader, with placeholder details, and the default wording of the verification
-    conditions. No passwords. Searchers and providers are not in the file: they join in the app."""
+    group's leader, with placeholder details, and the default wording of the searcher and
+    provider conditions. No passwords. Searchers and providers are not in the file: they join in
+    the app."""
 
     model_config = ConfigDict(
         extra="forbid", frozen=True, title="Skills initial config (initial.json)"
@@ -246,17 +262,27 @@ class InitialConfig(_Entry):
 
     schema_: Annotated[str | None, Field(alias="$schema")] = None
     owner: OwnerEntry
-    homegroup_conditions: Annotated[
+    searcher_conditions: Annotated[
         list[Condition],
         Field(
-            alias="homegroup-conditions",
+            alias="searcher-conditions",
             min_length=1,
             max_length=MAX_CONDITIONS,
-            description="The default wording of the conditions a verifier ticks before Admit "
-            "(docs/verification.md, 'What verified means'). The OWNER confirms or edits it at "
-            "setup; it is fixed after that.",
+            description="The default wording of the conditions a verifier ticks before admitting "
+            "anyone (docs/verification.md, 'What verified means'). The OWNER confirms or edits "
+            "it at setup; it is fixed after that.",
         ),
     ]
+    provider_conditions: Annotated[
+        list[Condition],
+        Field(
+            alias="provider-conditions",
+            max_length=MAX_CONDITIONS,
+            description="The extra conditions a verifier also ticks before admitting a provider, "
+            "such as a credible testimony (D-66). Only the extra ones: a provider meets the "
+            "searcher conditions too. Confirmed or edited at setup like the searcher conditions.",
+        ),
+    ] = []
     organisation: OrganisationEntry
     labels: Annotated[
         LabelsEntry | None,
@@ -320,6 +346,7 @@ class PlannedPerson:
     status: Literal["owner", "verifier", "searcher"]  # a SEARCHER only as a group's host
     group: str  # their home group's name
     where: str  # where in the file, for messages
+    christian: bool = False  # a host who is a searcher marked Christian (D-67)
 
 
 @dataclass
@@ -334,7 +361,8 @@ class Plan:
     capacities: dict[str, int] = field(default_factory=dict)  # group name -> how many it holds
     hosts: dict[str, str] = field(default_factory=dict)  # group name -> its host's email
     people: list[PlannedPerson] = field(default_factory=list)
-    conditions: list[str] = field(default_factory=list)
+    conditions: list[str] = field(default_factory=list)  # the searcher conditions
+    provider_conditions: list[str] = field(default_factory=list)
 
     @property
     def owner(self) -> PlannedPerson:
@@ -360,9 +388,16 @@ def plan(config: InitialConfig) -> Plan:
             "owner.email must be the email of organisation.admin: the OWNER is the ADMIN of "
             "their own church"
         )
-    planned = Plan(church=org.name.strip(), conditions=list(config.homegroup_conditions))
-    if len({_key(c) for c in planned.conditions}) != len(planned.conditions):
-        problems.append("homegroup-conditions: the same condition is given twice")
+    planned = Plan(
+        church=org.name.strip(),
+        conditions=list(config.searcher_conditions),
+        provider_conditions=list(config.provider_conditions),
+    )
+    every_condition = planned.conditions + planned.provider_conditions
+    if len({_key(c) for c in every_condition}) != len(every_condition):
+        problems.append(
+            "searcher-conditions, provider-conditions: the same condition is given twice"
+        )
 
     # Every mention of a person, by email.
     mentions: dict[str, list[tuple[str, PersonEntry]]] = {
@@ -422,6 +457,9 @@ def plan(config: InitialConfig) -> Plan:
                     status="searcher",
                     group=hosted[0],
                     where=where,
+                    christian=any(
+                        g.host.christian for g in org.homegroups if g.host and g.host.email == email
+                    ),
                 )
             )
             continue
@@ -547,6 +585,8 @@ def apply(db: Session, planned: Plan) -> str:
                     password_hash=UNUSABLE_HASH,  # nobody signs in before setup
                     # The group already meets in a host's home (D-57).
                     host_status="host" if person.email in hosts else "none",
+                    # Leaders meet the provider conditions by their status (D-67).
+                    christian=person.christian or person.status != "searcher",
                 )
             )
         db.flush()
@@ -581,8 +621,14 @@ def apply(db: Session, planned: Plan) -> str:
                     kind="operator",
                 )
             )
-        for position, wording in enumerate(planned.conditions, start=1):
-            db.add(VerificationCondition(position=position, wording=wording))
+        for applies_to, wordings in (
+            ("searcher", planned.conditions),
+            ("provider", planned.provider_conditions),
+        ):
+            for position, wording in enumerate(wordings, start=1):
+                db.add(
+                    VerificationCondition(applies_to=applies_to, position=position, wording=wording)
+                )
         db.add(InitialSetup(id=1, code_hash=hash_setup_code(code), code_created_at=now))
         db.commit()
     except (IntegrityError, DataError):
@@ -756,9 +802,11 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         result = apply_or_check(db, config)
     if result.outcome == "applied":
         logger.info(
-            "Initial config applied: the church, %d home groups and %d conditions",
+            "Initial config applied: the church, %d home groups, %d searcher and %d provider "
+            "conditions",
             len(config.organisation.homegroups),
-            len(config.homegroup_conditions),
+            len(config.searcher_conditions),
+            len(config.provider_conditions),
         )
     elif result.outcome == "matches":
         logger.info("Initial config matches the database")

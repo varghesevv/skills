@@ -1219,8 +1219,8 @@ export interface paths {
     /**
      * Offer To Lead
      * @description Offer to lead a home group, or change your open offer: when you are free each week, your
-     *     own public area and how far you will travel. Only a SEARCHER or a PROVIDER (`403
-     *     status_not_allowed`). The church's ADMIN is told of a new offer.
+     *     own public area and how far you will travel. Only a PROVIDER (`403 status_not_allowed`): a
+     *     searcher need not have a testimony (D-66). The church's ADMIN is told of a new offer.
      */
     put: operations['offer_to_lead_api_v1_me_leader_offer_put']
     post?: never
@@ -2151,9 +2151,10 @@ export interface paths {
     }
     /**
      * Conditions
-     * @description The conditions the OWNER set when Skills was set up, in order (docs/verification.md, "What
-     *     verified means"). Every verifier confirms each of them before admitting anyone, so anyone who
-     *     has joined may read them. Empty when Skills was set up without them.
+     * @description The conditions the OWNER set when Skills was set up (docs/verification.md, "What verified
+     *     means"): the searcher conditions, then the provider conditions, each in order. A verifier
+     *     confirms those for the status they admit someone to, so anyone who has joined may read them.
+     *     Empty when Skills was set up without them.
      */
     get: operations['conditions_api_v1_trust_model_conditions_get']
     put?: never
@@ -2194,8 +2195,8 @@ export interface paths {
     }
     /**
      * Conditions
-     * @description The verification conditions a verifier ticks before Admit, in order (story S100). Empty
-     *     when Skills was set up without them.
+     * @description The conditions a verifier ticks before Admit (story S100, D-66): the searcher conditions,
+     *     then the provider conditions, each in order. Empty when Skills was set up without them.
      */
     get: operations['conditions_api_v1_verifier_conditions_get']
     put?: never
@@ -2322,9 +2323,35 @@ export interface paths {
      * Admit
      * @description Admit an applicant as a searcher or a provider. A provider needs a live vouch from
      *     someone besides you (`409 not_enough_vouches`). `confirmed_conditions` must be the wording of
-     *     every current verification condition, in order (`409 conditions_not_confirmed`).
+     *     every searcher condition, followed for a provider by every provider condition, in order
+     *     (`409 conditions_not_confirmed`). A searcher admitted with `christian` (and the provider
+     *     conditions after the searcher ones) is a searcher marked Christian (D-67).
      */
     post: operations['admit_api_v1_verifier_people__person_id__admit_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/verifier/people/{person_id}/christian': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirm Christian
+     * @description Confirm the provider conditions (such as a credible testimony) for a searcher in your
+     *     scope, who becomes a searcher marked Christian and may then vouch and lead (D-67).
+     *     `confirmed_conditions` must be the wording of every provider condition, in order
+     *     (`409 conditions_not_confirmed`); a person who is not a searcher is `409 not_searcher`, and one
+     *     already confirmed `409 already_confirmed`.
+     */
+    post: operations['confirm_christian_api_v1_verifier_people__person_id__christian_post']
     delete?: never
     options?: never
     head?: never
@@ -2767,6 +2794,11 @@ export interface components {
     /** AdmitRequest */
     AdmitRequest: {
       /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
+      /**
        * Confirmed Conditions
        * @default []
        */
@@ -2779,6 +2811,11 @@ export interface components {
     }
     /** AdmitResult */
     AdmitResult: {
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       /**
        * Id
        * Format: uuid
@@ -2880,6 +2917,14 @@ export interface components {
       id: string
       /** Status */
       status: string
+    }
+    /** ChristianRequest */
+    ChristianRequest: {
+      /**
+       * Confirmed Conditions
+       * @default []
+       */
+      confirmed_conditions: string[]
     }
     /** ChurchClosed */
     ChurchClosed: {
@@ -3869,6 +3914,11 @@ export interface components {
     }
     /** MemberRow */
     MemberRow: {
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       /** Flagged For Recheck */
       flagged_for_recheck: boolean
       /** Full Name */
@@ -4130,6 +4180,11 @@ export interface components {
       can_admit_as_provider: boolean
       /** Chain Of Trust */
       chain_of_trust: components['schemas']['ChainLink'][]
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       church: components['schemas']['IdName']
       /** Flagged For Recheck */
       flagged_for_recheck: boolean
@@ -4160,6 +4215,11 @@ export interface components {
      * @description The calling person, as `GET /me` shows them (the status is never in the token).
      */
     PersonMeResponse: {
+      /**
+       * Christian
+       * @default false
+       */
+      christian: boolean
       church: components['schemas']['IdName']
       /** Email */
       email: string
@@ -4656,20 +4716,27 @@ export interface components {
     SetupRequest: {
       /** Code */
       code: string
-      /** Conditions */
-      conditions: string[]
       owner: components['schemas']['SetupOwnerDetails']
       /** People */
       people: components['schemas']['SetupPersonDetails'][]
+      /**
+       * Provider Conditions
+       * @default []
+       */
+      provider_conditions: string[]
+      /** Searcher Conditions */
+      searcher_conditions: string[]
     }
     /** SetupView */
     SetupView: {
       /** Church */
       church: string
-      /** Conditions */
-      conditions: string[]
       /** People */
       people: components['schemas']['SetupPerson'][]
+      /** Provider Conditions */
+      provider_conditions: string[]
+      /** Searcher Conditions */
+      searcher_conditions: string[]
     }
     /** SignupRequest */
     SignupRequest: {
@@ -4976,6 +5043,11 @@ export interface components {
     }
     /** VerificationConditionOut */
     VerificationConditionOut: {
+      /**
+       * Applies To
+       * @enum {string}
+       */
+      applies_to: 'searcher' | 'provider'
       /** Position */
       position: number
       /** Wording */
@@ -9032,6 +9104,41 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['AdmitRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdmitResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  confirm_christian_api_v1_verifier_people__person_id__christian_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        person_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChristianRequest']
       }
     }
     responses: {

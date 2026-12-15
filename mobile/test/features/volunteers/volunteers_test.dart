@@ -69,12 +69,30 @@ Future<void> _day(WidgetTester tester, String key, String label) async {
 }
 
 void main() {
+  testWidgets('a searcher not marked Christian is told only Christians lead', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      personJson(status: 'searcher', requested: null),
+      'volunteer',
+      (adapter) =>
+          adapter..reply('GET', '/me/volunteering', FakeReply(200, _none)),
+    );
+    expect(
+      find.text('Offering to lead a home group is not open to you.'),
+      findsOneWidget,
+    );
+    // A plain searcher never sees the Christian flag (D-67).
+    expect(find.textContaining('Christian'), findsNothing);
+  });
+
   testWidgets('a member offers to lead, saying when they are free', (
     tester,
   ) async {
     final app = await _open(
       tester,
-      personJson(status: 'searcher', requested: null),
+      personJson(status: 'searcher', requested: null, christian: true),
       'volunteer',
       (adapter) => adapter
         ..reply('GET', '/me/volunteering', FakeReply(200, _none))
@@ -178,7 +196,7 @@ void main() {
   ) async {
     await _open(
       tester,
-      personJson(status: 'searcher', requested: null),
+      personJson(status: 'searcher', requested: null, christian: true),
       'volunteer',
       (adapter) =>
           adapter.reply('GET', '/me/volunteering', FakeReply(200, _none)),

@@ -23,7 +23,7 @@ const ROLES: { title: StringKey; rules: StringKey[] }[] = [
   },
   {
     title: 'trustModel.provider.title',
-    rules: ['trustModel.provider.1', 'trustModel.provider.2'],
+    rules: ['trustModel.provider.1', 'trustModel.provider.2', 'trustModel.provider.3'],
   },
   {
     title: 'trustModel.leader.title',
@@ -83,11 +83,28 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
               data.items.length === 0 ? (
                 <p className="muted">{t('trustModel.conditions.none')}</p>
               ) : (
-                <ol className="trust-model-conditions">
-                  {data.items.map((c) => (
-                    <li key={c.position}>{c.wording}</li>
-                  ))}
-                </ol>
+                <>
+                  <h4>{t('trustModel.conditions.searcher')}</h4>
+                  <ol className="trust-model-conditions">
+                    {data.items
+                      .filter((c) => c.applies_to === 'searcher')
+                      .map((c) => (
+                        <li key={c.position}>{c.wording}</li>
+                      ))}
+                  </ol>
+                  {data.items.some((c) => c.applies_to === 'provider') && (
+                    <>
+                      <h4>{t('trustModel.conditions.provider')}</h4>
+                      <ol className="trust-model-conditions">
+                        {data.items
+                          .filter((c) => c.applies_to === 'provider')
+                          .map((c) => (
+                            <li key={c.position}>{c.wording}</li>
+                          ))}
+                      </ol>
+                    </>
+                  )}
+                </>
               )
             }
           </QueryBoundary>

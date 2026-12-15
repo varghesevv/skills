@@ -36,11 +36,14 @@ export default function Volunteer() {
   const member = person.status === 'searcher' || person.status === 'provider'
   const pending = person.status === 'pending'
   const leads = !member && !pending
+  // Only a provider or a searcher marked Christian offers to lead: a plain searcher need not have a
+  // testimony (D-66, D-67).
+  const mayLead = person.status === 'provider' || (person.status === 'searcher' && person.christian)
   // The tab is in the address (?tab=home), so a link or a reload opens the same one. An applicant
-  // can only offer a home, so theirs opens on Home.
+  // or a searcher can only offer a home, so theirs opens on Home.
   const [params, setParams] = useSearchParams()
   const asked = params.get('tab')
-  const opens: Tab = pending ? 'home' : 'lead'
+  const opens: Tab = mayLead || leads ? 'lead' : 'home'
   const tab: Tab = asked === 'lead' || asked === 'home' ? asked : opens
   // The tab a person opens on needs no ?tab; any other is named. (Dropping ?tab for Lead sent an
   // applicant, who opens on Home, straight back to Home.)
@@ -90,11 +93,15 @@ export default function Volunteer() {
               {tab === 'lead' ? (
                 <>
                   <h2>{t('volunteer.lead.title')}</h2>
-                  {member ? (
+                  {mayLead ? (
                     <LeaderForm offer={data.leader_offer} />
                   ) : (
                     <p className="muted">
-                      {leads ? t('volunteer.lead.leader') : t('volunteer.lead.pending')}
+                      {leads
+                        ? t('volunteer.lead.leader')
+                        : person.status === 'searcher'
+                          ? t('volunteer.lead.searcher')
+                          : t('volunteer.lead.pending')}
                     </p>
                   )}
                 </>

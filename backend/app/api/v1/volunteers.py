@@ -40,8 +40,8 @@ def mine(person: Anyone, db: Db) -> MyVolunteering:
 @router.put("/me/leader-offer")
 def offer_to_lead(body: LeaderOfferIn, person: Member, db: Db) -> LeaderOfferOut:
     """Offer to lead a home group, or change your open offer: when you are free each week, your
-    own public area and how far you will travel. Only a SEARCHER or a PROVIDER (`403
-    status_not_allowed`). The church's ADMIN is told of a new offer."""
+    own public area and how far you will travel. Only a PROVIDER (`403 status_not_allowed`): a
+    searcher need not have a testimony (D-66). The church's ADMIN is told of a new offer."""
     return volunteers.offer_to_lead(db, person, body)
 
 

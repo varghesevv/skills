@@ -50,7 +50,7 @@ class Scene:
         session.flush()
         lead.home_group_id = self.other_group.id
         session.add(lead)
-        self.elsewhere = add_member(world, "searcher", group=self.other_group)
+        self.elsewhere = add_member(world, "provider", group=self.other_group)
         self.church, self.group, admin = world.add_church("Hope Church")
         password = secrets.token_urlsafe(16)
         admin.password_hash = hash_password(password)
@@ -143,7 +143,7 @@ def test_the_chosen_admin_accepts_and_every_role_moves_in_one_step(
     assert history(session, world.owner) == [
         ("handover", "owner", "searcher", scene.admin.person.id)
     ]
-    assert ("appoint", "searcher", "admin", scene.admin.person.id) in history(
+    assert ("appoint", "provider", "admin", scene.admin.person.id) in history(
         session, scene.elsewhere.person
     )
     assert ("appoint", "provider", "verifier", scene.admin.person.id) in history(
@@ -207,6 +207,30 @@ def test_one_person_may_take_both_the_church_and_the_group(
     assert [h for h in history(session, scene.in_group.person) if h[0] == "appoint"] == [
         ("appoint", "provider", "admin", scene.admin.person.id)
     ]
+    check_rules(session)
+
+
+def test_a_provider_of_another_group_moves_in_to_lead_the_owners_group(
+    client: TestClient, session: Session, world: World
+) -> None:
+    """When nobody in the OWNER's group can lead it, the new leader comes from another group of
+    the church and moves into it in the same step (docs/verification.md, "Succession")."""
+    scene = Scene(world)
+    scene.in_group.person.status = "searcher"
+    scene.in_group.person.christian = False
+    session.flush()
+    body = full_body(scene, successor_leader_id=str(scene.elsewhere.person.id))
+    body["successor_admin_id"] = str(scene.elsewhere.person.id)
+    created = propose(client, scene.owner, body)
+    assert created.status_code == 201, created.text
+    accepted = client.post(
+        f"{URL}/{created.json()['id']}/accept", headers=headers_of(client, scene.admin)
+    )
+    assert accepted.status_code == 200, accepted.text
+    session.refresh(scene.elsewhere.person)
+    session.refresh(world.group)
+    assert scene.elsewhere.person.home_group_id == world.group.id
+    assert world.group.leader_id == scene.elsewhere.person.id
     check_rules(session)
 
 

@@ -184,6 +184,7 @@ const en = {
   'vouch.page.self': 'This is your own link. Send it to someone who knows you.',
   'vouch.page.notAdmitted':
     'Only people who have been admitted can vouch. You will be able to once your {homegroup} leader admits you.',
+  'vouch.page.searcher': 'Vouching is not open to you.',
   'vouch.page.limit': 'You have vouched many times today. Try again later.',
   'vouch.page.home': 'Back to my page',
   'vouch.given.title': 'People I vouched for',
@@ -256,6 +257,7 @@ const en = {
   'leader.applicant.noVouches': 'No vouches yet.',
   'leader.applicant.details': 'Details of {name}',
   'leader.admit.searcher': 'Admit {name} as {a_workhost}',
+  'leader.admit.christianSearcher': 'Admit {name} as {a_workhost}, marked Christian',
   'leader.admit.provider': 'Admit {name} as {a_freelancer}',
   'leader.admit.providerHint': 'Offering skills needs a vouch from someone besides you.',
   'leader.admit.done': '{name} was admitted.',
@@ -369,6 +371,7 @@ const en = {
   'volunteer.lead.open':
     'You have offered to lead. The {admin} will be in touch when there is a home near you.',
   'volunteer.lead.pending': 'You can offer to lead once you are admitted.',
+  'volunteer.lead.searcher': 'Offering to lead a {homegroup} is not open to you.',
   'volunteer.lead.leader': 'You lead a {homegroup} already.',
   'volunteer.lead.when': 'When you are free',
   'volunteer.lead.area': 'Where you live, in a few words',
@@ -653,8 +656,10 @@ const en = {
     'Skills is a trusted network of Christians who want to provide professional skills to other Christians who are seeking them.',
   'trustModel.conditions.title': 'Conditions of joining the trusted network',
   'trustModel.conditions.lead':
-    '{Homegroup} leaders are responsible for verifying that members fulfil these conditions.',
+    'Before admitting someone, their {homegroup} leader confirms that they meet these conditions. Everyone admitted meets the first list; {a_freelancer} meets both.',
   'trustModel.conditions.none': 'No conditions were set when Skills was set up.',
+  'trustModel.conditions.searcher': 'Everyone admitted',
+  'trustModel.conditions.provider': 'A provider also',
   'trustModel.roles.title': 'How it works',
   'trustModel.everyone.title': 'Everyone',
   'trustModel.everyone.1':
@@ -668,24 +673,28 @@ const en = {
     'Someone who breaks trust can be revoked. They lose access, and cannot join again with the same email or phone number.',
   'trustModel.searcher.title': '{Workhosts}',
   'trustModel.searcher.1':
-    'Admitted by the {verifier} of their {homegroup}, whose own sign-off is the one vouch they need.',
+    'Admitted by the {verifier} of their {homegroup}, whose own sign-off is the one vouch they need. They need not have a testimony.',
   'trustModel.searcher.2': 'Can find {freelancers} in every {organisation}.',
   'trustModel.searcher.3':
-    'Can vouch for people who are joining, and can ask to become {a_freelancer} with the vouches a new {freelancer} needs.',
+    'Can offer their home for a {homegroup}, and can ask to become {a_freelancer}.',
   'trustModel.provider.title': '{Freelancers}',
   'trustModel.provider.1':
-    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from anyone else admitted, in any {organisation}. Others rely on {freelancers} for work, so the check is stricter than for {workhosts}.',
+    'Need two vouches to be admitted: one from the {verifier} of their {homegroup}, and one from another {freelancer} or leader, in any {organisation}. Others rely on {freelancers} for work and to bring people in, so they also meet the provider conditions, such as a credible testimony.',
   'trustModel.provider.2': 'List their skills and services, and can also search.',
+  'trustModel.provider.3':
+    'Can vouch for people who are joining, offer to lead a {homegroup}, and be appointed a leader.',
   'trustModel.leader.title': '{Verifiers}',
-  'trustModel.leader.1': 'Every {homegroup} has exactly one {verifier}, who belongs to it.',
+  'trustModel.leader.1':
+    'Every {homegroup} has exactly one {verifier}, who belongs to it. Only {freelancers} and above lead.',
   'trustModel.leader.2':
     'Admits or declines the people who ask to join their {homegroup}, and can change or revoke the status of its members.',
   'trustModel.leader.3':
     'Cannot undo a revocation or appointment made by the {admin} or the {owner}.',
   'trustModel.leader.4':
-    'To stop leading, asks the {admin} to appoint who leads next, so a {homegroup} is never without a {verifier}.',
+    'To stop leading, asks the {admin} to appoint who leads next ({a_freelancer} or above), so a {homegroup} is never without a {verifier}.',
   'trustModel.admin.title': '{Admins}',
-  'trustModel.admin.1': 'Every {organisation} has exactly one {admin}, appointed by the {owner}.',
+  'trustModel.admin.1':
+    'Every {organisation} has exactly one {admin} ({a_freelancer} or above), appointed by the {owner}.',
   'trustModel.admin.2': 'Approves new {homegroups} and appoints their {verifiers}.',
   'trustModel.admin.3':
     'Can admit, move and change the status of anyone in their {organisation} below {admin}.',
@@ -892,6 +901,15 @@ const en = {
   'leader.history.revoke': 'Revoked',
   'leader.history.reinstate': 'Reinstated',
   'leader.history.reconfirm': 'Re-confirmed',
+  'leader.history.christian': 'Marked Christian',
+  'leader.christian.title': 'Christian',
+  'christian.label': 'Christian',
+  'christian.yes': 'Yes',
+  'leader.christian.text':
+    'If you know {name} as a Christian, confirm the provider conditions for them. They stay {a_workhost}, and can then vouch for others and offer to lead a {homegroup}.',
+  'leader.christian.legend': 'Confirm that {name}:',
+  'leader.christian.submit': 'Mark {name} as a Christian',
+  'leader.christian.done': '{name} is marked as a Christian.',
   'leader.history.handover': 'Handed over',
   'leader.history.operator': 'Changed by the operators',
   'leader.history.noone': 'the system',
@@ -1042,12 +1060,18 @@ const en = {
   'setup.member': 'Member of {group}',
   'setup.leader': 'Leader of {group}',
   'setup.host': '{group} meets in their home',
-  'setup.conditions': 'Conditions for being verified',
+  'setup.conditions': 'Searcher conditions',
   'setup.conditions.hint':
-    'Each leader ticks every condition before admitting someone. Once setup is complete the wording cannot be changed.',
-  'setup.condition': 'Condition {number}',
-  'setup.condition.add': 'Add a condition',
-  'setup.condition.remove': 'Remove condition {number}',
+    'Everyone admitted meets these: a leader ticks each one before admitting someone. Once setup is complete the wording cannot be changed.',
+  'setup.condition': 'Searcher condition {number}',
+  'setup.condition.add': 'Add a searcher condition',
+  'setup.condition.remove': 'Remove searcher condition {number}',
+  'setup.providerConditions': 'Provider conditions',
+  'setup.providerConditions.hint':
+    'The extra conditions a provider also meets, such as a credible testimony. A searcher need not meet them. Once setup is complete the wording cannot be changed.',
+  'setup.providerCondition': 'Provider condition {number}',
+  'setup.providerCondition.add': 'Add a provider condition',
+  'setup.providerCondition.remove': 'Remove provider condition {number}',
   'setup.submit': 'Complete setup',
   'setup.working': 'Saving…',
   'setup.done.title': 'Skills is set up',
@@ -1055,8 +1079,9 @@ const en = {
     'You are signed in. Each leader’s set-your-password link has been written to the server log: send each their own.',
   'setup.done.continue': 'Continue',
   'error.invalidSetupCode': 'This setup code is not valid.',
-  'error.conditionsNotConfirmed': 'Tick every condition before you admit.',
+  'error.conditionsNotConfirmed': 'Tick every condition first.',
   'leader.conditions': 'Before you admit {name}, confirm that they:',
+  'leader.conditions.provider': 'To admit {name} as a provider, also confirm that they:',
 
   'nav.profile': 'Profile',
   'nav.labels': 'Skills and labels',

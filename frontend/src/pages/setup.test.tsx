@@ -10,7 +10,8 @@ const LINK_VALUE = 'abcdefghijklmnop'
 
 const VIEW = {
   church: 'Felldub',
-  conditions: ['Attends a home group', 'Is known to the leader'],
+  searcher_conditions: ['Attends a home group', 'Is known to the leader'],
+  provider_conditions: ['Has a credible testimony'],
   people: [
     {
       id: 'o1',
@@ -84,7 +85,11 @@ describe('setting Skills up from the initial config', () => {
     const host = screen.getByRole('group', { name: 'group1 meets in their home' })
     expect(within(host).getByRole('textbox', { name: 'Full name' })).toHaveValue('Hana')
 
-    const second = screen.getByRole('textbox', { name: 'Condition 2' })
+    // Two lists (D-66): the searcher conditions, and the provider conditions a provider also meets.
+    expect(screen.getByRole('textbox', { name: 'Provider condition 1' })).toHaveValue(
+      'Has a credible testimony',
+    )
+    const second = screen.getByRole('textbox', { name: 'Searcher condition 2' })
     await user.clear(second)
     await user.type(second, 'Is known to the group leader')
     await user.click(screen.getByRole('button', { name: 'Complete setup' }))
@@ -107,7 +112,8 @@ describe('setting Skills up from the initial config', () => {
         },
         { id: 'h1', name: 'Hana', email: 'host@example.com', mobile_number: '+447770497702' },
       ],
-      conditions: ['Attends a home group', 'Is known to the group leader'],
+      searcher_conditions: ['Attends a home group', 'Is known to the group leader'],
+      provider_conditions: ['Has a credible testimony'],
     })
     expect(api.last('POST /auth/login')?.body).toEqual({
       email: 'will@example.org',
@@ -119,7 +125,7 @@ describe('setting Skills up from the initial config', () => {
     const user = userEvent.setup({ delay: null })
     const api = mockApi({ 'POST /setup/lookup': () => json(200, VIEW) })
     await openWithCode(user)
-    await user.clear(await screen.findByRole('textbox', { name: 'Condition 1' }))
+    await user.clear(await screen.findByRole('textbox', { name: 'Searcher condition 1' }))
     await user.click(screen.getByRole('button', { name: 'Complete setup' }))
     expect(await screen.findAllByText('This field is required.')).not.toHaveLength(0)
     expect(api.count('POST /setup/complete')).toBe(0)

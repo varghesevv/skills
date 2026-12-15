@@ -78,30 +78,52 @@ class LeaderRepository {
     PersonDetail.fromJson,
   );
 
-  /// The wording of the verification conditions a verifier ticks before Admit, in order
-  /// (story S100). Empty when Skills was set up without them.
-  Future<List<String>> conditions() async => parseResponse(
+  /// The verification conditions a verifier ticks before Admit, in order (story S100): the
+  /// searcher ones, then the provider ones (D-66). Empty when Skills was set up without them.
+  Future<List<Condition>> conditions() async => parseResponse(
     await _api.get('/verifier/conditions'),
     (json) => [
       for (final item in json['items']! as List)
-        (item as Map<String, Object?>)['wording']! as String,
+        Condition(
+          (item as Map<String, Object?>)['wording']! as String,
+          item['applies_to'] as String? ?? 'searcher',
+        ),
     ],
   );
 
-  /// Admitting confirms every verification condition: [confirmed] is their wording, as ticked.
-  /// Throws `ApiException` (`conditions_not_confirmed`, `not_enough_vouches`, `not_pending`,
-  /// `state_changed`, `not_found`).
+  /// Admitting confirms the conditions for that status: [confirmed] is their wording, as
+  /// ticked. A searcher admitted with [christian] confirms the provider conditions too, after the
+  /// searcher ones, and is marked Christian (D-67). Throws `ApiException`
+  /// (`conditions_not_confirmed`, `not_enough_vouches`, `not_pending`, `state_changed`,
+  /// `not_found`).
   Future<AdmitResult> admit(
     String id,
     String to, [
     List<String> confirmed = const [],
+    bool christian = false,
   ]) async => parseResponse(
     await _api.post(
       '/verifier/people/$id/admit',
-      body: {'to': to, 'confirmed_conditions': confirmed},
+      body: {
+        'to': to,
+        'confirmed_conditions': confirmed,
+        'christian': christian,
+      },
     ),
     AdmitResult.fromJson,
   );
+
+  /// Mark a searcher as a Christian: [confirmed] is the wording of every provider condition
+  /// (D-67). Throws `ApiException` (`conditions_not_confirmed`, `not_searcher`,
+  /// `already_confirmed`, `not_found`).
+  Future<AdmitResult> markChristian(String id, List<String> confirmed) async =>
+      parseResponse(
+        await _api.post(
+          '/verifier/people/$id/christian',
+          body: {'confirmed_conditions': confirmed},
+        ),
+        AdmitResult.fromJson,
+      );
 
   Future<void> decline(String id) async {
     await _api.post('/verifier/people/$id/decline');

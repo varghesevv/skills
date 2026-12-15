@@ -8,6 +8,7 @@ import { LEADER_PERSON } from '../../../portals/config'
 import { Pager, QueryBoundary } from '../../../shared/ui'
 import { EmbeddedContext, usePageTitle } from '../../../shared/usePageTitle'
 import { useListGroupId } from './scope'
+import { statusWord } from '../../../shared/statusWord'
 
 /** People whose status was set by someone since revoked. They keep their access; a leader
  *  confirms each one from their own page. No numbers in the list. */
@@ -37,7 +38,7 @@ export default function Flagged() {
                     <li key={row.id}>
                       <Link to={`${LEADER_PERSON}/${row.id}`}>{row.full_name}</Link>
                       {' · '}
-                      {t(`status.${row.status}`)}
+                      {statusWord(row)}
                       {row.home_group && <> · {row.home_group.name}</>}
                       {' · '}
                       {t('leader.flagged.row', {

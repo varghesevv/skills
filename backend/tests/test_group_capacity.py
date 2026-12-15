@@ -113,7 +113,7 @@ def test_nobody_moves_into_a_full_group(client: TestClient, world: World) -> Non
 def test_a_paired_group_starts_with_the_capacity_of_its_home(
     client: TestClient, world: World
 ) -> None:
-    lead = add_member(world, "searcher")
+    lead = add_member(world, "provider")
     host = add_member(world, "provider")
     offer = client.put(
         f"{API}/me/leader-offer",

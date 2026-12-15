@@ -34,6 +34,8 @@ class PersonLike(Protocol):
     def requested_status(self) -> str | None: ...
     @property
     def closed_at(self) -> datetime | None: ...
+    @property
+    def christian(self) -> bool: ...
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,15 @@ _SETTABLE: dict[str, frozenset[str]] = {
 
 def rank(status: str) -> int:
     return STATUS_RANK[status]
+
+
+def is_christian(person: PersonLike) -> bool:
+    """Whether the person meets the provider conditions, such as a credible testimony: a
+    PROVIDER or above, or a searcher marked Christian (a SEARCHER whose leader confirmed them,
+    D-67). Vouching, offering to lead and being appointed a leader or ADMIN need it (D-66)."""
+    return rank(person.status) >= rank("provider") or (
+        person.status == "searcher" and person.christian
+    )
 
 
 def is_verifier(person: PersonLike) -> bool:
@@ -209,12 +220,13 @@ def can_reconfirm(actor: PersonLike, person: PersonLike, setter_level: int) -> b
 def can_vouch(voucher: PersonLike, applicant: PersonLike) -> bool:
     """Whether `voucher` may vouch for `applicant`: admitted, open, not themselves.
 
-    Any admitted person in any church may vouch (docs/verification.md, "Joining"), so church and
-    group are not compared.
+    Anyone with a testimony (a PROVIDER or above, or a searcher marked Christian) in any church may
+    vouch (docs/verification.md, "Joining"), so church and group are not compared. Any other
+    searcher may not: they need not have a testimony (D-66, D-67).
     """
     if voucher.closed_at is not None or voucher.id == applicant.id:
         return False
-    if rank(voucher.status) < rank("searcher"):
+    if not is_christian(voucher):
         return False
     if applicant.closed_at is not None:
         return False
@@ -229,9 +241,9 @@ def live_vouches(
 ) -> list[UUID]:
     """Voucher ids of the vouches that count.
 
-    A vouch counts when it is not withdrawn and its voucher is still an open, admitted person
-    (not revoked, not closed). `vouches` are (voucher id, withdrawn_at) pairs; `vouchers` maps
-    voucher ids to the people.
+    A vouch counts when it is not withdrawn and its voucher is still open and has a testimony (a
+    PROVIDER or above, or a searcher marked Christian; not revoked, not closed; D-66, D-67).
+    `vouches` are (voucher id, withdrawn_at) pairs; `vouchers` maps voucher ids to the people.
     """
     return [
         voucher_id
@@ -239,5 +251,5 @@ def live_vouches(
         if withdrawn_at is None
         and voucher_id in vouchers
         and vouchers[voucher_id].closed_at is None
-        and rank(vouchers[voucher_id].status) >= rank("searcher")
+        and is_christian(vouchers[voucher_id])
     ]

@@ -154,7 +154,7 @@ def test_the_events_so_far_all_write_a_known_kind(
     )
     assert signed_up.status_code == 201
     applicant_id = signed_up.json()["id"]
-    voucher = add_member(world, "searcher")
+    voucher = add_member(world, "provider")
     applicant = session.get(Person, applicant_id)
     assert applicant is not None
     link = client.get(

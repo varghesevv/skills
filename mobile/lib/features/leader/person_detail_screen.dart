@@ -9,6 +9,7 @@ import '../../core/session/session_controller.dart';
 import '../../core/strings/app_text.dart';
 import '../../shared/widgets/message_banner.dart';
 import 'admit_controls.dart';
+import 'christian_controls.dart';
 import 'data/leader_models.dart';
 import 'leader_providers.dart';
 import 'move_controls.dart';
@@ -87,7 +88,11 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         case Declined():
           _declined = true;
         case Admitted(:final result):
-          _detail = _detail?.withStatus(result.status, result.requestedStatus);
+          _detail = _detail?.withStatus(
+            result.status,
+            result.requestedStatus,
+            christian: result.christian,
+          );
         case StatusChanged(
           :final status,
           :final homeGroup,
@@ -207,6 +212,12 @@ class _View extends StatelessWidget {
           text('leader.person.status'),
           text('status.${detail.status}'),
         ),
+        // The flag on its own: "Yes", or a dash (D-67).
+        _fact(
+          context,
+          text('christian.label'),
+          detail.christian ? text('christian.yes') : '—',
+        ),
         _fact(context, text('leader.person.church'), detail.churchName),
         _fact(
           context,
@@ -257,6 +268,14 @@ class _View extends StatelessWidget {
             name: detail.fullName,
             canAdmitAsProvider: detail.canAdmitAsProvider,
             upgrade: detail.status != 'pending',
+            onDone: onDone,
+          ),
+        ],
+        if (detail.status == 'searcher' && !detail.christian) ...[
+          const SizedBox(height: 16),
+          ChristianControls(
+            id: detail.id,
+            name: detail.fullName,
             onDone: onDone,
           ),
         ],

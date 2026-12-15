@@ -144,7 +144,7 @@ def test_the_old_admin_keeps_leading_their_group_and_the_new_admin_may_appoint_a
 ) -> None:
     second = Second(world)
     _, other_group = second.second_group()
-    heir = second.person("searcher", other_group)
+    heir = second.person("provider", other_group)
     keeper = second.person("provider")  # a member of the old ADMIN's group
     # The OWNER names only the new ADMIN, never a group's leader (D-56): a leader named anyway
     # is not read.

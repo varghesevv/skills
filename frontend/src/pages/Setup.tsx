@@ -37,6 +37,7 @@ export default function Setup() {
   })
   const [people, setPeople] = useState<Record<string, Details>>({})
   const [conditions, setConditions] = useState<string[]>([])
+  const [providerConditions, setProviderConditions] = useState<string[]>([])
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -69,7 +70,8 @@ export default function Setup() {
           ]),
         ),
       )
-      setConditions(found.conditions)
+      setConditions(found.searcher_conditions)
+      setProviderConditions(found.provider_conditions)
     } catch (error) {
       setFormError(
         error instanceof ApiError && error.code === 'invalid_setup_code'
@@ -102,6 +104,10 @@ export default function Setup() {
       const result = validate(setupConditionSchema, { wording })
       if (!result.ok) found[`condition.${index}`] = result.errors.wording
     })
+    providerConditions.forEach((wording, index) => {
+      const result = validate(setupConditionSchema, { wording })
+      if (!result.ok) found[`providerCondition.${index}`] = result.errors.wording
+    })
     if (conditions.length === 0) found['condition.0'] = t('validation.required')
     if (Object.keys(found).length > 0) {
       setErrors(found)
@@ -124,7 +130,8 @@ export default function Setup() {
           email: details.email.trim(),
           mobile_number: details.mobile_number.trim(),
         })),
-        conditions: conditions.map((wording) => wording.trim()),
+        searcher_conditions: conditions.map((wording) => wording.trim()),
+        provider_conditions: providerConditions.map((wording) => wording.trim()),
       })
     } catch (error) {
       setBusy(false)
@@ -152,8 +159,6 @@ export default function Setup() {
     setOwner((current) => ({ ...current, [field]: value }))
   const setPersonField = (id: string, field: keyof Details) => (value: string) =>
     setPeople((current) => ({ ...current, [id]: { ...current[id], [field]: value } }))
-  const setCondition = (index: number) => (value: string) =>
-    setConditions((current) => current.map((c, i) => (i === index ? value : c)))
 
   if (done) {
     return (
@@ -298,41 +303,23 @@ export default function Setup() {
             </fieldset>
           ))}
 
-          <h2 className="span-2">{t('setup.conditions')}</h2>
-          <p className="hint span-2">{t('setup.conditions.hint')}</p>
-          {conditions.map((wording, index) => (
-            <div key={index} className="span-2">
-              <TextAreaField
-                label={t('setup.condition', { number: index + 1 })}
-                name={`condition.${index}`}
-                rows={2}
-                maxLength={500}
-                value={wording}
-                onChange={setCondition(index)}
-                error={errors[`condition.${index}`]}
-              />
-              {conditions.length > 1 && (
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => setConditions((current) => current.filter((_, i) => i !== index))}
-                >
-                  {t('setup.condition.remove', { number: index + 1 })}
-                </button>
-              )}
-            </div>
-          ))}
-          {conditions.length < 20 && (
-            <div className="span-2">
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => setConditions((current) => [...current, ''])}
-              >
-                {t('setup.condition.add')}
-              </button>
-            </div>
-          )}
+          <ConditionList
+            title={t('setup.conditions')}
+            hint={t('setup.conditions.hint')}
+            prefix="condition"
+            wordings={conditions}
+            onChange={setConditions}
+            errors={errors}
+            keepOne
+          />
+          <ConditionList
+            title={t('setup.providerConditions')}
+            hint={t('setup.providerConditions.hint')}
+            prefix="providerCondition"
+            wordings={providerConditions}
+            onChange={setProviderConditions}
+            errors={errors}
+          />
 
           <div className="form-actions span-2">
             <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -342,5 +329,66 @@ export default function Setup() {
         </form>
       </div>
     </div>
+  )
+}
+
+/** One list of conditions to confirm or edit: the searcher conditions (at least one), or the
+ *  provider conditions, the extra ones a provider also meets (D-66), which may be none. */
+function ConditionList({
+  title,
+  hint,
+  prefix,
+  wordings,
+  onChange,
+  errors,
+  keepOne = false,
+}: {
+  title: string
+  hint: string
+  prefix: 'condition' | 'providerCondition'
+  wordings: string[]
+  onChange: (next: string[]) => void
+  errors: FieldErrors
+  keepOne?: boolean
+}) {
+  const label = prefix === 'condition' ? 'setup.condition' : 'setup.providerCondition'
+  return (
+    <>
+      <h2 className="span-2">{title}</h2>
+      <p className="hint span-2">{hint}</p>
+      {wordings.map((wording, index) => (
+        <div key={index} className="span-2">
+          <TextAreaField
+            label={t(label, { number: index + 1 })}
+            name={`${prefix}.${index}`}
+            rows={2}
+            maxLength={500}
+            value={wording}
+            onChange={(value) => onChange(wordings.map((c, i) => (i === index ? value : c)))}
+            error={errors[`${prefix}.${index}`]}
+          />
+          {(!keepOne || wordings.length > 1) && (
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={() => onChange(wordings.filter((_, i) => i !== index))}
+            >
+              {t(`${label}.remove`, { number: index + 1 })}
+            </button>
+          )}
+        </div>
+      ))}
+      {wordings.length < 20 && (
+        <div className="span-2">
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => onChange([...wordings, ''])}
+          >
+            {t(`${label}.add`)}
+          </button>
+        </div>
+      )}
+    </>
   )
 }
