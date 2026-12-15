@@ -163,6 +163,25 @@ describe('the top bar', () => {
     expect(link).toHaveFocus()
   })
 
+  it('opens the Trust model with the mission statement of initial.json', async () => {
+    const user = userEvent.setup()
+    signedInAs(undefined, {
+      ...quiet,
+      'GET /me': () => json(200, makePerson({ status: 'searcher' })),
+      'GET /app/config': () =>
+        json(200, {
+          terminology: { profile: 'default', terms: {} },
+          app: { min_version: '1.0.0', latest_version: '1.0.0' },
+          mission_statement: 'Skills serves the {homegroups} of Grace.',
+        }),
+      'GET /trust-model/conditions': () => json(200, { items: [] }),
+    })
+    renderApp('/member')
+    await user.click(await screen.findByRole('button', { name: 'Trust model' }))
+    const panel = screen.getByRole('main')
+    expect(await within(panel).findByText('Skills serves the home groups of Grace.')).toBeVisible()
+  })
+
   it('gives a revoked person no Trust model', async () => {
     as('revoked')
     renderApp('/member')

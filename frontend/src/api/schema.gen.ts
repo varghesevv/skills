@@ -2768,6 +2768,8 @@ export interface components {
        */
       currency: string
       homepage?: components['schemas']['Homepage'] | null
+      /** Mission Statement */
+      mission_statement?: string | null
       /** Purpose */
       purpose?: string | null
       terminology: components['schemas']['Terminology']

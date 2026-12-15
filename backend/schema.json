@@ -486,6 +486,21 @@
       "default": null,
       "description": "Words shown instead of the installation's own, for example {\"organisation\": {\"one\": \"Church\", \"many\": \"Churches\"}}. Read at every start."
     },
+    "mission-statement": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What Skills is for, the opening line of the Trust model, for example \"Skills is a trusted network where Christians provide professional skills to people from their churches who are seeking them.\" Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
+      "title": "Mission-Statement"
+    },
     "organisation": {
       "$ref": "#/$defs/OrganisationEntry"
     },

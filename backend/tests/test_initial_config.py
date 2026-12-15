@@ -131,7 +131,7 @@ def test_the_example_file_is_valid() -> None:
     planned = plan(parse((BACKEND_DIR / "initial.example.json").read_text()))
     assert sorted(p.status for p in planned.people) == ["owner", "searcher", "verifier"]
     assert planned.hosts == {"Deira": "host@example.com"}
-    assert (len(planned.conditions), len(planned.provider_conditions)) == (3, 1)
+    assert (len(planned.conditions), len(planned.provider_conditions)) == (2, 2)
 
 
 def test_who_is_who() -> None:
@@ -449,6 +449,33 @@ def test_the_purpose_on_join_comes_from_the_file(
             initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
     finally:
         app_config.set_purpose(None)
+
+
+@pytest.mark.db
+def test_the_mission_statement_comes_from_the_file(
+    empty: Session, tmp_path: Path, client: TestClient
+) -> None:
+    data = config_data()
+    data["mission-statement"] = " Skills is a trusted network of the {homegroups}. "
+    path = tmp_path / "initial.json"
+    path.write_text(json.dumps(data))
+    factory = lambda: nullcontext(empty)  # noqa: E731
+    try:
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert (
+            client.get("/api/v1/app/config").json()["mission_statement"]
+            == "Skills is a trusted network of the {homegroups}."
+        )
+        data.pop("mission-statement")
+        path.write_text(json.dumps(data))
+        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+        assert client.get("/api/v1/app/config").json()["mission_statement"] is None
+        data["mission-statement"] = " "
+        path.write_text(json.dumps(data))
+        with pytest.raises(initial_config.InitialConfigError, match="mission-statement"):
+            initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
+    finally:
+        app_config.set_mission_statement(None)
 
 
 @pytest.mark.db
