@@ -62,6 +62,7 @@ export default function Members() {
                   setPage(1)
                 }}
               >
+                <span className={`role-dot role-dot--${value}`} aria-hidden="true" />
                 {t(`leader.members.show.${value}`)}
               </button>
             ))}
