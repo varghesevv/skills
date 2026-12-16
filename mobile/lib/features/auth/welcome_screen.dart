@@ -11,14 +11,16 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.watch(appTextProvider);
-    // The installation's own title and blurb (initial.json), else the app's words.
-    final homepage = ref.watch(appConfigProvider).value?.homepage;
+    // The installation's purpose and mission statement (initial.json), else the app's words.
+    final config = ref.watch(appConfigProvider).value;
     final terms = ref.watch(termsProvider);
-    final title = homepage != null && terms != null
-        ? terms.apply(homepage.title)
+    final purpose = config?.purpose;
+    final mission = config?.missionStatement;
+    final title = purpose != null && terms != null
+        ? terms.apply(purpose)
         : text('landing.title');
-    final blurb = homepage != null && terms != null
-        ? terms.apply(homepage.blurb)
+    final blurb = mission != null && terms != null
+        ? terms.apply(mission)
         : text('landing.lead');
     return AuthPage(
       title: text('app.name'),

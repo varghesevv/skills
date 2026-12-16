@@ -2767,7 +2767,6 @@ export interface components {
        * @default AED
        */
       currency: string
-      homepage?: components['schemas']['Homepage'] | null
       /** Mission Statement */
       mission_statement?: string | null
       /** Purpose */
@@ -3556,17 +3555,6 @@ export interface components {
       home: components['schemas']['HomeOfferOut']
       /** Leaders */
       leaders: components['schemas']['LeaderMatch'][]
-    }
-    /**
-     * Homepage
-     * @description The home page's title and blurb, from `homepage` in initial.json. Term tokens such as
-     *     {freelancers} may appear, as in the app's own words.
-     */
-    Homepage: {
-      /** Blurb */
-      blurb: string
-      /** Title */
-      title: string
     }
     /** IdName */
     IdName: {

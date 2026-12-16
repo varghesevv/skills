@@ -405,26 +405,6 @@ def test_start_up_creates_the_structure_and_logs_a_new_code_until_setup(
 
 
 @pytest.mark.db
-def test_the_home_page_words_come_from_the_file(
-    empty: Session, tmp_path: Path, client: TestClient
-) -> None:
-    data = config_data()
-    data["homepage"] = {"title": "Find skilled people", "blurb": "{Freelancers} and more."}
-    path = tmp_path / "initial.json"
-    path.write_text(json.dumps(data))
-    factory = lambda: nullcontext(empty)  # noqa: E731
-    try:
-        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
-        assert client.get("/api/v1/app/config").json()["homepage"] == data["homepage"]
-        data.pop("homepage")
-        path.write_text(json.dumps(data))
-        initial_config.run_at_startup(_settings(str(path)), factory)  # type: ignore[arg-type]
-        assert client.get("/api/v1/app/config").json()["homepage"] is None
-    finally:
-        app_config.set_homepage(None)
-
-
-@pytest.mark.db
 def test_the_purpose_on_join_comes_from_the_file(
     empty: Session, tmp_path: Path, client: TestClient
 ) -> None:
