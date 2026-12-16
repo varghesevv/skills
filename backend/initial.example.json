@@ -5,11 +5,11 @@
   },
   "searcher-conditions": [
     "Attends their home group reasonably regularly",
-    "Attends their church reasonably regularly",
-    "Agrees with their church's constitution"
+    "Attends their church reasonably regularly"
   ],
   "provider-conditions": [
-    "Has a credible testimony"
+    "Has a credible testimony",
+    "Agrees with their church's constitution"
   ],
   "currency": "AED",
   "organisation": {
@@ -42,6 +42,7 @@
     ]
   },
   "purpose": "A trusted network for skilled Christian professionals",
+  "mission-statement": "Skills is a trusted network where Christians provide professional skills to people from their churches who are seeking them.",
   "homepage": {
     "title": "Find skilled people, or provide your skills",
     "blurb": "{Freelancers} show their skills and {workhosts} find the right person. The leader of your {homegroup} admits you, and members vouch for the people they know."

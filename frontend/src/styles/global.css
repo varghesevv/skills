@@ -34,6 +34,23 @@
   --accent-bg: #e0e7ff;
   --accent-bg-ink: #3730a3;
   --leader-bg: #fdf0c8; /* pastel: the leader's row in a home group */
+  --site: #2e2a7a; /* the site's own colour: the top bars */
+  --site-ink: #ffffff;
+  --site-muted: #d4d4f7;
+  --site-line: #8f8cc9;
+  --site-hover: #3d3994;
+  --site-current: #4b47a8;
+  /* Each role's own colour: text on its pale background (status tags, tabs, the bar). */
+  --role-searcher: #475467;
+  --role-searcher-bg: #f2f4f7;
+  --role-provider: #05603a;
+  --role-provider-bg: #d1fadf;
+  --role-verifier: #93370d;
+  --role-verifier-bg: #fef0c7;
+  --role-admin: #6941c6;
+  --role-admin-bg: #f4ebff;
+  --role-owner: #b42318;
+  --role-owner-bg: #fee4e2;
   --success: #065f46;
   --success-bg: #d1fae5;
   --danger: #b42318;
@@ -52,18 +69,34 @@
    attribute selector); styles/tokens.test.ts fails if the two blocks differ. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #151517;
-    --surface: #1f1f22;
+    --bg: #1c1c21;
+    --surface: #2a2a31;
     --ink: #f2f0ec;
     --muted: #b0aaa3;
-    --line: #3a3936;
-    --line-strong: #7c776f;
+    --line: #4a4953;
+    --line-strong: #8a8794;
     --accent: #a5b4fc;
     --accent-hover: #c7d2fe;
     --accent-ink: #0f0e2a;
     --accent-bg: #26254f;
     --accent-bg-ink: #c7d2fe;
     --leader-bg: #3b3420;
+    --site: #2e2a7a;
+    --site-ink: #ffffff;
+    --site-muted: #c7c9f5;
+    --site-line: #9c99dd;
+    --site-hover: #3d3994;
+    --site-current: #4b47a8;
+    --role-searcher: #d0d5dd;
+    --role-searcher-bg: #1d2939;
+    --role-provider: #75e0a7;
+    --role-provider-bg: #053321;
+    --role-verifier: #fec84b;
+    --role-verifier-bg: #4e1d09;
+    --role-admin: #d6bbfb;
+    --role-admin-bg: #2c1c5f;
+    --role-owner: #fda29b;
+    --role-owner-bg: #55160c;
     --success: #6ee7b7;
     --success-bg: #0f2a22;
     --danger: #fda29b;
@@ -81,18 +114,34 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #151517;
-  --surface: #1f1f22;
+  --bg: #1c1c21;
+  --surface: #2a2a31;
   --ink: #f2f0ec;
   --muted: #b0aaa3;
-  --line: #3a3936;
-  --line-strong: #7c776f;
+  --line: #4a4953;
+  --line-strong: #8a8794;
   --accent: #a5b4fc;
   --accent-hover: #c7d2fe;
   --accent-ink: #0f0e2a;
   --accent-bg: #26254f;
   --accent-bg-ink: #c7d2fe;
   --leader-bg: #3b3420;
+  --site: #2e2a7a;
+  --site-ink: #ffffff;
+  --site-muted: #c7c9f5;
+  --site-line: #9c99dd;
+  --site-hover: #3d3994;
+  --site-current: #4b47a8;
+  --role-searcher: #d0d5dd;
+  --role-searcher-bg: #1d2939;
+  --role-provider: #75e0a7;
+  --role-provider-bg: #053321;
+  --role-verifier: #fec84b;
+  --role-verifier-bg: #4e1d09;
+  --role-admin: #d6bbfb;
+  --role-admin-bg: #2c1c5f;
+  --role-owner: #fda29b;
+  --role-owner-bg: #55160c;
   --success: #6ee7b7;
   --success-bg: #0f2a22;
   --danger: #fda29b;
@@ -1847,21 +1896,52 @@ a.toolbar-group {
   font-weight: 600;
   white-space: nowrap;
 }
-.status-tag--searcher {
-  color: var(--muted);
+/* Each role in its own colour. */
+.status-tag--searcher,
+.status-tag--pending {
+  color: var(--role-searcher);
+  background: var(--role-searcher-bg);
 }
 .status-tag--provider {
-  color: var(--success);
-  background: var(--success-bg);
+  color: var(--role-provider);
+  background: var(--role-provider-bg);
 }
-.status-tag--verifier,
+.status-tag--verifier {
+  color: var(--role-verifier);
+  background: var(--role-verifier-bg);
+}
 .status-tag--admin {
-  color: var(--accent-bg-ink);
-  background: var(--accent-bg);
+  color: var(--role-admin);
+  background: var(--role-admin-bg);
 }
 .status-tag--owner {
-  color: var(--danger);
-  background: var(--danger-bg);
+  color: var(--role-owner);
+  background: var(--role-owner-bg);
+}
+/* A small dot in a role's colour, before its name (the member tabs). */
+.role-dot {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+  vertical-align: 0.05em;
+}
+.role-dot--searcher {
+  color: var(--role-searcher);
+}
+.role-dot--provider {
+  color: var(--role-provider);
+}
+.role-dot--verifier {
+  color: var(--role-verifier);
+}
+.role-dot--admin {
+  color: var(--role-admin);
+}
+.role-dot--owner {
+  color: var(--role-owner);
 }
 .status-tag--recheck {
   color: var(--ink);
@@ -2669,6 +2749,51 @@ a.toolbar-group {
 /* The map's credit line: its links underlined, so they stand out from the text without colour. */
 .leaflet-container .leaflet-control-attribution a {
   text-decoration: underline;
+}
+
+/* ---------- The site's colour ---------- */
+/* The top bars take the site's own colour; everything in them reads light on it. The page's own
+   colours are kept under other names, so a list that drops from a bar looks like the page. */
+:root {
+  --page-ink: var(--ink);
+  --page-muted: var(--muted);
+  --page-line: var(--line);
+  --page-line-strong: var(--line-strong);
+  --page-bg: var(--bg);
+  --page-accent-bg: var(--accent-bg);
+  --page-accent-bg-ink: var(--accent-bg-ink);
+}
+.topbar,
+.toolbar {
+  --ink: var(--site-ink);
+  --muted: var(--site-muted);
+  --line: var(--site-line);
+  --line-strong: var(--site-line);
+  --bg: var(--site-hover);
+  --accent-bg: var(--site-current);
+  --accent-bg-ink: var(--site-ink);
+  --focus: var(--site-ink);
+  background: var(--site);
+  border-bottom-color: var(--site);
+  color: var(--ink);
+}
+@media (min-width: 640px) {
+  /* From 640px a list drops from the bar as a panel of the page's colours. */
+  .topbar .navgroup:not(.navgroup--panel) .navgroup-list,
+  .toolbar .navgroup:not(.navgroup--panel) .navgroup-list {
+    --ink: var(--page-ink);
+    --muted: var(--page-muted);
+    --line: var(--page-line);
+    --line-strong: var(--page-line-strong);
+    --bg: var(--page-bg);
+    --accent-bg: var(--page-accent-bg);
+    --accent-bg-ink: var(--page-accent-bg-ink);
+    color: var(--ink);
+  }
+}
+/* The status in the bar: the role's tag, on the site's colour. */
+.toolbar-status .status-tag {
+  border-color: transparent;
 }
 
 /* Two short fields side by side, such as Skill level and Max rate/hr in the search filters. */

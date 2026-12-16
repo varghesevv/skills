@@ -38,11 +38,11 @@ cat > "$E2E_WORK_DIR/initial.json" <<JSON
   "owner": { "email": "$E2E_OWNER_EMAIL" },
   "searcher-conditions": [
     "Attends their home group reasonably regularly",
-    "Attends their church reasonably regularly",
-    "Agrees with their church's constitution"
+    "Attends their church reasonably regularly"
   ],
   "provider-conditions": [
-    "Has a credible testimony"
+    "Has a credible testimony",
+    "Agrees with their church's constitution"
   ],
   "currency": "AED",
   "organisation": {

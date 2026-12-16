@@ -240,7 +240,7 @@ test('a saved dark choice is applied before the first paint', async ({ page }, t
   await page.goto('/')
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-    'rgb(21, 21, 23)',
+    'rgb(28, 28, 33)',
   )
 })
 
