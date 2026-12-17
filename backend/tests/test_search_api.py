@@ -410,6 +410,39 @@ def test_search_shows_distance_in_whole_km_never_the_location(
     assert all(item["distance_km"] is None for item in plain)
 
 
+def test_a_traveller_without_a_pin_is_never_found_near_one(
+    client: TestClient, world: World
+) -> None:
+    provider(world, travel_radius_km=500)  # travels anywhere, but has no pin
+    pinned = provider(world, pin_lat=MARINA[0], pin_lng=MARINA[1])
+    headers = viewer(client, world)
+
+    assert set(found(client, headers, near(MARINA, 500))) == ids(pinned)
+
+
+def test_nearest_first_pages_through_every_provider_once_in_order(
+    client: TestClient, world: World
+) -> None:
+    # Two providers at each of three places, so equal distances must still page steadily.
+    places = [MARINA, MARINA, DEIRA, DEIRA, ABU_DHABI, ABU_DHABI]
+    created = [provider(world, pin_lat=lat, pin_lng=lng) for lat, lng in places]
+    headers = viewer(client, world)
+    query = f"{near(MARINA, 200)}&sort=distance"
+
+    pages = [
+        client.get(f"{SEARCH}?{query}&page={page}&page_size=4", headers=headers).json()
+        for page in (1, 2)
+    ]
+    assert all(page["total"] == 6 for page in pages)
+    items = pages[0]["items"] + pages[1]["items"]
+    assert sorted(item["id"] for item in items) == sorted(str(m.person.id) for m in created)
+    distances = [item["distance_km"] for item in items]
+    assert distances == sorted(distances)
+    # The same query twice gives the same order (ties are broken the same way each time).
+    again = client.get(f"{SEARCH}?{query}&page=1&page_size=4", headers=headers).json()
+    assert [i["id"] for i in again["items"]] == [i["id"] for i in pages[0]["items"]]
+
+
 @pytest.mark.parametrize(
     "query",
     [
