@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PersonStatus } from '../api/types'
+import { markHintsSeen } from '../pages/person/FirstHints'
 import { json, makePerson, renderApp, signedInAs } from '../testUtils'
 import { atLeast, navFor } from './nav'
 
@@ -101,7 +102,16 @@ const as = (status: PersonStatus, extra = {}) =>
 const LEADING = { leader: { name: 'Nadia Applicant' } }
 
 describe('the top bar', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  // The first-login hints on Home repeat some of the bar's links; these tests are about the bar.
+  beforeEach(() => {
+    for (const role of ['searcher', 'provider', 'verifier', 'admin', 'owner'] as const) {
+      markHintsSeen(makePerson().id, role)
+    }
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
 
   it('takes a provider straight to their profile from the spade, with no menu', async () => {
     as('provider')

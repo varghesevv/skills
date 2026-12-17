@@ -933,6 +933,35 @@ const en = {
   'leader.history.handover': 'Handed over',
   'leader.history.operator': 'Changed by the operators',
   'leader.history.noone': 'the system',
+  // First-login hints on Home, one set for each status (stories/s116-first-login-hints.md).
+  'hints.title': 'Getting started as {role}',
+  'hints.done': 'Got it, hide these hints',
+  'hints.searcher.search':
+    'find {freelancers} by skill, level, language, price and distance. All prices are in {currency}.',
+  'hints.searcher.rate': 'after {a_freelancer} has worked for you, rate them from 1 to 5.',
+  'hints.searcher.volunteer': 'offer your home for a {homegroup} to meet in.',
+  'hints.provider.profile':
+    'your skill, level, rate and languages, and your pin and how far you travel. {Workhosts} see all of it except your pin: they only see how far away you are.',
+  'hints.provider.away': 'tell {workhosts} when you are away and cannot take work.',
+  'hints.provider.ratings': 'what the people you have worked for said about you.',
+  'hints.provider.search': 'you can still find other {freelancers}, like any {workhost}.',
+  'hints.leader.tab': 'everything you do for your {homegroup} is on this tab.',
+  'hints.leader.applicants':
+    'people asking to join your {homegroup}. You know them, so admitting someone counts as a vouch.',
+  'hints.leader.placements':
+    'people who do not know which {homegroup} to join. Take someone in if they live near you.',
+  'hints.leader.invite': 'send someone you know a link to join your {homegroup}.',
+  'hints.admin.tab': 'you look after the whole {organisation} from this tab.',
+  'hints.admin.applicants': 'people asking to join any {homegroup} of your {organisation}.',
+  'hints.admin.groups': 'start a {homegroup}, name its leader, and move members between groups.',
+  'hints.admin.volunteers':
+    'put a volunteer leader and a volunteer home together to start a {homegroup}.',
+  'hints.admin.stepDowns': 'when a leader asks to stop leading, appoint who leads next.',
+  'hints.owner.tab': 'what only the {owner} does, for every {organisation}, is on this tab.',
+  'hints.owner.churches': 'invite the {admin} of a new {organisation}. It exists once they accept.',
+  'hints.owner.labels': 'accept or decline the skills {freelancers} suggest.',
+  'hints.owner.handovers': '{a_admin} who wants to hand over their role asks you here.',
+  'hints.owner.admin': 'you are also the {admin} of your own {organisation}.',
   // Searcher to provider (roadmap S3.9b).
   'upgrade.title': 'Offer your skills',
   'upgrade.text':

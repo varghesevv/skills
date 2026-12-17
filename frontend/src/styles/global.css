@@ -2956,3 +2956,36 @@ a.toolbar-group {
   gap: 0.75rem;
   align-items: start;
 }
+
+/* First-login hints on Home: a card edged in the colour of the person's role. */
+.first-hints {
+  border-inline-start: 4px solid var(--first-hints-role, var(--line-strong));
+  margin-block-end: 1rem;
+}
+.first-hints h2 {
+  margin-block-start: 0;
+}
+.first-hints-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding-inline-start: 1.25rem;
+}
+.first-hints-list a {
+  font-weight: 600;
+}
+.first-hints--searcher {
+  --first-hints-role: var(--role-searcher);
+}
+.first-hints--provider {
+  --first-hints-role: var(--role-provider);
+}
+.first-hints--verifier {
+  --first-hints-role: var(--role-verifier);
+}
+.first-hints--admin {
+  --first-hints-role: var(--role-admin);
+}
+.first-hints--owner {
+  --first-hints-role: var(--role-owner);
+}
