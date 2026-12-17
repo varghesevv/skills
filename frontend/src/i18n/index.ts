@@ -702,6 +702,27 @@ const en = {
     'There is exactly one {owner}, who set Skills up with the conditions above, creates {organisations} and appoints their {admins}.',
   'trustModel.owner.2':
     'Can change the status of anyone else. A new {owner} is only made by a handover.',
+  'trustTree.title': 'The trust tree',
+  'trustTree.church': '{Organisation}',
+  'trustTree.eachChurch': 'Each {organisation}',
+  'trustTree.homegroup': '{Homegroup}',
+  'trustTree.homegroups': '{Homegroups}…',
+  'trustTree.eachHomegroup': 'Each {homegroup}',
+  'trustTree.owner': '{Owner}',
+  'trustTree.owner.note':
+    'Exactly one. Sets Skills up, creates {organisations} and appoints each {admin}.',
+  'trustTree.admin': '{Admin}',
+  'trustTree.admin.note':
+    'One per {organisation}. Approves {homegroups} and appoints their leaders.',
+  'trustTree.verifier': '{Verifier}',
+  'trustTree.verifiers': '{Verifiers}',
+  'trustTree.verifier.note': 'One per group. Gatekeeper for join requests.',
+  'trustTree.searchers': '{Workhosts}',
+  'trustTree.searchers.note': 'Admitted by their leader. Can search.',
+  'trustTree.providers': '{Freelancers}',
+  'trustTree.providers.note': 'Leader + 1 more vouch. List skills.',
+  'trustTree.legend.lines': 'Each line goes down from the one who appoints or admits.',
+  'trustTree.legend.search': '{Workhosts} find {Freelancers} in every {organisation}.',
   'stepDowns.title': 'Step-down requests',
   'stepDowns.lead':
     'A {homegroup} leader asks here to stop leading. Appoint who leads the {homegroup} next: one of its members, or someone from another {homegroup}, who moves in. The leader stays in the {homegroup} as a member. The request can wait until the right person is there.',
