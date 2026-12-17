@@ -351,3 +351,77 @@ def test_results_show_labels_the_church_and_group_and_never_contact_details(
     assert str(member.person.mobile_number) not in response.text
     assert "mobile_number" not in item and "email" not in item
     assert "vouch_count" not in item
+
+
+# ---- location: a pin and a radius in km ----------------------------------------------------
+
+# Dubai Marina, Deira (about 27 km away) and Abu Dhabi (about 104 km away).
+MARINA = (25.0805, 55.1403)
+DEIRA = (25.2710, 55.3075)
+ABU_DHABI = (24.4539, 54.3773)
+
+
+def near(lat_lng: tuple[float, float], km: float) -> str:
+    return f"near_lat={lat_lng[0]}&near_lng={lat_lng[1]}&radius_km={km}"
+
+
+def test_search_within_radius_of_a_pin(client: TestClient, world: World) -> None:
+    marina = provider(world, pin_lat=MARINA[0], pin_lng=MARINA[1])
+    deira = provider(world, pin_lat=DEIRA[0], pin_lng=DEIRA[1])
+    provider(world, pin_lat=ABU_DHABI[0], pin_lng=ABU_DHABI[1])
+    provider(world)  # no location: never found by a location search
+    headers = viewer(client, world)
+
+    assert set(found(client, headers, near(MARINA, 5))) == ids(marina)
+    assert set(found(client, headers, near(MARINA, 30))) == ids(marina, deira)
+    assert found(client, headers, near(DEIRA, 30) + "&sort=distance") == [
+        str(deira.person.id),
+        str(marina.person.id),
+    ]
+
+
+def test_a_provider_who_travels_is_found_when_the_circles_overlap(
+    client: TestClient, world: World
+) -> None:
+    far = {"pin_lat": ABU_DHABI[0], "pin_lng": ABU_DHABI[1]}
+    traveller = provider(world, travel_radius_km=110, **far)
+    provider(world, travel_radius_km=90, **far)  # 90 + 5 km do not reach 104
+    provider(world, **far)  # no travel radius: only their own pin counts
+    headers = viewer(client, world)
+
+    assert set(found(client, headers, near(MARINA, 5))) == ids(traveller)
+    assert set(found(client, headers, near(MARINA, 0.5))) == ids(traveller)
+
+
+def test_search_shows_distance_in_whole_km_never_the_location(
+    client: TestClient, world: World
+) -> None:
+    provider(world, pin_lat=DEIRA[0], pin_lng=DEIRA[1])
+    provider(world, pin_lat=MARINA[0], pin_lng=MARINA[1])
+    headers = viewer(client, world)
+
+    response = client.get(f"{SEARCH}?{near(MARINA, 50)}&sort=distance", headers=headers)
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert [item["distance_km"] for item in items] == [1, 27]
+    assert all("pin_lat" not in item and "pin_lng" not in item for item in items)
+
+    plain = client.get(SEARCH, headers=headers).json()["items"]
+    assert all(item["distance_km"] is None for item in plain)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "near_lat=25&near_lng=55",
+        "radius_km=5",
+        "near_lat=25&radius_km=5",
+        "sort=distance",
+        "near_lat=91&near_lng=55&radius_km=5",
+        "near_lat=25&near_lng=55&radius_km=0",
+        "near_lat=25&near_lng=55&radius_km=501",
+    ],
+)
+def test_search_location_needs_pin_and_radius(client: TestClient, world: World, query: str) -> None:
+    response = client.get(f"{SEARCH}?{query}", headers=viewer(client, world))
+    assert response.status_code == 422

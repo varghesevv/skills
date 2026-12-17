@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skills_app/app/router.dart';
 import 'package:skills_app/core/auth/person_me.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:skills_app/features/search/search_models.dart';
+import 'package:skills_app/shared/widgets/map_pick_screen.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
@@ -132,6 +134,35 @@ void main() {
       );
     },
   );
+
+  test('a pin sends its point and radius; nearest first needs a pin', () {
+    const pin = MapPick(point: LatLng(25.08, 55.14), radiusKm: 15);
+    final query = const SearchFilters(
+      near: pin,
+      sort: SearchSort.distance,
+    ).toQuery();
+    expect(query['near_lat'], '25.08');
+    expect(query['near_lng'], '55.14');
+    expect(query['radius_km'], '15.0');
+    expect(query['sort'], 'distance');
+    expect(const SearchFilters(near: pin).activeCount, 1);
+    expect(const SearchFilters(sort: SearchSort.distance).toQuery(), isEmpty);
+  });
+
+  test('a result carries the distance only when the API sends it', () {
+    Map<String, Object?> json([int? km]) => {
+      'id': 'p1',
+      'full_name': 'A',
+      'church': {'id': 'c', 'name': 'C'},
+      'home_group': {'id': 'g', 'name': 'G'},
+      'rating_count': 0,
+      'skills': [],
+      'languages': [],
+      'distance_km': ?km,
+    };
+    expect(SearchResultItem.fromJson(json(4)).distanceKm, 4);
+    expect(SearchResultItem.fromJson(json()).distanceKm, isNull);
+  });
 
   group('who may search', () {
     for (final status in [

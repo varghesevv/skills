@@ -14,7 +14,7 @@ from app.models.church import Person
 from app.schemas.common import Page, Pagination, pagination
 from app.schemas.search import SearchResult
 from app.services import app_config
-from app.services.search import SearchFilters, SortKey, search_freelancers
+from app.services.search import NearPoint, SearchFilters, SortKey, search_freelancers
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -41,6 +41,9 @@ def search(
     home_group_id: uuid.UUID | None = None,
     min_rating: Annotated[float | None, Query(ge=1, le=5)] = None,
     name: Annotated[str | None, Query(max_length=100)] = None,
+    near_lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    near_lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    radius_km: Annotated[float | None, Query(gt=0, le=500)] = None,
     sort: SortKey = "newest",
 ) -> Page[SearchResult]:
     """Find providers: open accounts of PROVIDER or above with at least one skill."""
@@ -55,6 +58,18 @@ def search(
     end: datetime | None = available_to
     if start is not None and end is not None and start >= end:
         raise ApiError(422, "availability_range", "available_from must be before available_to")
+    near_given = [near_lat is not None, near_lng is not None, radius_km is not None]
+    if any(near_given) and not all(near_given):
+        raise ApiError(
+            422, "location_incomplete", "near_lat, near_lng and radius_km must be given together"
+        )
+    near = (
+        NearPoint(near_lat, near_lng, radius_km)
+        if near_lat is not None and near_lng is not None and radius_km is not None
+        else None
+    )
+    if sort == "distance" and near is None:
+        raise ApiError(422, "location_incomplete", "sort=distance needs a location and radius")
     filters = SearchFilters(
         skills=skill or [],
         skill_match=skill_match,
@@ -70,6 +85,7 @@ def search(
         home_group_id=home_group_id,
         min_rating=min_rating,
         name=name,
+        near=near,
         sort=sort,
     )
     return search_freelancers(db, filters, paging)

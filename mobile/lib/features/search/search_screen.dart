@@ -12,6 +12,7 @@ import '../person/person_router_paths.dart';
 import 'filter_sheet.dart';
 import 'search_controller.dart';
 import 'search_models.dart';
+import '../../shared/widgets/map_pick_screen.dart';
 
 /// Find providers: the filters of the API, a search by name, removable chips, a sort and pages.
 /// For a SEARCHER and everyone above, over every church.
@@ -121,10 +122,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                         items: [
                           for (final s in SearchSort.values)
-                            DropdownMenuItem(
-                              value: s,
-                              child: Text(text('search.sort.${s.name}')),
-                            ),
+                            if (s != SearchSort.distance ||
+                                filters.near != null)
+                              DropdownMenuItem(
+                                value: s,
+                                child: Text(text('search.sort.${s.name}')),
+                              ),
                         ],
                         onChanged: (v) {
                           if (v != null) _apply(filters.copyWith(sort: v));
@@ -277,6 +280,17 @@ class _Chips extends StatelessWidget {
         ),
       if (filters.homeGroupId.isNotEmpty)
         ('group', groupName ?? '…', () => filters.copyWith(homeGroupId: '')),
+      if (filters.near != null)
+        (
+          'near',
+          '≤ ${(filters.near!.radiusKm ?? MapPickScreen.defaultKm).round()} km',
+          () => filters.copyWith(
+            near: null,
+            sort: filters.sort == SearchSort.distance
+                ? SearchSort.newest
+                : filters.sort,
+          ),
+        ),
     ];
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -343,6 +357,8 @@ class _ResultCard extends StatelessWidget {
                       ? '$rate · ${text('search.negotiableTag')}'
                       : rate,
                 ),
+                if (item.distanceKm != null)
+                  Text(text('search.distance', {'km': '${item.distanceKm}'})),
                 Text(
                   item.averageRating == null
                       ? text('search.noRatings')

@@ -28,3 +28,6 @@ class SearchResult(BaseModel):
     skills: list[SearchSkill]
     languages: list[str]
     timings: list[str]
+    # Distance in whole km from the searcher's pin, only when they searched near a place.
+    # The provider's own location is never returned.
+    distance_km: int | None = None

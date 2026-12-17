@@ -1,7 +1,7 @@
 import type { IdName } from '../../../api/types'
 import { t } from '../../../i18n'
 import { formatDateTime, fromLocalInput } from '../../../shared/dates'
-import { EMPTY_FILTERS, type FilterValues } from './searchParams'
+import { DEFAULT_RADIUS_KM, EMPTY_FILTERS, hasPin, type FilterValues } from './searchParams'
 
 export type FilterChip = {
   key: string
@@ -74,6 +74,19 @@ export function activeChips(
       key: 'negotiable',
       label: t('search.negotiable'),
       without: (current) => ({ ...current, negotiable: false }),
+    })
+  }
+  if (hasPin(values)) {
+    chips.push({
+      key: 'near',
+      label: t('search.chip.near', { km: values.radiusKm }),
+      without: (current) => ({
+        ...current,
+        nearLat: '',
+        nearLng: '',
+        radiusKm: DEFAULT_RADIUS_KM,
+        sort: current.sort === 'distance' ? 'newest' : current.sort,
+      }),
     })
   }
   if (values.availableFrom && values.availableTo) {

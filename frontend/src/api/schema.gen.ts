@@ -4429,6 +4429,8 @@ export interface components {
       /** Average Rating */
       average_rating: number | null
       church: components['schemas']['IdName']
+      /** Distance Km */
+      distance_km?: number | null
       /** Full Name */
       full_name: string | null
       home_group: components['schemas']['IdName']
@@ -8306,7 +8308,10 @@ export interface operations {
         home_group_id?: string | null
         min_rating?: number | null
         name?: string | null
-        sort?: 'rating' | 'rate' | 'newest'
+        near_lat?: number | null
+        near_lng?: number | null
+        radius_km?: number | null
+        sort?: 'rating' | 'rate' | 'newest' | 'distance'
         page?: number
         page_size?: number
       }

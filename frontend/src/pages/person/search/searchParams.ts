@@ -2,7 +2,10 @@ import { t } from '../../../i18n'
 import { fromLocalInput, toLocalInput } from '../../../shared/dates'
 import type { FieldErrors } from '../../../shared/validation'
 
-export type SortKey = 'newest' | 'rating' | 'rate'
+export type SortKey = 'newest' | 'rating' | 'rate' | 'distance'
+
+/** The distance looked within when a pin is first dropped. */
+export const DEFAULT_RADIUS_KM = '10'
 
 export type FilterValues = {
   skills: string[]
@@ -19,6 +22,10 @@ export type FilterValues = {
   churchId: string
   homeGroupId: string
   name: string
+  /** The searcher's pin, as text so it goes to and from the address unchanged; '' when none. */
+  nearLat: string
+  nearLng: string
+  radiusKm: string
   sort: SortKey
 }
 
@@ -37,10 +44,22 @@ export const EMPTY_FILTERS: FilterValues = {
   churchId: '',
   homeGroupId: '',
   name: '',
+  nearLat: '',
+  nearLng: '',
+  radiusKm: DEFAULT_RADIUS_KM,
   sort: 'newest',
 }
 
-const SORTS: readonly SortKey[] = ['newest', 'rating', 'rate']
+export function hasPin(values: Pick<FilterValues, 'nearLat' | 'nearLng'>): boolean {
+  return values.nearLat !== '' && values.nearLng !== ''
+}
+
+const SORTS: readonly SortKey[] = ['newest', 'rating', 'rate', 'distance']
+
+function coordinate(value: string | null, limit: number): string {
+  const number = Number(value)
+  return value && Number.isFinite(number) && Math.abs(number) <= limit ? value : ''
+}
 
 /** Read the filters back from the address bar, so a search can be shared and survives reloads. */
 export function valuesFromParams(params: URLSearchParams): FilterValues {
@@ -62,8 +81,16 @@ export function valuesFromParams(params: URLSearchParams): FilterValues {
     churchId: params.get('church_id') ?? '',
     homeGroupId: params.get('home_group_id') ?? '',
     name: params.get('name') ?? '',
+    ...pinFromParams(params),
     sort: SORTS.find((key) => key === sort) ?? 'newest',
   }
+}
+
+function pinFromParams(params: URLSearchParams) {
+  const nearLat = coordinate(params.get('near_lat'), 90)
+  const nearLng = coordinate(params.get('near_lng'), 180)
+  if (!nearLat || !nearLng) return { nearLat: '', nearLng: '', radiusKm: DEFAULT_RADIUS_KM }
+  return { nearLat, nearLng, radiusKm: params.get('radius_km') ?? DEFAULT_RADIUS_KM }
 }
 
 /** Only non-default filters are written, which keeps addresses short. */
@@ -85,7 +112,16 @@ export function paramsFromValues(values: FilterValues): URLSearchParams {
   if (values.churchId) params.set('church_id', values.churchId)
   if (values.homeGroupId) params.set('home_group_id', values.homeGroupId)
   if (values.name.trim()) params.set('name', values.name.trim())
-  if (values.sort !== 'newest') params.set('sort', values.sort)
+  const pin = hasPin(values)
+  if (pin) {
+    params.set('near_lat', values.nearLat)
+    params.set('near_lng', values.nearLng)
+    params.set('radius_km', values.radiusKm.trim())
+  }
+  // Nearest first means nothing without a pin.
+  if (values.sort !== 'newest' && (values.sort !== 'distance' || pin)) {
+    params.set('sort', values.sort)
+  }
   return params
 }
 
@@ -103,6 +139,12 @@ export function validateFilters(values: FilterValues): FieldErrors {
     errors[missing] = t('search.needBothDates')
   } else if (from && to && new Date(from) >= new Date(to)) {
     errors.availableTo = t('validation.periodOrder')
+  }
+  if (hasPin(values)) {
+    const radius = Number(values.radiusKm.trim())
+    if (!/^\d+(\.\d+)?$/.test(values.radiusKm.trim()) || radius < 1 || radius > 500) {
+      errors.radiusKm = t('search.needRadius')
+    }
   }
   return errors
 }
@@ -130,6 +172,7 @@ export function activeFilterCount(values: FilterValues): number {
     values.churchId,
     values.homeGroupId,
     values.name.trim(),
+    hasPin(values),
     values.maxRate ? '' : values.currency.trim(),
   ].filter(Boolean).length
   // The skills are chosen in the main panel, not under Filters, so they are not counted here.

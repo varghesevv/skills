@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { fetchHomeGroups } from '../../../api/person'
 import type { IdName, LabelOut } from '../../../api/types'
 import { t } from '../../../i18n'
+import { PinMap } from '../../../shared/PinMap'
 import { SelectField, TextField } from '../../../shared/ui'
 import type { FieldErrors } from '../../../shared/validation'
 import { sortLevels } from '../provider/LabelsPage'
-import { paramsFromValues, validateFilters, type FilterValues } from './searchParams'
+import { hasPin, paramsFromValues, validateFilters, type FilterValues } from './searchParams'
 
 /** A change of a typed value waits this long for the next key before the search is made. */
 export const LIVE_DELAY_MS = 400
@@ -139,7 +140,8 @@ export default function FilterForm({
 
   function set<K extends keyof FilterValues>(name: K, value: FilterValues[K]) {
     const typed =
-      typeof value === 'string' && ['maxRate', 'availableFrom', 'availableTo'].includes(name)
+      typeof value === 'string' &&
+      ['maxRate', 'availableFrom', 'availableTo', 'radiusKm'].includes(name)
     change({ ...latest.current, [name]: value }, typed)
   }
 
@@ -172,6 +174,59 @@ export default function FilterForm({
           ...levels.map((level) => ({ value: level.label_name, label: level.label_name })),
         ]}
       />
+      <fieldset className="plain-fieldset map-filter">
+        <legend>{t('search.location')}</legend>
+        <p className="field-hint">{t('search.locationHint')}</p>
+        <PinMap
+          label={t('map.instructions')}
+          hideEmpty
+          value={
+            hasPin(values) ? { lat: Number(values.nearLat), lng: Number(values.nearLng) } : null
+          }
+          radiusKm={Number(values.radiusKm) || undefined}
+          onChange={(pin) =>
+            change(
+              {
+                ...latest.current,
+                nearLat: String(Math.round(pin.lat * 1e6) / 1e6),
+                nearLng: String(Math.round(pin.lng * 1e6) / 1e6),
+                // Nearest first once there is a pin: there is no other sort to choose here.
+                sort: 'distance',
+              },
+              false,
+            )
+          }
+        />
+        {hasPin(values) && (
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() =>
+              change(
+                {
+                  ...latest.current,
+                  nearLat: '',
+                  nearLng: '',
+                  sort: latest.current.sort === 'distance' ? 'newest' : latest.current.sort,
+                },
+                false,
+              )
+            }
+          >
+            {t('map.clear')}
+          </button>
+        )}
+      </fieldset>
+      {hasPin(values) && (
+        <TextField
+          label={t('search.radius')}
+          name="radius_km"
+          inputMode="decimal"
+          value={values.radiusKm}
+          onChange={(value) => set('radiusKm', value)}
+          error={errors.radiusKm}
+        />
+      )}
       <CheckGroup
         legend={t('labels.language')}
         options={names('language')}
