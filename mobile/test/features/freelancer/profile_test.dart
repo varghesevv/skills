@@ -125,6 +125,34 @@ String fieldText(WidgetTester tester, String label) => tester
 
 void main() {
   group('profile screen', () {
+    // Story S118 (D-68): everyone who offers a skill has a pin.
+    testWidgets('says the pin is needed, and asks for it before the skill', (
+      tester,
+    ) async {
+      await openProfile(tester);
+      await reveal(tester, find.textContaining('Needed to offer a skill'));
+      expect(find.textContaining('Needed to offer a skill'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('labels-pin-first')));
+      expect(
+        find.text(
+          'Put your pin on the map on your profile before you choose your skill.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not ask for the pin once there is one', (tester) async {
+      await openProfile(
+        tester,
+        profile: profileJson(
+          labels: savedLabels,
+          pin: {'lat': 25.2, 'lng': 55.27},
+        ),
+      );
+      await reveal(tester, find.byKey(const Key('skill-level')));
+      expect(find.byKey(const Key('labels-pin-first')), findsNothing);
+    });
+
     testWidgets('shows the saved values', (tester) async {
       await openProfile(tester);
       expect(fieldText(tester, 'Full name'), 'Pat Example');

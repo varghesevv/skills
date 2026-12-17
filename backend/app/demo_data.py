@@ -413,6 +413,9 @@ def generate(
                 "rate_per_hour": Decimal(rng.randrange(15, 81, 5)) if has_rate else None,
                 "rate_currency": "AED" if has_rate else None,
                 "is_rate_negotiable": rng.random() < 0.4,
+                # Everyone who offers a skill has a pin (S118): somewhere in Dubai, 6 decimals.
+                "pin_lat": round(rng.uniform(24.95, 25.30), 6),
+                "pin_lng": round(rng.uniform(55.05, 55.45), 6),
             }
         extra: dict[str, object] = dict(profile)
         if email is not None:

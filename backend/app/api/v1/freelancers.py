@@ -58,6 +58,20 @@ def _skills_owner(person: Annotated[Person, Depends(current_person("searcher"))]
 
 SkillsOwner = Annotated[Person, Depends(_skills_owner)]
 
+PIN_REQUIRED = "Drop a pin on your profile first: everyone who offers a skill has one (S118)"
+
+
+def _has_skill(db: Session, person: Person) -> bool:
+    return (
+        db.scalar(
+            select(PersonLabel.label_id)
+            .join(Label, Label.id == PersonLabel.label_id)
+            .where(PersonLabel.person_id == person.id, Label.label_type == "skill")
+            .limit(1)
+        )
+        is not None
+    )
+
 
 def _me_response(db: Session, me: Person) -> FreelancerMe:
     return FreelancerMe(
@@ -92,6 +106,7 @@ def get_me(provider: SkillsOwner, db: Session = Depends(get_session)) -> Freelan
 def update_me(
     body: FreelancerUpdate, provider: ProviderOrAbove, db: Session = Depends(get_session)
 ) -> FreelancerMe:
+    has_skill = _has_skill(db, provider)
     if body.full_name is not None:
         provider.full_name = body.full_name
     provider.mobile_number = body.mobile_number
@@ -110,6 +125,10 @@ def update_me(
         provider.travel_radius_km = body.travel_radius_km
     if "pin" in body.model_fields_set:
         set_pin(provider, body.pin)
+    # Everyone who offers a skill has a pin, so a location search never leaves them out (S118).
+    if provider.pin_lat is None and has_skill:
+        db.rollback()
+        raise ApiError(422, "pin_required", PIN_REQUIRED)
     try:
         db.commit()
     except IntegrityError:
@@ -173,6 +192,14 @@ def replace_labels(
             raise ApiError(
                 422, "invalid_level", "Only skills take a level, and it must be a skill level"
             )
+    # A PROVIDER or above lists a skill only with a pin (S118). A searcher who has applied to
+    # provide may choose it already: they set their pin once admitted, and are not listed before.
+    if (
+        any(found[s.label_id].label_type == "skill" for s in body.labels)
+        and provider.status != "searcher"
+        and provider.pin_lat is None
+    ):
+        raise ApiError(422, "pin_required", PIN_REQUIRED)
     # One replacement at a time per person: a double submit waits instead of failing on the key.
     lock_people(db, [provider.id])
     # A provider offers one skill (decision D-64). Someone who chose several before keeps them

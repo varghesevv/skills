@@ -243,6 +243,13 @@ class _LabelsFormState extends ConsumerState<LabelsForm> {
                   child: Text(text('labels.empty')),
                 ),
               if (type == 'skill') ...[
+                // Everyone who offers a skill has a pin (S118, D-68); the map is on the profile.
+                if (widget.kinds.length == 1 && widget.profile.pin == null)
+                  Padding(
+                    key: const Key('labels-pin-first'),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(text('labels.pinFirst')),
+                  ),
                 ..._skills(text, theme, items),
                 const SizedBox(height: 8),
                 const SuggestSkill(),

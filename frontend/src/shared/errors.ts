@@ -85,6 +85,7 @@ const MESSAGES = {
   unavailability_overlaps: 'error.overlap',
   already_suggested: 'error.alreadySuggested',
   one_skill: 'error.oneSkill',
+  pin_required: 'error.pinRequired',
   availability_range: 'error.availabilityRange',
   unknown_label: 'error.labelProblem',
   invalid_level: 'error.labelProblem',

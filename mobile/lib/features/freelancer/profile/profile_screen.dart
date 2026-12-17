@@ -455,6 +455,7 @@ class _DetailsFormState extends ConsumerState<_DetailsForm> {
                 ),
               ),
             ),
+            gap(Text(text('profile.pinHint'))),
             // Next to the button that was just pressed, so the result is seen on a long form.
             if (_formError != null) gap(MessageBanner(_formError!)),
             if (_saved)

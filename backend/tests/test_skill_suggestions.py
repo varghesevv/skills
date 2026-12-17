@@ -90,7 +90,7 @@ def test_a_provider_suggests_a_skill_and_the_owner_is_told(
     client: TestClient, world: World, session: Session
 ) -> None:
     owner = add_member(world, "owner")
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     response = suggest(client, provider, "  pet   sitting ")
     assert response.status_code == 201, response.text
     assert response.json()["name"] == "Pet sitting"
@@ -102,8 +102,8 @@ def test_a_provider_suggests_a_skill_and_the_owner_is_told(
 
 def test_a_name_already_a_skill_or_waiting_is_refused(client: TestClient, world: World) -> None:
     add_member(world, "owner")
-    first = add_member(world, "provider")
-    second = add_member(world, "provider")
+    first = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
+    second = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     assert suggest(client, first, "plumbing").json()["error"]["code"] == "label_exists"
     assert suggest(client, first, "Pet sitting").status_code == 201
     assert suggest(client, second, "PET SITTING").json()["error"]["code"] == "already_suggested"
@@ -117,7 +117,7 @@ def test_a_searcher_who_has_not_applied_cannot_suggest(client: TestClient, world
 
 def test_only_the_owner_sees_and_decides_suggestions(client: TestClient, world: World) -> None:
     add_member(world, "owner")
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     admin = add_member(world, "admin")
     sid = suggest(client, provider, "Pet sitting").json()["id"]
     assert (
@@ -134,7 +134,7 @@ def test_approving_adds_the_skill_in_place_of_their_skill_at_their_level(
     client: TestClient, world: World, session: Session
 ) -> None:
     owner = add_member(world, "owner")
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     high = level(session, "High")
     put_labels(
         client,
@@ -158,7 +158,7 @@ def test_approving_gives_someone_without_a_skill_the_first_level(
     client: TestClient, world: World
 ) -> None:
     owner = add_member(world, "owner")
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     sid = suggest(client, provider, "Pet sitting").json()["id"]
     client.post(
         f"{API}/labels/suggestions/{sid}/approve", json={}, headers=headers_of(client, owner)
@@ -170,7 +170,7 @@ def test_declining_adds_nothing_and_tells_them(
     client: TestClient, world: World, session: Session
 ) -> None:
     owner = add_member(world, "owner")
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     sid = suggest(client, provider, "Pet sitting").json()["id"]
     response = client.post(
         f"{API}/labels/suggestions/{sid}/decline", headers=headers_of(client, owner)
@@ -187,8 +187,8 @@ def test_declining_adds_nothing_and_tells_them(
 
 def test_a_provider_withdraws_their_own_suggestion_only(client: TestClient, world: World) -> None:
     add_member(world, "owner")
-    provider = add_member(world, "provider")
-    other = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
+    other = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     sid = suggest(client, provider, "Pet sitting").json()["id"]
     url = f"{API}/freelancers/me/skill-suggestions/{sid}"
     assert client.delete(url, headers=headers_of(client, other)).status_code == 404
@@ -200,7 +200,7 @@ def test_closing_the_account_drops_their_suggestions(
     client: TestClient, world: World, session: Session
 ) -> None:
     add_member(world, "owner")
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     suggest(client, provider, "Pet sitting")
     assert close(client, provider).status_code == 204  # type: ignore[attr-defined]
     session.expire_all()
@@ -208,7 +208,7 @@ def test_closing_the_account_drops_their_suggestions(
 
 
 def test_a_provider_offers_one_skill(client: TestClient, world: World, session: Session) -> None:
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     plumbing = {"label_id": str(skill(session, "Plumbing").id), "level_label_id": None}
     cleaning = {"label_id": str(skill(session, "Cleaning").id), "level_label_id": None}
     assert put_labels(client, provider, plumbing).status_code == 200
@@ -222,7 +222,7 @@ def test_someone_with_several_skills_from_before_keeps_them_until_they_change(
 ) -> None:
     from app.models.labels import PersonLabel
 
-    provider = add_member(world, "provider")
+    provider = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     plumbing, cleaning, driving = (skill(session, n) for n in ("Plumbing", "Cleaning", "Driving"))
     session.add_all(
         PersonLabel(person_id=provider.person.id, label_id=s.id) for s in (plumbing, cleaning)
