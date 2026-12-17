@@ -91,7 +91,7 @@ const SCENARIOS: Scenario[] = [
         // From 1024 px the filters apply as they change, so there is no Show results button.
         const column = page.getByRole('complementary', { name: 'Filters' })
         await expect(column.getByRole('button', { name: 'Clear filters' })).toBeVisible()
-        await expect(column.getByLabel('Max hourly rate')).toBeVisible()
+        await expect(column.getByLabel('Max rate/hr')).toBeVisible()
       }
     },
   },

@@ -73,6 +73,38 @@ function SkillTick({
   )
 }
 
+/** "All" at the top of a group of skills: ticks every skill of the group, or none. */
+function GroupTick({
+  group,
+  names,
+  values,
+  onApply,
+}: {
+  group: string
+  names: string[]
+  values: FilterValues
+  onApply: (values: FilterValues) => void
+}) {
+  const id = `skill-group-${group}`
+  const all = names.every((name) => values.skills.includes(name))
+  return (
+    <li className="field field-check">
+      <input
+        id={id}
+        type="checkbox"
+        checked={all}
+        onChange={(event) => {
+          const others = values.skills.filter((item) => !names.includes(item))
+          onApply({ ...values, skills: event.target.checked ? [...others, ...names] : others })
+        }}
+      />
+      <label htmlFor={id} className="skill-option">
+        {t('search.allInGroup')}
+      </label>
+    </li>
+  )
+}
+
 function SkillPicker({
   skills,
   values,
@@ -108,6 +140,14 @@ function SkillPicker({
                 {entry.group}
               </span>
               <ul className="plain-list skill-group-list">
+                {entry.items.length > 1 && (
+                  <GroupTick
+                    group={entry.group}
+                    names={entry.items}
+                    values={values}
+                    onApply={onApply}
+                  />
+                )}
                 {entry.items.map((name) => (
                   <SkillTick
                     key={name}
