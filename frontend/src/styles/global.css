@@ -2096,6 +2096,159 @@ a.toolbar-group {
 .trust-model-roles li + li {
   margin-block-start: 0.75rem;
 }
+/* The trust tree on the Trust model panel: who appoints or admits whom, from the OWNER down. */
+.trust-tree-node {
+  border: 2px solid var(--role-color);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0.55rem 0.8rem;
+  text-align: center;
+  min-width: 8.5rem;
+  max-width: 15rem;
+}
+.trust-tree-node strong {
+  display: block;
+  color: var(--role-color);
+}
+.trust-tree-note {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-block-start: 0.2rem;
+}
+.trust-tree-owner {
+  --role-color: var(--role-owner);
+}
+.trust-tree-admin {
+  --role-color: var(--role-admin);
+}
+.trust-tree-verifier {
+  --role-color: var(--role-verifier);
+}
+.trust-tree-provider {
+  --role-color: var(--role-provider);
+}
+.trust-tree-searcher {
+  --role-color: var(--role-searcher);
+}
+.trust-tree-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-block-end: 0.4rem;
+}
+.trust-tree-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-block: 0.75rem 0;
+}
+.trust-tree-wide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.5rem 0;
+}
+.trust-tree-wide .trust-tree-node {
+  min-width: 11rem;
+}
+.trust-tree-wide .trust-tree-members .trust-tree-node {
+  min-width: 6rem;
+}
+.trust-tree-stem {
+  width: 2px;
+  height: 22px;
+  background: var(--line);
+}
+.trust-tree-stem-short {
+  height: 14px;
+}
+.trust-tree-row {
+  display: flex;
+  justify-content: center;
+  padding-block-start: 22px;
+}
+.trust-tree-branch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 0.7rem;
+}
+.trust-tree-branch::before {
+  content: '';
+  position: absolute;
+  top: -22px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 22px;
+  background: var(--line);
+}
+.trust-tree-branch::after {
+  content: '';
+  position: absolute;
+  top: -22px;
+  inset-inline: 0;
+  border-top: 2px solid var(--line);
+}
+.trust-tree-branch:first-child::after {
+  inset-inline-start: 50%;
+}
+.trust-tree-branch:last-child::after {
+  inset-inline-end: 50%;
+}
+.trust-tree-church {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1.5px dashed var(--line);
+  border-radius: 16px;
+  padding: 0.6rem 1rem 1rem;
+}
+.trust-tree-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.5rem 0.6rem 0.7rem;
+}
+.trust-tree-members {
+  display: flex;
+  gap: 0.6rem;
+}
+.trust-tree-narrow ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trust-tree-narrow ul ul {
+  margin-inline-start: 0.6rem;
+  padding-inline-start: 1.1rem;
+  border-inline-start: 2px solid var(--line);
+}
+.trust-tree-narrow li {
+  margin-block: 0.45rem;
+}
+.trust-tree-narrow .trust-tree-node {
+  max-width: none;
+  text-align: start;
+  border-width: 1px 1px 1px 4px;
+  border-color: var(--line) var(--line) var(--line) var(--role-color);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+}
+.trust-tree-narrow .trust-tree-tag {
+  margin-block-end: 0.2rem;
+}
+.trust-tree-narrow .trust-tree-legend {
+  justify-content: flex-start;
+}
 .trust-model-link[aria-expanded='true'] {
   text-decoration: underline;
 }

@@ -6,6 +6,7 @@ import { fetchTrustConditions } from '../api/setup'
 import { t, type StringKey } from '../i18n'
 import { QueryBoundary } from '../shared/ui'
 import { applyTerms } from '../terminology/terms'
+import TrustTree from './TrustTree'
 
 /** The rules of each role, from docs/verification.md, in plain words. */
 const ROLES: { title: StringKey; rules: StringKey[] }[] = [
@@ -46,7 +47,7 @@ const ROLES: { title: StringKey; rules: StringKey[] }[] = [
   },
 ]
 
-/** The Trust model panel under the toolbar: the OWNER's conditions, then the rules of each role.
+/** The Trust model panel under the toolbar: the trust tree, the OWNER's conditions, then the rules of each role.
  *  It takes the focus when it opens, and Escape or Close puts it away. */
 export default function TrustModel({ onClose }: { onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null)
@@ -84,6 +85,8 @@ export default function TrustModel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p className="lead">{mission ? applyTerms(mission) : t('trustModel.lead')}</p>
+
+        <TrustTree />
 
         <section className="card trust-model-card" aria-labelledby="trust-model-conditions">
           <h3 id="trust-model-conditions">{t('trustModel.conditions.title')}</h3>
