@@ -11,6 +11,7 @@ import { takeFlash } from '../../shared/flash'
 import { Alert } from '../../shared/ui'
 import { usePageTitle } from '../../shared/usePageTitle'
 import ApplicantHome from './ApplicantHome'
+import FirstHints from './FirstHints'
 import ProfilePage from './provider/ProfilePage'
 import VouchShare from './VouchShare'
 
@@ -53,6 +54,8 @@ function MemberHome() {
   const provider = person.status === 'provider'
   return (
     <div className="container">
+      {/* The first time someone logs in with a status: what they can do first. */}
+      <FirstHints person={person} />
       {provider && <ProfilePage />}
       <div className="card">
         {notice && (
