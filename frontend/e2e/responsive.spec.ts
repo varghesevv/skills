@@ -181,8 +181,10 @@ test('the phone menu of an owner, open', async ({ page }, testInfo) => {
   await mockApi(page, 'owner')
   await page.goto('/member')
   await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(page.getByRole('link', { name: /^Leader/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Owner/ })).toBeVisible()
+  // Home's first-login hints link to the same pages, so look in the menu itself.
+  const menu = page.getByRole('navigation')
+  await expect(menu.getByRole('link', { name: /^Leader/ })).toBeVisible()
+  await expect(menu.getByRole('link', { name: /^Owner/ })).toBeVisible()
   expect(
     await horizontalOverflow(page),
     `the page scrolls sideways: ${(await reachingPastTheEdge(page)).join('; ')}`,
@@ -196,7 +198,10 @@ test('the Leader tab opens its page, and a row opens its screen', async ({ page 
   test.skip(['phone-small-360x640', 'phone-390x844'].includes(testInfo.project.name), 'wider')
   await mockApi(page, 'owner')
   await page.goto('/member')
-  await page.getByRole('link', { name: /^Leader/ }).click()
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: /^Leader/ })
+    .click()
   const row = page.getByRole('main').getByRole('button', { name: 'Join requests', exact: true })
   await row.click()
   await expect(row).toHaveAttribute('aria-expanded', 'true')
