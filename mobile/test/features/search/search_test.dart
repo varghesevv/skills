@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skills_app/app/router.dart';
 import 'package:skills_app/core/auth/person_me.dart';
@@ -481,6 +482,74 @@ void main() {
       final query = _last(app).query;
       expect(query.containsKey('skill'), isFalse);
       expect(query['sort'], 'rate');
+    });
+  });
+
+  group('a pin', () {
+    // Story S112: drop a pin in the filter sheet, then search near it.
+    Future<void> dropPin(WidgetTester tester) async {
+      await tapKey(tester, 'open-filters');
+      await tapKey(tester, 'location');
+      await tester.tapAt(tester.getCenter(find.byType(FlutterMap)));
+      // The map waits to tell a tap from a double tap.
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      await tapKey(tester, 'map-done');
+      expect(find.text('Within 10 km of your pin'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.byKey(const Key('apply-filters')),
+        find.byType(ListView).last,
+        const Offset(0, -200),
+      );
+      await tapKey(tester, 'apply-filters');
+    }
+
+    testWidgets('dropped in the filters sends its point and 10 km', (
+      tester,
+    ) async {
+      final app = await _open(tester);
+      await dropPin(tester);
+      final query = _last(app).query;
+      expect(query.keys, containsAll(['near_lat', 'near_lng']));
+      expect(
+        double.parse(query['near_lat'] as String),
+        inInclusiveRange(-90, 90),
+      );
+      expect(query['radius_km'], '10.0');
+      expect(find.text('≤ 10 km'), findsOneWidget);
+    });
+
+    testWidgets('offers nearest first, and removing it goes back to newest', (
+      tester,
+    ) async {
+      final app = await _open(tester);
+      await dropPin(tester);
+      await tester.tap(find.byKey(const Key('sort')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nearest').last);
+      await tester.pumpAndSettle();
+      expect(_last(app).query['sort'], 'distance');
+
+      await tester.tap(find.byTooltip('≤ 10 km'));
+      await tester.pumpAndSettle();
+      final query = _last(app).query;
+      expect(query.containsKey('near_lat'), isFalse);
+      expect(query.containsKey('sort'), isFalse);
+      expect(find.byKey(const Key('chip-near')), findsNothing);
+    });
+
+    testWidgets('a result says how far away the provider is', (tester) async {
+      await _open(
+        tester,
+        first: FakeReply(200, {
+          'items': [
+            {..._result(1), 'distance_km': 4},
+          ],
+          'total': 1,
+          'page': 1,
+          'page_size': 12,
+        }),
+      );
+      expect(find.text('About 4 km away'), findsOneWidget);
     });
   });
 }
