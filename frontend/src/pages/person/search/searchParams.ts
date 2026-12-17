@@ -4,6 +4,9 @@ import type { FieldErrors } from '../../../shared/validation'
 
 export type SortKey = 'newest' | 'rating' | 'rate' | 'distance'
 
+/** The distances a searcher can choose around their pin (story S115). */
+export const RADIUS_CHOICES_KM = ['5', '10', '25', '50', '100'] as const
+
 /** The distance looked within when a pin is first dropped. */
 export const DEFAULT_RADIUS_KM = '10'
 
@@ -90,7 +93,9 @@ function pinFromParams(params: URLSearchParams) {
   const nearLat = coordinate(params.get('near_lat'), 90)
   const nearLng = coordinate(params.get('near_lng'), 180)
   if (!nearLat || !nearLng) return { nearLat: '', nearLng: '', radiusKm: DEFAULT_RADIUS_KM }
-  return { nearLat, nearLng, radiusKm: params.get('radius_km') ?? DEFAULT_RADIUS_KM }
+  const radius = params.get('radius_km') ?? ''
+  const radiusKm = RADIUS_CHOICES_KM.find((km) => km === radius) ?? DEFAULT_RADIUS_KM
+  return { nearLat, nearLng, radiusKm }
 }
 
 /** Only non-default filters are written, which keeps addresses short. */
@@ -116,7 +121,7 @@ export function paramsFromValues(values: FilterValues): URLSearchParams {
   if (pin) {
     params.set('near_lat', values.nearLat)
     params.set('near_lng', values.nearLng)
-    params.set('radius_km', values.radiusKm.trim())
+    params.set('radius_km', values.radiusKm)
   }
   // Nearest first means nothing without a pin.
   if (values.sort !== 'newest' && (values.sort !== 'distance' || pin)) {
@@ -139,12 +144,6 @@ export function validateFilters(values: FilterValues): FieldErrors {
     errors[missing] = t('search.needBothDates')
   } else if (from && to && new Date(from) >= new Date(to)) {
     errors.availableTo = t('validation.periodOrder')
-  }
-  if (hasPin(values)) {
-    const radius = Number(values.radiusKm.trim())
-    if (!/^\d+(\.\d+)?$/.test(values.radiusKm.trim()) || radius < 1 || radius > 500) {
-      errors.radiusKm = t('search.needRadius')
-    }
   }
   return errors
 }

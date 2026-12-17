@@ -35,8 +35,8 @@ const defaultCentre = LatLng(25.2048, 55.2708);
 /// Six decimals is about 10 cm, more than enough.
 double roundCoord(double value) => (value * 1e6).roundToDouble() / 1e6;
 
-/// A full-screen OpenStreetMap map: tap to drop the pin; with [withRadius], a slider chooses the
-/// distance in km and the circle shows it.
+/// A full-screen OpenStreetMap map: tap to drop the pin; with [withRadius], a slider
+/// chooses one of [radiusChoicesKm] as the distance and the circle shows it.
 class MapPickScreen extends ConsumerStatefulWidget {
   const MapPickScreen({
     super.key,
@@ -44,7 +44,6 @@ class MapPickScreen extends ConsumerStatefulWidget {
     this.initial,
     this.withRadius = false,
     this.radiusLabelKey = 'map.within',
-    this.minKm = 1,
   });
 
   final String title;
@@ -54,10 +53,8 @@ class MapPickScreen extends ConsumerStatefulWidget {
   /// The text above the slider, with {km}.
   final String radiusLabelKey;
 
-  /// The smallest radius; 0 lets a provider count only their pin.
-  final double minKm;
-
-  static const maxKm = 100.0;
+  /// The distances a searcher can choose, in km (story S115), the same as on the web and the API.
+  static const radiusChoicesKm = [5.0, 10.0, 25.0, 50.0, 100.0];
   static const defaultKm = 10.0;
 
   @override
@@ -66,10 +63,10 @@ class MapPickScreen extends ConsumerStatefulWidget {
 
 class _MapPickScreenState extends ConsumerState<MapPickScreen> {
   late LatLng? _point = widget.initial?.point;
-  late double _km = (widget.initial?.radiusKm ?? MapPickScreen.defaultKm).clamp(
-    widget.minKm,
-    MapPickScreen.maxKm,
-  );
+  late double _km =
+      MapPickScreen.radiusChoicesKm.contains(widget.initial?.radiusKm)
+      ? widget.initial!.radiusKm!
+      : MapPickScreen.defaultKm;
 
   @override
   Widget build(BuildContext context) {
@@ -161,14 +158,18 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                         'km': _km.round().toString(),
                       }),
                     ),
+                    // A slider that stops only at the five distances.
                     Slider(
                       key: const Key('map-radius'),
-                      value: _km,
-                      min: widget.minKm,
-                      max: MapPickScreen.maxKm,
-                      divisions: (MapPickScreen.maxKm - widget.minKm).round(),
+                      value: MapPickScreen.radiusChoicesKm
+                          .indexOf(_km)
+                          .toDouble(),
+                      max: MapPickScreen.radiusChoicesKm.length - 1.0,
+                      divisions: MapPickScreen.radiusChoicesKm.length - 1,
                       label: '${_km.round()} km',
-                      onChanged: (v) => setState(() => _km = v),
+                      onChanged: (v) => setState(
+                        () => _km = MapPickScreen.radiusChoicesKm[v.round()],
+                      ),
                     ),
                   ],
                   FilledButton(
@@ -179,9 +180,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                             MapPicked(
                               MapPick(
                                 point: point,
-                                radiusKm: widget.withRadius
-                                    ? _km.roundToDouble()
-                                    : null,
+                                radiusKm: widget.withRadius ? _km : null,
                               ),
                             ),
                           ),

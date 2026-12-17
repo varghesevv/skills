@@ -20,6 +20,8 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 Searcher = Annotated[Person, Depends(current_person("searcher"))]
 Names = Annotated[list[str] | None, Query(max_length=20)]
+# The distances a searcher can choose around their pin, in km (decision of 2026-12-17, story S115).
+RADIUS_CHOICES_KM = (5, 10, 25, 50, 100)
 
 
 @router.get("/freelancers")
@@ -43,7 +45,7 @@ def search(
     name: Annotated[str | None, Query(max_length=100)] = None,
     near_lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
     near_lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
-    radius_km: Annotated[float | None, Query(gt=0, le=500)] = None,
+    radius_km: Annotated[int | None, Query(ge=5, le=100)] = None,
     sort: SortKey = "newest",
 ) -> Page[SearchResult]:
     """Find providers: open accounts of PROVIDER or above with at least one skill."""
@@ -63,8 +65,10 @@ def search(
         raise ApiError(
             422, "location_incomplete", "near_lat, near_lng and radius_km must be given together"
         )
+    if radius_km is not None and radius_km not in RADIUS_CHOICES_KM:
+        raise ApiError(422, "radius_choice", "radius_km must be 5, 10, 25, 50 or 100")
     near = (
-        NearPoint(near_lat, near_lng, radius_km)
+        NearPoint(near_lat, near_lng, float(radius_km))
         if near_lat is not None and near_lng is not None and radius_km is not None
         else None
     )

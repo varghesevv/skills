@@ -137,14 +137,14 @@ void main() {
   );
 
   test('a pin sends its point and radius; nearest first needs a pin', () {
-    const pin = MapPick(point: LatLng(25.08, 55.14), radiusKm: 15);
+    const pin = MapPick(point: LatLng(25.08, 55.14), radiusKm: 25);
     final query = const SearchFilters(
       near: pin,
       sort: SearchSort.distance,
     ).toQuery();
     expect(query['near_lat'], '25.08');
     expect(query['near_lng'], '55.14');
-    expect(query['radius_km'], '15.0');
+    expect(query['radius_km'], '25');
     expect(query['sort'], 'distance');
     expect(const SearchFilters(near: pin).activeCount, 1);
     expect(const SearchFilters(sort: SearchSort.distance).toQuery(), isEmpty);
@@ -514,9 +514,40 @@ void main() {
         double.parse(query['near_lat'] as String),
         inInclusiveRange(-90, 90),
       );
-      expect(query['radius_km'], '10.0');
+      expect(query['radius_km'], '10');
       expect(find.text('≤ 10 km'), findsOneWidget);
     });
+
+    testWidgets(
+      'a slider stops at 5, 10, 25, 50 and 100 km, and sends the one chosen',
+      (tester) async {
+        final app = await _open(tester);
+        await tapKey(tester, 'open-filters');
+        await tapKey(tester, 'location');
+        final slider = tester.widget<Slider>(
+          find.byKey(const Key('map-radius')),
+        );
+        expect(slider.divisions, 4); // 5, 10, 25, 50 and 100 km
+        await tester.tapAt(tester.getCenter(find.byType(FlutterMap)));
+        await tester.pumpAndSettle(const Duration(milliseconds: 400));
+        // Three quarters along the slider is its fourth stop, 50 km.
+        final box = tester.getRect(find.byKey(const Key('map-radius')));
+        await tester.tapAt(
+          Offset(box.left + 24 + (box.width - 48) * 0.75, box.center.dy),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Within 50 km'), findsOneWidget);
+        await tapKey(tester, 'map-done');
+        expect(find.text('Within 50 km of your pin'), findsOneWidget);
+        await tester.dragUntilVisible(
+          find.byKey(const Key('apply-filters')),
+          find.byType(ListView).last,
+          const Offset(0, -200),
+        );
+        await tapKey(tester, 'apply-filters');
+        expect(_last(app).query['radius_km'], '50');
+      },
+    );
 
     testWidgets('offers nearest first, and removing it goes back to newest', (
       tester,

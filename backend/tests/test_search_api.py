@@ -359,6 +359,7 @@ def test_results_show_labels_the_church_and_group_and_never_contact_details(
 MARINA = (25.0805, 55.1403)
 DEIRA = (25.2710, 55.3075)
 ABU_DHABI = (24.4539, 54.3773)
+SHARJAH = (25.3463, 55.4209)
 
 
 def near(lat_lng: tuple[float, float], km: float) -> str:
@@ -373,8 +374,8 @@ def test_search_within_radius_of_a_pin(client: TestClient, world: World) -> None
     headers = viewer(client, world)
 
     assert set(found(client, headers, near(MARINA, 5))) == ids(marina)
-    assert set(found(client, headers, near(MARINA, 30))) == ids(marina, deira)
-    assert found(client, headers, near(DEIRA, 30) + "&sort=distance") == [
+    assert set(found(client, headers, near(MARINA, 50))) == ids(marina, deira)
+    assert found(client, headers, near(DEIRA, 50) + "&sort=distance") == [
         str(deira.person.id),
         str(marina.person.id),
     ]
@@ -390,7 +391,6 @@ def test_a_provider_who_travels_is_found_when_the_circles_overlap(
     headers = viewer(client, world)
 
     assert set(found(client, headers, near(MARINA, 5))) == ids(traveller)
-    assert set(found(client, headers, near(MARINA, 0.5))) == ids(traveller)
 
 
 def test_search_shows_distance_in_whole_km_never_the_location(
@@ -417,17 +417,17 @@ def test_a_traveller_without_a_pin_is_never_found_near_one(
     pinned = provider(world, pin_lat=MARINA[0], pin_lng=MARINA[1])
     headers = viewer(client, world)
 
-    assert set(found(client, headers, near(MARINA, 500))) == ids(pinned)
+    assert set(found(client, headers, near(MARINA, 100))) == ids(pinned)
 
 
 def test_nearest_first_pages_through_every_provider_once_in_order(
     client: TestClient, world: World
 ) -> None:
     # Two providers at each of three places, so equal distances must still page steadily.
-    places = [MARINA, MARINA, DEIRA, DEIRA, ABU_DHABI, ABU_DHABI]
+    places = [MARINA, MARINA, DEIRA, DEIRA, SHARJAH, SHARJAH]
     created = [provider(world, pin_lat=lat, pin_lng=lng) for lat, lng in places]
     headers = viewer(client, world)
-    query = f"{near(MARINA, 200)}&sort=distance"
+    query = f"{near(MARINA, 100)}&sort=distance"
 
     pages = [
         client.get(f"{SEARCH}?{query}&page={page}&page_size=4", headers=headers).json()
@@ -452,9 +452,20 @@ def test_nearest_first_pages_through_every_provider_once_in_order(
         "sort=distance",
         "near_lat=91&near_lng=55&radius_km=5",
         "near_lat=25&near_lng=55&radius_km=0",
-        "near_lat=25&near_lng=55&radius_km=501",
+        # Only 5, 10, 25, 50 or 100 km can be chosen (story S115).
+        "near_lat=25&near_lng=55&radius_km=0.5",
+        "near_lat=25&near_lng=55&radius_km=7",
+        "near_lat=25&near_lng=55&radius_km=10.5",
+        "near_lat=25&near_lng=55&radius_km=101",
+        "near_lat=25&near_lng=55&radius_km=500",
     ],
 )
 def test_search_location_needs_pin_and_radius(client: TestClient, world: World, query: str) -> None:
     response = client.get(f"{SEARCH}?{query}", headers=viewer(client, world))
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("km", [5, 10, 25, 50, 100])
+def test_search_offers_five_distances(client: TestClient, world: World, km: int) -> None:
+    response = client.get(f"{SEARCH}?{near(MARINA, km)}", headers=viewer(client, world))
+    assert response.status_code == 200, response.text

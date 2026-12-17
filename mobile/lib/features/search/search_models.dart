@@ -140,7 +140,10 @@ class SearchFilters {
     if (near != null) ...{
       'near_lat': near!.point.latitude.toString(),
       'near_lng': near!.point.longitude.toString(),
-      'radius_km': (near!.radiusKm ?? MapPickScreen.defaultKm).toString(),
+      // A whole number of km: the API takes 5, 10, 25, 50 or 100.
+      'radius_km': (near!.radiusKm ?? MapPickScreen.defaultKm)
+          .round()
+          .toString(),
     },
     // Nearest first means nothing without a pin.
     if (sort != SearchSort.newest &&

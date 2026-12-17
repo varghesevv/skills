@@ -50,9 +50,9 @@ describe('search parameters', () => {
   })
 
   it('sends a pin with its radius, and round-trips it', () => {
-    const values = { ...EMPTY_FILTERS, nearLat: '25.08', nearLng: '55.14', radiusKm: '15' }
+    const values = { ...EMPTY_FILTERS, nearLat: '25.08', nearLng: '55.14', radiusKm: '25' }
     const params = paramsFromValues({ ...values, sort: 'distance' })
-    expect(params.toString()).toBe('near_lat=25.08&near_lng=55.14&radius_km=15&sort=distance')
+    expect(params.toString()).toBe('near_lat=25.08&near_lng=55.14&radius_km=25&sort=distance')
     expect(valuesFromParams(params)).toEqual({ ...values, sort: 'distance' })
     expect(activeFilterCount(values)).toBe(1)
   })
@@ -63,13 +63,14 @@ describe('search parameters', () => {
     expect([bad.nearLat, bad.nearLng]).toEqual(['', ''])
   })
 
-  it('wants a radius from 1 to 500 km once there is a pin', () => {
-    const pin = { ...EMPTY_FILTERS, nearLat: '25', nearLng: '55' }
-    expect(validateFilters({ ...pin, radiusKm: '0' })).toHaveProperty('radiusKm')
-    expect(validateFilters({ ...pin, radiusKm: '501' })).toHaveProperty('radiusKm')
-    expect(validateFilters({ ...pin, radiusKm: 'far' })).toHaveProperty('radiusKm')
-    expect(validateFilters({ ...pin, radiusKm: '25' })).toEqual({})
-    expect(validateFilters({ ...EMPTY_FILTERS, radiusKm: 'far' })).toEqual({})
+  it('reads only a distance of 5, 10, 25, 50 or 100 km from the address, else 10 km', () => {
+    const pin = 'near_lat=25&near_lng=55&radius_km='
+    for (const km of ['5', '10', '25', '50', '100']) {
+      expect(valuesFromParams(new URLSearchParams(pin + km)).radiusKm).toBe(km)
+    }
+    for (const km of ['0', '7', '15', '500', 'far']) {
+      expect(valuesFromParams(new URLSearchParams(pin + km)).radiusKm).toBe('10')
+    }
   })
 
   it('ignores a sort it does not know', () => {
