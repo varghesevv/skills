@@ -17,20 +17,26 @@ export function addTiles(map: L.Map) {
 }
 
 /** An OpenStreetMap map with one pin, moved by dragging it or tapping the map. Read-only, it only
- *  shows where the pin is. */
+ *  shows where the pin is. With `radiusKm`, a circle of that radius is drawn round the pin. With
+ *  `hideEmpty`, no marker shows until a pin is set (rather than one waiting in central Dubai). */
 export function PinMap({
   value,
   onChange,
   label,
   readOnly = false,
+  radiusKm,
+  hideEmpty = false,
 }: {
   value: Pin | null
   onChange?: (pin: Pin) => void
   label: string
   readOnly?: boolean
+  radiusKm?: number
+  hideEmpty?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const marker = useRef<L.Marker | null>(null)
+  const circle = useRef<L.Circle | null>(null)
   const shown = useRef<L.Map | null>(null)
   const changed = useRef(onChange)
   changed.current = onChange
@@ -49,6 +55,7 @@ export function PinMap({
       title: label,
       alt: label,
       icon: L.divIcon({ className: 'map-pin', iconSize: [24, 24], iconAnchor: [12, 24] }),
+      opacity: hideEmpty && !value ? 0 : 1,
     }).addTo(map)
     if (!readOnly) {
       pin.on('dragend', () => {
@@ -65,6 +72,7 @@ export function PinMap({
     return () => {
       map.remove()
       marker.current = null
+      circle.current = null
       shown.current = null
     }
     // The map is made once; later pins move the marker below.
@@ -72,14 +80,29 @@ export function PinMap({
   }, [])
 
   useEffect(() => {
+    const map = shown.current
+    circle.current?.remove()
+    circle.current = null
+    if (hideEmpty) marker.current?.setOpacity(value ? 1 : 0)
+    if (!value || !map || !radiusKm || radiusKm <= 0) return
+    circle.current = L.circle([value.lat, value.lng], {
+      radius: radiusKm * 1000,
+      weight: 1,
+      interactive: false,
+    }).addTo(map)
+    // jsdom has no layout, so a test map has no size to fit.
+    if (map.getSize().x > 0) map.fitBounds(circle.current.getBounds(), { maxZoom: 15 })
+  }, [value, radiusKm, hideEmpty])
+
+  useEffect(() => {
     if (!value || !marker.current) return
     marker.current.setLatLng([value.lat, value.lng])
     // A pin set from outside the map, such as from an address, may be out of sight: show it.
     const map = shown.current
-    if (map && !map.getBounds().contains([value.lat, value.lng])) {
+    if (map && !radiusKm && !map.getBounds().contains([value.lat, value.lng])) {
       map.setView([value.lat, value.lng], 15)
     }
-  }, [value])
+  }, [value, radiusKm])
 
   return (
     <div ref={box} className="pin-map" role={readOnly ? 'img' : 'application'} aria-label={label} />

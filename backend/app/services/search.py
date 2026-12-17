@@ -1,5 +1,6 @@
 """Provider search: filters, sorting and pagination in one SQL query, over people."""
 
+import math
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -20,7 +21,19 @@ from app.schemas.common import Page, Pagination
 from app.schemas.search import SearchResult, SearchSkill
 from app.services.profiles import to_float
 
-SortKey = Literal["rating", "rate", "newest"]
+SortKey = Literal["rating", "rate", "newest", "distance"]
+
+EARTH_RADIUS_KM = 6371.0
+
+
+@dataclass
+class NearPoint:
+    """The searcher's pin and radius. A provider matches when their travel circle (their location
+    and travel_radius_km, 0 when not set) overlaps the circle of radius_km around (lat, lng)."""
+
+    lat: float
+    lng: float
+    radius_km: float
 
 
 @dataclass
@@ -39,7 +52,41 @@ class SearchFilters:
     home_group_id: uuid.UUID | None = None
     min_rating: float | None = None
     name: str | None = None
+    near: NearPoint | None = None
     sort: SortKey = "newest"
+
+
+def _distance_km(near: NearPoint) -> ColumnElement[float]:
+    """Great-circle (haversine) distance in km from the pin to the person's location."""
+    lat1, lng1 = func.radians(literal(near.lat)), func.radians(literal(near.lng))
+    lat2, lng2 = func.radians(Person.pin_lat), func.radians(Person.pin_lng)
+    a = func.power(func.sin((lat2 - lat1) / 2), 2) + func.cos(lat1) * func.cos(lat2) * func.power(
+        func.sin((lng2 - lng1) / 2), 2
+    )
+    # least() guards asin against rounding just above 1.
+    return 2 * EARTH_RADIUS_KM * func.asin(func.sqrt(func.least(literal(1.0), a)))
+
+
+MAX_TRAVEL_KM = 500
+
+
+def _near_conditions(near: NearPoint) -> list[ColumnElement[bool]]:
+    # A cheap box first (a degree of latitude is about 111 km), wide enough for the furthest
+    # traveller, then the exact test. Near the poles the box covers every longitude.
+    lat_delta = (near.radius_km + MAX_TRAVEL_KM) / 111.0
+    conditions: list[ColumnElement[bool]] = [
+        Person.pin_lat.is_not(None),
+        Person.pin_lat.between(near.lat - lat_delta, near.lat + lat_delta),
+    ]
+    cos_lat = math.cos(math.radians(near.lat))
+    if cos_lat > 0.01:
+        lng_delta = lat_delta / cos_lat
+        if lng_delta < 180 and near.lng - lng_delta >= -180 and near.lng + lng_delta <= 180:
+            conditions.append(Person.pin_lng.between(near.lng - lng_delta, near.lng + lng_delta))
+    conditions.append(
+        _distance_km(near) <= near.radius_km + func.coalesce(Person.travel_radius_km, 0)
+    )
+    return conditions
 
 
 def _has_label(
@@ -129,6 +176,8 @@ def _conditions(filters: SearchFilters) -> list[ColumnElement[bool]]:
         conditions.append(Person.church_id == filters.church_id)
     if filters.home_group_id is not None:
         conditions.append(Person.home_group_id == filters.home_group_id)
+    if filters.near is not None:
+        conditions.extend(_near_conditions(filters.near))
     return conditions
 
 
@@ -153,7 +202,10 @@ def search_freelancers(
         or 0
     )
 
-    query: Select[tuple[Person, Decimal | None, int, str, uuid.UUID, str]] = (
+    distance: ColumnElement[Any] = (
+        _distance_km(filters.near) if filters.near is not None else literal(None)
+    )
+    query: Select[tuple[Person, Decimal | None, int, str, uuid.UUID, str, float | None]] = (
         select(
             Person,
             stats.c.avg_rating,
@@ -161,6 +213,7 @@ def search_freelancers(
             Church.name,
             HomeGroup.id,
             HomeGroup.name,
+            distance,
         )
         .select_from(Person)
         .join(stats, true())
@@ -173,13 +226,15 @@ def search_freelancers(
         order = [stats.c.avg_rating.desc().nulls_last(), stats.c.rating_count.desc()]
     elif filters.sort == "rate":
         order = [Person.rate_per_hour.asc().nulls_last()]
+    elif filters.sort == "distance" and filters.near is not None:
+        order = [distance.asc()]
     else:
         order = [Person.created_at.desc()]
     rows = db.execute(
         query.order_by(*order, Person.id).offset(paging.offset).limit(paging.page_size)
     ).all()
 
-    ids = [person.id for person, *_ in rows]
+    ids = [row[0].id for row in rows]
     skills: dict[uuid.UUID, list[SearchSkill]] = defaultdict(list)
     others: dict[uuid.UUID, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     if ids:
@@ -198,7 +253,7 @@ def search_freelancers(
                 others[person_id][label_type].append(name)
 
     items: list[SearchResult] = []
-    for person, average, count, church_name, group_id, group_name in rows:
+    for person, average, count, church_name, group_id, group_name, km in rows:
         items.append(
             SearchResult(
                 id=person.id,
@@ -216,6 +271,8 @@ def search_freelancers(
                 skills=skills[person.id],
                 languages=others[person.id]["language"],
                 timings=others[person.id]["timing"],
+                # Whole km only, so the result does not pinpoint where someone lives.
+                distance_km=max(1, round(km)) if km is not None else None,
             )
         )
     return Page[SearchResult](

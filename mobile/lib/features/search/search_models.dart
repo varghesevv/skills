@@ -1,10 +1,12 @@
 import '../../core/auth/person_me.dart';
+import '../../shared/widgets/map_pick_screen.dart';
 
 /// The ways the results can be ordered (`sort` of the API).
 enum SearchSort {
   newest,
   rating,
-  rate;
+  rate,
+  distance;
 
   String get wire => name;
 }
@@ -27,6 +29,7 @@ class SearchFilters {
     this.minRating = '',
     this.churchId = '',
     this.homeGroupId = '',
+    this.near,
     this.sort = SearchSort.newest,
   });
 
@@ -44,6 +47,9 @@ class SearchFilters {
   final String minRating;
   final String churchId;
   final String homeGroupId;
+
+  /// The searcher's pin and radius; null for anywhere.
+  final MapPick? near;
   final SearchSort sort;
 
   SearchFilters copyWith({
@@ -61,6 +67,7 @@ class SearchFilters {
     String? minRating,
     String? churchId,
     String? homeGroupId,
+    Object? near = _keep,
     SearchSort? sort,
   }) => SearchFilters(
     name: name ?? this.name,
@@ -81,6 +88,7 @@ class SearchFilters {
     minRating: minRating ?? this.minRating,
     churchId: churchId ?? this.churchId,
     homeGroupId: homeGroupId ?? this.homeGroupId,
+    near: identical(near, _keep) ? this.near : near as MapPick?,
     sort: sort ?? this.sort,
   );
 
@@ -99,6 +107,7 @@ class SearchFilters {
         minRating,
         churchId,
         homeGroupId,
+        near,
       ].where((v) => v != '' && v != false && v != null).length;
 
   /// The query of the API; a list repeats its key.
@@ -128,7 +137,15 @@ class SearchFilters {
     if (minRating.isNotEmpty) 'min_rating': minRating,
     if (churchId.isNotEmpty) 'church_id': churchId,
     if (homeGroupId.isNotEmpty) 'home_group_id': homeGroupId,
-    if (sort != SearchSort.newest) 'sort': sort.wire,
+    if (near != null) ...{
+      'near_lat': near!.point.latitude.toString(),
+      'near_lng': near!.point.longitude.toString(),
+      'radius_km': (near!.radiusKm ?? MapPickScreen.defaultKm).toString(),
+    },
+    // Nearest first means nothing without a pin.
+    if (sort != SearchSort.newest &&
+        (sort != SearchSort.distance || near != null))
+      'sort': sort.wire,
   };
 }
 
@@ -161,6 +178,7 @@ class SearchResultItem {
     required this.ratingCount,
     required this.skills,
     required this.languages,
+    this.distanceKm,
   });
 
   factory SearchResultItem.fromJson(Map<String, Object?> json) =>
@@ -185,6 +203,7 @@ class SearchResultItem {
             SearchSkill.fromJson(Map<String, Object?>.from(s as Map)),
         ],
         languages: [for (final l in json['languages'] as List) l as String],
+        distanceKm: json['distance_km'] as int?,
       );
 
   final String id;
@@ -200,4 +219,7 @@ class SearchResultItem {
   final int ratingCount;
   final List<SearchSkill> skills;
   final List<String> languages;
+
+  /// Whole km from the searcher's pin; only after a search near a place.
+  final int? distanceKm;
 }

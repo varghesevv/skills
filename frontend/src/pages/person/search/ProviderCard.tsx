@@ -90,6 +90,9 @@ export default function ProviderCard({
           {t('search.trustLine', { church: item.church.name, group: item.home_group.name })}
         </span>
       </p>
+      {item.distance_km != null && (
+        <p className="pcard-distance">{t('search.distance', { km: item.distance_km })}</p>
+      )}
       {match && <p className="pcard-match">{t('search.skillMatch.of', match)}</p>}
       <ul className="pills plain-list" aria-label={t('search.skillsLabel')}>
         {item.skills.slice(0, MAX_PILLS).map((skill) => (

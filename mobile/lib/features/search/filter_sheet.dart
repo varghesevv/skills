@@ -6,6 +6,7 @@ import '../../core/strings/app_text.dart';
 import '../freelancer/data/label.dart';
 import '../freelancer/freelancer_providers.dart';
 import '../person/person_providers.dart';
+import '../../shared/widgets/map_pick_screen.dart';
 import 'search_models.dart';
 
 /// The filters, in a bottom sheet. They apply when the person presses the button, not as they
@@ -57,6 +58,30 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
     });
     if (rateError != null || dateError != null) return;
     Navigator.of(context).pop(_filters.copyWith(maxRate: rate));
+  }
+
+  Future<void> _pickLocation(AppText text) async {
+    final result = await Navigator.of(context).push<MapPickResult>(
+      MaterialPageRoute(
+        builder: (_) => MapPickScreen(
+          title: text('search.location'),
+          initial: _filters.near,
+          withRadius: true,
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    setState(
+      () => _filters = switch (result) {
+        MapPicked(:final pick) => _filters.copyWith(near: pick),
+        MapCleared() => _filters.copyWith(
+          near: null,
+          sort: _filters.sort == SearchSort.distance
+              ? SearchSort.newest
+              : _filters.sort,
+        ),
+      },
+    );
   }
 
   Future<void> _pickDate(bool from) async {
@@ -174,6 +199,22 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   () => _filters = _filters.copyWith(skillLevel: v ?? ''),
                 ),
               ),
+            ListTile(
+              key: const Key('location'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.place_outlined),
+              title: Text(text('search.location')),
+              subtitle: Text(
+                _filters.near == null
+                    ? text('search.anywhere')
+                    : text('search.nearPin', {
+                        'km':
+                            '${(_filters.near!.radiusKm ?? MapPickScreen.defaultKm).round()}',
+                      }),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _pickLocation(text),
+            ),
             chips(
               text('search.languages'),
               names('language'),

@@ -98,4 +98,14 @@ describe('ProviderCard', () => {
     show({ own: true })
     expect(screen.queryByRole('button', { name: /Reveal/ })).toBeNull()
   })
+
+  it('says how far away the provider is only after a search near a pin', () => {
+    show({ item: makeResult({ distance_km: 4 }) })
+    expect(screen.getByText('About 4 km away')).toBeInTheDocument()
+  })
+
+  it('says nothing about distance without a pin', () => {
+    show()
+    expect(screen.queryByText(/km away/)).toBeNull()
+  })
 })
