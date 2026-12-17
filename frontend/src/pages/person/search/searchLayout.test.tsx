@@ -87,6 +87,24 @@ describe('the skill ticks', () => {
     await user.click(await screen.findByLabelText('Renting'))
     await waitFor(() => expect(api.count(renting)).toBe(1))
   })
+
+  it('tick every skill of a group with All, and untick them with it', async () => {
+    const user = ui()
+    const both =
+      'GET /search/freelancers?skill=Real+estate%3A+Buying&skill=Real+estate%3A+Renting&page=1&page_size=12'
+    const api = asMember({ [both]: () => json(200, page([])) })
+    renderApp('/member/search')
+    const group = (await screen.findByLabelText('Renting')).closest('.skill-group') as HTMLElement
+    const all = within(group).getByLabelText('All')
+    await user.click(all)
+    await waitFor(() => expect(api.count(both)).toBe(1))
+    expect(within(group).getByLabelText('Buying')).toBeChecked()
+    expect(within(group).getByLabelText('Renting')).toBeChecked()
+    expect(all).toBeChecked()
+    await user.click(all)
+    expect(within(group).getByLabelText('Buying')).not.toBeChecked()
+    expect(all).not.toBeChecked()
+  })
 })
 
 describe('the page around the results', () => {
@@ -121,7 +139,7 @@ describe('the Filters column on a wide screen', () => {
     const column = await screen.findByRole('complementary', { name: 'Filters' })
     const heading = within(column).getByRole('button', { name: 'Filters' })
     expect(heading).toHaveAttribute('aria-expanded', 'true')
-    expect(await screen.findByLabelText('Max hourly rate')).toBeVisible()
+    expect(await screen.findByLabelText('Max rate/hr')).toBeVisible()
     await user.click(heading)
     expect(heading).toHaveAttribute('aria-expanded', 'false')
     expect(column).toHaveAttribute('data-expanded', 'false')
