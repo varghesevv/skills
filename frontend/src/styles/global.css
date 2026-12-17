@@ -2989,3 +2989,25 @@ a.toolbar-group {
 .first-hints--owner {
   --first-hints-role: var(--role-owner);
 }
+
+/* Find freelancers: the distance round the pin, a slider with five stops (story S115). */
+.radius-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.radius-slider-head output {
+  font-weight: 600;
+  color: var(--accent);
+}
+.radius-slider input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.radius-slider-stops {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

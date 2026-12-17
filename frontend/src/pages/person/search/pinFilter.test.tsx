@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -68,10 +68,10 @@ describe('a pin on Find freelancers', () => {
     await waitFor(() => expect(api.count(NEAR)).toBe(1))
     expect(await screen.findByText('About 3 km away')).toBeInTheDocument()
     expect(screen.getByText('Within 10 km of the pin')).toBeInTheDocument()
-    expect(screen.getByLabelText('Within (km)')).toHaveValue('10')
+    expect(screen.getByLabelText('Within')).toHaveAttribute('aria-valuetext', '10 km')
   })
 
-  it('searches again when the distance changes, and not for one outside 1 to 500 km', async () => {
+  it('searches again when the slider moves to another distance', async () => {
     desktop()
     const user = ui()
     const api = asMember({
@@ -85,14 +85,12 @@ describe('a pin on Find freelancers', () => {
     )
     await waitFor(() => expect(api.count(NEAR)).toBe(1))
 
-    const radius = screen.getByLabelText('Within (km)')
-    await user.clear(radius)
-    await user.type(radius, '501')
-    expect(await screen.findByText('Give a distance between 1 and 500 km.')).toBeInTheDocument()
-    expect(api.calls.filter((call) => call.key.includes('radius_km=501'))).toHaveLength(0)
-
-    await user.clear(radius)
-    await user.type(radius, '25')
+    // Story S115: a slider that stops at 5, 10, 25, 50 and 100 km.
+    const radius = screen.getByLabelText('Within')
+    expect(radius).toHaveAttribute('type', 'range')
+    expect(radius).toHaveAttribute('aria-valuetext', '10 km')
+    fireEvent.change(radius, { target: { value: '2' } })
+    expect(radius).toHaveAttribute('aria-valuetext', '25 km')
     await waitFor(() => expect(api.count(NEAR_25)).toBe(1))
   })
 
@@ -111,6 +109,6 @@ describe('a pin on Find freelancers', () => {
     await waitFor(() => expect(api.count(BASE)).toBe(1))
     await waitFor(() => expect(screen.queryByText(/km away/)).toBeNull())
     expect(screen.queryByText('Within 10 km of the pin')).toBeNull()
-    expect(screen.queryByLabelText('Within (km)')).toBeNull()
+    expect(screen.queryByLabelText('Within')).toBeNull()
   })
 })

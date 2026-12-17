@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import { fetchHomeGroups } from '../../../api/person'
 import type { IdName, LabelOut } from '../../../api/types'
@@ -8,7 +8,44 @@ import { PinMap } from '../../../shared/PinMap'
 import { SelectField, TextField } from '../../../shared/ui'
 import type { FieldErrors } from '../../../shared/validation'
 import { sortLevels } from '../provider/LabelsPage'
-import { hasPin, paramsFromValues, validateFilters, type FilterValues } from './searchParams'
+import {
+  hasPin,
+  paramsFromValues,
+  RADIUS_CHOICES_KM,
+  validateFilters,
+  type FilterValues,
+} from './searchParams'
+
+/** The distance round the pin: a slider that stops only at the distances that can be chosen. */
+function RadiusSlider({ value, onChange }: { value: string; onChange: (km: string) => void }) {
+  const id = useId()
+  const index = Math.max(0, RADIUS_CHOICES_KM.indexOf(value as (typeof RADIUS_CHOICES_KM)[number]))
+  const shown = t('search.radiusChoice', { km: RADIUS_CHOICES_KM[index] })
+  return (
+    <div className="field radius-slider">
+      <div className="radius-slider-head">
+        <label htmlFor={id}>{t('search.radius')}</label>
+        <output htmlFor={id}>{shown}</output>
+      </div>
+      <input
+        id={id}
+        type="range"
+        name="radius_km"
+        min={0}
+        max={RADIUS_CHOICES_KM.length - 1}
+        step={1}
+        value={index}
+        aria-valuetext={shown}
+        onChange={(event) => onChange(RADIUS_CHOICES_KM[Number(event.target.value)])}
+      />
+      <div className="radius-slider-stops" aria-hidden="true">
+        {RADIUS_CHOICES_KM.map((km) => (
+          <span key={km}>{km}</span>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 /** A change of a typed value waits this long for the next key before the search is made. */
 export const LIVE_DELAY_MS = 400
@@ -140,8 +177,7 @@ export default function FilterForm({
 
   function set<K extends keyof FilterValues>(name: K, value: FilterValues[K]) {
     const typed =
-      typeof value === 'string' &&
-      ['maxRate', 'availableFrom', 'availableTo', 'radiusKm'].includes(name)
+      typeof value === 'string' && ['maxRate', 'availableFrom', 'availableTo'].includes(name)
     change({ ...latest.current, [name]: value }, typed)
   }
 
@@ -229,14 +265,7 @@ export default function FilterForm({
         )}
       </fieldset>
       {hasPin(values) && (
-        <TextField
-          label={t('search.radius')}
-          name="radius_km"
-          inputMode="decimal"
-          value={values.radiusKm}
-          onChange={(value) => set('radiusKm', value)}
-          error={errors.radiusKm}
-        />
+        <RadiusSlider value={values.radiusKm} onChange={(value) => set('radiusKm', value)} />
       )}
       <CheckGroup
         legend={t('labels.language')}

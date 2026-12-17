@@ -11725,9 +11725,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "exclusiveMinimum": 0,
-                  "maximum": 500,
-                  "type": "number"
+                  "maximum": 100,
+                  "minimum": 5,
+                  "type": "integer"
                 },
                 {
                   "type": "null"
