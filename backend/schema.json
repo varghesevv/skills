@@ -132,30 +132,6 @@
       "title": "HomeGroupEntry",
       "type": "object"
     },
-    "HomepageEntry": {
-      "additionalProperties": false,
-      "description": "The words at the top of the home page, before anyone logs in. Read at every start, so a\nchange here shows after a restart. Term tokens such as {freelancers} may be used.",
-      "properties": {
-        "blurb": {
-          "maxLength": 500,
-          "minLength": 1,
-          "title": "Blurb",
-          "type": "string"
-        },
-        "title": {
-          "maxLength": 120,
-          "minLength": 1,
-          "title": "Title",
-          "type": "string"
-        }
-      },
-      "required": [
-        "title",
-        "blurb"
-      ],
-      "title": "HomepageEntry",
-      "type": "object"
-    },
     "HostEntry": {
       "additionalProperties": false,
       "description": "A group's host: a SEARCHER of the group.",
@@ -462,18 +438,6 @@
       "title": "Currency",
       "type": "string"
     },
-    "homepage": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/HomepageEntry"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "description": "The home page's title and blurb. Left out: the apps' own words."
-    },
     "labels": {
       "anyOf": [
         {
@@ -498,7 +462,7 @@
         }
       ],
       "default": null,
-      "description": "What Skills is for, the opening line of the Trust model, for example \"Skills is a trusted network where Christians provide professional skills to people from their churches who are seeking them.\" Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
+      "description": "The mission statement, below the purpose on the home page and the opening line of the Trust model, for example \"Skills is a trusted network where Christians provide professional skills to people from their churches who are seeking them.\" Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
       "title": "Mission-Statement"
     },
     "organisation": {
@@ -531,7 +495,7 @@
         }
       ],
       "default": null,
-      "description": "One line on what Skills is for, shown at the top of Join, for example \"A trusted network for skilled Christian professionals\". Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
+      "description": "One line on what Skills is for, the heading of the home page and the line at the top of Join, for example \"A trusted network for skilled Christian professionals\". Read at every start. Left out: the apps' own words. Term tokens such as {homegroups} may be used.",
       "title": "Purpose"
     },
     "searcher-conditions": {

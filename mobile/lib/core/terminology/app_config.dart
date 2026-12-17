@@ -9,15 +9,14 @@ class AppConfig {
     required this.terms,
     required this.minVersion,
     required this.latestVersion,
-    this.homepage,
     this.purpose,
+    this.missionStatement,
     this.currency = 'AED',
   });
 
   factory AppConfig.fromJson(Map<String, Object?> json) {
     final terminology = json['terminology'] as Map<String, Object?>;
     final app = json['app'] as Map<String, Object?>;
-    final homepage = json['homepage'] as Map<String, Object?>?;
     return AppConfig(
       profile: terminology['profile'] as String,
       terms: Terms(Map<String, String>.from(terminology['terms'] as Map)),
@@ -25,12 +24,7 @@ class AppConfig {
       latestVersion: app['latest_version'] as String,
       currency: json['currency'] as String? ?? 'AED',
       purpose: json['purpose'] as String?,
-      homepage: homepage == null
-          ? null
-          : Homepage(
-              title: homepage['title'] as String,
-              blurb: homepage['blurb'] as String,
-            ),
+      missionStatement: json['mission_statement'] as String?,
     );
   }
 
@@ -42,11 +36,13 @@ class AppConfig {
   /// The one currency of every price in Skills (ISO 4217), from initial.json.
   final String currency;
 
-  /// The home page's title and blurb from initial.json; null: the app's own words.
-  final Homepage? homepage;
-
-  /// The line at the top of Join from initial.json (`purpose`); null: the app's own words.
+  /// What Skills is for, from initial.json (`purpose`): the heading of the welcome screen and the
+  /// line at the top of Join; null: the app's own words.
   final String? purpose;
+
+  /// The mission statement from initial.json (`mission-statement`), below the purpose on the
+  /// welcome screen; null: the app's own words.
+  final String? missionStatement;
 
   /// True when [version] (`X.Y.Z`, optional `+build`) is older than the minimum the server asks for.
   bool requiresUpdate(String version) =>
@@ -55,14 +51,6 @@ class AppConfig {
   /// True when a newer version than [version] exists.
   bool updateAvailable(String version) =>
       compareVersions(version, latestVersion) < 0;
-}
-
-/// The words at the top of the welcome screen, set by the installation (term tokens allowed).
-class Homepage {
-  const Homepage({required this.title, required this.blurb});
-
-  final String title;
-  final String blurb;
 }
 
 /// Compares `X.Y.Z` versions as numbers (so 1.10.0 is newer than 1.9.0). A `+build` suffix is

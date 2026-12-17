@@ -5,22 +5,14 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.core.config import Settings
-from app.schemas.app_config import AppConfig, AppVersions, Homepage, Terminology
+from app.schemas.app_config import AppConfig, AppVersions, Terminology
 
 DEFAULT_PROFILE = "default"
 PROFILES_FILE = Path(__file__).resolve().parents[1] / "core" / "terminology_profiles.json"
 
 
-# The home page's title and blurb from initial.json, set when the API starts (None: the defaults).
-_homepage: Homepage | None = None
-
-
-def set_homepage(homepage: Homepage | None) -> None:
-    global _homepage
-    _homepage = homepage
-
-
-# The line at the top of Join, from `purpose` in initial.json (None: the apps' own words).
+# The heading of the home page and the line at the top of Join, from `purpose` in initial.json
+# (None: the apps' own words).
 _purpose: str | None = None
 
 
@@ -84,7 +76,6 @@ def build_app_config(settings: Settings) -> AppConfig:
             min_version=settings.app_min_version,
             latest_version=settings.app_latest_version,
         ),
-        homepage=_homepage,
         purpose=_purpose,
         mission_statement=_mission_statement,
         currency=_currency,

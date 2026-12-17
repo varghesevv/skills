@@ -19,7 +19,7 @@ describe('public pages', () => {
   it('offers to join and to log in on the landing page', async () => {
     mockApi({})
     renderApp('/')
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/find skilled/i)
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/trusted network/i)
     const signUp = screen.getAllByRole('link', { name: 'Join' }).map((l) => l.getAttribute('href'))
     expect(signUp).toContain('/sign-up')
     const signIn = screen
@@ -28,13 +28,14 @@ describe('public pages', () => {
     expect(signIn).toContain('/sign-in')
   })
 
-  it('shows the title and blurb of initial.json when the server has them', async () => {
+  it('shows the purpose and mission statement of initial.json on the home page', async () => {
     mockApi({
       'GET /app/config': () =>
         json(200, {
           terminology: { profile: 'default', terms: {} },
           app: { min_version: '1.0.0', latest_version: '1.0.0' },
-          homepage: { title: 'Welcome to Grace', blurb: 'Ask the {freelancers} you trust.' },
+          purpose: 'Welcome to Grace',
+          mission_statement: 'Ask the {freelancers} you trust.',
         }),
     })
     renderApp('/')

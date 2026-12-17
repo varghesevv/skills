@@ -121,16 +121,15 @@ void main() {
     });
 
     test(
-      'reads the home page words from initial.json, when the server has them',
+      'reads the mission statement from initial.json, when the server has it',
       () {
-        expect(config.homepage, isNull);
+        expect(config.missionStatement, isNull);
         final withWords = AppConfig.fromJson({
           'terminology': {'profile': 'church', 'terms': _churchWords},
           'app': {'min_version': '1.2.0', 'latest_version': '1.10.0'},
-          'homepage': {'title': 'Welcome', 'blurb': 'Ask the {freelancers}.'},
+          'mission_statement': 'Ask the {freelancers}.',
         });
-        expect(withWords.homepage?.title, 'Welcome');
-        expect(withWords.homepage?.blurb, 'Ask the {freelancers}.');
+        expect(withWords.missionStatement, 'Ask the {freelancers}.');
       },
     );
 

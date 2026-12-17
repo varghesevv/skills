@@ -5,8 +5,9 @@ names the church ("organisation"), its home groups, and who holds which role: th
 the church's ADMIN), and each group's leader (VERIFIER). Names, emails and mobile numbers in it are
 placeholders: the OWNER enters the real ones on the setup page. It also gives the default wording
 of the verification conditions (`searcher-conditions`, and the extra `provider-conditions`), and
-may give the home page's title and blurb (`homepage`), the line at the top of Join (`purpose`)
-and the opening line of the Trust model (`mission-statement`), all served in GET /app/config.
+may give the line on what Skills is for (`purpose`), the heading of the home page and the line at
+the top of Join, and the mission statement (`mission-statement`), below it on the home page and
+the opening line of the Trust model, both served in GET /app/config.
 It holds no passwords. Searchers and providers are never in it: they sign up and are admitted in
 the app, with their vouches.
 
@@ -49,7 +50,6 @@ from app.models.church import Church, HomeGroup, Person
 from app.models.setup import InitialSetup, VerificationCondition
 from app.models.trust import StatusChange
 from app.models.volunteers import HomeOffer
-from app.schemas.app_config import Homepage
 from app.schemas.auth import Email, Mobile, PersonName
 from app.schemas.meeting import Meeting, set_meeting
 from app.schemas.pin import Pin, set_pin
@@ -204,14 +204,6 @@ class OrganisationEntry(_Entry):
     homegroups: Annotated[list[HomeGroupEntry], Field(min_length=1)]
 
 
-class HomepageEntry(_Entry):
-    """The words at the top of the home page, before anyone logs in. Read at every start, so a
-    change here shows after a restart. Term tokens such as {freelancers} may be used."""
-
-    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-    blurb: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-
-
 # The words initial.json may rename, each as a singular and plural pair (the badge follows the
 # singular). Keys are those of the word profiles (app/core/terminology_profiles.json).
 LABEL_KEYS = ("organisation", "homegroup", "workhost", "freelancer", "verifier", "admin", "owner")
@@ -299,15 +291,12 @@ class InitialConfig(_Entry):
             'capitals, for example "AED". Providers give their hourly rate in it.',
         ),
     ]
-    homepage: Annotated[
-        HomepageEntry | None,
-        Field(description="The home page's title and blurb. Left out: the apps' own words."),
-    ] = None
     purpose: Annotated[
         Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
         | None,
         Field(
-            description="One line on what Skills is for, shown at the top of Join, for example "
+            description="One line on what Skills is for, the heading of the home page and the line "
+            "at the top of Join, for example "
             '"A trusted network for skilled Christian professionals". Read at every start. '
             "Left out: the apps' own words. Term tokens such as {homegroups} may be used."
         ),
@@ -317,7 +306,8 @@ class InitialConfig(_Entry):
         | None,
         Field(
             alias="mission-statement",
-            description="What Skills is for, the opening line of the Trust model, for example "
+            description="The mission statement, below the purpose on the home page and the opening "
+            "line of the Trust model, for example "
             '"Skills is a trusted network where Christians provide professional skills to people '
             'from their churches who are seeking them." Read at every start. Left out: the '
             "apps' own words. Term tokens such as {homegroups} may be used.",
@@ -791,7 +781,6 @@ def _log_code(settings: Settings, code: str) -> None:
 
 def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -> Outcome:
     """Called when the API starts. Raises InitialConfigError, which stops the start-up."""
-    app_config.set_homepage(None)
     app_config.set_purpose(None)
     app_config.set_mission_statement(None)
     app_config.set_labels({})
@@ -803,10 +792,6 @@ def run_at_startup(settings: Settings, session_factory: Callable[[], Session]) -
         logger.info("No initial config at %s: starting without one", path)
         return "no_file"
     config = parse(path.read_text(encoding="utf-8"))
-    homepage = config.homepage
-    app_config.set_homepage(
-        Homepage(title=homepage.title, blurb=homepage.blurb) if homepage else None
-    )
     app_config.set_purpose(config.purpose)
     app_config.set_mission_statement(config.mission_statement)
     app_config.set_labels(config.labels.terms() if config.labels else {})

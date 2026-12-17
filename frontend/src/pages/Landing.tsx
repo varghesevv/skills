@@ -15,15 +15,16 @@ export default function Landing() {
   // The title and blurb may come from initial.json (GET /app/config); else the app's own words.
   // Nothing is shown until the answer is in, so the words do not change in front of the reader.
   const config = useQuery({ queryKey: ['app-config'], queryFn: fetchAppConfig, staleTime: 300_000 })
-  const homepage = config.data?.homepage
+  const purpose = config.data?.purpose
+  const mission = config.data?.mission_statement
   const ready = !config.isPending
   return (
     <div className="container">
       <section className="hero">
         {ready && (
           <>
-            <h1>{homepage ? applyTerms(homepage.title) : t('landing.title')}</h1>
-            <p className="lead">{homepage ? applyTerms(homepage.blurb) : t('landing.lead')}</p>
+            <h1>{purpose ? applyTerms(purpose) : t('landing.title')}</h1>
+            <p className="lead">{mission ? applyTerms(mission) : t('landing.lead')}</p>
             <p className="for-groups">{t('app.forGroups')}</p>
           </>
         )}
