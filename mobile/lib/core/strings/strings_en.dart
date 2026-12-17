@@ -45,6 +45,8 @@ const stringsEn = <String, String>{
   'nav.profile': 'Profile',
   'nav.labels': 'Skills and labels',
   'labels.title': 'Skills and labels',
+  'labels.pinFirst':
+      'Put your pin on the map on your profile before you choose your skill.',
   'labels.lead': 'Choose what {workhosts} can search for. Give each skill a level if you like. Saving replaces your whole selection.',
   'labels.skill': 'Skills',
   'labels.language': 'Languages',
@@ -78,6 +80,7 @@ const stringsEn = <String, String>{
   'profile.addressNotFound':
       'That address was not found on the map. Tap the map where it is instead.',
   'profile.pin': 'Where you are based, on the map',
+  'profile.pinHint': 'Needed to offer a skill. Searchers never see it, only about how far away you are.',
   'profile.whatsappLink': 'Open in WhatsApp',
   'profile.about': 'About me',
   'profile.aboutCount': '{count} of {max} characters',

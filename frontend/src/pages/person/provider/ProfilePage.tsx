@@ -292,6 +292,7 @@ function ProfileForm({ profile, labels }: { profile: ProviderProfile; labels: La
               }}
               label={t('profile.pin')}
             />
+            <p className="field-hint">{t('profile.pinHint')}</p>
           </div>
         </div>
       </div>

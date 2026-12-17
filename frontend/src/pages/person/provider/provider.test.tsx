@@ -87,6 +87,49 @@ describe('the provider pages', () => {
     })
   })
 
+  // Story S118 (D-68): everyone who offers a skill has a pin.
+  it('says the pin is needed to offer a skill, and asks for it before the skill when missing', async () => {
+    as('provider', {
+      'GET /freelancers/me': () => json(200, makeProfile()),
+      'GET /labels': () => json(200, ALL_LABELS),
+    })
+    renderApp('/member/profile')
+    expect(await screen.findByText(/Needed to offer a skill/)).toBeInTheDocument()
+    expect(
+      await screen.findByText('Put your pin on the map above before you choose your skill.'),
+    ).toBeInTheDocument()
+  })
+
+  it('does not ask for the pin once there is one', async () => {
+    as('provider', {
+      'GET /freelancers/me': () => json(200, makeProfile({ pin: { lat: 25.2, lng: 55.27 } })),
+      'GET /labels': () => json(200, ALL_LABELS),
+    })
+    renderApp('/member/profile')
+    expect(await screen.findByLabelText('Full name')).toBeInTheDocument()
+    expect(
+      screen.queryByText('Put your pin on the map above before you choose your skill.'),
+    ).toBeNull()
+  })
+
+  it('explains a refusal for want of a pin', async () => {
+    const ui = userEvent.setup({ delay: null })
+    as('provider', {
+      'GET /freelancers/me': () => json(200, makeProfile()),
+      'GET /labels': () => json(200, ALL_LABELS),
+      'PUT /freelancers/me': () =>
+        json(422, { error: { code: 'pin_required', message: 'x', details: {} } }),
+    })
+    renderApp('/member/profile')
+    await screen.findByLabelText('Full name')
+    await ui.click(screen.getAllByRole('button', { name: 'Save' })[0]!)
+    expect(
+      await screen.findByText(
+        'Put your pin on the map on your profile first. Everyone who offers a skill has one.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('shows the skills and labels of the person', async () => {
     as('verifier', {
       'GET /freelancers/me': () => json(200, makeProfile()),

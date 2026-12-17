@@ -118,8 +118,8 @@ def _lower(values: list[str]) -> list[str]:
 
 def _conditions(filters: SearchFilters) -> list[ColumnElement[bool]]:
     # A person is searchable when their account is open and their status is PROVIDER or above
-    # (a revoked person is below), and once there is at least one skill. A rate and ratings are
-    # not needed, so newcomers are listed too (the rate filters simply do not match them).
+    # (a revoked person is below), once there is at least one skill and a pin. A rate and ratings
+    # are not needed, so newcomers are listed too (the rate filters simply do not match them).
     conditions: list[ColumnElement[bool]] = [
         Person.closed_at.is_(None),
         # The schema ties a home group to every open, admitted account; say so here too, so the
@@ -129,6 +129,9 @@ def _conditions(filters: SearchFilters) -> list[ColumnElement[bool]]:
             [s for s, rank in STATUS_RANK.items() if rank >= STATUS_RANK["provider"]]
         ),
         _has_label("skill"),
+        # Everyone who offers a skill has a pin (S118); one admitted before setting it is listed
+        # once they have.
+        Person.pin_lat.is_not(None),
     ]
     name = filters.name.strip() if filters.name else ""
     if name:

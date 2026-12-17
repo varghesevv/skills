@@ -291,6 +291,10 @@ function LabelsForm({
         </Alert>
       )}
       {saved && <Alert kind="success">{t('common.saved')}</Alert>}
+      {/* Everyone who offers a skill has a pin (S118, D-68): the map is above, on her profile. */}
+      {types.includes('skill') && types.length === 1 && !profile.pin && (
+        <p className="field-hint">{t('labels.pinFirst')}</p>
+      )}
 
       {GROUPS.filter((group) => types.includes(group.type)).map((group) => {
         const items = labels.filter((label) => label.label_type === group.type)

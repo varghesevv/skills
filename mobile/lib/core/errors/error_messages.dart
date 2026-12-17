@@ -69,6 +69,8 @@ String? _byCode(ApiException e) {
       return 'This skill has already been suggested.';
     case 'one_skill':
       return 'Choose one skill.';
+    case 'pin_required':
+      return 'Put your pin on the map on your profile first. Everyone who offers a skill has one.';
     case 'unknown_label':
     case 'invalid_level':
     case 'duplicate_label':

@@ -1116,6 +1116,8 @@ const en = {
   'profile.rateSection': 'Hourly rate',
   'profile.whatsappLink': 'WhatsApp',
   'profile.pin': 'Where you are based, on the map',
+  'profile.pinHint':
+    'Needed to offer a skill. Searchers never see it, only about how far away you are.',
   'profile.rate': 'Rate per hour',
   'profile.radius': 'Radius of travel',
   'profile.about': 'About me',
@@ -1131,6 +1133,7 @@ const en = {
   'profile.language': 'Primary language',
 
   'labels.title': 'Skills and labels',
+  'labels.pinFirst': 'Put your pin on the map above before you choose your skill.',
   'labels.lead':
     'Choose what {workhosts} can search for. Give each skill a level if you like. Saving replaces your whole selection.',
   'labels.skill': 'Skills',
@@ -1310,6 +1313,8 @@ const en = {
   'error.overlap': 'This period overlaps one you already have.',
   'error.alreadySuggested': 'This skill has already been suggested.',
   'error.oneSkill': 'Choose one skill.',
+  'error.pinRequired':
+    'Put your pin on the map on your profile first. Everyone who offers a skill has one.',
   'error.labelProblem': 'One of the selected labels is no longer available. Reload and try again.',
   'error.notFound': 'That item no longer exists. Reload the page.',
   'error.vouchDecided': 'This vouch was already decided. Reload the page.',

@@ -165,7 +165,7 @@ def test_a_rate_is_in_the_currency_of_skills_whatever_is_sent(
 
 
 def test_labels_with_skill_levels_and_replacing_the_set(client: TestClient, world: World) -> None:
-    member = add_member(world, "provider")
+    member = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
     headers = headers_of(client, member)
     plumbing = label_id(world.session, "skill", "Plumbing")
     basic = label_id(world.session, "skill_level", "Standard")
@@ -378,3 +378,68 @@ def test_a_level_belongs_only_to_a_skill_and_must_be_a_level(world: World) -> No
                 PersonLabel(person_id=person.id, label_id=label_id_, level_label_id=level_id)
             )
             session.flush()
+
+
+# ---- everyone who offers a skill has a pin (S118) -------------------------------------------
+
+
+def test_a_provider_without_a_pin_cannot_choose_a_skill(client: TestClient, world: World) -> None:
+    member = add_member(world, "provider")
+    headers = headers_of(client, member)
+    plumbing = label_id(world.session, "skill", "Plumbing")
+    english = label_id(world.session, "language", "English")
+
+    refused = client.put(
+        f"{API}/freelancers/me/labels", json={"labels": [{"label_id": plumbing}]}, headers=headers
+    )
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "pin_required"
+    # Other labels need no pin.
+    languages = {"labels": [{"label_id": english}]}
+    assert client.put(f"{API}/freelancers/me/labels", json=languages, headers=headers).is_success
+
+    me = client.get(f"{API}/freelancers/me", headers=headers).json()
+    body = {**_profile_body(me), "pin": {"lat": 25.2, "lng": 55.27}}
+    assert client.put(f"{API}/freelancers/me", json=body, headers=headers).is_success
+    chosen = client.put(
+        f"{API}/freelancers/me/labels", json={"labels": [{"label_id": plumbing}]}, headers=headers
+    )
+    assert chosen.status_code == 200, chosen.text
+
+
+def test_a_provider_with_a_skill_cannot_remove_their_pin(client: TestClient, world: World) -> None:
+    member = add_member(world, "provider", pin_lat=25.2, pin_lng=55.27)
+    headers = headers_of(client, member)
+    plumbing = label_id(world.session, "skill", "Plumbing")
+    skill = {"labels": [{"label_id": plumbing}]}
+    assert client.put(f"{API}/freelancers/me/labels", json=skill, headers=headers).is_success
+    me = client.get(f"{API}/freelancers/me", headers=headers).json()
+
+    refused = client.put(
+        f"{API}/freelancers/me", json={**_profile_body(me), "pin": None}, headers=headers
+    )
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "pin_required"
+    assert client.get(f"{API}/freelancers/me", headers=headers).json()["pin"] is not None
+    # Without the skill, the pin can go.
+    assert client.put(
+        f"{API}/freelancers/me/labels", json={"labels": []}, headers=headers
+    ).is_success
+    cleared = client.put(
+        f"{API}/freelancers/me", json={**_profile_body(me), "pin": None}, headers=headers
+    )
+    assert cleared.status_code == 200, cleared.text
+
+
+def _profile_body(me: dict[str, object]) -> dict[str, object]:
+    """The editable part of GET /freelancers/me, to send back unchanged."""
+    keys = (
+        "full_name",
+        "mobile_number",
+        "whatsapp_availability",
+        "nationality",
+        "primary_language",
+        "rate_per_hour",
+        "is_rate_negotiable",
+    )
+    return {key: me[key] for key in keys if key in me}

@@ -37,7 +37,13 @@ def provider(
     **extra: object,
 ) -> Member:
     """A person with skills (name, level) and other labels (type, name), in the first group."""
-    values: dict[str, object] = {"is_rate_negotiable": negotiable, **extra}
+    # Everyone who offers a skill has a pin (S118): central Dubai unless a test says otherwise.
+    values: dict[str, object] = {
+        "is_rate_negotiable": negotiable,
+        "pin_lat": 25.2048,
+        "pin_lng": 55.2708,
+        **extra,
+    }
     if full_name is not None:
         values["full_name"] = full_name
     if rate is not None:
@@ -370,7 +376,7 @@ def test_search_within_radius_of_a_pin(client: TestClient, world: World) -> None
     marina = provider(world, pin_lat=MARINA[0], pin_lng=MARINA[1])
     deira = provider(world, pin_lat=DEIRA[0], pin_lng=DEIRA[1])
     provider(world, pin_lat=ABU_DHABI[0], pin_lng=ABU_DHABI[1])
-    provider(world)  # no location: never found by a location search
+    provider(world, pin_lat=None, pin_lng=None)  # no pin (S118): never listed
     headers = viewer(client, world)
 
     assert set(found(client, headers, near(MARINA, 5))) == ids(marina)
@@ -410,14 +416,21 @@ def test_search_shows_distance_in_whole_km_never_the_location(
     assert all(item["distance_km"] is None for item in plain)
 
 
-def test_a_traveller_without_a_pin_is_never_found_near_one(
+def test_a_provider_without_a_pin_is_not_listed_until_they_set_one(
     client: TestClient, world: World
 ) -> None:
-    provider(world, travel_radius_km=500)  # travels anywhere, but has no pin
+    # Choosing a skill needs a pin (S118), but a searcher who applied to provide may choose it
+    # before they can set a pin; once admitted they are listed only when they have one.
+    admitted = provider(world, travel_radius_km=100, pin_lat=None, pin_lng=None)
     pinned = provider(world, pin_lat=MARINA[0], pin_lng=MARINA[1])
     headers = viewer(client, world)
 
     assert set(found(client, headers, near(MARINA, 100))) == ids(pinned)
+    assert set(found(client, headers)) == ids(pinned)
+
+    admitted.person.pin_lat, admitted.person.pin_lng = MARINA
+    world.session.flush()
+    assert set(found(client, headers)) == ids(admitted, pinned)
 
 
 def test_nearest_first_pages_through_every_provider_once_in_order(
